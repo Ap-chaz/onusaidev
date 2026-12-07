@@ -410,7 +410,7 @@ select:focus-visible {
   letter-spacing: -0.028em;
 }
 .landing-nav {
-  height: 90px;
+  height: 72px;
   position: fixed;
   z-index: 30;
   top: 0;
@@ -428,7 +428,7 @@ select:focus-visible {
 .landing-nav.scrolled {
   background: var(--forest);
   color: var(--background);
-  height: 76px;
+  height: 68px;
 }
 .landing-brand {
   display: flex;
@@ -3051,7 +3051,7 @@ form label textarea::placeholder {
 .hp-wrap {
   max-width: 1280px;
   margin: 0 auto;
-  padding-inline: 6%;
+  padding-inline: 5%;
 }
 .hp-eyebrow {
   font-family: var(--font-mono);
@@ -3075,21 +3075,22 @@ form label textarea::placeholder {
   font-size: 13px;
 }
 .hp-hero {
-  padding-top: 150px;
+  padding-top: clamp(88px, 12svh, 112px);
   background: var(--background);
 }
 .hp-hero-top h1 {
-  font-size: clamp(44px, 6.5vw, 84px);
+  font-size: clamp(32px, 3.6vw, 52px);
   font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.028em;
-  margin-top: 22px;
-  max-width: 13ch;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  margin-top: 10px;
+  max-width: 20ch;
+  text-wrap: balance;
 }
 .hp-band {
   position: relative;
-  height: clamp(220px, 32vw, 400px);
-  margin-top: 48px;
+  height: clamp(140px, 24svh, 250px);
+  margin-top: clamp(16px, 2.4svh, 28px);
   overflow: hidden;
 }
 .hp-band img {
@@ -3106,20 +3107,20 @@ form label textarea::placeholder {
 }
 .hp-band-fade {
   background:
-    linear-gradient(180deg, var(--background) 0%, transparent 38%, transparent 62%, var(--background) 100%),
-    color-mix(in oklch, var(--background) 25%, transparent);
+    linear-gradient(180deg, var(--background) 0%, transparent 26%, transparent 74%, var(--background) 100%),
+    color-mix(in oklch, var(--background) 16%, transparent);
 }
 .hp-hero-bottom {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 32px;
-  padding-block: 32px 72px;
+  gap: 24px;
+  padding-block: clamp(16px, 2.4svh, 28px) clamp(24px, 4svh, 44px);
 }
 .hp-lede {
-  font-size: 16px;
-  line-height: 1.6;
-  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 46ch;
   color: var(--landing-ink);
 }
 .hp-lede span {
@@ -3128,14 +3129,14 @@ form label textarea::placeholder {
 .hp-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
+  gap: 10px;
+  margin-top: 16px;
 }
 .hp-ghost-pill {
   border: 1px solid var(--border);
   border-radius: 40px;
-  min-height: 46px;
-  padding: 12px 24px;
+  min-height: 42px;
+  padding: 10px 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3149,6 +3150,8 @@ form label textarea::placeholder {
 }
 .hp-actions .pill-cta {
   gap: 10px;
+  min-height: 42px;
+  padding: 10px 20px;
 }
 .hp-announce {
   display: inline-flex;
@@ -3192,19 +3195,19 @@ form label textarea::placeholder {
   color: var(--landing-muted);
 }
 .hp-section {
-  padding-block: 88px 0;
+  padding-block: 72px 0;
 }
 .hp-section:last-of-type {
-  padding-bottom: 96px;
+  padding-bottom: 88px;
 }
 .hp-h2 {
   font-family: var(--font-serif);
   font-weight: 300;
-  font-size: clamp(34px, 4vw, 48px);
-  line-height: 1.1;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.12;
   letter-spacing: -0.02em;
   margin-top: 14px;
-  margin-bottom: 36px;
+  margin-bottom: 32px;
   color: var(--landing-ink);
 }
 .hp-card {
@@ -3564,7 +3567,7 @@ form label textarea::placeholder {
 }
 @media (max-width: 767px) {
   .hp-hero {
-    padding-top: 120px;
+    padding-top: 96px;
   }
   .hp-wrap {
     padding-inline: 22px;
@@ -3572,7 +3575,7 @@ form label textarea::placeholder {
   .hp-hero-bottom {
     flex-direction: column;
     align-items: flex-start;
-    padding-bottom: 56px;
+    padding-bottom: 36px;
   }
   .hp-coverage ul {
     flex-wrap: nowrap;
