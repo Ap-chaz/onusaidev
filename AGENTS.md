@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Onus AI architecture
+- Keep this app frontend-only; external auth/data traffic lives exclusively in `src/services/api.ts` so a Node/Express service can be connected without rewriting screens.
+- Keep the exact API DTOs in `src/types/api.ts` and fixed demo data/operations in `src/mocks/legalData.ts`; mocks are temporary browser memory, never server-owned persistent state.
+- Authenticate with the explicit external/mock adapter, not a provisioned identity provider; real access control must be enforced by the external service.
+- Use `src/components` for shared screen UI and real file routes for each public/app path; the app parent renders Outlet only inside its mock/external auth gate.
+- Keep the botanical landing styles separate from the parchment workspace in `src/styles.css`; use only semantic tokens and workspace font weights 400/500.
+- Demo verification is illustrative, not live legal verification; unsupported topics must refuse and source summaries must not be presented as verbatim judgments.
