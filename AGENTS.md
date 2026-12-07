@@ -36,3 +36,4 @@ use the editor.
 - Use `src/components` for shared screen UI and real file routes for each public/app path; the app parent renders Outlet only inside its mock/external auth gate.
 - Keep the botanical landing styles separate from the parchment workspace in `src/styles.css`; use only semantic tokens and workspace font weights 400/500.
 - Demo verification is illustrative, not live legal verification; unsupported topics must refuse and source summaries must not be presented as verbatim judgments.
+- Size study controls and card grids using the `.app-main` inline-size container, not viewport width alone, because the desktop sidebar reduces usable space; short-height layouts must keep the send action reachable and avoid sticky composers covering answers.
