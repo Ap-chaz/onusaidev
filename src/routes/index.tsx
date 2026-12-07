@@ -1,14 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  BookOpen,
-  Scale,
-  ShieldCheck,
-  ChevronDown,
-} from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight } from "lucide-react";
 import botanical from "@/assets/onus-conservatory.asset.json";
 import { Mark, Disclaimer } from "@/components/common";
 import { useAuth } from "@/components/auth";
@@ -58,294 +50,393 @@ function Landing() {
           </Link>
         </div>
       </header>
-      <section className="botanical-hero">
-        <img
-          className="hero-photo"
-          src={botanical.url}
-          width={1672}
-          height={941}
-          fetchPriority="high"
-          alt="Sunlight filtering through a lush botanical conservatory"
-        />
-        <div className="botanical-wash" />
-        <div className="hero-content">
-          <div className="hero-eyebrow">
-            <span />
-            ROOTED IN KENYAN LAW. BUILT FOR UNDERSTANDING.
+      <main>
+        {/* 1. Hero */}
+        <section className="hp-hero">
+          <div className="hp-wrap hp-hero-top">
+            <p className="hp-eyebrow">KENYAN LAW STUDY TUTOR</p>
+            <h1>Verified Kenyan law for every student.</h1>
           </div>
-          <h1>
-            Kenyan Law,
-            <br />
-            Verified.
-          </h1>
-          <p>
-            A little less searching. A lot more understanding.
-            <br />
-            Your source-grounded study tutor for Kenyan LLB & KSL.
-          </p>
-          <div className="hero-buttons">
-            <Link to="/app" search={{ q: "" }} className="pill-cta">
-              Open Tutor
-              <ArrowUpRight size={17} />
-            </Link>
-            <Link
-              to="/app/briefs"
-              search={{ unit: "all", q: "", case: "" }}
-              className="frosted-cta"
-            >
-              Explore Sample Briefs
-              <ArrowRight size={16} />
-            </Link>
+          <div className="hp-band" aria-hidden="true">
+            <img src={botanical.url} alt="" width={1672} height={941} fetchPriority="high" />
+            <div className="hp-band-fade" />
           </div>
-          <div className="citation-preview">
-            <div className="preview-top">
-              <span className="mono">/ source-grounded learning</span>
-              <span className="preview-verified">
-                <Check size={11} /> /verified
+          <div className="hp-wrap hp-hero-bottom">
+            <div>
+              <p className="hp-lede">
+                Ask, read, and revise with verified Kenyan statutes and case law.{" "}
+                <span>Every citation checked before you see it.</span>
+              </p>
+              <div className="hp-actions">
+                <Link to="/app" search={{ q: "" }} className="pill-cta">
+                  Open Onus AI
+                  <ChevronRight size={15} />
+                </Link>
+                <Link
+                  to="/app/briefs"
+                  search={{ unit: "all", q: "", case: "" }}
+                  className="hp-ghost-pill"
+                >
+                  Browse Case Briefs
+                </Link>
+              </div>
+            </div>
+            <Link to="/app" search={{ q: "" }} className="hp-announce">
+              <span className="hp-badge">NEW</span>
+              <span>V1 Launch Corpus</span>
+              <span className="hp-announce-link">
+                Contract &amp; Constitutional Law
+                <ChevronRight size={14} />
               </span>
-            </div>
-            <div className="preview-source">
-              <div className="preview-icon">
-                <Scale size={20} />
-              </div>
-              <div>
-                <h3>Constitution of Kenya, 2010</h3>
-                <p className="mono">Article 50(1) · Right to a fair hearing</p>
-              </div>
-              <ArrowUpRight size={17} />
-            </div>
-            <div className="preview-bottom">
-              <span className="status-dot" />
-              Every claim has a source. Every source, a place to start.
-              <span className="mono">DEMO PREVIEW</span>
-            </div>
+            </Link>
           </div>
-          <Disclaimer />
-        </div>
-        <a href="#understanding" className="hero-scroll">
-          <span className="mono">A STRONGER FOUNDATION</span>
-          <ChevronDown size={16} />
-        </a>
-        <div className="hero-edge-label mono">01 / THE ART OF UNDERSTANDING</div>
-      </section>
-      <section className="landing-section problem" id="understanding">
-        <div className="section-heading">
-          <span className="eyebrow">LESS NOISE. MORE KNOWING.</span>
-          <h2>
-            Make sense of the law.
-            <br />
-            Not just notes.
-          </h2>
-          <p>
-            From a difficult principle to a clear explanation.
-            <br />A study companion that shows its working.
-          </p>
-        </div>
-        <div className="feature-grid">
-          {[
-            {
-              icon: BookOpen,
-              n: "01",
-              title: "Go beyond the lecture.",
-              text: "Start with a simple explanation. Move to an exam-ready structure. Learn the principle, not just the paragraph.",
-              tag: "EXPLAIN → UNDERSTAND",
-            },
-            {
-              icon: Scale,
-              n: "02",
-              title: "Follow the source.",
-              text: "No more scattered tabs and second-hand citations. Find the statute, judgment, and passage behind the answer.",
-              tag: "KENYAN LAW, IN CONTEXT",
-            },
-            {
-              icon: ShieldCheck,
-              n: "03",
-              title: "Trust the boundaries.",
-              text: "An answer without a source is not an answer. When the corpus doesn’t support a claim, Onus tells you honestly.",
-              tag: "NO SOURCE. NO GUESS.",
-            },
-          ].map((f) => (
-            <article className="feature-card" key={f.n}>
-              <div className="feature-top">
-                <f.icon size={24} />
-                <span className="mono">/{f.n}</span>
-              </div>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-              <span className="feature-tag mono">{f.tag}</span>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="workflow-section" id="how-it-works">
-        <img src={botanical.url} alt="" width={1672} height={941} loading="lazy" />
-        <div className="workflow-wash" />
-        <div className="workflow-content">
-          <span className="eyebrow">THE BURDEN OF PROOF IS ON THE SOURCE.</span>
-          <h2>Understanding, with roots.</h2>
-          <p>Four thoughtful steps. One grounded answer.</p>
-          <div className="workflow-grid">
+        </section>
+
+        {/* 2. Coverage bar */}
+        <section className="hp-coverage" aria-label="Sources covered in the corpus">
+          <ul className="hp-wrap">
             {[
-              {
-                n: "01",
-                tag: "/query",
-                title: "Ask your question.",
-                text: "Pick a launch unit. Bring a case, a concept, or a question.",
-              },
-              {
-                n: "02",
-                tag: "/retrieve",
-                title: "Find the foundation.",
-                text: "The connected service retrieves relevant statutes and judgment passages.",
-              },
-              {
-                n: "03",
-                tag: "/tutor",
-                title: "Make it make sense.",
-                text: "An explanation grounded in the passages, in the mode you need.",
-              },
-              {
-                n: "04",
-                tag: "/verify",
-                title: "Check every citation.",
-                text: "Only supported citations make it through. No match? No invention.",
-              },
+              "Constitution of Kenya 2010",
+              "Law of Contract Act (Cap. 23)",
+              "Supreme Court",
+              "Court of Appeal",
+              "High Court",
+              "Kenya Law Reports",
+              "KSL Syllabus",
             ].map((s) => (
-              <article key={s.n}>
-                <div className="mono">
-                  {s.n}
-                  <span>{s.tag}</span>
-                </div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </article>
+              <li key={s}>{s}</li>
             ))}
+          </ul>
+        </section>
+
+        {/* 3. Feature row */}
+        <section className="hp-section" id="how-it-works">
+          <div className="hp-wrap">
+            <p className="hp-eyebrow">Onus, for legal study</p>
+            <h2 className="hp-h2">Built for how law is actually learned.</h2>
+            <div className="hp-grid-4">
+              {[
+                {
+                  k: "EXPLAIN",
+                  tag: "Clarity",
+                  text: "Turn dense judgments and statutory sections into plain-English reasoning without losing accuracy.",
+                  cta: "Try Explain Mode",
+                  to: "app",
+                  q: "Explain Article 50 fair hearing simply",
+                },
+                {
+                  k: "EXAM",
+                  tag: "IRAC",
+                  text: "Structure revision answers around Issue, Rule, Application, and Conclusion with authority.",
+                  cta: "Try Exam Mode",
+                  to: "app",
+                  q: "Give an exam answer on offer and acceptance in Kenyan contract law",
+                },
+                {
+                  k: "BRIEFS",
+                  tag: "Cases",
+                  text: "Read clean facts, issues, holdings, and ratio decidendi linked straight to the judgment.",
+                  cta: "Explore Briefs",
+                  to: "briefs",
+                  q: "",
+                },
+                {
+                  k: "VERIFY",
+                  tag: "Zero Guesses",
+                  text: "Every cited case and section is checked against our database—or marked ‘Not Found’.",
+                  cta: "Test Verifier",
+                  to: "app",
+                  q: "Is Article 50 of the Constitution of Kenya 2010 about a fair hearing?",
+                },
+              ].map((c) => (
+                <article className="hp-card hp-feature" key={c.k}>
+                  <header>
+                    <span className="hp-mono-ink">{c.k}</span>
+                    <span className="hp-muted">{c.tag}</span>
+                  </header>
+                  <p>{c.text}</p>
+                  {c.to === "briefs" ? (
+                    <Link
+                      to="/app/briefs"
+                      search={{ unit: "all", q: "", case: "" }}
+                      className="hp-link"
+                    >
+                      {c.cta}
+                      <ChevronRight size={14} />
+                    </Link>
+                  ) : (
+                    <Link to="/app" search={{ q: c.q }} className="hp-link">
+                      {c.cta}
+                      <ChevronRight size={14} />
+                    </Link>
+                  )}
+                </article>
+              ))}
+            </div>
           </div>
-          <p className="workflow-demo mono">
-            FRONTEND DEMO · LIVE RETRIEVAL & VERIFICATION REQUIRE YOUR CONNECTED SERVICE
-          </p>
-        </div>
-      </section>
-      <section className="landing-section curriculum" id="units">
-        <div className="curriculum-intro">
-          <span className="eyebrow">A FOCUSED BEGINNING</span>
-          <h2>
-            Two units.
-            <br />
-            Deeper understanding.
-          </h2>
-          <p>
-            Our pilot begins with the foundations.
-            <br />
-            Carefully scoped. Thoughtfully structured.
-          </p>
-          <span className="mono launch-label">V1 / LAUNCH CURRICULUM</span>
-        </div>
-        <div className="unit-cards">
-          <Link
-            to="/app"
-            search={{ q: "Explain the principles of offer and acceptance" }}
-            className="landing-unit"
-          >
-            <div className="unit-card-top">
-              <Scale size={22} />
-              <span className="mono">01 / CONTRACT</span>
-              <ArrowUpRight size={20} />
+        </section>
+
+        {/* 4. Corpus highlights */}
+        <section className="hp-section" id="units">
+          <div className="hp-wrap">
+            <div className="hp-head-row">
+              <div>
+                <p className="hp-eyebrow">Pilot curriculum</p>
+                <h2 className="hp-h2">Grounded in verified units.</h2>
+              </div>
+              <Link
+                to="/app/briefs"
+                search={{ unit: "all", q: "", case: "" }}
+                className="hp-ghost-pill"
+              >
+                All case briefs
+                <ChevronRight size={14} />
+              </Link>
             </div>
-            <h3>Law of Contract</h3>
-            <p>
-              What makes a promise enforceable? Explore the principles that turn agreements into
-              obligations.
-            </p>
-            <div className="topic-chips">
-              <span>Cap. 23</span>
-              <span>Offer & Acceptance</span>
-              <span>Consideration</span>
+            <div className="hp-bento">
+              <article className="hp-card hp-banner">
+                <div className="hp-banner-copy">
+                  <h3>How Citation Verification Works</h3>
+                  <p>
+                    Each case and section in an answer is matched to the corpus before it is
+                    shown. No match means ‘Not Found’.
+                  </p>
+                  <Link to="/app" search={{ q: "" }} className="hp-link">
+                    Open Tutor
+                    <ChevronRight size={14} />
+                  </Link>
+                </div>
+                <div className="hp-banner-visual" aria-hidden="true">
+                  <img src={botanical.url} alt="" width={1672} height={941} loading="lazy" />
+                  <div className="hp-banner-fade" />
+                </div>
+              </article>
+              <article className="hp-card hp-unit">
+                <span className="hp-mono-muted">UNIT 01 • PILOT</span>
+                <h3>Law of Contract (Cap. 23 &amp; Leading Precedents)</h3>
+                <Link to="/app" search={{ q: "Explain the principles of offer and acceptance" }} className="hp-link">
+                  Start unit
+                  <ChevronRight size={14} />
+                </Link>
+              </article>
+              <article className="hp-card hp-unit">
+                <span className="hp-mono-muted">UNIT 02 • PILOT</span>
+                <h3>Constitutional Law (Constitution 2010 &amp; Bill of Rights)</h3>
+                <Link to="/app" search={{ q: "Explain Article 50 fair hearing" }} className="hp-link">
+                  Start unit
+                  <ChevronRight size={14} />
+                </Link>
+              </article>
             </div>
-          </Link>
-          <Link
-            to="/app"
-            search={{ q: "Explain Article 50 fair hearing" }}
-            className="landing-unit"
-          >
-            <div className="unit-card-top">
-              <BookOpen size={22} />
-              <span className="mono">02 / CONSTITUTION</span>
-              <ArrowUpRight size={20} />
+          </div>
+        </section>
+
+        {/* 5. Engine + metrics */}
+        <section className="hp-section" id="trust">
+          <div className="hp-wrap">
+            <div className="hp-card hp-engine">
+              <div className="hp-engine-copy">
+                <span className="hp-mono-ink">ONUS VERIFICATION ENGINE</span>
+                <p>
+                  Answers are generated strictly from retrieved Kenyan legal passages and checked
+                  before display.
+                </p>
+                <Link to="/app" search={{ q: "" }} className="hp-link">
+                  Ask a question
+                  <ChevronRight size={14} />
+                </Link>
+              </div>
+              <dl className="hp-metrics">
+                {[
+                  ["2", "LLB Pilot Units at Launch"],
+                  ["100%", "Citations Checked Pre-Reply"],
+                  ["0", "Invented Cases Permitted"],
+                ].map(([n, l]) => (
+                  <div key={l}>
+                    <dt>{n}</dt>
+                    <dd>{l}</dd>
+                  </div>
+                ))}
+              </dl>
+              <svg className="hp-wave" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M0 12 Q 50 0 100 12 T 200 12 T 300 12 T 400 12 T 500 12 T 600 12 T 700 12 T 800 12 T 900 12 T 1000 12 T 1100 12 T 1200 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeDasharray="1 7"
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
-            <h3>Constitutional Law</h3>
-            <p>
-              The architecture of our rights. Read the Constitution with clarity, context, and care.
-            </p>
-            <div className="topic-chips">
-              <span>Art. 50</span>
-              <span>Bill of Rights</span>
-              <span>Constitution 2010</span>
+          </div>
+        </section>
+
+        {/* 6. Audience */}
+        <section className="hp-section">
+          <div className="hp-wrap">
+            <p className="hp-eyebrow">Academic tracks</p>
+            <h2 className="hp-h2">Onus for your stage of study.</h2>
+            <div className="hp-grid-2">
+              {[
+                {
+                  h: "LLB Students",
+                  p: "Build real understanding beyond shallow lecture notes with grounded explanations and linked cases.",
+                  cta: "Start LLB Study",
+                  briefs: false,
+                },
+                {
+                  h: "Kenya School of Law",
+                  p: "Revise statutory provisions, pinpoint paragraph citations, and crisp case briefs faster.",
+                  cta: "Browse KSL Briefs",
+                  briefs: true,
+                },
+              ].map((a) => (
+                <article className="hp-card hp-audience" key={a.h}>
+                  <div>
+                    <h3>{a.h}</h3>
+                    <p>{a.p}</p>
+                    {a.briefs ? (
+                      <Link
+                        to="/app/briefs"
+                        search={{ unit: "all", q: "", case: "" }}
+                        className="hp-link"
+                      >
+                        {a.cta}
+                        <ChevronRight size={14} />
+                      </Link>
+                    ) : (
+                      <Link to="/app" search={{ q: "" }} className="hp-link">
+                        {a.cta}
+                        <ChevronRight size={14} />
+                      </Link>
+                    )}
+                  </div>
+                  <svg className="hp-lineart" viewBox="0 0 200 160" fill="none" aria-hidden="true">
+                    <g stroke="currentColor" strokeWidth="1" strokeLinejoin="round">
+                      <path d="M20 54 100 14l80 40Z" />
+                      <path d="M30 62h140M30 142h140M20 150h160" />
+                      <path d="M44 62v80M72 62v80M100 62v80M128 62v80M156 62v80" />
+                    </g>
+                  </svg>
+                </article>
+              ))}
             </div>
-          </Link>
-        </div>
-      </section>
-      <section className="integrity-section" id="trust">
-        <span className="eyebrow">A STUDY COMPANION. NOT A SHORTCUT.</span>
-        <h2>
-          Your thinking matters.
-          <br />
-          We’re here to strengthen it.
-        </h2>
-        <p>
-          Onus AI helps you read, question, and understand. It doesn’t replace your lecturers, your
-          own research, or professional legal advice. Always read the original authority.
-        </p>
-        <div className="integrity-notes">
-          <span>
-            <Check size={15} />
-            Source-first, never citation guesswork
-          </span>
-          <span>
-            <Check size={15} />
-            Designed with Kenya’s Data Protection Act 2019 in mind
-          </span>
-          <span>
-            <Check size={15} />
-            Corpus licensing must be confirmed before live launch
-          </span>
-        </div>
-        <Link to="/app" search={{ q: "" }} className="pill-cta">
-          Find your clarity
-          <ArrowUpRight size={16} />
-        </Link>
-        <Disclaimer />
-      </section>
-      <footer className="landing-footer">
-        <div className="footer-upper">
-          <Link to="/" className="landing-brand">
-            <Mark size={28} />
-            Onus AI
-          </Link>
-          <p>
-            The burden of proof
-            <br />
-            is on the source.
-          </p>
-          <div>
-            <Link to="/app" search={{ q: "" }}>
-              Workspace
-              <ArrowUpRight size={13} />
+          </div>
+        </section>
+
+        {/* 7. Get started */}
+        <section className="hp-section">
+          <div className="hp-wrap">
+            <p className="hp-eyebrow">Get started</p>
+            <h2 className="hp-h2">Choose how to get started.</h2>
+            <div className="hp-stack">
+              {[
+                {
+                  h: "Study with Onus AI today.",
+                  sub: "Ask a question, pick a mode, and follow every source.",
+                  cta: "Open Tutor",
+                  admin: false,
+                  label: "Included in the V1 student launch:",
+                  items: [
+                    "Grounded Q&A with clickable Kenyan source cards",
+                    "Explain Simply, Exam Answer, and Case Brief modes",
+                    "Automatic citation check & honest “Not Found” boundary",
+                    "Saved study history & Data Protection Act 2019 notice",
+                  ],
+                },
+                {
+                  h: "Help verify legal accuracy.",
+                  sub: "Review flagged answers and keep the corpus honest.",
+                  cta: "Review Flagged Answers",
+                  admin: true,
+                  label: "For lecturers, advocates, and pilot reviewers:",
+                  items: [
+                    "One-click flagging on any questionable answer",
+                    "Source corpus registry with explicit license notes",
+                    "Reviewer queue to log corrections and improve ground truth",
+                    "Transparent study-aid disclaimer on every screen",
+                  ],
+                },
+              ].map((r) => (
+                <article className="hp-card hp-panel" key={r.h}>
+                  <div className="hp-panel-main">
+                    <h3>{r.h}</h3>
+                    <p>{r.sub}</p>
+                    {r.admin ? (
+                      <Link
+                        to={user?.role === "admin" ? "/app/admin" : "/login"}
+                        search={user?.role === "admin" ? { tab: "documents" } : undefined}
+                        className="hp-link"
+                      >
+                        {r.cta}
+                        <ChevronRight size={14} />
+                      </Link>
+                    ) : (
+                      <Link to="/app" search={{ q: "" }} className="hp-link">
+                        {r.cta}
+                        <ChevronRight size={14} />
+                      </Link>
+                    )}
+                  </div>
+                  <div className="hp-panel-list">
+                    <p className="hp-muted">{r.label}</p>
+                    <ul>
+                      {r.items.map((i) => (
+                        <li key={i}>
+                          <Check size={15} />
+                          {i}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <Disclaimer />
+          </div>
+        </section>
+      </main>
+
+      {/* 8. Terminal footer */}
+      <footer className="hp-footer">
+        <div className="hp-wrap hp-footer-grid">
+          <div className="hp-footer-brand">
+            <Link to="/" className="landing-brand">
+              <Mark size={28} />
+              Onus AI
             </Link>
-            <Link to="/app/briefs" search={{ unit: "all", q: "", case: "" }}>
-              Case Briefs
-              <ArrowUpRight size={13} />
-            </Link>
+            <p>
+              Study aid for Kenyan law students — grounded in verified sources, not legal advice.
+            </p>
           </div>
-          <div>
-            <Link to="/privacy">Privacy & Data Notice</Link>
-            <Link to="/terms">Terms — Study Aid Only</Link>
-          </div>
+          <nav aria-label="Footer">
+            <div>
+              <h4>Tutor</h4>
+              <Link to="/app" search={{ q: "" }}>Workspace</Link>
+              <Link to="/app/briefs" search={{ unit: "all", q: "", case: "" }}>Case Briefs</Link>
+            </div>
+            <div>
+              <h4>Corpus</h4>
+              <Link to="/app" search={{ q: "Explain the principles of offer and acceptance" }}>Law of Contract</Link>
+              <Link to="/app" search={{ q: "Explain Article 50 fair hearing" }}>Constitutional Law</Link>
+            </div>
+            <div>
+              <h4>Trust &amp; Legal</h4>
+              <Link to="/privacy">Privacy Notice</Link>
+              <Link to="/terms">Study-Aid Disclaimer</Link>
+            </div>
+            <div>
+              <h4>Account</h4>
+              <Link to="/login">Log in</Link>
+              <Link to="/signup">Sign up</Link>
+            </div>
+          </nav>
         </div>
-        <div className="footer-bottom">
+        <div className="hp-wrap hp-footer-bottom">
           <span>© 2026 Onus AI</span>
-          <Disclaimer />
-          <span className="mono">BUILT FOR THE CURIOUS.</span>
+          <Link to="/privacy">Privacy Notice</Link>
+          <Link to="/terms">Study-Aid Disclaimer</Link>
         </div>
       </footer>
     </div>
