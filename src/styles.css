@@ -3183,7 +3183,7 @@ form label textarea::placeholder {
 }
 .hp-marquee {
   overflow: hidden;
-  padding-block: 26px;
+  padding-block: 32px;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
@@ -3204,10 +3204,10 @@ form label textarea::placeholder {
 .hp-marquee-track li {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 18px;
   letter-spacing: 0.02em;
   color: var(--landing-muted);
   opacity: 0.85;
