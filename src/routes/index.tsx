@@ -1,10 +1,33 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BookOpen, Building2, Check, ChevronRight, FileText, Gavel, GraduationCap, Landmark, Scale } from "lucide-react";
 import botanical from "@/assets/onus-conservatory.asset.json";
 import { Mark, Disclaimer } from "@/components/common";
 import { useAuth } from "@/components/auth";
 import { pageHead } from "@/lib/onus";
+/** The conservatory art is a Lovable-hosted asset that only resolves inside Lovable. Elsewhere
+ * (Vercel, local) it 404s, so fall back to the bundled botanical illustration. */
+function BotanicalImg({ loading, fetchPriority }: { loading?: "lazy"; fetchPriority?: "high" }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [src, setSrc] = useState(botanical.url);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth === 0) setSrc("/onus-botanical.svg");
+  }, []);
+  return (
+    <img
+      ref={ref}
+      src={src}
+      alt=""
+      width={1672}
+      height={941}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      onError={() => setSrc("/onus-botanical.svg")}
+    />
+  );
+}
+
 const COVERAGE = [
   { label: "Constitution of Kenya 2010", Icon: Scale },
   { label: "Law of Contract Act (Cap. 23)", Icon: FileText },
@@ -68,7 +91,7 @@ function Landing() {
             <h1>Verified Kenyan law for every student.</h1>
           </div>
           <div className="hp-band" aria-hidden="true">
-            <img src={botanical.url} alt="" width={1672} height={941} fetchPriority="high" />
+            <BotanicalImg fetchPriority="high" />
             <div className="hp-band-fade" />
           </div>
           <div className="hp-wrap hp-hero-bottom">
@@ -216,7 +239,7 @@ function Landing() {
                   </Link>
                 </div>
                 <div className="hp-banner-visual" aria-hidden="true">
-                  <img src={botanical.url} alt="" width={1672} height={941} loading="lazy" />
+                  <BotanicalImg loading="lazy" />
                   <div className="hp-banner-fade" />
                 </div>
               </article>
