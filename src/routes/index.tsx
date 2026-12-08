@@ -1,10 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, ChevronRight } from "lucide-react";
+import { ArrowUpRight, BookOpen, Building2, Check, ChevronRight, FileText, Gavel, GraduationCap, Landmark, Scale } from "lucide-react";
 import botanical from "@/assets/onus-conservatory.asset.json";
 import { Mark, Disclaimer } from "@/components/common";
 import { useAuth } from "@/components/auth";
 import { pageHead } from "@/lib/onus";
+const COVERAGE = [
+  { label: "Constitution of Kenya 2010", Icon: Scale },
+  { label: "Law of Contract Act (Cap. 23)", Icon: FileText },
+  { label: "Supreme Court", Icon: Landmark },
+  { label: "Court of Appeal", Icon: Gavel },
+  { label: "High Court", Icon: Building2 },
+  { label: "Kenya Law Reports", Icon: BookOpen },
+  { label: "KSL Syllabus", Icon: GraduationCap },
+];
+
 export const Route = createFileRoute("/")({
   head: () => ({
     ...pageHead(
@@ -92,21 +102,20 @@ function Landing() {
           </div>
         </section>
 
-        {/* 2. Coverage bar */}
+        {/* 2. Coverage marquee */}
         <section className="hp-coverage" aria-label="Sources covered in the corpus">
-          <ul className="hp-wrap">
-            {[
-              "Constitution of Kenya 2010",
-              "Law of Contract Act (Cap. 23)",
-              "Supreme Court",
-              "Court of Appeal",
-              "High Court",
-              "Kenya Law Reports",
-              "KSL Syllabus",
-            ].map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+          <div className="hp-marquee">
+            <ul className="hp-marquee-track">
+              {[0, 1].flatMap((copy) =>
+                COVERAGE.map(({ label, Icon }) => (
+                  <li key={`${copy}-${label}`} aria-hidden={copy === 1 ? true : undefined}>
+                    <Icon size={18} strokeWidth={1.5} />
+                    {label}
+                  </li>
+                )),
+              )}
+            </ul>
+          </div>
         </section>
 
         {/* 3. Feature row */}
