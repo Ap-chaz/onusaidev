@@ -3180,7 +3180,6 @@ form label textarea::placeholder {
   color: var(--landing-muted);
 }
 .hp-coverage {
-  border-block: 1px solid var(--border);
 }
 .hp-marquee {
   overflow: hidden;
