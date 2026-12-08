@@ -1,4 +1,5 @@
 import { mockApi } from "@/mocks/legalData";
+import * as study from "@/mocks/studyData";
 import type {
   AskTutorRequest,
   AskTutorResponse,
@@ -14,6 +15,32 @@ import type {
   ReviewFlagRequest,
   UserProfile,
   UserRole,
+  AdminUser,
+  CitationGraphData,
+  CreateAssignmentRequest,
+  CreateFlashcardRequest,
+  EvalRun,
+  FlashcardItem,
+  FlashcardRating,
+  GroupAssignment,
+  IracReviewRequest,
+  IracReviewResponse,
+  LecturerAnalytics,
+  MpesaCheckoutRequest,
+  MpesaPaymentStatus,
+  OfflinePack,
+  PastPaperQuestion,
+  QuizQuestion,
+  QuizSubmissionRequest,
+  QuizSubmissionResult,
+  RevisionProgressSummary,
+  SavedLibrary,
+  SavedNote,
+  StudyDataExport,
+  StudyGroup,
+  SyncLogEntry,
+  UpdateProfileRequest,
+  UsageCostMetrics,
 } from "@/types/api";
 export const USE_MOCK_API = import.meta.env["VITE_USE_MOCK_API"] !== "false";
 const BASE_URL =
@@ -104,4 +131,157 @@ export const api = {
       "PATCH",
       data,
     ),
+  updateProfile: (data: UpdateProfileRequest) =>
+    run<UserProfile>(() => mockApi.updateProfile(data), "/api/me", "PATCH", data),
+  // Case briefs, citation graph, saved library and offline packs
+  getCitationGraph: (id: string) =>
+    run<CitationGraphData>(
+      () => study.getCitationGraph(id),
+      `/api/graph/${encodeURIComponent(id)}`,
+    ),
+  markBriefStudied: (id: string) =>
+    run<void>(() => study.markStudied(id), `/api/briefs/${encodeURIComponent(id)}/studied`, "POST"),
+  getSavedLibrary: () => run<SavedLibrary>(() => study.getSavedLibrary(), "/api/library"),
+  toggleBookmark: (sourceId: string) =>
+    run<string[]>(
+      () => study.toggleBookmark(sourceId),
+      `/api/library/bookmarks/${encodeURIComponent(sourceId)}`,
+      "PUT",
+    ),
+  toggleOfflineSource: (sourceId: string) =>
+    run<string[]>(
+      () => study.toggleOfflineSource(sourceId),
+      `/api/library/offline/${encodeURIComponent(sourceId)}`,
+      "PUT",
+    ),
+  addNote: (targetId: string, body: string) =>
+    run<SavedNote>(() => study.addNote(targetId, body), "/api/library/notes", "POST", {
+      targetId,
+      body,
+    }),
+  deleteNote: (id: string) =>
+    run<void>(() => study.deleteNote(id), `/api/library/notes/${encodeURIComponent(id)}`, "DELETE"),
+  downloadOfflinePack: (unitId: string) =>
+    run<OfflinePack>(
+      () => study.downloadOfflinePack(unitId),
+      `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
+      "POST",
+    ),
+  removeOfflinePack: (unitId: string) =>
+    run<void>(
+      () => study.removeOfflinePack(unitId),
+      `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
+      "DELETE",
+    ),
+  // Practice lab
+  getQuiz: (unitId: string) =>
+    run<QuizQuestion[]>(() => study.getQuiz(unitId), `/api/quizzes?unit=${encodeURIComponent(unitId)}`),
+  submitQuiz: (data: QuizSubmissionRequest) =>
+    run<QuizSubmissionResult>(() => study.submitQuiz(data), "/api/quizzes/submit", "POST", data),
+  getPastPapers: () => run<PastPaperQuestion[]>(() => study.getPastPapers(), "/api/past-papers"),
+  reviewIrac: (data: IracReviewRequest) =>
+    run<IracReviewResponse>(() => study.reviewIrac(data), "/api/irac/review", "POST", data),
+  // Revision
+  getFlashcards: () => run<FlashcardItem[]>(() => study.getFlashcards(), "/api/flashcards"),
+  rateFlashcard: (id: string, rating: FlashcardRating) =>
+    run<FlashcardItem>(
+      () => study.rateFlashcard(id, rating),
+      `/api/flashcards/${encodeURIComponent(id)}/rate`,
+      "POST",
+      { rating },
+    ),
+  createFlashcard: (data: CreateFlashcardRequest) =>
+    run<FlashcardItem>(() => study.createFlashcard(data), "/api/flashcards", "POST", data),
+  flashcardsFromAnswer: (messageId: string) =>
+    run<{ created: number }>(
+      () => study.createFlashcardsFromMessage(messageId),
+      "/api/flashcards/from-answer",
+      "POST",
+      { messageId },
+    ),
+  flashcardsFromBrief: (briefId: string) =>
+    run<{ created: number }>(
+      () => study.createFlashcardsFromBrief(briefId),
+      "/api/flashcards/from-brief",
+      "POST",
+      { briefId },
+    ),
+  getProgress: () =>
+    run<RevisionProgressSummary>(() => study.getProgress(), "/api/revision/progress"),
+  // Study groups
+  getGroups: () => run<StudyGroup[]>(() => study.getGroups(), "/api/groups"),
+  createGroup: (name: string, unitId: string) =>
+    run<StudyGroup>(() => study.createGroup(name, unitId), "/api/groups", "POST", { name, unitId }),
+  joinGroup: (code: string) =>
+    run<StudyGroup>(() => study.joinGroup(code), "/api/groups/join", "POST", { code }),
+  toggleGroupReading: (groupId: string, itemId: string) =>
+    run<StudyGroup>(
+      () => study.toggleGroupReading(groupId, itemId),
+      `/api/groups/${encodeURIComponent(groupId)}/reading/${encodeURIComponent(itemId)}`,
+      "PUT",
+    ),
+  addGroupReading: (groupId: string, title: string) =>
+    run<StudyGroup>(
+      () => study.addGroupReading(groupId, title),
+      `/api/groups/${encodeURIComponent(groupId)}/reading`,
+      "POST",
+      { title },
+    ),
+  addGroupNote: (groupId: string, text: string, briefId?: string) =>
+    run<StudyGroup>(
+      () => study.addGroupNote(groupId, text, briefId),
+      `/api/groups/${encodeURIComponent(groupId)}/notes`,
+      "POST",
+      { text, briefId },
+    ),
+  postGroupMessage: (groupId: string, text: string, sourceId?: string) =>
+    run<StudyGroup>(
+      () => study.postGroupMessage(groupId, text, sourceId),
+      `/api/groups/${encodeURIComponent(groupId)}/messages`,
+      "POST",
+      { text, sourceId },
+    ),
+  // Lecturer portal
+  getAssignments: () =>
+    run<GroupAssignment[]>(() => study.getAssignments(), "/api/lecturer/assignments"),
+  createAssignment: (data: CreateAssignmentRequest) =>
+    run<GroupAssignment>(
+      () => study.createAssignment(data),
+      "/api/lecturer/assignments",
+      "POST",
+      data,
+    ),
+  getAnalytics: () =>
+    run<LecturerAnalytics>(() => study.getAnalytics(), "/api/lecturer/analytics"),
+  endorseBrief: (id: string, endorsed: boolean) =>
+    run<unknown>(
+      () => study.endorseBrief(id, endorsed),
+      `/api/lecturer/briefs/${encodeURIComponent(id)}/endorsement`,
+      "PUT",
+      { endorsed },
+    ),
+  // Billing (M-Pesa STK push, simulated in demo mode)
+  initiateStk: (data: MpesaCheckoutRequest) =>
+    run<MpesaPaymentStatus>(() => study.initiateStk(data), "/api/billing/mpesa/stk", "POST", data),
+  getStkStatus: (checkoutId: string) =>
+    run<MpesaPaymentStatus>(
+      () => study.getStkStatus(checkoutId),
+      `/api/billing/mpesa/stk/${encodeURIComponent(checkoutId)}`,
+    ),
+  // Admin
+  getSyncLog: () => run<SyncLogEntry[]>(() => study.getSyncLog(), "/api/admin/sync-log"),
+  getEval: () => run<EvalRun>(() => study.getEval(), "/api/admin/eval"),
+  runEval: () => run<EvalRun>(() => study.runEval(), "/api/admin/eval/run", "POST"),
+  getUsers: () => run<AdminUser[]>(() => study.getUsers(), "/api/admin/users"),
+  updateUser: (id: string, patch: { role?: UserRole; status?: AdminUser["status"] }) =>
+    run<AdminUser>(
+      () => study.updateAdminUser(id, patch),
+      `/api/admin/users/${encodeURIComponent(id)}`,
+      "PATCH",
+      patch,
+    ),
+  getUsage: () => run<UsageCostMetrics>(() => study.getUsage(), "/api/admin/usage"),
+  // Kenya Data Protection Act 2019 controls
+  exportStudyData: () => run<StudyDataExport>(() => study.exportStudyData(), "/api/me/export"),
+  deleteAccount: () => run<void>(() => study.deleteAccount(), "/api/me", "DELETE"),
 };

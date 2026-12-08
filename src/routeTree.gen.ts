@@ -19,6 +19,12 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppBriefsRouteImport } from './routes/app.briefs'
+import { Route as AppGroupsRouteImport } from './routes/app.groups'
+import { Route as AppLecturerRouteImport } from './routes/app.lecturer'
+import { Route as AppPracticeRouteImport } from './routes/app.practice'
+import { Route as AppRevisionRouteImport } from './routes/app.revision'
+import { Route as AppSavedRouteImport } from './routes/app.saved'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppChatIdRouteImport } from './routes/app.chat.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +77,36 @@ const AppBriefsRoute = AppBriefsRouteImport.update({
   path: '/briefs',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGroupsRoute = AppGroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLecturerRoute = AppLecturerRouteImport.update({
+  id: '/lecturer',
+  path: '/lecturer',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPracticeRoute = AppPracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRevisionRoute = AppRevisionRouteImport.update({
+  id: '/revision',
+  path: '/revision',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSavedRoute = AppSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChatIdRoute = AppChatIdRouteImport.update({
   id: '/chat/$id',
   path: '/chat/$id',
@@ -87,6 +123,12 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
+  '/app/groups': typeof AppGroupsRoute
+  '/app/lecturer': typeof AppLecturerRoute
+  '/app/practice': typeof AppPracticeRoute
+  '/app/revision': typeof AppRevisionRoute
+  '/app/saved': typeof AppSavedRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
   '/app/chat/$id': typeof AppChatIdRoute
 }
@@ -99,6 +141,12 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
+  '/app/groups': typeof AppGroupsRoute
+  '/app/lecturer': typeof AppLecturerRoute
+  '/app/practice': typeof AppPracticeRoute
+  '/app/revision': typeof AppRevisionRoute
+  '/app/saved': typeof AppSavedRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app': typeof AppIndexRoute
   '/app/chat/$id': typeof AppChatIdRoute
 }
@@ -113,6 +161,12 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
+  '/app/groups': typeof AppGroupsRoute
+  '/app/lecturer': typeof AppLecturerRoute
+  '/app/practice': typeof AppPracticeRoute
+  '/app/revision': typeof AppRevisionRoute
+  '/app/saved': typeof AppSavedRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
   '/app/chat/$id': typeof AppChatIdRoute
 }
@@ -128,6 +182,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/app/admin'
     | '/app/briefs'
+    | '/app/groups'
+    | '/app/lecturer'
+    | '/app/practice'
+    | '/app/revision'
+    | '/app/saved'
+    | '/app/settings'
     | '/app/'
     | '/app/chat/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +200,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/app/admin'
     | '/app/briefs'
+    | '/app/groups'
+    | '/app/lecturer'
+    | '/app/practice'
+    | '/app/revision'
+    | '/app/saved'
+    | '/app/settings'
     | '/app'
     | '/app/chat/$id'
   id:
@@ -153,6 +219,12 @@ export interface FileRouteTypes {
     | '/terms'
     | '/app/admin'
     | '/app/briefs'
+    | '/app/groups'
+    | '/app/lecturer'
+    | '/app/practice'
+    | '/app/revision'
+    | '/app/saved'
+    | '/app/settings'
     | '/app/'
     | '/app/chat/$id'
   fileRoutesById: FileRoutesById
@@ -239,6 +311,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBriefsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/groups': {
+      id: '/app/groups'
+      path: '/groups'
+      fullPath: '/app/groups'
+      preLoaderRoute: typeof AppGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lecturer': {
+      id: '/app/lecturer'
+      path: '/lecturer'
+      fullPath: '/app/lecturer'
+      preLoaderRoute: typeof AppLecturerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/practice': {
+      id: '/app/practice'
+      path: '/practice'
+      fullPath: '/app/practice'
+      preLoaderRoute: typeof AppPracticeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/revision': {
+      id: '/app/revision'
+      path: '/revision'
+      fullPath: '/app/revision'
+      preLoaderRoute: typeof AppRevisionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/saved': {
+      id: '/app/saved'
+      path: '/saved'
+      fullPath: '/app/saved'
+      preLoaderRoute: typeof AppSavedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/chat/$id': {
       id: '/app/chat/$id'
       path: '/chat/$id'
@@ -252,6 +366,12 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppBriefsRoute: typeof AppBriefsRoute
+  AppGroupsRoute: typeof AppGroupsRoute
+  AppLecturerRoute: typeof AppLecturerRoute
+  AppPracticeRoute: typeof AppPracticeRoute
+  AppRevisionRoute: typeof AppRevisionRoute
+  AppSavedRoute: typeof AppSavedRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppChatIdRoute: typeof AppChatIdRoute
 }
@@ -259,6 +379,12 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppBriefsRoute: AppBriefsRoute,
+  AppGroupsRoute: AppGroupsRoute,
+  AppLecturerRoute: AppLecturerRoute,
+  AppPracticeRoute: AppPracticeRoute,
+  AppRevisionRoute: AppRevisionRoute,
+  AppSavedRoute: AppSavedRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppChatIdRoute: AppChatIdRoute,
 }

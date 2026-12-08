@@ -1,15 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, FileText, Flag, ShieldCheck } from "lucide-react";
+import { Plus, FileText, Flag, ShieldCheck, Users, BarChart3, RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth";
 import { Modal, Loading, ErrorState, External } from "@/components/common";
 import { api } from "@/services/api";
 import { pageHead } from "@/lib/onus";
-import type { DocumentMetadataRequest, FlaggedItem, ReviewFlagRequest } from "@/types/api";
+import type { DocumentMetadataRequest } from "@/types/api";
+import { FlagQueue } from "@/components/admin/flag-queue";
+import { EvalPanel, SyncLog, UsagePanel, UsersPanel } from "@/components/admin/panels";
 export const Route = createFileRoute("/app/admin")({
   validateSearch: (s: Record<string, unknown>) => ({
-    tab: typeof s["tab"] === "string" ? s["tab"] : "documents",
+    tab: (["documents", "eval", "users", "usage"].includes(String(s["tab"])) ? String(s["tab"]) : "documents") as
+      | "documents"
+      | "eval"
+      | "users"
+      | "usage",
   }),
   head: () => pageHead("Admin Review"),
   component: Admin,
@@ -19,17 +25,10 @@ function Admin() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [add, setAdd] = useState(false);
-  const [review, setReview] = useState<FlaggedItem | null>(null);
-  const [note, setNote] = useState("");
   const client = useQueryClient();
   const documents = useQuery({
     queryKey: ["documents"],
     queryFn: api.getDocuments,
-    enabled: user?.role === "admin",
-  });
-  const flags = useQuery({
-    queryKey: ["flags"],
-    queryFn: api.getFlags,
     enabled: user?.role === "admin",
   });
   const create = useMutation({
@@ -39,24 +38,6 @@ function Admin() {
       await client.invalidateQueries({ queryKey: ["documents"] });
     },
   });
-  const update = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: ReviewFlagRequest }) => api.reviewFlag(id, data),
-    onSuccess: async () => {
-      setReview(null);
-      setNote("");
-      await client.invalidateQueries({ queryKey: ["flags"] });
-    },
-  });
-  function mark(flag: FlaggedItem, action: "verified" | "review") {
-    update.mutate({
-      id: flag.id,
-      data: {
-        status: action === "verified" ? "resolved" : "open",
-        reviewerNote:
-          action === "verified" ? "Marked verified by demo reviewer." : "Needs legal review.",
-      },
-    });
-  }
   function submitDocument(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -90,39 +71,31 @@ function Admin() {
       <span className="eyebrow">CARE FOR THE CORPUS</span>
       <div className="admin-title">
         <div>
-          <h1>Admin Review</h1>
+          <h1>Admin &amp; Eval</h1>
           <p className="muted">Good answers begin with well-kept sources.</p>
         </div>
         <span className="neutral-badge">Administrator</span>
       </div>
       <div className="admin-toolbar">
-        <div className="segmented">
-          <button
-            className={tab !== "flags" ? "selected" : ""}
-            onClick={() => navigate({ search: { tab: "documents" } })}
-          >
-            <FileText size={15} />
-            Documents Corpus
-          </button>
-          <button
-            className={tab === "flags" ? "selected" : ""}
-            onClick={() => navigate({ search: { tab: "flags" } })}
-          >
-            <Flag size={15} />
-            Flagged Answers
-            {flags.data?.filter((f) => f.status === "open").length
-              ? ` (${flags.data.filter((f) => f.status === "open").length})`
-              : ""}
-          </button>
+        <div className="segmented tabs" role="tablist" aria-label="Admin sections">
+          {([["documents", "Corpus & Licensing", FileText], ["eval", "Eval & Flagged Queue", Flag], ["users", "Users & Roles", Users], ["usage", "Usage & AI Cost", BarChart3]] as const).map(([id, label, Icon]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "selected" : ""} onClick={() => navigate({ search: { tab: id } })}>
+              <Icon size={15} />
+              {label}
+            </button>
+          ))}
         </div>
-        {tab !== "flags" && (
+        {tab === "documents" && (
           <button className="ghost" onClick={() => setAdd(true)}>
             <Plus size={16} />
-            Add Document Metadata
+            Ingest New Document
           </button>
         )}
       </div>
-      {tab !== "flags" ? (
+      {tab === "eval" && <EvalPanel />}
+      {tab === "users" && <UsersPanel />}
+      {tab === "usage" && <UsagePanel />}
+      {tab !== "documents" ? null : (
         documents.isLoading ? (
           <Loading label="Loading corpus metadata…" />
         ) : documents.isError ? (
@@ -160,9 +133,7 @@ function Admin() {
                             ? "Statute"
                             : "Constitution"}
                       </span>
-                      <span>
-                        {doc.unitId === "contract" ? "Law of Contract" : "Constitutional Law"}
-                      </span>
+                      <span>{doc.unitId}</span>
                       <span>{doc.chunkCount} indexed passages</span>
                     </div>
                     <p className="micro">Licence note: {doc.licenceNote}</p>
@@ -174,6 +145,7 @@ function Admin() {
                 </article>
               ))}
             </div>
+            <SyncLog />
             {!documents.data?.length && (
               <div className="empty-state">
                 <h2>No documents yet</h2>
@@ -182,74 +154,6 @@ function Admin() {
             )}
           </>
         )
-      ) : flags.isLoading ? (
-        <Loading label="Loading flagged answers…" />
-      ) : flags.isError ? (
-        <ErrorState error={flags.error} retry={() => flags.refetch()} />
-      ) : (
-        <div className="flag-list">
-          {!flags.data?.length ? (
-            <div className="empty-state">
-              <ShieldCheck size={30} />
-              <h2>A clear review queue.</h2>
-              <p>Answers flagged by students will appear here for a closer look.</p>
-              <Link to="/app" search={{ q: "" }} className="ghost">
-                Explore the Tutor
-              </Link>
-            </div>
-          ) : (
-            flags.data.map((f) => (
-              <article className="flag-card" key={f.id}>
-                <div className="flag-heading">
-                  <span className="neutral-badge">
-                    {f.status === "resolved" ? "Resolved" : "Open review"}
-                  </span>
-                  <span className="micro">{f.createdAt.slice(0, 10)}</span>
-                </div>
-                <h2>{f.question}</h2>
-                <p className="flag-snippet">{f.answerPreview}</p>
-                <p>
-                  <span className="muted">Reason:</span> {f.reason.replaceAll("_", " ")}
-                </p>
-                <p>
-                  <span className="muted">Student notes:</span>{" "}
-                  {f.studentNotes || "No additional notes."}
-                </p>
-                {f.reviewerNote && <p className="review-note">Reviewer: {f.reviewerNote}</p>}
-                <div className="answer-actions">
-                  <button
-                    className="ghost"
-                    disabled={update.isPending}
-                    onClick={() => mark(f, "verified")}
-                  >
-                    Mark Verified
-                  </button>
-                  <button
-                    className="ghost"
-                    disabled={update.isPending}
-                    onClick={() => mark(f, "review")}
-                  >
-                    Needs Legal Review
-                  </button>
-                  <button
-                    className="ghost"
-                    onClick={() => {
-                      setReview(f);
-                      setNote(f.reviewerNote ?? "");
-                    }}
-                  >
-                    Resolve with Correction Note
-                  </button>
-                </div>
-              </article>
-            ))
-          )}
-        </div>
-      )}
-      {update.isError && (
-        <p role="alert" className="form-error">
-          {update.error.message}
-        </p>
       )}
       {add && (
         <Modal title="Add document metadata" onClose={() => setAdd(false)}>
@@ -275,6 +179,9 @@ function Admin() {
                 <select name="unit">
                   <option value="contract">Law of Contract</option>
                   <option value="constitutional">Constitutional Law</option>
+                  <option value="torts">Law of Torts</option>
+                  <option value="criminal">Criminal Law</option>
+                  <option value="civil-litigation">Civil Litigation [KSL]</option>
                 </select>
               </label>
             </div>
@@ -321,25 +228,6 @@ function Admin() {
             )}
             <button className="ink-button" disabled={create.isPending}>
               {create.isPending ? "Adding…" : "Add for review"}
-            </button>
-          </form>
-        </Modal>
-      )}
-      {review && (
-        <Modal title="Resolve with a correction note" onClose={() => setReview(null)}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              update.mutate({ id: review.id, data: { status: "resolved", reviewerNote: note } });
-            }}
-          >
-            <p>{review.question}</p>
-            <label>
-              Correction / reviewer note
-              <textarea required rows={5} value={note} onChange={(e) => setNote(e.target.value)} />
-            </label>
-            <button className="ink-button" disabled={update.isPending}>
-              {update.isPending ? "Saving…" : "Resolve answer"}
             </button>
           </form>
         </Modal>

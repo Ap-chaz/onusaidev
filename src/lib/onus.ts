@@ -32,4 +32,10 @@ export const modes = [
   { id: "explain_simply", label: "Explain Simply" },
   { id: "exam_answer", label: "Exam Answer" },
   { id: "case_brief", label: "Case Brief" },
+  { id: "socratic", label: "Socratic Mode" },
+  { id: "moot", label: "Moot / Opposing Counsel" },
 ] as const;
+export const savedQuery = queryOptions({
+  queryKey: ["saved"],
+  queryFn: api.getSavedLibrary,
+});

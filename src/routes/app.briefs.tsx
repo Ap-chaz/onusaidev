@@ -1,142 +1,118 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BookOpen, Search, ArrowUpRight } from "lucide-react";
 import { briefQuery, pageHead } from "@/lib/onus";
-import { Modal, External } from "@/components/common";
+import { Loading } from "@/components/common";
+import { usePrefs } from "@/components/prefs";
+import { PageHead, Tabs } from "@/components/layout/tabs";
+import { ReadingLists } from "@/components/briefs/reading-lists";
+import { BriefDetail } from "@/components/briefs/brief-detail";
+import { CitationGraph } from "@/components/briefs/citation-graph";
+import { ReviewedBadge, TreatmentPill } from "@/components/tutor/source-card";
+
+type Tab = "lists" | "briefs" | "graph";
+const str = (v: unknown, d: string) => (typeof v === "string" ? v : d);
 export const Route = createFileRoute("/app/briefs")({
   validateSearch: (s: Record<string, unknown>) => ({
-    unit: typeof s["unit"] === "string" ? s["unit"] : "all",
-    q: typeof s["q"] === "string" ? s["q"] : "",
-    case: typeof s["case"] === "string" ? s["case"] : "",
+    tab: (["lists", "briefs", "graph"].includes(str(s["tab"], "")) ? str(s["tab"], "lists") : "lists") as Tab,
+    unit: str(s["unit"], "all"),
+    q: str(s["q"], ""),
+    case: str(s["case"], ""),
+    node: str(s["node"], ""),
   }),
-  head: () => pageHead("Case Briefs"),
+  head: () => pageHead("Case Briefs & Graph"),
   component: Briefs,
 });
+const UNITS = [
+  { id: "all", label: "All units" },
+  { id: "contract", label: "Law of Contract" },
+  { id: "constitutional", label: "Constitutional Law" },
+  { id: "torts", label: "Law of Torts" },
+  { id: "criminal", label: "Criminal Law" },
+  { id: "civil-litigation", label: "Civil Litigation [KSL]" },
+];
 function Briefs() {
   const { data: briefs } = useSuspenseQuery(briefQuery);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { t } = usePrefs();
   const selected = briefs.find((b) => b.id === search.case);
+  const set = (patch: Partial<typeof search>) => navigate({ search: (prev) => ({ ...prev, ...patch }) });
   const filtered = briefs.filter(
     (b) =>
       (search.unit === "all" || b.unitId === search.unit) &&
       `${b.caseName} ${b.citation}`.toLowerCase().includes(search.q.toLowerCase()),
   );
   return (
-    <div className="library page-content">
-      <span className="eyebrow">THE CASE BEHIND THE PRINCIPLE</span>
-      <h1>Case Briefs</h1>
-      <p className="muted page-description">
-        Leading authorities. Clear structure. A place to begin your reading.
-      </p>
+    <div className="library page-content wide">
+      <PageHead eyebrow="THE CASE BEHIND THE PRINCIPLE" title={t("briefs.heading")} desc="Leading authorities, structured briefs and how they connect. A place to begin your reading." />
       <div className="library-toolbar">
-        <div className="segmented">
-          {[
-            { id: "all", label: "All units" },
-            { id: "contract", label: "Law of Contract" },
-            { id: "constitutional", label: "Constitutional Law" },
-          ].map((u) => (
-            <button
-              key={u.id}
-              className={search.unit === u.id ? "selected" : ""}
-              onClick={() => navigate({ search: (prev) => ({ ...prev, unit: u.id }) })}
-            >
-              {u.label}
-            </button>
-          ))}
-        </div>
-        <label className="search-field">
-          <Search size={17} />
-          <input
-            aria-label="Search case briefs"
-            placeholder="Find a case or citation..."
-            value={search.q}
-            onChange={(e) => navigate({ search: (prev) => ({ ...prev, q: e.target.value }) })}
-          />
-        </label>
-      </div>
-      <p className="micro library-count">
-        {filtered.length} curated {filtered.length === 1 ? "brief" : "briefs"} · Illustrative demo
-        summaries; read the original judgments
-      </p>
-      <div className="brief-grid">
-        {filtered.map((b) => (
-          <button
-            key={b.id}
-            className="brief-card"
-            onClick={() => navigate({ search: (prev) => ({ ...prev, case: b.id }) })}
-          >
-            <div className="brief-card-top">
-              <BookOpen size={20} />
-              <span className="micro">
-                {b.unitId === "contract" ? "LAW OF CONTRACT" : "CONSTITUTIONAL LAW"}
-              </span>
-              <ArrowUpRight size={17} />
-            </div>
-            <h2>{b.caseName}</h2>
-            <p className="mono">{b.citation}</p>
-            <p className="brief-summary">{b.holding}</p>
-            <div className="brief-card-bottom">
-              <span>
-                {b.court} · {b.year}
-              </span>
-              <span>
-                Read brief <ArrowUpRight size={12} />
-              </span>
-            </div>
-          </button>
-        ))}
-      </div>
-      {!filtered.length && (
-        <div className="empty-state">
-          <Search size={25} />
-          <h2>No matching briefs</h2>
-          <p>Try another case name or clear the unit filter.</p>
-          <button
-            className="ghost"
-            onClick={() => navigate({ search: { unit: "all", q: "", case: "" } })}
-          >
-            Clear filters
-          </button>
-        </div>
-      )}
-      {selected && (
-        <Modal
-          title={selected.caseName}
-          onClose={() => navigate({ search: (prev) => ({ ...prev, case: "" }) })}
-        >
-          <p className="mono muted">
-            {selected.citation} · {selected.court} · {selected.year}
-          </p>
-          <div className="brief-detail">
-            {[
-              { title: "Facts", text: selected.facts },
-              { title: "Procedural History", text: selected.proceduralHistory },
-              { title: "Issues", text: selected.issues.join("\n") },
-              { title: "Holding", text: selected.holding },
-              { title: "Ratio Decidendi", text: selected.ratioDecidendi },
-              { title: "Statutes & Cases Cited", text: selected.statutesAndCasesCited.join("\n") },
-            ].map((s) => (
-              <section key={s.title}>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </section>
+        <Tabs<Tab> label="Briefs sections" active={search.tab} onChange={(tab) => set({ tab })} tabs={[{ id: "lists", label: "Reading Lists" }, { id: "briefs", label: "Case Briefs" }, { id: "graph", label: "Citation Graph" }]} />
+        {search.tab !== "graph" && (
+          <div className="segmented unit-seg">
+            {UNITS.map((u) => (
+              <button key={u.id} className={search.unit === u.id ? "selected" : ""} onClick={() => set({ unit: u.id })}>
+                {u.label}
+              </button>
             ))}
           </div>
-          <External href={selected.sourceUrl}>
-            Open original authority{selected.sourceUrl.includes("/search/") ? " (search)" : ""}
-          </External>
-          <p className="micro">Demo summary · Last checked: {selected.lastCheckedAt}</p>
-          <Link
-            className="ghost discuss-case"
-            to="/app"
-            search={{ q: `Explain ${selected.caseName} ${selected.citation}` }}
-          >
-            Discuss this case in Tutor
-            <ArrowUpRight size={15} />
-          </Link>
-        </Modal>
+        )}
+      </div>
+      {search.tab === "lists" && (
+        <Suspense fallback={<Loading />}>
+          <ReadingLists unit={search.unit} openBrief={(id) => set({ tab: "briefs", case: id })} />
+        </Suspense>
       )}
+      {search.tab === "briefs" && (
+        <>
+          <div className="library-toolbar">
+            <label className="search-field">
+              <Search size={17} />
+              <input aria-label="Search case briefs" placeholder="Find a case or citation..." value={search.q} onChange={(e) => set({ q: e.target.value })} />
+            </label>
+            <p className="micro">
+              {filtered.length} curated {filtered.length === 1 ? "brief" : "briefs"} · Illustrative demo summaries; read the original judgments
+            </p>
+          </div>
+          <div className="brief-grid">
+            {filtered.map((b) => (
+              <button key={b.id} className="brief-card" onClick={() => set({ case: b.id })}>
+                <div className="brief-card-top">
+                  <BookOpen size={20} />
+                  <span className="micro">{UNITS.find((u) => u.id === b.unitId)?.label.toUpperCase()}</span>
+                  <ArrowUpRight size={17} />
+                </div>
+                <h2>{b.caseName}</h2>
+                <p className="mono">{b.citation}</p>
+                <div className="source-badges">
+                  <TreatmentPill status={b.treatmentStatus} note={b.treatmentNote} />
+                  <ReviewedBadge by={b.reviewedBy} />
+                </div>
+                <p className="brief-summary">{b.holding}</p>
+                <div className="brief-card-bottom">
+                  <span>{b.court} · {b.year}</span>
+                  <span>Read brief <ArrowUpRight size={12} /></span>
+                </div>
+              </button>
+            ))}
+          </div>
+          {!filtered.length && (
+            <div className="empty-state">
+              <Search size={25} />
+              <h2>No matching briefs</h2>
+              <p>Try another case name or clear the unit filter.</p>
+              <button className="ghost" onClick={() => set({ unit: "all", q: "" })}>Clear filters</button>
+            </div>
+          )}
+        </>
+      )}
+      {search.tab === "graph" && (
+        <Suspense fallback={<Loading label="Mapping citations…" />}>
+          <CitationGraph nodeId={search.node || "muruatetu"} onPick={(id) => set({ node: id })} />
+        </Suspense>
+      )}
+      {selected && <BriefDetail brief={selected} onClose={() => set({ case: "" })} />}
     </div>
   );
 }

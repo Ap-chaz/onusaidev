@@ -31,7 +31,7 @@ use the editor.
 
 ## Onus AI architecture
 - Keep this app frontend-only; external auth/data traffic lives exclusively in `src/services/api.ts` so a Node/Express service can be connected without rewriting screens.
-- Keep the exact API DTOs in `src/types/api.ts` and fixed demo data/operations in `src/mocks/legalData.ts`; mocks are temporary browser memory, never server-owned persistent state.
+- Keep the exact API DTOs in `src/types/api.ts`; fixed demo data lives in `src/mocks/` (`legalData.ts`, `corpus.ts`, `studyData.ts`). Mocks persist only to browser localStorage (`onus.` prefix, via `src/mocks/store.ts`); they are never server-owned state, and accounts/passwords are not persisted.
 - Authenticate with the explicit external/mock adapter, not a provisioned identity provider; real access control must be enforced by the external service.
 - Use `src/components` for shared screen UI and real file routes for each public/app path; the app parent renders Outlet only inside its mock/external auth gate.
 - Keep the botanical landing styles separate from the parchment workspace in `src/styles.css`; use only semantic tokens and workspace font weights 400/500.

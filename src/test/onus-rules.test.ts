@@ -23,11 +23,42 @@ describe("Onus source-grounded demo rules", () => {
     expect(answer.sources?.[0]?.citation).toBe("Article 50(1)");
     expect(answer.contentMarkdown).toContain("Article 47");
   });
-  it("refuses topics outside the small supported corpus", () => {
-    expect(
-      buildAnswer("Explain exceptions to privity of contract", "contract", "explain_simply")
-        .verification?.status,
-    ).toBe("not_found");
+  it("refuses topics outside the supported corpus", () => {
+    for (const q of [
+      "Explain the law on cryptocurrency taxation in Kenya",
+      "Explain promissory estoppel in Kenyan law",
+    ])
+      expect(buildAnswer(q, "contract", "explain_simply").verification.status).toBe("not_found");
+  });
+  it("covers privity with an English authority and flags that exceptions are not covered", () => {
+    const answer = buildAnswer("Explain privity of contract", "contract", "explain_simply");
+    expect(answer.sources[0]?.id).toBe("dunlop");
+    expect(answer.contentMarkdown).toContain("general rule only");
+  });
+  it("supports Socratic mode: asks first, then reveals the rule on the follow-up", () => {
+    const first = buildAnswer("Explain Muruatetu", "constitutional", "socratic");
+    expect(first.contentMarkdown).toContain("Let's reason it out");
+    expect(first.contentMarkdown).not.toContain("declared");
+    const reveal = buildAnswer("The judge cannot hear mitigation", "constitutional", "socratic", {
+      lastTopicId: first.topicId ?? "",
+      lastMode: "socratic",
+    });
+    expect(reveal.contentMarkdown).toContain("right direction");
+  });
+  it("supports Moot mode with counter-authorities and bench questions", () => {
+    const a = buildAnswer("My injunction application relies on Giella", "civil-litigation", "moot");
+    expect(a.contentMarkdown).toContain("Opposing counsel");
+    expect(a.contentMarkdown).toContain("Questions from the bench");
+  });
+  it("answers in Kiswahili and keeps the verified sources", () => {
+    const a = buildAnswer("Explain Article 50", "constitutional", "explain_simply", { language: "sw" });
+    expect(a.contentMarkdown).toContain("Tufafanue wazi");
+    expect(a.sources.length).toBeGreaterThan(0);
+  });
+  it("marks Muruatetu as narrowed rather than plainly good law", () => {
+    const a = buildAnswer("Explain Muruatetu", "constitutional", "explain_simply");
+    expect(a.sources[0]?.treatmentStatus).toBe("overruled");
+    expect(a.contentMarkdown).toContain("2021");
   });
   it("does not present an English case as a Kenyan judgment", () => {
     const answer = buildAnswer("Explain Carlill", "contract", "case_brief");
@@ -74,6 +105,12 @@ describe("Onus source-grounded demo rules", () => {
     );
     mockApi.logout();
   });
+  it("lets lecturers see flags but not the corpus registry", () => {
+    mockApi.login("", "", "lecturer");
+    expect(() => mockApi.getFlags()).not.toThrow();
+    expect(() => mockApi.getDocuments()).toThrow("administrators only");
+    mockApi.logout();
+  });
   it("keeps added metadata pending rather than falsely claiming it was indexed", () => {
     mockApi.login("", "", "admin");
     const doc = mockApi.addDocument({
@@ -88,6 +125,53 @@ describe("Onus source-grounded demo rules", () => {
     });
     expect(doc.status).toBe("pending_review");
     expect(doc.chunkCount).toBe(0);
+    mockApi.logout();
+  });
+});
+
+describe("Study modules", () => {
+  it("runs the eval suite with honest coverage gaps and no fabricated 100%", async () => {
+    const { runEval } = await import("@/mocks/studyData");
+    mockApi.login("", "", "admin");
+    const run = runEval();
+    expect(run.total).toBeGreaterThanOrEqual(36);
+    expect(run.passRate).toBeLessThan(100);
+    expect(run.passRate).toBeGreaterThan(85);
+    mockApi.logout();
+  });
+  it("marks an IRAC answer and names the missed authorities", async () => {
+    const { reviewIrac } = await import("@/mocks/studyData");
+    mockApi.login("", "", "student");
+    const r = reviewIrac({
+      paperId: "p1",
+      unitId: "contract",
+      questionText: "q",
+      answer:
+        "The issue is whether Njeri's promise is enforceable. The rule is that consideration is a benefit or detriment. In the present case the repair was done earlier. Therefore the promise likely fails.",
+    });
+    expect(r.components.map((c) => c.key)).toEqual(["issue", "rule", "application", "conclusion"]);
+    expect(r.missedAuthorities.some((s) => s.id === "roscorla")).toBe(true);
+    mockApi.logout();
+  });
+  it("simulates an M-Pesa STK push to confirmation and upgrades the plan", async () => {
+    const { initiateStk, getStkStatus } = await import("@/mocks/studyData");
+    mockApi.login("", "", "student");
+    expect(() => initiateStk({ phone: "12345", plan: "exam_crunch" })).toThrow("valid Safaricom");
+    const start = initiateStk({ phone: "+254 712 345 678", plan: "exam_crunch" });
+    expect(start.state).toBe("pending");
+    getStkStatus(start.checkoutId);
+    getStkStatus(start.checkoutId);
+    const done = getStkStatus(start.checkoutId);
+    expect(done.state).toBe("confirmed");
+    expect(mockApi.me()?.subscriptionTier).toBe("exam_crunch");
+    mockApi.logout();
+  });
+  it("builds a citation graph around Muruatetu", async () => {
+    const { getCitationGraph } = await import("@/mocks/studyData");
+    mockApi.login("", "", "student");
+    const g = getCitationGraph("muruatetu");
+    expect(g.authorities.length).toBeGreaterThan(0);
+    expect(g.citedBy.some((l) => l.node.id === "muruatetu-2021")).toBe(true);
     mockApi.logout();
   });
 });

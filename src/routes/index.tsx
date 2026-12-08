@@ -74,7 +74,7 @@ function Landing() {
                 </Link>
                 <Link
                   to="/app/briefs"
-                  search={{ unit: "all", q: "", case: "" }}
+                  search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}
                   className="hp-ghost-pill"
                 >
                   Browse Case Briefs
@@ -158,7 +158,7 @@ function Landing() {
                   {c.to === "briefs" ? (
                     <Link
                       to="/app/briefs"
-                      search={{ unit: "all", q: "", case: "" }}
+                      search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}
                       className="hp-link"
                     >
                       {c.cta}
@@ -186,7 +186,7 @@ function Landing() {
               </div>
               <Link
                 to="/app/briefs"
-                search={{ unit: "all", q: "", case: "" }}
+                search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}
                 className="hp-ghost-pill"
               >
                 All case briefs
@@ -299,7 +299,7 @@ function Landing() {
                     {a.briefs ? (
                       <Link
                         to="/app/briefs"
-                        search={{ unit: "all", q: "", case: "" }}
+                        search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}
                         className="hp-link"
                       >
                         {a.cta}
@@ -365,8 +365,9 @@ function Landing() {
                     <p>{r.sub}</p>
                     {r.admin ? (
                       <Link
-                        to={user?.role === "admin" ? "/app/admin" : "/login"}
-                        search={user?.role === "admin" ? { tab: "documents" } : undefined}
+                        {...(user?.role === "admin"
+                          ? { to: "/app/admin" as const, search: { tab: "documents" as const } }
+                          : { to: "/login" as const })}
                         className="hp-link"
                       >
                         {r.cta}
@@ -414,7 +415,7 @@ function Landing() {
             <div>
               <h4>Tutor</h4>
               <Link to="/app" search={{ q: "" }}>Workspace</Link>
-              <Link to="/app/briefs" search={{ unit: "all", q: "", case: "" }}>Case Briefs</Link>
+              <Link to="/app/briefs" search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}>Case Briefs</Link>
             </div>
             <div>
               <h4>Corpus</h4>

@@ -24,3 +24,7 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Study modules (frontend-only)
+
+Onus AI ships tutor (5 modes), briefs and citation graph, practice (IRAC, quizzes, past papers), revision (flashcards, progress, notes), study groups, lecturer portal, settings (M-Pesa STK, Low-Data, data export/delete) and admin (corpus, eval, flagged queue, users, usage). All calls go through `src/services/api.ts` and the DTOs in `src/types/api.ts`. With `VITE_USE_MOCK_API=true` (default) a demo corpus answers locally and notes, flashcards, offline packs and chats persist in localStorage. Demo excerpts are summaries, not verbatim law; the study aid is not legal advice.

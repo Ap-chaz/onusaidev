@@ -12,13 +12,32 @@ import {
   ChevronUp,
   LogOut,
   X,
+  PenLine,
+  Layers,
+  Users,
+  Bookmark,
+  GraduationCap,
+  Settings,
+  Wifi,
 } from "lucide-react";
 import { api, USE_MOCK_API } from "@/services/api";
 import { chatQuery } from "@/lib/onus";
+import type { UserRole } from "@/types/api";
 import { useAuth } from "./auth";
 import { Disclaimer, Mark, Loading } from "./common";
+import { JurisdictionPill } from "./layout/jurisdiction";
+import { LowDataSync, usePrefs } from "./prefs";
+
+const ROLES: { id: UserRole; label: string }[] = [
+  { id: "student", label: "Student" },
+  { id: "lecturer", label: "Lecturer" },
+  { id: "admin", label: "Admin" },
+];
+const roleLabel = (r?: UserRole) => ROLES.find((x) => x.id === r)?.label ?? "Student";
+
 export function AppShell() {
   const { user, setUser } = useAuth();
+  const { t, lang, setLang, lowData, setLowData } = usePrefs();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [profile, setProfile] = useState(false);
@@ -28,6 +47,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const chats = useQuery(chatQuery);
+  const close = () => setOpen(false);
   async function signout() {
     setBusy(true);
     try {
@@ -40,12 +60,14 @@ export function AppShell() {
       setBusy(false);
     }
   }
-  async function switchRole() {
+  async function switchRole(role: UserRole) {
     setBusy(true);
     try {
-      setUser(await api.switchDemoRole(user?.role === "admin" ? "student" : "admin"));
+      setUser(await api.switchDemoRole(role));
       setProfile(false);
       await navigate({ to: "/app", search: { q: "" } });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not switch role.");
     } finally {
       setBusy(false);
     }
@@ -61,6 +83,7 @@ export function AppShell() {
   }
   return (
     <div className={`workspace ${collapsed ? "rail-collapsed" : ""}`}>
+      <LowDataSync />
       <div className="mobile-top">
         <button className="icon-button" aria-label="Open sidebar" onClick={() => setOpen(true)}>
           <Menu size={20} />
@@ -68,14 +91,10 @@ export function AppShell() {
         <Link to="/app" search={{ q: "" }}>
           <Mark size={22} /> onus
         </Link>
-        {USE_MOCK_API && <span className="demo-badge">Demo Corpus Active</span>}
+        {USE_MOCK_API && <span className="demo-badge">{t("demo")}</span>}
       </div>
       {open && (
-        <button
-          className="sidebar-backdrop"
-          aria-label="Close sidebar overlay"
-          onClick={() => setOpen(false)}
-        />
+        <button className="sidebar-backdrop" aria-label="Close sidebar overlay" onClick={close} />
       )}
       <aside className={`sidebar ${open ? "is-open" : ""}`}>
         <div className="sidebar-brand">
@@ -90,60 +109,54 @@ export function AppShell() {
           >
             <PanelLeftClose size={18} />
           </button>
-          <button
-            className="icon-button mobile-close"
-            aria-label="Close sidebar"
-            onClick={() => setOpen(false)}
-          >
+          <button className="icon-button mobile-close" aria-label="Close sidebar" onClick={close}>
             <X size={18} />
           </button>
         </div>
-        <Link
-          className="ghost new-query"
-          to="/app"
-          search={{ q: "" }}
-          onClick={() => setOpen(false)}
-        >
+        <Link className="ghost new-query" to="/app" search={{ q: "" }} onClick={close}>
           <Plus size={18} />
-          New Study Query
+          {t("nav.new")}
         </Link>
         <nav aria-label="Workspace">
-          <Link
-            to="/app"
-            search={{ q: "" }}
-            activeOptions={{ exact: true }}
-            className="nav-item"
-            activeProps={{ className: "nav-item active" }}
-            onClick={() => setOpen(false)}
-          >
+          <Link to="/app" search={{ q: "" }} activeOptions={{ exact: true }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
             <MessageSquare size={18} />
-            Tutor Workspace
+            {t("nav.tutor")}
           </Link>
-          <Link
-            to="/app/briefs"
-            search={{ unit: "all", q: "", case: "" }}
-            className="nav-item"
-            activeProps={{ className: "nav-item active" }}
-            onClick={() => setOpen(false)}
-          >
+          <Link to="/app/briefs" search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
             <BookOpen size={18} />
-            Case Briefs
+            {t("nav.briefs")}
           </Link>
+          <Link to="/app/practice" search={{ tab: "irac", unit: "all", paper: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <PenLine size={18} />
+            {t("nav.practice")}
+          </Link>
+          <Link to="/app/revision" search={{ tab: "cards" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <Layers size={18} />
+            {t("nav.revision")}
+          </Link>
+          <Link to="/app/groups" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <Users size={18} />
+            {t("nav.groups")}
+          </Link>
+          <Link to="/app/saved" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <Bookmark size={18} />
+            {t("nav.saved")}
+          </Link>
+          {(user?.role === "lecturer" || user?.role === "admin") && (
+            <Link to="/app/lecturer" search={{ tab: "assignments" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+              <GraduationCap size={18} />
+              {t("nav.lecturer")}
+            </Link>
+          )}
           {user?.role === "admin" && (
-            <Link
-              to="/app/admin"
-              search={{ tab: "documents" }}
-              className="nav-item"
-              activeProps={{ className: "nav-item active" }}
-              onClick={() => setOpen(false)}
-            >
+            <Link to="/app/admin" search={{ tab: "documents" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
               <ShieldCheck size={18} />
-              Admin Review
+              {t("nav.admin")}
             </Link>
           )}
         </nav>
         <div className="sessions">
-          <p className="sidebar-label">Recent Sessions</p>
+          <p className="sidebar-label">{t("nav.sessions")}</p>
           {chats.isLoading ? (
             <p className="micro">Loading sessions…</p>
           ) : chats.isError ? (
@@ -168,17 +181,13 @@ export function AppShell() {
                 ) ?? [];
               return list.length ? (
                 <div key={group}>
-                  <p className="micro session-group">{group}</p>
+                  <p className="micro session-group">{t(group === "Today" ? "nav.today" : "nav.earlier")}</p>
                   {list.map((s) => (
                     <div className="session-link" key={s.id}>
-                      <Link to="/app/chat/$id" params={{ id: s.id }} onClick={() => setOpen(false)}>
+                      <Link to="/app/chat/$id" params={{ id: s.id }} onClick={close}>
                         {s.title}
                       </Link>
-                      <button
-                        className="icon-button"
-                        aria-label={`Delete ${s.title}`}
-                        onClick={() => remove(s.id)}
-                      >
+                      <button className="icon-button" aria-label={`Delete ${s.title}`} onClick={() => remove(s.id)}>
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -189,46 +198,67 @@ export function AppShell() {
           )}
         </div>
         <div className="sidebar-bottom">
+          <div className="sidebar-toggles">
+            <button
+              className={`lowdata-toggle ${lowData ? "on" : ""}`}
+              aria-pressed={lowData}
+              onClick={() => setLowData(!lowData)}
+              title="Low-Data Mode removes imagery and motion"
+            >
+              <Wifi size={13} />
+              {t("side.lowdata")}: {lowData ? "On" : "Off"}
+            </button>
+            <div className="lang-switch" role="group" aria-label="Language">
+              {(["en", "sw"] as const).map((l) => (
+                <button key={l} aria-pressed={lang === l} className={lang === l ? "on" : ""} onClick={() => setLang(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
           {profile && (
             <div className="profile-popover">
               <p>{user?.email}</p>
-              <span className="micro">
-                {user?.role === "admin" ? "Administrator" : "Student"} profile
-              </span>
+              <span className="micro">{roleLabel(user?.role)} profile</span>
               {USE_MOCK_API && (
-                <button disabled={busy} className="ghost" onClick={switchRole}>
-                  Switch to {user?.role === "admin" ? "Student" : "Admin"} view
-                </button>
+                <div className="role-switcher" role="group" aria-label="Demo role switcher">
+                  {ROLES.map((r) => (
+                    <button
+                      key={r.id}
+                      disabled={busy || user?.role === r.id}
+                      className={user?.role === r.id ? "on" : ""}
+                      aria-pressed={user?.role === r.id}
+                      onClick={() => switchRole(r.id)}
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
               )}
+              <Link to="/app/settings" className="ghost" onClick={() => { setProfile(false); close(); }}>
+                <Settings size={15} />
+                {t("side.settings")}
+              </Link>
               <button className="ghost" onClick={signout} disabled={busy}>
                 <LogOut size={15} />
-                Sign out
+                {t("side.signout")}
               </button>
             </div>
           )}
-          <button
-            className="profile-button"
-            onClick={() => setProfile(!profile)}
-            aria-expanded={profile}
-          >
+          <button className="profile-button" onClick={() => setProfile(!profile)} aria-expanded={profile}>
             <span className="avatar">
-              {user?.fullName
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")}
+              {user?.fullName.split(" ").map((n) => n[0]).slice(0, 2).join("")}
             </span>
             <span>
               <span>{user?.fullName}</span>
               <small>
-                {user?.studyLevel === "KSL_ATP"
-                  ? "KSL ATP"
-                  : user?.studyLevel.replace("LLB_", "LLB Year ")}
+                {roleLabel(user?.role)} ·{" "}
+                {user?.studyLevel === "KSL_ATP" ? "KSL ATP" : user?.studyLevel.replace("LLB_", "LLB Year ")}
               </small>
             </span>
             <ChevronUp size={14} />
           </button>
-          <p className="sidebar-caption">Study aid, not legal advice.</p>
+          <p className="sidebar-caption">{t("side.caption")}</p>
           {error && (
             <p role="alert" className="form-error">
               {error}
@@ -238,17 +268,16 @@ export function AppShell() {
       </aside>
       <main className="app-main">
         {collapsed && (
-          <button
-            className="expand-sidebar icon-button"
-            aria-label="Expand sidebar"
-            onClick={() => setCollapsed(false)}
-          >
+          <button className="expand-sidebar icon-button" aria-label="Expand sidebar" onClick={() => setCollapsed(false)}>
             <Menu size={18} />
           </button>
         )}
         <div className="workspace-top">
           <span className="micro">A LITTLE CLARITY. A STRONGER FOUNDATION.</span>
-          {USE_MOCK_API && <span className="demo-badge">Demo Corpus Active</span>}
+          <span className="top-right">
+            {USE_MOCK_API && <span className="demo-badge">{t("demo")}</span>}
+            <JurisdictionPill />
+          </span>
         </div>
         <Suspense fallback={<Loading />}>
           <Outlet />

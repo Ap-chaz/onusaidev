@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bookmark, BookmarkCheck, ChevronDown, CloudDownload, Network, ShieldCheck } from "lucide-react";
+import { api } from "@/services/api";
+import { savedQuery } from "@/lib/onus";
+import type { SourceCitation, TreatmentStatus } from "@/types/api";
+import { External } from "../common";
+
+const TREATMENT: Record<TreatmentStatus, string> = {
+  followed: "Followed",
+  distinguished: "Distinguished",
+  overruled: "Overruled / Narrowed",
+  good_law: "Good law",
+};
+export function TreatmentPill({ status, note }: { status?: TreatmentStatus | undefined; note?: string | undefined }) {
+  if (!status) return null;
+  return (
+    <span className={`treatment treatment-${status}`} title={note}>
+      {TREATMENT[status]}
+    </span>
+  );
+}
+export function ReviewedBadge({ by }: { by?: string | undefined }) {
+  return by ? (
+    <span className="reviewed-badge" title={by}>
+      <ShieldCheck size={11} />
+      REVIEWED
+    </span>
+  ) : null;
+}
+/** Source card with treatment status, bookmark, offline save and citation-graph link. */
+export function SourceCard({
+  source,
+  id,
+  highlighted,
+  defaultOpen,
+}: {
+  source: SourceCitation;
+  id?: string;
+  highlighted?: boolean;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen ?? false);
+  const client = useQueryClient();
+  const saved = useQuery(savedQuery);
+  const bookmarked = saved.data?.bookmarks.some((b) => b.id === source.id) ?? false;
+  const offline = saved.data?.offlineSources.includes(source.id) ?? false;
+  const refresh = () => client.invalidateQueries({ queryKey: ["saved"] });
+  const bookmark = useMutation({ mutationFn: () => api.toggleBookmark(source.id), onSuccess: refresh });
+  const keep = useMutation({ mutationFn: () => api.toggleOfflineSource(source.id), onSuccess: refresh });
+  return (
+    <div id={id} className={`source-card ${highlighted || open ? "highlighted" : ""}`}>
+      <button className="source-card-heading" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="source-index mono">[{source.index || "•"}]</span>
+        <span>{source.title}</span>
+        <ChevronDown size={16} />
+      </button>
+      <div className="source-badges">
+        <TreatmentPill status={source.treatmentStatus} note={source.treatmentNote} />
+        <ReviewedBadge by={source.reviewedBy} />
+      </div>
+      {source.treatmentNote && <p className="micro treatment-note">{source.treatmentNote}</p>}
+      <p className="source-meta mono">
+        {source.citation} · {source.court ?? "Parliament of Kenya"} · {source.year}
+        <br />
+        {source.paragraphRef} · Last checked: {source.lastCheckedAt}
+      </p>
+      <p className="micro source-kind">
+        Demo corpus summary, not a verbatim extract. Verify against the official source.
+      </p>
+      <p className="source-excerpt">
+        {open ? source.excerpt : source.excerpt.slice(0, 155) + (source.excerpt.length > 155 ? "…" : "")}
+      </p>
+      <div className="source-actions">
+        <button className={`chip-button ${offline ? "on" : ""}`} aria-pressed={offline} disabled={keep.isPending} onClick={() => keep.mutate()}>
+          <CloudDownload size={13} />
+          {offline ? "Saved offline" : "Save Offline"}
+        </button>
+        <button className={`chip-button ${bookmarked ? "on" : ""}`} aria-pressed={bookmarked} disabled={bookmark.isPending} onClick={() => bookmark.mutate()}>
+          {bookmarked ? <BookmarkCheck size={13} /> : <Bookmark size={13} />}
+          {bookmarked ? "Bookmarked" : "Bookmark"}
+        </button>
+        <Link className="chip-button" to="/app/briefs" search={{ tab: "graph", unit: "all", q: "", case: "", node: source.id }}>
+          <Network size={13} />
+          View in Citation Graph
+        </Link>
+        <External href={source.sourceUrl}>
+          Open official source{source.sourceUrl.includes("/search/") ? " (search)" : ""}
+        </External>
+      </div>
+    </div>
+  );
+}

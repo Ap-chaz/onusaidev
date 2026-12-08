@@ -152,8 +152,20 @@ export function AuthScreen({
           {kind === "signup" && (
             <>
               <label>
-                University / campus <span className="muted">(optional)</span>
-                <input name="institution" placeholder="e.g. University of Nairobi" />
+                University / campus
+                <select name="institution" defaultValue="University of Nairobi">
+                  {[
+                    "University of Nairobi",
+                    "Kenyatta University",
+                    "Strathmore Law School",
+                    "Moi University",
+                    "Kabarak University",
+                    "Kenya School of Law",
+                    "Other",
+                  ].map((u) => (
+                    <option key={u}>{u}</option>
+                  ))}
+                </select>
               </label>
               <label>
                 Study level
@@ -166,12 +178,15 @@ export function AuthScreen({
                 </select>
               </label>
               <label className="checkbox-label">
-                <input type="checkbox" required />{" "}
+                <input type="checkbox" name="dpa" required />{" "}
                 <span>
-                  I acknowledge the{" "}
-                  <Link to="/privacy">Kenya Data Protection Act 2019 Privacy Notice</Link> and that
-                  Onus AI is a study aid, not legal advice.
+                  I consent to my study data being processed as described in the{" "}
+                  <Link to="/privacy">Kenya Data Protection Act 2019 Privacy Notice</Link>.
                 </span>
+              </label>
+              <label className="checkbox-label">
+                <input type="checkbox" name="aid" required />{" "}
+                <span>I acknowledge that Onus AI is a study aid, not legal advice.</span>
               </label>
             </>
           )}
@@ -205,14 +220,17 @@ export function AuthScreen({
               <div className="demo-options">
                 <div className="separator-label">OR EXPLORE THE DEMO</div>
                 <button className="ghost" disabled={busy} onClick={() => demo("student")}>
-                  Continue with Demo Student
+                  Demo Student
+                </button>
+                <button className="ghost" disabled={busy} onClick={() => demo("lecturer")}>
+                  Demo Lecturer
                 </button>
                 <button className="ghost" disabled={busy} onClick={() => demo("admin")}>
-                  Continue with Demo Admin
+                  Demo Admin
                 </button>
                 <p className="micro">
-                  Demo profiles and sessions reset on a full page refresh. No real account is
-                  created.
+                  Demo profiles, notes and flashcards are kept only in this browser. No real account
+                  is created.
                 </p>
               </div>
             )}

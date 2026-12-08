@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -15,8 +15,19 @@ import {
 } from "lucide-react";
 import { api } from "@/services/api";
 import { modes, sessionQuery, unitQuery } from "@/lib/onus";
-import type { ChatMessage, FlagAnswerRequest, TutorMode } from "@/types/api";
-import { Mark, Modal, External } from "./common";
+import type { ChatMessage, FlagAnswerRequest, SourceCitation, TutorMode } from "@/types/api";
+import { Mark, Modal } from "./common";
+import { usePrefs } from "./prefs";
+import { ReviewedBadge, SourceCard } from "./tutor/source-card";
+
+const UNIT_OPTIONS = [
+  { id: "contract", name: "Law of Contract" },
+  { id: "constitutional", name: "Constitutional Law" },
+  { id: "torts", name: "Law of Torts" },
+  { id: "criminal", name: "Criminal Law" },
+  { id: "civil-litigation", name: "Civil Litigation [KSL]" },
+];
+const unitLabel = (id?: string) => UNIT_OPTIONS.find((u) => u.id === id)?.name ?? "Law";
 export function Composer({
   question,
   setQuestion,
@@ -36,6 +47,7 @@ export function Composer({
   busy: boolean;
   onSubmit: () => void;
 }) {
+  const { t } = usePrefs();
   return (
     <form
       className="composer"
@@ -47,7 +59,7 @@ export function Composer({
       <textarea
         aria-label="Your Kenyan law question"
         rows={2}
-        placeholder="Ask about a Kenyan statute, case holding, or contract principle..."
+        placeholder={t("tutor.placeholder")}
         value={question}
         onChange={(e) => {
           setQuestion(e.target.value);
@@ -71,14 +83,17 @@ export function Composer({
               className={mode === m.id ? "mode active" : "mode"}
               onClick={() => setMode(m.id)}
             >
-              {m.label}
+              {t(`mode.${m.id}`)}
             </button>
           ))}
         </div>
         <div className="composer-right">
           <select aria-label="Query unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
-            <option value="contract">Law of Contract</option>
-            <option value="constitutional">Constitutional Law</option>
+            {UNIT_OPTIONS.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
           </select>
           <button
             className="send-button"
@@ -93,37 +108,16 @@ export function Composer({
   );
 }
 const suggestions = [
-  {
-    icon: Scale,
-    title: "Consideration & Past Consideration",
-    description: "Compare Roscorla v Thomas and Kenyan Contract Act principles",
-    q: "Compare Roscorla v Thomas and Kenyan Contract Act principles",
-    unit: "contract",
-  },
-  {
-    icon: BookOpen,
-    title: "Article 50 Fair Hearing",
-    description: "Understand fair hearing, fair trial, and administrative action",
-    q: "Explain Article 50 fair hearing and how it differs from Article 47",
-    unit: "constitutional",
-  },
-  {
-    icon: Scale,
-    title: "Privity vs Third-Party Rights",
-    description: "Explore the rule and exceptions for your LLB exam",
-    q: "Explain exceptions to privity of contract for an LLB exam essay",
-    unit: "contract",
-  },
-  {
-    icon: ShieldQuestion,
-    title: "What if there’s no verified source?",
-    description: "Try an imaginary case. See an honest “not found”.",
-    q: "What did the Supreme Court rule in Republic v Imaginary Test Case 2099?",
-    unit: "constitutional",
-  },
+  { icon: Scale, title: "Consideration & Past Consideration", description: "Compare Roscorla v Thomas and Currie v Misa", q: "Compare Roscorla v Thomas and Currie v Misa on consideration", unit: "contract" },
+  { icon: BookOpen, title: "Article 50 Fair Hearing", description: "Fair hearing, fair trial, and administrative action", q: "Explain Article 50 fair hearing and how it differs from Article 47", unit: "constitutional" },
+  { icon: Scale, title: "Interlocutory Injunctions", description: "Giella v Cassman Brown and the Mrao prima facie case", q: "What must I prove to get an interlocutory injunction under Giella?", unit: "civil-litigation" },
+  { icon: BookOpen, title: "Muruatetu & the Death Sentence", description: "What the Supreme Court decided, and the 2021 directions", q: "Explain Muruatetu and the mandatory death sentence", unit: "criminal" },
+  { icon: Scale, title: "Duty of Care", description: "Donoghue v Stevenson to Caparo v Dickman", q: "Explain the duty of care in negligence from Donoghue to Caparo", unit: "torts" },
+  { icon: ShieldQuestion, title: "What if there’s no verified source?", description: "Try an imaginary case. See an honest “Not Found”.", q: "What did the Supreme Court rule in Republic v Imaginary Test Case 2099?", unit: "constitutional" },
 ];
 export function TutorHome({ prefill }: { prefill: string }) {
   const { data: units } = useSuspenseQuery(unitQuery);
+  const { t, lang } = usePrefs();
   const [unit, setUnit] = useState(/article 50/i.test(prefill) ? "constitutional" : "contract");
   const [filter, setFilter] = useState("all");
   const [mode, setMode] = useState<TutorMode>("explain_simply");
@@ -140,13 +134,13 @@ export function TutorHome({ prefill }: { prefill: string }) {
   });
   function submit() {
     if (question.trim() && !ask.isPending)
-      ask.mutate({ question: question.trim(), unitId: unit, mode });
+      ask.mutate({ question: question.trim(), unitId: unit, mode, language: lang });
   }
   return (
     <div className="tutor-home">
       <div className="unit-filter">
         <button className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>
-          All Launch Units
+          {t("tutor.allunits")}
         </button>
         {units.map((u) => (
           <button
@@ -169,8 +163,8 @@ export function TutorHome({ prefill }: { prefill: string }) {
         <p className="tutor-tagline">
           Kenyan Law Study Tutor <span>·</span> Verified Corpus
         </p>
-        <h1>What would you like to understand?</h1>
-        <p className="muted">A case, a principle, a point of law. Let’s find its foundation.</p>
+        <h1>{t("tutor.heading")}</h1>
+        <p className="muted">{t("tutor.sub")}</p>
       </div>
       <div className="query-area">
         <Composer
@@ -221,20 +215,61 @@ export function TutorHome({ prefill }: { prefill: string }) {
     </div>
   );
 }
-function Markdown({ text }: { text: string }) {
+function inline(
+  text: string,
+  sources: SourceCitation[],
+  onChip: (id: string) => void,
+  key: string,
+): ReactNode[] {
+  return text.split(/(\{\{[a-z0-9-]+\}\})/g).flatMap((part, i): ReactNode[] => {
+    const m = /^\{\{([a-z0-9-]+)\}\}$/.exec(part);
+    if (!m) return part ? [part] : [];
+    const src = sources.find((x) => x.id === m[1]);
+    return src
+      ? [
+          <button key={`${key}-${i}`} className="citation-chip inline" onClick={() => onChip(src.id)}>
+            [{src.shortLabel ?? src.citation}]
+          </button>,
+        ]
+      : [];
+  });
+}
+function Markdown({
+  text,
+  sources = [],
+  onChip = () => {},
+}: {
+  text: string;
+  sources?: SourceCitation[];
+  onChip?: (id: string) => void;
+}) {
   return (
     <div className="answer-prose">
-      {text
-        .split("\n")
-        .map((line, i) =>
-          line.startsWith("## ") ? (
-            <h3 key={i}>{line.slice(3)}</h3>
-          ) : line.trim() ? (
-            <p key={i}>{line}</p>
-          ) : null,
-        )}
+      {text.split("\n").map((line, i) =>
+        line.startsWith("## ") ? (
+          <h3 key={i}>{line.slice(3)}</h3>
+        ) : line.startsWith("- ") ? (
+          <p className="answer-bullet" key={i}>
+            {inline(line.slice(2), sources, onChip, String(i))}
+          </p>
+        ) : line.trim() ? (
+          <p key={i}>
+            {line.startsWith("_") && line.endsWith("_") ? (
+              <em>{line.slice(1, -1)}</em>
+            ) : (
+              inline(line, sources, onChip, String(i))
+            )}
+          </p>
+        ) : null,
+      )}
     </div>
   );
+}
+function stripTokens(text: string, sources: SourceCitation[]) {
+  return text.replace(/\{\{([a-z0-9-]+)\}\}/g, (_m, id: string) => {
+    const s = sources.find((x) => x.id === id);
+    return s ? `[${s.shortLabel ?? s.citation}]` : "";
+  });
 }
 function Answer({
   message,
@@ -253,6 +288,19 @@ function Answer({
   const [reason, setReason] = useState<FlagAnswerRequest["reason"]>("wrong_citation");
   const [notes, setNotes] = useState("");
   const client = useQueryClient();
+  const cards = useMutation({
+    mutationFn: () => api.flashcardsFromAnswer(message.id),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["flashcards"] });
+      await client.invalidateQueries({ queryKey: ["progress"] });
+    },
+  });
+  function openSource(id: string) {
+    setExpanded(id);
+    document
+      .getElementById(`source-${message.id}-${id}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   const mutation = useMutation({
     mutationFn: api.flagAnswer,
     onSuccess: async () => {
@@ -266,7 +314,7 @@ function Answer({
   async function copy() {
     try {
       await navigator.clipboard.writeText(
-        `${message.contentMarkdown}\n\nSources:\n${message.sources?.map((s) => `[${s.index}] ${s.title} ${s.citation} — ${s.sourceUrl}`).join("\n") ?? ""}\n\nStudy aid for Kenyan law students — not legal advice.`,
+        `${stripTokens(message.contentMarkdown, message.sources ?? [])}\n\nSources:\n${message.sources?.map((s) => `[${s.index}] ${s.title} ${s.citation} — ${s.sourceUrl}`).join("\n") ?? ""}\n\nStudy aid for Kenyan law students — not legal advice.`,
       );
       setCopied(true);
     } catch {
@@ -307,6 +355,7 @@ function Answer({
               <Check size={11} />
               {message.verification?.status === "partial" ? "PARTIAL" : "VERIFIED"}
             </span>
+            <ReviewedBadge by={message.verification?.reviewedBy} />
             <span>
               Verified against {message.verification?.verifiedCount ?? 0}{" "}
               {message.sources?.some((s) => s.court?.includes("England"))
@@ -314,23 +363,15 @@ function Answer({
                 : "Kenyan legal"}{" "}
               source{message.verification?.verifiedCount === 1 ? "" : "s"} ·{" "}
               {message.verification?.unverifiedFilteredCount ?? 0} unverified citations filtered
+              {message.verification?.reviewedBy ? " · Reviewed by Advocate" : ""}
             </span>
           </div>
           <p className="micro demo-verification-note">{message.verification?.note}</p>
-          <Markdown text={message.contentMarkdown} />
+          <Markdown text={message.contentMarkdown} sources={message.sources ?? []} onChip={openSource} />
           <div className="citation-chips">
-            {message.sources?.map((s) => (
-              <button
-                key={s.id}
-                className="citation-chip"
-                onClick={() => {
-                  setExpanded(s.id);
-                  document
-                    .getElementById(`source-${message.id}-${s.id}`)
-                    ?.scrollIntoView({ behavior: "smooth", block: "center" });
-                }}
-              >
-                [{s.citation}]
+            {message.sources?.map((x) => (
+              <button key={x.id} className="citation-chip" onClick={() => openSource(x.id)}>
+                [{x.shortLabel ?? x.citation}]
               </button>
             ))}
           </div>
@@ -339,35 +380,14 @@ function Answer({
             <span className="mono">/{message.sources?.length ?? 0} sources</span>
           </div>
           <div className="source-cards">
-            {message.sources?.map((s) => (
-              <div
-                id={`source-${message.id}-${s.id}`}
-                key={s.id}
-                className={`source-card ${expanded === s.id ? "highlighted" : ""}`}
-              >
-                <button
-                  className="source-card-heading"
-                  aria-expanded={expanded === s.id}
-                  onClick={() => setExpanded(expanded === s.id ? null : s.id)}
-                >
-                  <span className="source-index mono">[{s.index}]</span>
-                  <span>{s.title}</span>
-                  <ChevronDown size={16} />
-                </button>
-                <p className="source-meta mono">
-                  {s.citation} · {s.court ?? "Parliament of Kenya"} · {s.year}
-                  <br />
-                  {s.paragraphRef} · Last checked: {s.lastCheckedAt}
-                </p>
-                <p className="source-excerpt">
-                  {expanded === s.id
-                    ? s.excerpt
-                    : s.excerpt.slice(0, 155) + (s.excerpt.length > 155 ? "…" : "")}
-                </p>
-                <External href={s.sourceUrl}>
-                  Open official source{s.sourceUrl.includes("/search/") ? " (search)" : ""}
-                </External>
-              </div>
+            {message.sources?.map((x) => (
+              <SourceCard
+                key={x.id}
+                source={x}
+                id={`source-${message.id}-${x.id}`}
+                highlighted={expanded === x.id}
+                defaultOpen={expanded === x.id}
+              />
             ))}
           </div>
         </>
@@ -375,13 +395,14 @@ function Answer({
       <div className="answer-actions">
         {!refused && (
           <>
-            <button
-              className="ghost"
-              onClick={() =>
-                onMode(message.mode === "exam_answer" ? "explain_simply" : "exam_answer")
-              }
-            >
-              {message.mode === "exam_answer" ? "Re-explain Simply" : "Switch to Exam Answer"}
+            <button className="ghost" onClick={() => onMode("explain_simply")} disabled={message.mode === "explain_simply"}>
+              Simplify
+            </button>
+            <button className="ghost" onClick={() => onMode("exam_answer")} disabled={message.mode === "exam_answer"}>
+              Exam Answer
+            </button>
+            <button className="ghost" disabled={cards.isPending || cards.isSuccess} onClick={() => cards.mutate()}>
+              {cards.isSuccess ? `Flashcards added (${cards.data.created})` : "Create Flashcards from Answer"}
             </button>
             <button className="ghost" onClick={copy}>
               <Copy size={14} />
@@ -394,6 +415,11 @@ function Answer({
           {flagged ? "Answer flagged" : "Flag Incorrect Answer"}
         </button>
       </div>
+      {cards.isError && (
+        <p role="alert" className="micro">
+          {cards.error.message}
+        </p>
+      )}
       {copyError && (
         <p role="alert" className="micro">
           {copyError}
@@ -450,6 +476,7 @@ function ArrowRightIcon() {
 export function Conversation({ id }: { id: string }) {
   const { data: session } = useSuspenseQuery(sessionQuery(id));
   const [question, setQuestion] = useState("");
+  const { t, lang } = usePrefs();
   const [unit, setUnit] = useState(session.unitId);
   const [mode, setMode] = useState<TutorMode>(session.messages.at(-1)?.mode ?? "explain_simply");
   const client = useQueryClient();
@@ -463,12 +490,12 @@ export function Conversation({ id }: { id: string }) {
   });
   function submit(q = question, m = mode) {
     if (q.trim() && !mutation.isPending)
-      mutation.mutate({ chatId: id, question: q.trim(), unitId: unit, mode: m });
+      mutation.mutate({ chatId: id, question: q.trim(), unitId: unit, mode: m, language: lang });
   }
   return (
     <div className="conversation">
       <header className="conversation-top">
-        <span>{unit === "contract" ? "Law of Contract" : "Constitutional Law"}</span>
+        <span>{unitLabel(unit)}</span>
         <div className="conversation-modes">
           {modes.map((m) => (
             <button
@@ -477,7 +504,7 @@ export function Conversation({ id }: { id: string }) {
               aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
             >
-              {m.label}
+              {t(`mode.${m.id}`)}
             </button>
           ))}
         </div>
@@ -493,7 +520,7 @@ export function Conversation({ id }: { id: string }) {
               <span className="eyebrow">YOUR QUESTION</span>
               <h1>{msg.contentMarkdown}</h1>
               <span className="micro">
-                {msg.unitId === "contract" ? "Law of Contract" : "Constitutional Law"} ·{" "}
+                {unitLabel(msg.unitId)} ·{" "}
                 {modes.find((m) => m.id === msg.mode)?.label}
               </span>
             </div>

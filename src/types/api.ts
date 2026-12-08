@@ -1,7 +1,10 @@
-export type UserRole = "student" | "admin";
+export type UserRole = "student" | "lecturer" | "admin";
 export type StudyLevel = "LLB_1" | "LLB_2" | "LLB_3" | "LLB_4" | "KSL_ATP";
-export type TutorMode = "explain_simply" | "exam_answer" | "case_brief";
+export type TutorMode = "explain_simply" | "exam_answer" | "case_brief" | "socratic" | "moot";
 export type VerificationStatus = "verified" | "partial" | "not_found";
+export type Language = "en" | "sw";
+export type SubscriptionTier = "free" | "exam_crunch" | "semester_scholar" | "institutional";
+export type TreatmentStatus = "followed" | "distinguished" | "overruled" | "good_law";
 
 export interface UserProfile {
   id: string;
@@ -10,21 +13,46 @@ export interface UserProfile {
   role: UserRole;
   institution?: string;
   studyLevel: StudyLevel;
+  language: Language;
+  lowDataMode: boolean;
+  subscriptionTier: SubscriptionTier;
+}
+export interface UpdateProfileRequest {
+  fullName?: string;
+  institution?: string;
+  studyLevel?: StudyLevel;
+  language?: Language;
+  lowDataMode?: boolean;
 }
 
+export interface SyllabusReading {
+  id: string;
+  label: string;
+}
+export interface SyllabusTopic {
+  id: string;
+  unitId: string;
+  title: string;
+  summary: string;
+  readings: SyllabusReading[];
+}
 export interface LegalUnit {
   id: string;
   slug: string;
   name: string;
   code: string;
+  level: "LLB" | "KSL";
   description: string;
   documentCount: number;
+  topics: SyllabusTopic[];
 }
 
 export interface SourceCitation {
   id: string;
   index: number;
   title: string;
+  shortLabel?: string;
+  unitId?: string;
   type: "case" | "statute" | "constitution";
   citation: string;
   court?: string;
@@ -34,6 +62,12 @@ export interface SourceCitation {
   sourceUrl: string;
   lastCheckedAt: string;
   verified: boolean;
+  treatmentStatus?: TreatmentStatus;
+  treatmentNote?: string;
+  reviewedBy?: string;
+  principle?: string;
+  ratio?: string;
+  section?: string;
 }
 
 export interface VerificationSummary {
@@ -41,6 +75,7 @@ export interface VerificationSummary {
   verifiedCount: number;
   unverifiedFilteredCount: number;
   note: string;
+  reviewedBy?: string;
 }
 
 export interface ChatMessage {
@@ -49,6 +84,8 @@ export interface ChatMessage {
   contentMarkdown: string;
   mode?: TutorMode;
   unitId?: string;
+  language?: Language;
+  topicId?: string;
   verification?: VerificationSummary;
   sources?: SourceCitation[];
   createdAt: string;
@@ -68,6 +105,7 @@ export interface AskTutorRequest {
   unitId: string;
   mode: TutorMode;
   question: string;
+  language?: Language;
 }
 
 export interface AskTutorResponse {
@@ -97,6 +135,217 @@ export interface CaseBrief {
   statutesAndCasesCited: string[];
   sourceUrl: string;
   lastCheckedAt: string;
+  treatmentStatus: TreatmentStatus;
+  treatmentNote?: string;
+  reviewedBy?: string;
+  citedAuthorities: string[];
+  citedBy: string[];
+}
+
+export type GraphRelation = "followed" | "distinguished" | "overruled" | "relied_on";
+export interface CitationGraphNode {
+  id: string;
+  label: string;
+  citation: string;
+  kind: "case" | "statute" | "constitution";
+  court?: string;
+  year?: number;
+  treatmentStatus?: TreatmentStatus;
+  summary: string;
+  briefId?: string;
+}
+export interface CitationGraphLink {
+  node: CitationGraphNode;
+  relation: GraphRelation;
+}
+export interface CitationGraphData {
+  center: CitationGraphNode;
+  authorities: CitationGraphLink[];
+  citedBy: CitationGraphLink[];
+  allNodes: { id: string; label: string }[];
+}
+
+export interface OfflinePack {
+  unitId: string;
+  name: string;
+  briefCount: number;
+  sizeKb: number;
+  savedAt: string;
+}
+
+export interface QuizOption {
+  id: string;
+  text: string;
+}
+export interface QuizQuestion {
+  id: string;
+  unitId: string;
+  topic: string;
+  type: "mcq" | "short";
+  prompt: string;
+  options?: QuizOption[];
+  sourceId: string;
+}
+export interface QuizSubmissionRequest {
+  questionId: string;
+  optionId?: string;
+  answerText?: string;
+}
+export interface QuizSubmissionResult {
+  questionId: string;
+  correct: boolean;
+  explanation: string;
+  expected: string;
+  source: SourceCitation;
+}
+
+export interface PastPaperQuestion {
+  id: string;
+  title: string;
+  institution: string;
+  year: number;
+  unitId: string;
+  level: "LLB" | "KSL";
+  marks: number;
+  question: string;
+}
+export interface IracReviewRequest {
+  paperId?: string;
+  questionText: string;
+  answer: string;
+  unitId: string;
+}
+export interface IracComponent {
+  key: "issue" | "rule" | "application" | "conclusion";
+  label: string;
+  score: number;
+  max: number;
+  met: boolean;
+  feedback: string;
+}
+export interface IracReviewResponse {
+  band: string;
+  score: number;
+  outOf: number;
+  components: IracComponent[];
+  missedAuthorities: SourceCitation[];
+  modelOutline: string[];
+}
+
+export type FlashcardRating = "again" | "hard" | "good" | "easy";
+export interface FlashcardItem {
+  id: string;
+  unitId: string;
+  front: string;
+  back: { ratio: string; section?: string; citation: string };
+  sourceId?: string;
+  custom?: boolean;
+  dueAt: string;
+  intervalDays: number;
+}
+export interface CreateFlashcardRequest {
+  unitId: string;
+  front: string;
+  ratio: string;
+  section?: string;
+  citation: string;
+}
+export interface UnitMastery {
+  unitId: string;
+  name: string;
+  mastery: number;
+  weak: boolean;
+}
+export interface RevisionProgressSummary {
+  casesStudied: number;
+  quizAccuracy: number;
+  streakDays: number;
+  dueFlashcards: number;
+  units: UnitMastery[];
+}
+export interface SavedNote {
+  id: string;
+  targetId: string;
+  targetLabel: string;
+  body: string;
+  createdAt: string;
+}
+export interface SavedLibrary {
+  notes: SavedNote[];
+  bookmarks: SourceCitation[];
+  offlineSources: string[];
+  packs: OfflinePack[];
+}
+
+export interface StudyGroupMember {
+  id: string;
+  name: string;
+  role: "owner" | "member";
+}
+export interface GroupReadingItem {
+  id: string;
+  title: string;
+  doneBy: string[];
+}
+export interface GroupNote {
+  id: string;
+  author: string;
+  briefId?: string;
+  text: string;
+}
+export interface GroupMessage {
+  id: string;
+  author: string;
+  text: string;
+  sourceId?: string;
+  createdAt: string;
+}
+export interface StudyGroup {
+  id: string;
+  name: string;
+  unitId: string;
+  inviteCode: string;
+  members: StudyGroupMember[];
+  reading: GroupReadingItem[];
+  sharedBriefIds: string[];
+  notes: GroupNote[];
+  messages: GroupMessage[];
+}
+export interface GroupAssignment {
+  id: string;
+  className: string;
+  unitId: string;
+  title: string;
+  caseIds: string[];
+  pastPaperId?: string;
+  dueDate: string;
+  createdAt: string;
+}
+export interface CreateAssignmentRequest {
+  className: string;
+  unitId: string;
+  title: string;
+  caseIds: string[];
+  pastPaperId?: string;
+  dueDate: string;
+}
+export interface LecturerAnalytics {
+  topics: { topic: string; unitId: string; missRate: number }[];
+  cases: { caseName: string; misses: number }[];
+  unanswered: { query: string; count: number }[];
+}
+
+export interface MpesaCheckoutRequest {
+  phone: string;
+  plan: Exclude<SubscriptionTier, "free" | "institutional">;
+}
+export interface MpesaPaymentStatus {
+  checkoutId: string;
+  state: "pending" | "confirmed" | "failed";
+  plan: MpesaCheckoutRequest["plan"];
+  amountKes: number;
+  message: string;
+  receipt?: string;
 }
 
 export interface CorpusDocument {
@@ -113,6 +362,14 @@ export interface CorpusDocument {
   lastCheckedAt: string;
   status: "indexed" | "pending_review";
 }
+export interface SyncLogEntry {
+  id: string;
+  ranAt: string;
+  status: "success" | "partial";
+  added: number;
+  updated: number;
+  note: string;
+}
 
 export interface FlaggedItem {
   id: string;
@@ -124,6 +381,47 @@ export interface FlaggedItem {
   status: "open" | "resolved";
   reviewerNote?: string;
   createdAt: string;
+  addedToEval?: boolean;
+}
+
+export interface EvalTestResult {
+  id: string;
+  question: string;
+  unitId: string;
+  expected: string;
+  actual: string;
+  passed: boolean;
+  origin: "suite" | "flag";
+}
+export interface EvalRun {
+  ranAt: string;
+  total: number;
+  passed: number;
+  passRate: number;
+  results: EvalTestResult[];
+}
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: "active" | "suspended";
+  institution: string;
+}
+export interface UsageCostMetrics {
+  daily: { date: string; queries: number; cached: number }[];
+  cacheHitRate: number;
+  estimatedSavingsKes: number;
+  rateLimits: { userId: string; name: string; used: number; limit: number }[];
+}
+export interface StudyDataExport {
+  exportedAt: string;
+  profile: UserProfile;
+  notes: SavedNote[];
+  flashcards: FlashcardItem[];
+  bookmarks: string[];
+  chats: ChatSession[];
+  offlinePacks: OfflinePack[];
 }
 
 export interface RegisterRequest {
@@ -144,4 +442,5 @@ export type DocumentMetadataRequest = Omit<
 export interface ReviewFlagRequest {
   status: "open" | "resolved";
   reviewerNote: string;
+  addToEval?: boolean;
 }
