@@ -6,13 +6,13 @@ import { Mark, Disclaimer } from "@/components/common";
 import { useAuth } from "@/components/auth";
 import { pageHead } from "@/lib/onus";
 const COVERAGE = [
-  { label: "Constitution of Kenya 2010", kind: "Constitution", Icon: Scale },
-  { label: "Law of Contract Act (Cap. 23)", kind: "Statute", Icon: FileText },
-  { label: "Supreme Court", kind: "Apex court", Icon: Landmark },
-  { label: "Court of Appeal", kind: "Appellate court", Icon: Gavel },
-  { label: "High Court", kind: "Superior court", Icon: Building2 },
-  { label: "Kenya Law Reports", kind: "Law reports", Icon: BookOpen },
-  { label: "KSL Syllabus", kind: "Curriculum", Icon: GraduationCap },
+  { label: "Constitution of Kenya 2010", Icon: Scale },
+  { label: "Law of Contract Act (Cap. 23)", Icon: FileText },
+  { label: "Supreme Court", Icon: Landmark },
+  { label: "Court of Appeal", Icon: Gavel },
+  { label: "High Court", Icon: Building2 },
+  { label: "Kenya Law Reports", Icon: BookOpen },
+  { label: "KSL Syllabus", Icon: GraduationCap },
 ];
 
 export const Route = createFileRoute("/")({
@@ -105,27 +105,16 @@ function Landing() {
         {/* 2. Coverage marquee */}
         <section className="hp-coverage" aria-label="Sources covered in the corpus">
           <div className="hp-marquee">
-            <p className="hp-marquee-label">
-              <span>The corpus</span>
-              Every answer traces back to these
-            </p>
-            <div className="hp-marquee-window">
-              <ul className="hp-marquee-track">
-                {[0, 1].flatMap((copy) =>
-                  COVERAGE.map(({ label, kind, Icon }) => (
-                    <li key={`${copy}-${label}`} aria-hidden={copy === 1 ? true : undefined}>
-                      <span className="hp-chip-icon">
-                        <Icon size={17} strokeWidth={1.5} />
-                      </span>
-                      <span className="hp-chip-text">
-                        <small>{kind}</small>
-                        {label}
-                      </span>
-                    </li>
-                  )),
-                )}
-              </ul>
-            </div>
+            <ul className="hp-marquee-track">
+              {[0, 1].flatMap((copy) =>
+                COVERAGE.map(({ label, Icon }) => (
+                  <li key={`${copy}-${label}`} aria-hidden={copy === 1 ? true : undefined}>
+                    <Icon size={18} strokeWidth={1.5} />
+                    {label}
+                  </li>
+                )),
+              )}
+            </ul>
           </div>
         </section>
 
