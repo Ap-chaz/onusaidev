@@ -3907,3 +3907,4 @@ html[data-low-data] .flash-card { transition: none; }
     margin-top: 0;
   }
 }
+.hp-banner-visual img.is-fallback { filter: none; opacity: 0.9; }

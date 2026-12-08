@@ -7,16 +7,19 @@ import { useAuth } from "@/components/auth";
 import { pageHead } from "@/lib/onus";
 /** The conservatory art is a Lovable-hosted asset that only resolves inside Lovable. Elsewhere
  * (Vercel, local) it 404s, so fall back to the bundled botanical illustration. */
-function BotanicalImg({ loading, fetchPriority }: { loading?: "lazy"; fetchPriority?: "high" }) {
+function BotanicalImg({ loading, fetchPriority, fallback = true }: { loading?: "lazy"; fetchPriority?: "high"; fallback?: boolean }) {
   const ref = useRef<HTMLImageElement>(null);
   const [src, setSrc] = useState(botanical.url);
   useEffect(() => {
     const el = ref.current;
     if (el && el.complete && el.naturalWidth === 0) setSrc("/onus-botanical.svg");
   }, []);
+  const failed = src !== botanical.url;
+  if (failed && !fallback) return null;
   return (
     <img
       ref={ref}
+      className={failed ? "is-fallback" : undefined}
       src={src}
       alt=""
       width={1672}
@@ -91,7 +94,7 @@ function Landing() {
             <h1>Verified Kenyan law for every student.</h1>
           </div>
           <div className="hp-band" aria-hidden="true">
-            <BotanicalImg fetchPriority="high" />
+            <BotanicalImg fetchPriority="high" fallback={false} />
             <div className="hp-band-fade" />
           </div>
           <div className="hp-wrap hp-hero-bottom">
