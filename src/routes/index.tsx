@@ -109,7 +109,7 @@ function Landing() {
               {[0, 1].flatMap((copy) =>
                 COVERAGE.map(({ label, Icon }) => (
                   <li key={`${copy}-${label}`} aria-hidden={copy === 1 ? true : undefined}>
-                    <Icon size={24} strokeWidth={1.5} />
+                    <Icon size={20} strokeWidth={1.5} />
                     {label}
                   </li>
                 )),

@@ -3207,7 +3207,7 @@ form label textarea::placeholder {
   gap: 12px;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 15px;
   letter-spacing: 0.02em;
   color: var(--landing-muted);
   opacity: 0.85;
