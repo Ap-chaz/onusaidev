@@ -211,7 +211,7 @@ export function AppShell() {
               title="Low-Data Mode removes imagery and motion"
             >
               <Wifi size={13} />
-              {t("side.lowdata")}: {lowData ? "On" : "Off"}
+              {t("side.lowdata")}: {lowData ? (lang === "sw" ? "Imewashwa" : "On") : (lang === "sw" ? "Imezimwa" : "Off")}
             </button>
             <div className="lang-switch" role="group" aria-label="Language">
               {(["en", "sw"] as const).map((l) => (

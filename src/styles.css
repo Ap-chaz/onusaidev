@@ -1022,6 +1022,11 @@ select:focus-visible {
   font-size: 14px;
   color: var(--muted-foreground);
   min-height: 46px;
+  line-height: 1.25;
+  min-width: 0;
+}
+.nav-item > svg {
+  flex: none;
 }
 .nav-item.active {
   background: var(--accent);
@@ -3848,3 +3853,6 @@ html[data-low-data] .flash-card { transition: none; }
 .moot-round p.micro:first-child,.moot-score p.micro:first-child{margin-top:0}
 .moot-history-row>button:first-child{flex:1;text-align:left;white-space:normal;height:auto;padding:.5rem .75rem}
 .moot-arena>.ghost,.moot-layout>div>.ghost{margin-bottom:1rem}
+
+.group-list button.selected .micro { color: inherit; opacity: 0.85; }
+.jurisdiction-pill, .demo-pill { white-space: nowrap; }
