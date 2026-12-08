@@ -3856,3 +3856,54 @@ html[data-low-data] .flash-card { transition: none; }
 
 .group-list button.selected .micro { color: inherit; opacity: 0.85; }
 .jurisdiction-pill, .demo-pill { white-space: nowrap; }
+
+/* Mobile chat: mode tabs scroll instead of clipping; shorter follow-up composer */
+@media (max-width: 767px) {
+  .conversation-top {
+    position: static;
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+  .conversation-top > span {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .conversation-top > .ghost {
+    order: 2;
+    flex: none;
+  }
+  .conversation-modes {
+    order: 3;
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, #000 92%, transparent);
+  }
+  .conversation-modes::-webkit-scrollbar {
+    display: none;
+  }
+  .conversation-modes .mode {
+    flex: none;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 6px 14px;
+    scroll-snap-align: start;
+  }
+  .followup-composer .mode-pills {
+    display: none;
+  }
+  .followup-composer .composer-toolbar {
+    margin-top: 0;
+  }
+}
