@@ -623,7 +623,7 @@ export { unitName };
 // and the scorecard counts cited authorities and structural cues. No model is involved.
 const resolveTokens = (s: string) =>
   s.replace(/\{\{([\w-]+)\}\}/g, (_m, id: string) => sourceMap.get(id)?.shortLabel ?? id);
-const firstSentence = (s: string) => resolveTokens(s).split(/(?<=\.)\s/)[0] ?? "";
+const firstSentence = (s: string) => (/^.*?\.(?=\s|$)/.exec(resolveTokens(s))?.[0] ?? resolveTokens(s));
 const mootRounds = (t: { bench: string[] }) => Math.max(2, Math.min(3, t.bench.length));
 export function getMootProblems(): MootProblem[] {
   requireUser();
