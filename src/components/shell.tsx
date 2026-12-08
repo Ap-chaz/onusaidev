@@ -19,6 +19,7 @@ import {
   GraduationCap,
   Settings,
   Wifi,
+  Gavel,
 } from "lucide-react";
 import { api, USE_MOCK_API } from "@/services/api";
 import { chatQuery } from "@/lib/onus";
@@ -129,6 +130,10 @@ export function AppShell() {
           <Link to="/app/practice" search={{ tab: "irac", unit: "all", paper: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
             <PenLine size={18} />
             {t("nav.practice")}
+          </Link>
+          <Link to="/app/moot" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <Gavel size={18} />
+            {t("nav.moot")}
           </Link>
           <Link to="/app/revision" search={{ tab: "cards" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
             <Layers size={18} />

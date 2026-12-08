@@ -87,6 +87,9 @@ export function Composer({
             </button>
           ))}
         </div>
+        {mode === "moot" && (
+          <Link to="/app/moot" className="micro">Open the full Moot Court →</Link>
+        )}
         <div className="composer-right">
           <select aria-label="Query unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
             {UNIT_OPTIONS.map((u) => (

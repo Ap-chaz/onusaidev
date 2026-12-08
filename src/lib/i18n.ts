@@ -5,6 +5,7 @@ const dict = {
   "nav.briefs": { en: "Case Briefs & Graph", sw: "Muhtasari wa Kesi na Mtandao" },
   "nav.practice": { en: "Practice & IRAC", sw: "Mazoezi na IRAC" },
   "nav.revision": { en: "Revision & Progress", sw: "Marudio na Maendeleo" },
+  "nav.moot": { en: "Moot Court", sw: "Mahakama ya Mazoezi" },
   "nav.groups": { en: "Study Groups", sw: "Vikundi vya Kusoma" },
   "nav.saved": { en: "Saved Library", sw: "Maktaba Iliyohifadhiwa" },
   "nav.lecturer": { en: "Lecturer Portal", sw: "Lango la Mhadhiri" },

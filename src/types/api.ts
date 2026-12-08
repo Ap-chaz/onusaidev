@@ -444,3 +444,55 @@ export interface ReviewFlagRequest {
   reviewerNote: string;
   addToEval?: boolean;
 }
+
+// ---- Moot court ----
+export type MootSide = "appellant" | "respondent";
+export interface MootProblem {
+  id: string;
+  title: string;
+  unitId: string;
+  issue: string;
+  rounds: number;
+}
+export interface MootAuthority {
+  sourceId: string;
+  label: string;
+  used: boolean;
+}
+export interface MootRound {
+  n: number;
+  submission: string;
+  opposing: string;
+  benchQuestion: string;
+  authoritiesUsed: string[];
+}
+export interface MootScoreItem {
+  label: string;
+  score: number;
+  max: number;
+  feedback: string;
+}
+export interface MootScorecard {
+  score: number;
+  outOf: number;
+  band: string;
+  items: MootScoreItem[];
+}
+export interface MootSession {
+  id: string;
+  problemId: string;
+  title: string;
+  unitId: string;
+  side: MootSide;
+  issue: string;
+  totalRounds: number;
+  rounds: MootRound[];
+  authorities: MootAuthority[];
+  status: "active" | "complete";
+  scorecard?: MootScorecard;
+  createdAt: string;
+}
+export interface MootSubmitRequest {
+  sessionId: string;
+  submission: string;
+}

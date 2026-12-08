@@ -3795,3 +3795,24 @@ form label textarea::placeholder {
 html[data-low-data] .hero-photo, html[data-low-data] .botanical-wash, html[data-low-data] .hp-hero, html[data-low-data] .hp-band, html[data-low-data] .hp-lineart, html[data-low-data] .hp-banner-visual { background-image: none !important; filter: none !important; }
 html[data-low-data] *, html[data-low-data] *::before, html[data-low-data] *::after { animation: none !important; transition: none !important; }
 html[data-low-data] .flash-card { transition: none; }
+
+/* Moot court */
+.moot-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:2rem}
+.moot-setup,.moot-arena form{display:grid;gap:1rem;max-width:640px}
+.moot-side{border:0;padding:0;display:flex;gap:.5rem;flex-wrap:wrap}
+.moot-head{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.moot-authorities ul{list-style:none;padding:0;margin:.25rem 0 0;display:grid;gap:.25rem;font-size:.875rem}
+.moot-authorities li{display:flex;align-items:center;gap:.375rem;opacity:.65}
+.moot-authorities li.used{opacity:1;color:var(--accent,#016a71)}
+.moot-round,.moot-score{border:1px solid var(--border,#e5e0d6);border-radius:12px;padding:1rem 1.25rem;margin:1rem 0;max-width:720px}
+.moot-bench{font-weight:500}
+.moot-score-row{display:grid;grid-template-columns:1fr auto;gap:.125rem .5rem;padding:.375rem 0}
+.moot-score-row p{grid-column:1 / -1;margin:0}
+.moot-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.moot-history{display:grid;gap:.25rem;align-content:start}
+.moot-history-row{display:flex;align-items:center;justify-content:space-between;gap:.25rem}
+@media (max-width:900px){.moot-layout{grid-template-columns:1fr}}
+.moot-round p.micro,.moot-score p.micro{margin:.75rem 0 .125rem}
+.moot-round p.micro:first-child,.moot-score p.micro:first-child{margin-top:0}
+.moot-history-row>button:first-child{flex:1;text-align:left;white-space:normal;height:auto;padding:.5rem .75rem}
+.moot-arena>.ghost,.moot-layout>div>.ghost{margin-bottom:1rem}

@@ -21,6 +21,7 @@ import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppBriefsRouteImport } from './routes/app.briefs'
 import { Route as AppGroupsRouteImport } from './routes/app.groups'
 import { Route as AppLecturerRouteImport } from './routes/app.lecturer'
+import { Route as AppMootRouteImport } from './routes/app.moot'
 import { Route as AppPracticeRouteImport } from './routes/app.practice'
 import { Route as AppRevisionRouteImport } from './routes/app.revision'
 import { Route as AppSavedRouteImport } from './routes/app.saved'
@@ -87,6 +88,11 @@ const AppLecturerRoute = AppLecturerRouteImport.update({
   path: '/lecturer',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMootRoute = AppMootRouteImport.update({
+  id: '/moot',
+  path: '/moot',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPracticeRoute = AppPracticeRouteImport.update({
   id: '/practice',
   path: '/practice',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
+  '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
   '/app/revision': typeof AppRevisionRoute
   '/app/saved': typeof AppSavedRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
+  '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
   '/app/revision': typeof AppRevisionRoute
   '/app/saved': typeof AppSavedRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
+  '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
   '/app/revision': typeof AppRevisionRoute
   '/app/saved': typeof AppSavedRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/app/briefs'
     | '/app/groups'
     | '/app/lecturer'
+    | '/app/moot'
     | '/app/practice'
     | '/app/revision'
     | '/app/saved'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/app/briefs'
     | '/app/groups'
     | '/app/lecturer'
+    | '/app/moot'
     | '/app/practice'
     | '/app/revision'
     | '/app/saved'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/app/briefs'
     | '/app/groups'
     | '/app/lecturer'
+    | '/app/moot'
     | '/app/practice'
     | '/app/revision'
     | '/app/saved'
@@ -325,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLecturerRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/moot': {
+      id: '/app/moot'
+      path: '/moot'
+      fullPath: '/app/moot'
+      preLoaderRoute: typeof AppMootRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/practice': {
       id: '/app/practice'
       path: '/practice'
@@ -368,6 +387,7 @@ interface AppRouteChildren {
   AppBriefsRoute: typeof AppBriefsRoute
   AppGroupsRoute: typeof AppGroupsRoute
   AppLecturerRoute: typeof AppLecturerRoute
+  AppMootRoute: typeof AppMootRoute
   AppPracticeRoute: typeof AppPracticeRoute
   AppRevisionRoute: typeof AppRevisionRoute
   AppSavedRoute: typeof AppSavedRoute
@@ -381,6 +401,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBriefsRoute: AppBriefsRoute,
   AppGroupsRoute: AppGroupsRoute,
   AppLecturerRoute: AppLecturerRoute,
+  AppMootRoute: AppMootRoute,
   AppPracticeRoute: AppPracticeRoute,
   AppRevisionRoute: AppRevisionRoute,
   AppSavedRoute: AppSavedRoute,

@@ -14,6 +14,11 @@ import type {
   IracReviewRequest,
   IracReviewResponse,
   LecturerAnalytics,
+  MootProblem,
+  MootScoreItem,
+  MootSession,
+  MootSide,
+  MootSubmitRequest,
   MpesaCheckoutRequest,
   MpesaPaymentStatus,
   OfflinePack,
@@ -612,3 +617,94 @@ export function deleteAccount() {
   resetMockState();
 }
 export { unitName };
+
+// ---- Moot court -------------------------------------------------------------------------------
+// Mock heuristics only: opposing counsel and bench questions come from the demo topic fixtures,
+// and the scorecard counts cited authorities and structural cues. No model is involved.
+const resolveTokens = (s: string) =>
+  s.replace(/\{\{([\w-]+)\}\}/g, (_m, id: string) => sourceMap.get(id)?.shortLabel ?? id);
+const firstSentence = (s: string) => resolveTokens(s).split(/(?<=\.)\s/)[0] ?? "";
+const mootRounds = (t: { bench: string[] }) => Math.max(2, Math.min(3, t.bench.length));
+export function getMootProblems(): MootProblem[] {
+  requireUser();
+  return topics.map((t) => ({ id: t.id, title: t.title, unitId: t.unitId, issue: t.issue, rounds: mootRounds(t) }));
+}
+export const getMootSessions = (): MootSession[] => (requireUser(), load<MootSession[]>("moot", []));
+export function startMoot(problemId: string, side: MootSide): MootSession {
+  requireUser();
+  const t = topics.find((x) => x.id === problemId);
+  if (!t) throw new Error("That moot problem is not in the demo corpus.");
+  const session: MootSession = {
+    id: newId(),
+    problemId: t.id,
+    title: t.title,
+    unitId: t.unitId,
+    side,
+    issue: t.issue,
+    totalRounds: mootRounds(t),
+    rounds: [],
+    authorities: t.sourceIds.map((id) => ({ sourceId: id, label: sourceMap.get(id)?.shortLabel ?? id, used: false })),
+    status: "active",
+    createdAt: new Date().toISOString(),
+  };
+  save("moot", [session, ...load<MootSession[]>("moot", [])]);
+  return copy(session);
+}
+export function submitMootRound(req: MootSubmitRequest): MootSession {
+  requireUser();
+  const all = load<MootSession[]>("moot", []);
+  const s = all.find((x) => x.id === req.sessionId);
+  if (!s) throw new Error("Moot session not found.");
+  if (s.status === "complete") throw new Error("This moot is finished. Start a new one to continue.");
+  const text = req.submission.trim();
+  if (text.length < 40) throw new Error("Make a fuller submission: a few sentences, as you would to the bench.");
+  const t = topics.find((x) => x.id === s.problemId);
+  if (!t) throw new Error("Moot problem not found.");
+  const lower = text.toLowerCase();
+  const used = s.authorities.filter((a) => {
+    const src = sourceMap.get(a.sourceId);
+    const keys = [a.label, src?.shortLabel ?? "", (src?.title ?? "").split(/ v | & /)[0] ?? ""];
+    return keys.some((k) => {
+      const w = (k.toLowerCase().split(" ")[0] ?? "").replace(/[^a-z0-9()]/g, "");
+      return w.length > 2 && lower.includes(w);
+    });
+  });
+  s.authorities = s.authorities.map((a) => ({ ...a, used: a.used || used.some((u) => u.sourceId === a.sourceId) }));
+  const n = s.rounds.length;
+  const opposing =
+    s.side === "appellant"
+      ? resolveTokens(t.counter[n % t.counter.length] ?? t.counter[0] ?? "")
+      : `Counsel for the appellant will say: ${firstSentence(t.rule)}`;
+  s.rounds.push({
+    n: n + 1,
+    submission: text,
+    opposing,
+    benchQuestion: t.bench[n] ?? t.bench[t.bench.length - 1] ?? "",
+    authoritiesUsed: used.map((u) => u.label),
+  });
+  if (s.rounds.length >= s.totalRounds) {
+    const all_text = s.rounds.map((r) => r.submission.toLowerCase()).join(" ");
+    const cited = s.authorities.filter((a) => a.used).length;
+    const has = (re: RegExp) => re.test(all_text);
+    const avgLen = s.rounds.reduce((x, r) => x + r.submission.length, 0) / s.rounds.length;
+    const items: MootScoreItem[] = [
+      { label: "Authorities", max: 10, score: Math.round((10 * cited) / Math.max(1, s.authorities.length)),
+        feedback: cited >= s.authorities.length - 1 ? "You relied on most of the governing authorities." : "Several governing authorities were not cited. Check the list beside your submissions." },
+      { label: "Structure", max: 6, score: (has(/\b(my lord|my lady|it is submitted|i submit)\b/) ? 3 : 1) + (has(/\b(first|second|therefore|accordingly|in conclusion)\b/) ? 3 : 1),
+        feedback: "Open with the court, take points in order, and close with the relief you seek." },
+      { label: "Answering the bench", max: 8, score: Math.min(8, Math.round(avgLen / 60)),
+        feedback: avgLen >= 360 ? "Your replies engaged the questions at length." : "Answer each bench question directly and support it with authority." },
+    ];
+    const score = items.reduce((x, i) => x + i.score, 0);
+    const outOf = items.reduce((x, i) => x + i.max, 0);
+    const p = score / outOf;
+    s.status = "complete";
+    s.scorecard = { score, outOf, items, band: p >= 0.8 ? "A — Distinction" : p >= 0.65 ? "B — Merit" : p >= 0.5 ? "C — Pass" : "D — Needs work" };
+  }
+  save("moot", all);
+  return copy(s);
+}
+export function deleteMootSession(id: string): void {
+  requireUser();
+  save("moot", load<MootSession[]>("moot", []).filter((x) => x.id !== id));
+}

@@ -26,6 +26,10 @@ import type {
   IracReviewRequest,
   IracReviewResponse,
   LecturerAnalytics,
+  MootProblem,
+  MootSession,
+  MootSide,
+  MootSubmitRequest,
   MpesaCheckoutRequest,
   MpesaPaymentStatus,
   OfflinePack,
@@ -181,6 +185,15 @@ export const api = {
   getPastPapers: () => run<PastPaperQuestion[]>(() => study.getPastPapers(), "/api/past-papers"),
   reviewIrac: (data: IracReviewRequest) =>
     run<IracReviewResponse>(() => study.reviewIrac(data), "/api/irac/review", "POST", data),
+  // Moot court
+  getMootProblems: () => run<MootProblem[]>(() => study.getMootProblems(), "/api/moot/problems"),
+  getMootSessions: () => run<MootSession[]>(() => study.getMootSessions(), "/api/moot/sessions"),
+  startMoot: (problemId: string, side: MootSide) =>
+    run<MootSession>(() => study.startMoot(problemId, side), "/api/moot/sessions", "POST", { problemId, side }),
+  submitMootRound: (data: MootSubmitRequest) =>
+    run<MootSession>(() => study.submitMootRound(data), `/api/moot/sessions/${encodeURIComponent(data.sessionId)}/rounds`, "POST", data),
+  deleteMootSession: (id: string) =>
+    run<void>(() => study.deleteMootSession(id), `/api/moot/sessions/${encodeURIComponent(id)}`, "DELETE"),
   // Revision
   getFlashcards: () => run<FlashcardItem[]>(() => study.getFlashcards(), "/api/flashcards"),
   rateFlashcard: (id: string, rating: FlashcardRating) =>
