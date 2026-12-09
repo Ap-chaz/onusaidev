@@ -4612,3 +4612,7 @@ html[data-low-data] .flash-card { transition: none; }
   .admin-title { flex-wrap: wrap; gap: 12px; }
   .admin-title + .tabs, .admin-title + .segmented { margin-top: 24px; }
 }
+
+/* Breathing room between stacked cards in the lecturer and admin tabs */
+.tab-body > div > .paper-card, .tab-body > .paper-card { margin-bottom: 20px; }
+.tab-body .paper-card + .paper-card { margin-top: 20px; }
