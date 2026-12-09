@@ -13,10 +13,10 @@ export function SyncLog() {
   return (
     <section>
       <h2 className="section-title">Daily Kenya Law sync log</h2>
-      <table className="data-table">
+      <div className="table-scroll"><table className="data-table">
         <thead><tr><th>Run</th><th>Status</th><th>Added</th><th>Updated</th><th>Note</th></tr></thead>
         <tbody>{log.data?.map((l) => <tr key={l.id}><td className="mono">{when(l.ranAt)}</td><td>{l.status}</td><td className="mono">{l.added}</td><td className="mono">{l.updated}</td><td>{l.note}</td></tr>)}</tbody>
-      </table>
+      </table></div>
       {log.isError && <p role="alert" className="form-error">{log.error.message}</p>}
       <p className="micro">Demo job log: no live sync is running.</p>
     </section>

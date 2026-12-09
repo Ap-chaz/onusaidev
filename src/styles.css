@@ -4569,3 +4569,8 @@ html[data-low-data] .flash-card { transition: none; }
     font-size: 16px;
   }
 }
+/* Corpus cards: footer wraps cleanly on narrow screens */
+.document-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.document-bottom > .micro { flex: 1 1 100%; }
+.document-bottom > a, .document-bottom > button { flex: none; white-space: nowrap; }
+.document-bottom > button.ghost { display: inline-flex; align-items: center; gap: 6px; }
