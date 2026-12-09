@@ -138,12 +138,12 @@ export function UsersPanel() {
       </div>
       <p className="micro">{list.length} of {users.data?.length ?? 0} users. Admin access is powerful: role and suspension changes are confirmed and recorded in the audit log.</p>
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table stack-table">
           <thead><tr><th>Name</th><th>Institution</th><th>Role</th><th>Status</th></tr></thead>
           <tbody>{list.map((u) => (
-            <tr key={u.id}><td>{u.name}<br /><span className="micro">{u.email}</span></td><td>{u.institution}</td>
-              <td><select aria-label={`Role for ${u.name}`} value={u.role} onChange={(e) => { const r = e.target.value as UserRole; risky(u, r) ? setConfirm({ u, role: r }) : update.mutate({ id: u.id, role: r }); }}><option value="student">Student</option><option value="lecturer">Lecturer</option><option value="admin">Admin</option></select></td>
-              <td><button className="ghost" onClick={() => { const s = u.status === "active" ? "suspended" : "active"; risky(u, undefined, s) ? setConfirm({ u, status: s }) : update.mutate({ id: u.id, status: s }); }}>{u.status === "active" ? "Active · Suspend" : "Suspended · Restore"}</button></td></tr>))}</tbody>
+            <tr key={u.id}><td data-label="Name">{u.name}<br /><span className="micro">{u.email}</span></td><td data-label="Institution">{u.institution}</td>
+              <td data-label="Role"><select aria-label={`Role for ${u.name}`} value={u.role} onChange={(e) => { const r = e.target.value as UserRole; risky(u, r) ? setConfirm({ u, role: r }) : update.mutate({ id: u.id, role: r }); }}><option value="student">Student</option><option value="lecturer">Lecturer</option><option value="admin">Admin</option></select></td>
+              <td data-label="Status"><button className="ghost" onClick={() => { const s = u.status === "active" ? "suspended" : "active"; risky(u, undefined, s) ? setConfirm({ u, status: s }) : update.mutate({ id: u.id, status: s }); }}>{u.status === "active" ? "Active · Suspend" : "Suspended · Restore"}</button></td></tr>))}</tbody>
         </table>
       </div>
       {!list.length && <p className="muted">No users match.</p>}
