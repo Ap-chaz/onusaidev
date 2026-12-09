@@ -4587,3 +4587,20 @@ html[data-low-data] .flash-card { transition: none; }
   .stack-table td:first-child::before { display: none; }
   .stack-table td select, .stack-table td button { max-width: 60%; }
 }
+
+/* Fields inside cards (outside <form>) need the same styling as form fields */
+.paper-card label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; margin: 12px 0; color: var(--foreground); }
+.paper-card label.checkbox-label { flex-direction: row; align-items: center; gap: 8px; }
+.paper-card label input:not([type="checkbox"]), .paper-card label select, .paper-card label textarea { border: 1px solid var(--border); background: var(--background); border-radius: 8px; min-height: 44px; padding: 10px 12px; width: 100%; font-size: 13px; color: var(--foreground); }
+.paper-card .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.paper-card .admin-filters .ink-button, .paper-card .admin-filters .ghost { width: auto; }
+.treatment { white-space: nowrap; flex: none; }
+.document-heading .neutral-badge { white-space: nowrap; flex: none; }
+[aria-label="Academic Library sections"] button { flex: 1; justify-content: center; }
+@media (max-width: 640px) {
+  .paper-card .form-row { grid-template-columns: 1fr; gap: 0; }
+  .document-heading { flex-wrap: wrap; row-gap: 8px; }
+  .document-heading h2 { flex: 1 1 100%; }
+  .document-heading .neutral-badge, .document-heading .treatment { font-size: 11px; padding: 3px 9px; }
+  .paper-card .admin-filters .ink-button, .paper-card .admin-filters .ghost { flex: 1 1 auto; justify-content: center; }
+}

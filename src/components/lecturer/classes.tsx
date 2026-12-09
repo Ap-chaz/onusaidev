@@ -38,12 +38,12 @@ export function Classes() {
             <button className="ghost" disabled={patch.isPending} onClick={() => patch.mutate({ id: cur.id, d: { archived: !cur.archived } })}><Archive size={14} /> {cur.archived ? "Restore" : "Archive"}</button></p>
           <p className="micro" role="note">Privacy: {cur.students.filter((s) => s.sharesData).length} of {cur.students.length} students chose to share their name with you. The rest appear as anonymous labels and only count in class-level figures.</p>
           {!cur.students.length ? <p className="muted">No students have joined yet.</p> : (
-            <div className="table-scroll"><table className="data-table">
+            <div className="table-scroll"><table className="data-table stack-table">
               <thead><tr><th>Student</th><th>Mastery</th><th>Last active</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>{cur.students.map((s) => (
-                <tr key={s.id}><td>{s.label}{!s.sharesData && <span className="neutral-badge"> anonymous</span>}{s.email && <><br /><span className="micro">{s.email}</span></>}</td>
-                  <td className="mono">{s.sharesData ? `${s.masteryPct}%` : "class-level only"}</td><td className="mono">{whenTime(s.lastActiveAt)}</td><td>{s.status === "muted" ? "Muted" : "Active"}</td>
-                  <td><button className="ghost" onClick={() => student.mutate({ c: cur.id, s: s.id, a: s.status === "muted" ? "unmute" : "mute" })}>{s.status === "muted" ? "Unmute" : "Mute"}</button> <button className="ghost" onClick={() => setConfirm({ cls: cur, id: s.id })}>Remove</button></td></tr>))}</tbody>
+                <tr key={s.id}><td data-label="Student">{s.label}{!s.sharesData && <span className="neutral-badge"> anonymous</span>}{s.email && <><br /><span className="micro">{s.email}</span></>}</td>
+                  <td className="mono" data-label="Mastery">{s.sharesData ? `${s.masteryPct}%` : "class-level only"}</td><td className="mono" data-label="Last active">{whenTime(s.lastActiveAt)}</td><td data-label="Status">{s.status === "muted" ? "Muted" : "Active"}</td>
+                  <td data-label="Actions"><button className="ghost" onClick={() => student.mutate({ c: cur.id, s: s.id, a: s.status === "muted" ? "unmute" : "mute" })}>{s.status === "muted" ? "Unmute" : "Mute"}</button> <button className="ghost" onClick={() => setConfirm({ cls: cur, id: s.id })}>Remove</button></td></tr>))}</tbody>
             </table></div>
           )}
         </article>
