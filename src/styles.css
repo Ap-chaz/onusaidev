@@ -4616,3 +4616,10 @@ html[data-low-data] .flash-card { transition: none; }
 /* Breathing room between stacked cards in the lecturer and admin tabs */
 .tab-body > div > .paper-card, .tab-body > .paper-card { margin-bottom: 20px; }
 .tab-body .paper-card + .paper-card { margin-top: 20px; }
+
+/* Library admin: breathing room around the upload button and notice */
+.vault-admin-head { margin-bottom: 20px; }
+.vault-admin-head .ink-button { margin-top: 4px; }
+.admin-notice { margin: 20px 0; }
+.vault-kpis { margin-top: 20px; }
+.vault-toolbar { margin-top: 20px; }
