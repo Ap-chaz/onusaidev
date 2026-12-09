@@ -21,12 +21,15 @@ import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppBriefsRouteImport } from './routes/app.briefs'
 import { Route as AppGroupsRouteImport } from './routes/app.groups'
 import { Route as AppLecturerRouteImport } from './routes/app.lecturer'
+import { Route as AppLibraryRouteImport } from './routes/app.library'
 import { Route as AppMootRouteImport } from './routes/app.moot'
 import { Route as AppPracticeRouteImport } from './routes/app.practice'
 import { Route as AppRevisionRouteImport } from './routes/app.revision'
 import { Route as AppSavedRouteImport } from './routes/app.saved'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppChatIdRouteImport } from './routes/app.chat.$id'
+import { Route as AppLibraryIndexRouteImport } from './routes/app.library.index'
+import { Route as AppLibraryMaterialMaterialIdRouteImport } from './routes/app.library.material.$materialId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +91,11 @@ const AppLecturerRoute = AppLecturerRouteImport.update({
   path: '/lecturer',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLibraryRoute = AppLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMootRoute = AppMootRouteImport.update({
   id: '/moot',
   path: '/moot',
@@ -118,6 +126,17 @@ const AppChatIdRoute = AppChatIdRouteImport.update({
   path: '/chat/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLibraryIndexRoute = AppLibraryIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppLibraryRoute,
+} as any)
+const AppLibraryMaterialMaterialIdRoute =
+  AppLibraryMaterialMaterialIdRouteImport.update({
+    id: '/material/$materialId',
+    path: '/material/$materialId',
+    getParentRoute: () => AppLibraryRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
+  '/app/library': typeof AppLibraryRouteWithChildren
   '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
   '/app/revision': typeof AppRevisionRoute
@@ -138,6 +158,8 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
   '/app/chat/$id': typeof AppChatIdRoute
+  '/app/library/': typeof AppLibraryIndexRoute
+  '/app/library/material/$materialId': typeof AppLibraryMaterialMaterialIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -157,6 +179,8 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/app': typeof AppIndexRoute
   '/app/chat/$id': typeof AppChatIdRoute
+  '/app/library': typeof AppLibraryIndexRoute
+  '/app/library/material/$materialId': typeof AppLibraryMaterialMaterialIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -171,6 +195,7 @@ export interface FileRoutesById {
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
+  '/app/library': typeof AppLibraryRouteWithChildren
   '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
   '/app/revision': typeof AppRevisionRoute
@@ -178,6 +203,8 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
   '/app/chat/$id': typeof AppChatIdRoute
+  '/app/library/': typeof AppLibraryIndexRoute
+  '/app/library/material/$materialId': typeof AppLibraryMaterialMaterialIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -193,6 +220,7 @@ export interface FileRouteTypes {
     | '/app/briefs'
     | '/app/groups'
     | '/app/lecturer'
+    | '/app/library'
     | '/app/moot'
     | '/app/practice'
     | '/app/revision'
@@ -200,6 +228,8 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/'
     | '/app/chat/$id'
+    | '/app/library/'
+    | '/app/library/material/$materialId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -219,6 +249,8 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app'
     | '/app/chat/$id'
+    | '/app/library'
+    | '/app/library/material/$materialId'
   id:
     | '__root__'
     | '/'
@@ -232,6 +264,7 @@ export interface FileRouteTypes {
     | '/app/briefs'
     | '/app/groups'
     | '/app/lecturer'
+    | '/app/library'
     | '/app/moot'
     | '/app/practice'
     | '/app/revision'
@@ -239,6 +272,8 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/'
     | '/app/chat/$id'
+    | '/app/library/'
+    | '/app/library/material/$materialId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -337,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLecturerRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/library': {
+      id: '/app/library'
+      path: '/library'
+      fullPath: '/app/library'
+      preLoaderRoute: typeof AppLibraryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/moot': {
       id: '/app/moot'
       path: '/moot'
@@ -379,14 +421,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppChatIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/library/': {
+      id: '/app/library/'
+      path: '/'
+      fullPath: '/app/library/'
+      preLoaderRoute: typeof AppLibraryIndexRouteImport
+      parentRoute: typeof AppLibraryRoute
+    }
+    '/app/library/material/$materialId': {
+      id: '/app/library/material/$materialId'
+      path: '/material/$materialId'
+      fullPath: '/app/library/material/$materialId'
+      preLoaderRoute: typeof AppLibraryMaterialMaterialIdRouteImport
+      parentRoute: typeof AppLibraryRoute
+    }
   }
 }
+
+interface AppLibraryRouteChildren {
+  AppLibraryIndexRoute: typeof AppLibraryIndexRoute
+  AppLibraryMaterialMaterialIdRoute: typeof AppLibraryMaterialMaterialIdRoute
+}
+
+const AppLibraryRouteChildren: AppLibraryRouteChildren = {
+  AppLibraryIndexRoute: AppLibraryIndexRoute,
+  AppLibraryMaterialMaterialIdRoute: AppLibraryMaterialMaterialIdRoute,
+}
+
+const AppLibraryRouteWithChildren = AppLibraryRoute._addFileChildren(
+  AppLibraryRouteChildren,
+)
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppBriefsRoute: typeof AppBriefsRoute
   AppGroupsRoute: typeof AppGroupsRoute
   AppLecturerRoute: typeof AppLecturerRoute
+  AppLibraryRoute: typeof AppLibraryRouteWithChildren
   AppMootRoute: typeof AppMootRoute
   AppPracticeRoute: typeof AppPracticeRoute
   AppRevisionRoute: typeof AppRevisionRoute
@@ -401,6 +472,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBriefsRoute: AppBriefsRoute,
   AppGroupsRoute: AppGroupsRoute,
   AppLecturerRoute: AppLecturerRoute,
+  AppLibraryRoute: AppLibraryRouteWithChildren,
   AppMootRoute: AppMootRoute,
   AppPracticeRoute: AppPracticeRoute,
   AppRevisionRoute: AppRevisionRoute,

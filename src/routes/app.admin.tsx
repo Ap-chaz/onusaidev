@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, FileText, Flag, ShieldCheck, Users, BarChart3, LayoutDashboard, Gauge, Building2, ScrollText } from "lucide-react";
+import { Plus, FileText, Flag, ShieldCheck, Users, BarChart3, LayoutDashboard, Gauge, Building2, ScrollText, LibraryBig } from "lucide-react";
 import { useAuth } from "@/components/auth";
 import { Modal } from "@/components/common";
 import { api } from "@/services/api";
@@ -10,7 +10,8 @@ import type { DocumentMetadataRequest } from "@/types/api";
 import { FlagQueue } from "@/components/admin/flag-queue";
 import { AuditPanel, EvalPanel, InstitutionsPanel, OverviewPanel, SyncLog, UsagePanel, UsersPanel } from "@/components/admin/panels";
 import { CorpusPanel } from "@/components/admin/corpus";
-const TABS = ["overview", "documents", "flags", "eval", "users", "usage", "institutions", "audit"] as const;
+import { LibraryManagement } from "@/components/library/admin/library-management";
+const TABS = ["overview", "library", "documents", "flags", "eval", "users", "usage", "institutions", "audit"] as const;
 type AdminTab = (typeof TABS)[number];
 export const Route = createFileRoute("/app/admin")({
   validateSearch: (s: Record<string, unknown>): { tab: AdminTab } => ({
@@ -73,7 +74,7 @@ function Admin() {
       </div>
       <div className="admin-toolbar">
         <div className="segmented tabs" role="tablist" aria-label="Admin sections">
-          {([["overview", "Overview", LayoutDashboard], ["documents", "Corpus & Licensing", FileText], ["flags", "Flagged Answers", Flag], ["eval", "Evaluation", Gauge], ["users", "Users & Roles", Users], ["usage", "Usage & Cost", BarChart3], ["institutions", "Institutions", Building2], ["audit", "Audit Log", ScrollText]] as const).map(([id, label, Icon]) => (
+          {([["overview", "Overview", LayoutDashboard], ["library", "Learning Vault", LibraryBig], ["documents", "Corpus & Licensing", FileText], ["flags", "Flagged Answers", Flag], ["eval", "Evaluation", Gauge], ["users", "Users & Roles", Users], ["usage", "Usage & Cost", BarChart3], ["institutions", "Institutions", Building2], ["audit", "Audit Log", ScrollText]] as const).map(([id, label, Icon]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "selected" : ""} onClick={() => navigate({ search: { tab: id } })}>
               <Icon size={15} />
               {label}
@@ -88,6 +89,7 @@ function Admin() {
         )}
       </div>
       {tab === "overview" && <OverviewPanel />}
+      {tab === "library" && <LibraryManagement />}
       {tab === "flags" && <FlagQueue allowEval />}
       {tab === "eval" && <EvalPanel />}
       {tab === "users" && <UsersPanel />}
