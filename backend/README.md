@@ -1,12 +1,15 @@
 # Onus AI backend
 
-Express + TypeScript service for Onus AI. It lives in `server/` with its own dependencies so the
-Lovable-managed frontend build at the repo root is untouched.
+Express + JavaScript (ES Modules) service for Onus AI. It lives in `backend/` with its own
+dependencies so the Lovable-managed frontend build at the repo root is untouched.
+
+There is no TypeScript and no build step. Source files end in `.js`, `package.json` has
+`"type": "module"`, and imports use `import` / `export`.
 
 ## Local setup
 
 ```sh
-cd server
+cd backend
 npm install
 cp .env.example .env       # fill DATABASE_URL and SESSION_SECRET
 npm run prisma:generate
@@ -20,12 +23,16 @@ Health checks: `GET /healthz` (process only), `GET /readyz` (runs `SELECT 1`), `
 
 | Script | Purpose |
 | --- | --- |
-| `npm run dev` | Watch mode with tsx |
-| `npm run build` | `prisma generate` then compile to `dist/` |
-| `npm start` | Run the compiled server |
-| `npm test` | Vitest (no database needed) |
-| `npm run typecheck` | Strict TypeScript check |
+| `npm run dev` | `node --watch src/server.js` |
+| `npm start` | Run the server |
+| `npm test` | Vitest + Supertest (no database needed) |
 | `npm run prisma:migrate:deploy` | Apply committed migrations in production |
+
+Render:
+
+- Build command: `npm ci && npm run prisma:generate`
+- Start command: `npm start`
+- Health check path: `/healthz`
 
 ## Configuration
 
@@ -38,10 +45,11 @@ outside tests. No secret belongs in the repository.
 ```
 src/config      validated environment
 src/db          Prisma client
-src/lib         errors, logging
+src/lib         errors and logging
 src/middleware  request id, error handler, 404
 src/routes      HTTP routes
-src/modules     feature modules (added in later phases)
 prisma          schema and migrations
 tests           Vitest + Supertest
 ```
+
+Feature modules (controllers, services, validators) are added inside `src/` as each phase lands.

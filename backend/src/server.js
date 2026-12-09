@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import { createServer, type Server } from "node:http";
+import { createServer } from "node:http";
 
 import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
@@ -9,7 +9,7 @@ import { createLogger } from "./lib/logger.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
-async function main(): Promise<void> {
+async function main() {
   const config = loadEnv();
   const logger = createLogger(config);
 
@@ -23,7 +23,7 @@ async function main(): Promise<void> {
 
   const server = createServer(app);
 
-  await new Promise<void>((resolve, reject) => {
+  await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(config.port, "0.0.0.0", () => {
       server.off("error", reject);
@@ -38,7 +38,11 @@ async function main(): Promise<void> {
 
   let shuttingDown = false;
 
-  async function shutdown(signal: string, exitCode = 0): Promise<void> {
+  /**
+   * @param {string} signal
+   * @param {number} [exitCode]
+   */
+  async function shutdown(signal, exitCode = 0) {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info({ signal }, "Shutting down");
@@ -50,7 +54,7 @@ async function main(): Promise<void> {
     timer.unref();
 
     await closeServer(server);
-    await prisma.$disconnect().catch((error: unknown) => {
+    await prisma.$disconnect().catch((error) => {
       logger.error({ err: error }, "Prisma disconnect failed");
     });
 
@@ -69,7 +73,11 @@ async function main(): Promise<void> {
   });
 }
 
-function closeServer(server: Server): Promise<void> {
+/**
+ * @param {import("node:http").Server} server
+ * @returns {Promise<void>}
+ */
+function closeServer(server) {
   return new Promise((resolve) => {
     server.close(() => resolve());
     // Keep-alive sockets would hold the close open until the timeout.
@@ -77,7 +85,7 @@ function closeServer(server: Server): Promise<void> {
   });
 }
 
-main().catch((error: unknown) => {
+main().catch((error) => {
   // The logger may not exist yet when the environment is invalid.
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);

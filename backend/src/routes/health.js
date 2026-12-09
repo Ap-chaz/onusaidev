@@ -1,18 +1,20 @@
 import { Router } from "express";
 
-import type { AppConfig } from "../config/env.js";
-
 const DB_TIMEOUT_MS = 3_000;
 
-function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
+/**
+ * @param {Promise<unknown>} work
+ * @param {number} ms
+ */
+function withTimeout(work, ms) {
+  return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("Health check timed out.")), ms);
     work.then(
       (value) => {
         clearTimeout(timer);
         resolve(value);
       },
-      (error: unknown) => {
+      (error) => {
         clearTimeout(timer);
         reject(error instanceof Error ? error : new Error("Health check failed."));
       },
@@ -20,13 +22,12 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-export interface HealthDependencies {
-  readonly config: AppConfig;
-  /** Resolves when the database answers, rejects otherwise. Injected so tests need no database. */
-  readonly checkDatabase: () => Promise<void>;
-}
-
-export function healthRouter({ config, checkDatabase }: HealthDependencies): Router {
+/**
+ * Health and version endpoints.
+ *
+ * @param {{ config: import("../config/env.js").AppConfig, checkDatabase: () => Promise<void> }} deps
+ */
+export function healthRouter({ config, checkDatabase }) {
   const router = Router();
 
   router.get("/healthz", (_req, res) => {

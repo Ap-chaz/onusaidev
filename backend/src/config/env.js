@@ -1,23 +1,20 @@
 import { z } from "zod";
 
 /**
- * Environment contract for the backend. Values are validated once at startup and then passed
- * around explicitly, so tests can build a config without touching process.env.
+ * @typedef {object} AppConfig
+ * @property {"development" | "test" | "production"} nodeEnv
+ * @property {boolean} isProduction
+ * @property {number} port
+ * @property {string | null} databaseUrl
+ * @property {string} sessionSecret
+ * @property {string[]} corsOrigins
+ * @property {string} appOrigin
+ * @property {number} trustProxy
+ * @property {"debug" | "info" | "warn" | "error" | "silent"} logLevel
+ * @property {number} maxPdfBytes
+ * @property {string} version
+ * @property {string | null} commit
  */
-export interface AppConfig {
-  readonly nodeEnv: "development" | "test" | "production";
-  readonly isProduction: boolean;
-  readonly port: number;
-  readonly databaseUrl: string | null;
-  readonly sessionSecret: string;
-  readonly corsOrigins: string[];
-  readonly appOrigin: string;
-  readonly trustProxy: number;
-  readonly logLevel: "debug" | "info" | "warn" | "error" | "silent";
-  readonly maxPdfBytes: number;
-  readonly version: string;
-  readonly commit: string | null;
-}
 
 const originPattern = /^https?:\/\/[^/\s]+$/;
 
@@ -39,7 +36,11 @@ const schema = z.object({
   GIT_COMMIT: z.string().trim().optional(),
 });
 
-function splitOrigins(value: string): string[] {
+/**
+ * @param {string} value
+ * @returns {string[]}
+ */
+function splitOrigins(value) {
   return value
     .split(",")
     .map((part) => part.trim().replace(/\/$/, ""))
@@ -47,17 +48,21 @@ function splitOrigins(value: string): string[] {
 }
 
 export class EnvironmentError extends Error {
-  constructor(problems: string[]) {
+  /** @param {string[]} problems */
+  constructor(problems) {
     super(`Invalid environment configuration:\n- ${problems.join("\n- ")}`);
     this.name = "EnvironmentError";
   }
 }
 
 /**
- * Parse and validate environment variables. Throws EnvironmentError with every problem listed,
- * so a misconfigured deploy fails at boot instead of at the first request.
+ * Parse and validate environment variables.
+ * Throws EnvironmentError with every problem listed, so a bad deploy fails at boot.
+ *
+ * @param {Record<string, string | undefined>} [source]
+ * @returns {AppConfig}
  */
-export function loadEnv(source: Record<string, string | undefined> = process.env): AppConfig {
+export function loadEnv(source = process.env) {
   const parsed = schema.safeParse(source);
   if (!parsed.success) {
     throw new EnvironmentError(
@@ -69,7 +74,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   }
 
   const env = parsed.data;
-  const problems: string[] = [];
+  /** @type {string[]} */
+  const problems = [];
   const isTest = env.NODE_ENV === "test";
 
   if (!isTest && !env.DATABASE_URL) {
@@ -88,7 +94,9 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   }
   for (const origin of corsOrigins) {
     if (!originPattern.test(origin)) {
-      problems.push(`CORS_ORIGINS entry "${origin}" must be an origin such as https://app.example.com`);
+      problems.push(
+        `CORS_ORIGINS entry "${origin}" must be an origin such as https://app.example.com`,
+      );
     }
   }
 

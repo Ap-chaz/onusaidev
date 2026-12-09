@@ -1,14 +1,19 @@
-# Onus AI — Phase 2: Backend Foundation
+# Onus AI — Phase 2: Backend Foundation (JavaScript)
 
 Status: **complete except the live migration**, which waits for `DATABASE_URL`.
 Date: 2026-12-09.
+
+The backend is JavaScript only: `.js` files, ES Modules, `"type": "module"`, `import` / `export`
+and JSDoc. There is no TypeScript, no `tsconfig` and no compile step. The first Phase 2 draft was
+written in TypeScript and was replaced before Phase 3 started. No `.ts` file remains under
+`backend/src` or `backend/tests`.
 
 ---
 
 ## 1. What was implemented
 
-- A separate backend package in `server/` with its own dependencies, TypeScript config and tests.
-  The Lovable-managed frontend build at the repo root is unchanged.
+- An independent backend package in `backend/` with its own dependencies and tests. The
+  Lovable-managed frontend build at the repo root is unchanged.
 - Express 5 app factory that builds the app without listening, so tests can call it directly.
 - Strict environment validation at boot. A bad deploy fails with every problem listed.
 - JSON and URL-encoded body parsing with a 256 kB limit.
@@ -20,46 +25,50 @@ Date: 2026-12-09.
   keeps its status, malformed JSON becomes `400 INVALID_JSON`, oversized bodies become
   `413 PAYLOAD_TOO_LARGE`, and unexpected errors become a generic 500 with no stack or detail.
 - Health endpoints: `/healthz` (process), `/readyz` (`SELECT 1` with a 3 s timeout), `/api/version`.
-- Prisma 6.19.3 client with the MySQL provider and the first migration for the identity foundation.
-- Graceful shutdown on SIGTERM/SIGINT with a 10 s force-exit guard, plus rejection and exception logging.
+- Prisma 6.19.3 with the MySQL provider and the first migration for the identity foundation.
+- Graceful shutdown on SIGTERM/SIGINT with a 10 s force-exit guard, plus rejection and exception
+  logging.
+- `/readyz` uses an injected database check, so its tests need no database.
 
 ## 2. Files created or modified
 
-Created:
+Created or converted:
 
 ```
-server/package.json
-server/package-lock.json          (generated, commit it for reproducible Render builds)
-server/tsconfig.json
-server/tsconfig.build.json
-server/vitest.config.ts
-server/.env.example
-server/README.md
-server/prisma/schema.prisma
-server/prisma/migrations/migration_lock.toml
-server/prisma/migrations/20261209193000_init/migration.sql
-server/src/app.ts
-server/src/server.ts
-server/src/config/env.ts
-server/src/db/prisma.ts
-server/src/lib/app-error.ts
-server/src/lib/logger.ts
-server/src/middleware/error-handler.ts
-server/src/middleware/not-found.ts
-server/src/middleware/request-id.ts
-server/src/routes/health.ts
-server/src/types/express.d.ts
-server/tests/helpers/config.ts
-server/tests/env.test.ts
-server/tests/health.test.ts
-server/tests/errors.test.ts
-server/tests/security.test.ts
+backend/package.json
+backend/package-lock.json                     (generated, commit it for reproducible Render builds)
+backend/vitest.config.js
+backend/.env.example
+backend/README.md
+backend/prisma/schema.prisma
+backend/prisma/migrations/migration_lock.toml
+backend/prisma/migrations/20261209193000_init/migration.sql
+backend/src/app.js
+backend/src/server.js
+backend/src/config/env.js
+backend/src/db/prisma.js
+backend/src/lib/app-error.js
+backend/src/lib/logger.js
+backend/src/middleware/error-handler.js
+backend/src/middleware/not-found.js
+backend/src/middleware/request-id.js
+backend/src/routes/health.js
+backend/tests/helpers/config.js
+backend/tests/env.test.js
+backend/tests/health.test.js
+backend/tests/errors.test.js
+backend/tests/security.test.js
 docs/backend/phase-2-foundation.md
 ```
 
 Modified: `.gitignore` (ignore `.env` and `.env.*`, keep `.env.example`).
+Renamed: `server/` to `backend/`.
 
-Not committed: `server/.env` (local placeholders, gitignored), `server/node_modules`, `server/dist`.
+Removed with the TypeScript draft: `tsconfig.json`, `tsconfig.build.json`, `vitest.config.ts`,
+`src/types/express.d.ts`, all `.ts` sources and tests, and the `typescript` / `tsx` / `@types/*`
+dev dependencies.
+
+Not committed: `backend/.env` (local placeholders, gitignored), `backend/node_modules`.
 
 ## 3. Database changes
 
@@ -107,11 +116,10 @@ No product endpoints yet. Auth endpoints arrive in Phase 3.
 
 | Command | Result |
 | --- | --- |
-| `cd server && npx tsc -p tsconfig.json --noEmit` | exit 0 |
-| `cd server && npm test` | **23 passed, 4 files**, exit 0 |
-| `cd server && npm run build` (prisma generate + tsc) | exit 0, `dist/` produced |
-| `node dist/server.js` then `curl /healthz` | **200** `{"status":"ok",...}` |
+| `cd backend && npm test` | **23 passed, 4 files**, exit 0 |
+| `node src/server.js` then `curl /healthz` | **200** `{"status":"ok",...}` |
 | `curl /readyz` (no reachable database) | **503** `{"status":"not_ready","checks":{"database":"down"}}`, no error detail leaked |
+| `find backend/src backend/tests -name '*.ts'` | **0 files** |
 | Root `bun run build` | exit 0 |
 | Root `bun run test` | **35 passed, 4 files**, exit 0 |
 
@@ -125,7 +133,7 @@ Not executed: any database query or migration against a live MySQL. No database 
 
 1. **`DATABASE_URL` is missing.** Create the Railway MySQL 8.4 service, copy the public connection
    URL, and save it in Settings → Project settings → Secrets. Then:
-   `cd server && npm run prisma:migrate:deploy && npm test`.
+   `cd backend && npm run prisma:migrate:deploy && npm test`.
 2. **Prisma version.** `prisma@latest` currently resolves to `8.0.0-rc` (a release candidate), and
    Prisma 7 needs a different generator and driver adapters. I pinned the stable `6.19.3` line.
 3. **Node version.** The VM has Node 24; Render should use Node 22 LTS, which the package `engines`
@@ -134,6 +142,8 @@ Not executed: any database query or migration against a live MySQL. No database 
    the URL is added.
 5. **Email provider and malware scanner** are still undecided. They do not block Phase 3, which can
    use a console mail transport in development and refuse to send in production.
+6. **No lint or type checker.** JavaScript has no compiler, so the tests and a review are the check.
+   A linter (ESLint) can be added in Phase 7 if you want one.
 
 ## 8. What remains for the next phase
 
@@ -141,8 +151,8 @@ Phase 3: authentication and permissions.
 
 - Registration, login, logout, email verification, password reset, session rotation and revocation.
 - Argon2id hashing, login throttling, generic credential errors, CSRF double-submit token.
-- `requireAuth`, `requireRole`, `requireAdmin` middleware, and ownership checks in services.
+- `requireAuth`, `requireRole` and `requireAdmin` middleware, plus ownership checks in services.
 - Mandatory TOTP MFA with recovery codes for administrators, plus the matching frontend login step.
 - Audit records for login, failed login, role change and suspension.
-- Tests for the permission matrix: student, lecturer, admin, anonymous; seven negative cases from
+- Tests for the permission matrix: student, lecturer, admin, anonymous, and the negative cases from
   the specification.

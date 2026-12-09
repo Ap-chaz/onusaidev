@@ -18,10 +18,9 @@ function buildApp() {
     throw new AppError(403, "FORBIDDEN", "This screen is for administrators only.");
   });
   app.get("/zod", () => {
-    const body = z
+    return z
       .object({ title: z.string().min(3), access: z.enum(["free", "premium"]) })
       .parse({ title: "ab", access: "gold" });
-    return body;
   });
   app.get("/boom", () => {
     throw new Error("connection string mysql://root:hunter2@db:3306/onus");
@@ -65,6 +64,6 @@ describe("error handler", () => {
       code: "INTERNAL_ERROR",
     });
     expect(response.text).not.toMatch(/hunter2|mysql|connection string/i);
-    expect(response.text).not.toMatch(/at .*\.ts:/);
+    expect(response.text).not.toMatch(/at .*\.js:/);
   });
 });

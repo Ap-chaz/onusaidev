@@ -1,22 +1,18 @@
-import cors, { type CorsOptions } from "cors";
-import express, { type Express } from "express";
+import cors from "cors";
+import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
-import type { Logger } from "pino";
 
-import type { AppConfig } from "./config/env.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
 import { healthRouter } from "./routes/health.js";
 
-export interface AppDependencies {
-  readonly config: AppConfig;
-  readonly logger: Logger;
-  readonly checkDatabase: () => Promise<void>;
-}
-
-function corsOptions(config: AppConfig): CorsOptions {
+/**
+ * @param {import("./config/env.js").AppConfig} config
+ * @returns {import("cors").CorsOptions}
+ */
+function corsOptions(config) {
   return {
     credentials: true,
     origin(origin, callback) {
@@ -36,8 +32,15 @@ function corsOptions(config: AppConfig): CorsOptions {
 
 /**
  * Build the Express application without listening, so Supertest can exercise it directly.
+ *
+ * @param {{
+ *   config: import("./config/env.js").AppConfig,
+ *   logger: import("pino").Logger,
+ *   checkDatabase: () => Promise<void>
+ * }} deps
+ * @returns {import("express").Express}
  */
-export function createApp({ config, logger, checkDatabase }: AppDependencies): Express {
+export function createApp({ config, logger, checkDatabase }) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -48,28 +51,21 @@ export function createApp({ config, logger, checkDatabase }: AppDependencies): E
   app.use(
     pinoHttp({
       logger,
-      genReqId: (req) => (req as unknown as { id?: string }).id ?? "unknown",
+      genReqId: (req) => req.id ?? "unknown",
       // Health probes are frequent and carry no personal data. Keep them out of the log.
       autoLogging: { ignore: (req) => req.url === "/healthz" || req.url === "/readyz" },
       // Log only what an incident needs. Never dump cookies, authorization or CSRF headers.
       serializers: {
         req(request) {
-          const value = request as unknown as {
-            id?: string;
-            method?: string;
-            url?: string;
-            remoteAddress?: string;
-          };
           return {
-            id: value.id ?? null,
-            method: value.method ?? null,
-            url: value.url ?? null,
-            remoteAddress: value.remoteAddress ?? null,
+            id: request.id ?? null,
+            method: request.method ?? null,
+            url: request.url ?? null,
+            remoteAddress: request.remoteAddress ?? null,
           };
         },
         res(response) {
-          const value = response as unknown as { statusCode?: number };
-          return { statusCode: value.statusCode ?? null };
+          return { statusCode: response.statusCode ?? null };
         },
       },
     }),

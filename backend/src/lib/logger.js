@@ -1,6 +1,4 @@
-import pino, { type Logger } from "pino";
-
-import type { AppConfig } from "../config/env.js";
+import pino from "pino";
 
 /** Paths that must never appear in a log line, even at debug level. */
 const redactPaths = [
@@ -19,7 +17,13 @@ const redactPaths = [
   "databaseUrl",
 ];
 
-export function createLogger(config: AppConfig): Logger {
+/**
+ * Create the process logger. Secrets are redacted and development output is readable.
+ *
+ * @param {import("../config/env.js").AppConfig} config
+ * @returns {import("pino").Logger}
+ */
+export function createLogger(config) {
   const pretty =
     config.nodeEnv === "development" && config.logLevel !== "silent"
       ? {

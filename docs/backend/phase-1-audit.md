@@ -2,6 +2,10 @@
 
 Status: **for review**. No production code was changed in this phase.
 
+> Backend language decision (added after review): the backend uses **JavaScript ES Modules only**,
+> with `.js` files, `"type": "module"` and JSDoc. No TypeScript, no `tsconfig`, no build step.
+> The backend folder is `backend/`.
+
 Date: 2026-12-09. Branch: `freebuff/9b2caa9deec6812b5727bb3b`.
 
 ---
@@ -117,13 +121,13 @@ Implication: the backend must be the only source of truth for identity and permi
 
 | ID | Conflict | Impact | Proposed handling |
 | --- | --- | --- | --- |
-| C1 | Repo is Lovable-managed and builds the frontend from the root | Adding Express deps to the root `package.json`/`tsconfig` can break the Lovable build | Put the backend in `server/` with its **own** `package.json`, `tsconfig.json`, `vitest.config.ts`. Root `tsconfig` includes only `src`, so nothing changes. No edits to `routeTree.gen.ts` or `drizzle/` |
+| C1 | Repo is Lovable-managed and builds the frontend from the root | Adding Express deps to the root `package.json`/`tsconfig` can break the Lovable build | Put the backend in `backend/` with its **own** `package.json` and `vitest.config.js`, written in JavaScript. Root `tsconfig` includes only `src`, so nothing changes. No edits to `routeTree.gen.ts` or `drizzle/` |
 | C2 | Cookie auth across sites (Render API vs Lovable or preview app) | Third-party cookies are blocked in Safari and Firefox; `SameSite=None` alone will not fix it | Recommend same-site custom domains (`app.` + `api.`). In dev, use a Vite proxy so the browser sees one origin. Explicitly documented; needs the user's domain decision |
 | C3 | `request<T>()` expects a bare DTO; the spec asks for a consistent envelope and pagination | Changing every call site is risky | Backend returns `{ data, meta? }`. Add a 6-line unwrap in both adapters that also accepts bare bodies. Library list endpoints then get real pagination |
 | C4 | Frontend has only `draft | published`; the spec adds `unpublished` and `archived` | Type mismatch | Additive union in `src/types/library.ts`; UI keeps working because filters treat unknown states as not published |
 | C5 | Spec requires mandatory TOTP MFA for admins; no MFA screen exists | Admin login cannot complete | Add a second login step plus enrollment/recovery-code screens in Phase 3, behind the existing auth form |
 | C6 | Admin Library UI trusts `includeDrafts` from the client | A student could ask for drafts | Backend ignores role-changing query flags; drafts are returned only to an authorised admin session |
-| C7 | Root Vitest includes `src/**` only | Backend tests would not run | Separate `server/vitest.config.ts`; `npm test` at root stays unchanged |
+| C7 | Root Vitest includes `src/**` only | Backend tests would not run | Separate `backend/vitest.config.js`; `npm test` at root stays unchanged |
 | C8 | Library has no institution level; admin `Institution` DTO is a billing record | Two meanings of "institution" | One `institutions` table with optional billing fields. Library gets `institutionId` on programmes (additive, nullable in DTO) |
 | C9 | Upload path is metadata-only; no bytes, no storage key | Phase 4 must stream multipart, not JSON | New `POST /api/admin/library/materials` as `multipart/form-data`, while JSON metadata creation stays possible for tests |
 | C10 | Spec asks for malware scanning on Render | A full ClamAV daemon is not practical on a small Render instance | Pluggable scanner: `clamav` TCP if `CLAMAV_HOST` is set, otherwise a production upload is **rejected** (fail closed). Development uses structural PDF checks. Needs the user's choice |
@@ -138,28 +142,26 @@ Implication: the backend must be the only source of truth for identity and permi
 ## 7. Proposed backend architecture
 
 ```
-server/
-  package.json            # independent from the frontend build
-  tsconfig.json
-  vitest.config.ts
+backend/
+  package.json            # independent from the frontend build, "type": "module"
+  vitest.config.js
   prisma/
     schema.prisma
     migrations/
-    seed.ts
+    seed.js
   src/
-    app.ts                # express app factory (testable, no listen)
-    server.ts             # listen + graceful shutdown
-    config/env.ts         # zod-validated environment
-    db/prisma.ts
+    app.js                # express app factory (testable, no listen)
+    server.js             # listen + graceful shutdown
+    config/env.js         # zod-validated environment
+    db/prisma.js
     middleware/           # auth, roles, csrf, rate-limit, validate, errors, request-id, audit
-    modules/
-      auth/ users/ academic/ library/ storage/ entitlements/ audit/
-      research/ tutor/ revision/ practice/ moot/ groups/ lecturer/
-      notifications/ payments/ admin/ analytics/
-        *.routes.ts  *.controller.ts  *.service.ts  *.schema.ts
-    providers/            # mail, storage (R2), scanner, AI, payments
-    lib/                  # pdf, crypto, pagination, http
-    types/
+    controllers/          # request and response mapping per module
+    services/             # rules and transactions per module
+    validators/           # zod schemas per module
+    routes/               # express routers per module
+    integrations/         # mail, storage (R2), scanner, AI, payments
+    jobs/                 # scheduled cleanup and retention work
+    utils/
   tests/
 ```
 
@@ -311,7 +313,7 @@ Remaining platform modules, in dependency order: academic read models → chats/
 | Phase | Deliverable | Exit criteria |
 | --- | --- | --- |
 | 1 | This audit and plan | User approves the plan and the decisions in §12 |
-| 2 | `server/` foundation: Express + TS + Prisma + config + errors + health + migrations | Server starts; health returns 200; migration applies to a real MySQL 8.4; `npm test` in `server` passes; root build and tests unchanged |
+| 2 | `backend/` foundation: Express + JavaScript + Prisma + config + errors + health + migrations | Server starts; health returns 200; migration applies to a real MySQL 8.4; `npm test` in `backend` passes; root build and tests unchanged |
 | 3 | Auth, sessions, roles, CSRF, rate limits, audit, admin TOTP | Auth and permission tests pass, including the seven negative cases in the spec; admin MFA enrol/verify works |
 | 4 | Academic Library end to end, including R2 upload and streaming | Upload/publish/download/save/premium tests pass; frontend Library works against the backend with mocks off for that module only |
 | 5 | Core platform modules | Each module migrated with its tests; demo mode still available |

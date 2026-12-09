@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
 
-function buildApp(checkDatabase: () => Promise<void>) {
+function buildApp(checkDatabase) {
   return createApp({ config: testConfig(), logger: silentLogger(), checkDatabase });
 }
 

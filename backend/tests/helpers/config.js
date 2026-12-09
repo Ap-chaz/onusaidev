@@ -1,7 +1,10 @@
-import type { AppConfig } from "../../src/config/env.js";
 import { createLogger } from "../../src/lib/logger.js";
 
-export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
+/**
+ * @param {Partial<import("../../src/config/env.js").AppConfig>} [overrides]
+ * @returns {import("../../src/config/env.js").AppConfig}
+ */
+export function testConfig(overrides = {}) {
   return {
     nodeEnv: "test",
     isProduction: false,

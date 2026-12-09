@@ -53,9 +53,9 @@ describe("loadEnv", () => {
   });
 
   it("rejects a CORS origin that includes a path", () => {
-    expect(() =>
-      loadEnv({ NODE_ENV: "test", CORS_ORIGINS: "https://app.onus.test/app" }),
-    ).toThrow(/must be an origin/);
+    expect(() => loadEnv({ NODE_ENV: "test", CORS_ORIGINS: "https://app.onus.test/app" })).toThrow(
+      /must be an origin/,
+    );
   });
 
   it("rejects a non-numeric port and a non-positive file limit", () => {
