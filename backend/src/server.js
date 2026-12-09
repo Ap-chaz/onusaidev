@@ -3,10 +3,11 @@ import "dotenv/config";
 import { createServer } from "node:http";
 
 import { createApp } from "./app.js";
+import { checkDatabaseConnection, createPool } from "./config/database.js";
 import { loadEnv } from "./config/env.js";
-import { prisma } from "./db/prisma.js";
 import { createMailer } from "./integrations/mail.js";
 import { createLogger } from "./lib/logger.js";
+import { createRepositories } from "./repositories/index.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -14,14 +15,15 @@ async function main() {
   const config = loadEnv();
   const logger = createLogger(config);
 
+  const pool = createPool(config);
+  const repos = createRepositories(pool);
+
   const app = createApp({
     config,
     logger,
-    db: prisma,
+    repos,
     mailer: createMailer({ config, logger }),
-    checkDatabase: async () => {
-      await prisma.$queryRaw`SELECT 1`;
-    },
+    checkDatabase: () => checkDatabaseConnection(pool),
   });
 
   const server = createServer(app);
@@ -57,8 +59,8 @@ async function main() {
     timer.unref();
 
     await closeServer(server);
-    await prisma.$disconnect().catch((error) => {
-      logger.error({ err: error }, "Prisma disconnect failed");
+    await pool.end().catch((error) => {
+      logger.error({ err: error }, "Database pool close failed");
     });
 
     logger.info("Shutdown complete");

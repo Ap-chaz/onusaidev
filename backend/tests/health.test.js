@@ -3,9 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createApp } from "../src/app.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
+import { createFakeRepos } from "./helpers/fake-repos.js";
 
 function buildApp(checkDatabase) {
-  return createApp({ config: testConfig(), logger: silentLogger(), checkDatabase });
+  return createApp({
+    config: testConfig(),
+    logger: silentLogger(),
+    checkDatabase,
+    repos: createFakeRepos(),
+  });
 }
 
 describe("health endpoints", () => {

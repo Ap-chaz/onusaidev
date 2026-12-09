@@ -5,9 +5,10 @@ import { sha256Hex } from "../lib/crypto.js";
  * Load the session from the cookie, reject revoked or expired sessions, and expose
  * `req.user` / `req.session` to the routes. Never throws for an anonymous request.
  *
- * @param {{ db: import("../db/prisma.js").prisma, config: import("../config/env.js").AppConfig }} deps
+ * @param {{ repos: ReturnType<typeof import("../repositories/index.js").createRepositories>,
+ *   config: import("../config/env.js").AppConfig }} deps
  */
-export function createAuthMiddleware({ db, config }) {
+export function createAuthMiddleware({ repos, config }) {
   /** @type {import("express").RequestHandler} */
   async function attachSession(req, _res, next) {
     try {
@@ -17,11 +18,14 @@ export function createAuthMiddleware({ db, config }) {
         return;
       }
 
-      const session = await db.session.findUnique({
-        where: { tokenHash: sha256Hex(raw) },
-        include: { user: true },
-      });
+      const session = await repos.sessions.findByTokenHash(sha256Hex(raw));
       if (!session) {
+        next();
+        return;
+      }
+
+      const user = await repos.users.findById(session.userId);
+      if (!user) {
         next();
         return;
       }
@@ -38,18 +42,18 @@ export function createAuthMiddleware({ db, config }) {
       }
 
       req.session = session;
-      req.user = session.user;
+      req.user = user;
 
       // Sliding idle expiry. Write at most once a minute to keep reads cheap.
       if (time - session.lastUsedAt.getTime() > 60_000) {
         const idleMinutes =
-          session.user.role === "ADMIN"
+          user.role === "ADMIN"
             ? config.sessionIdleAdminMinutes
             : config.sessionIdleStudentMinutes;
-        db.session
-          .update({
-            where: { id: session.id },
-            data: { lastUsedAt: new Date(time), expiresAt: new Date(time + idleMinutes * 60_000) },
+        repos.sessions
+          .update(session.id, {
+            lastUsedAt: new Date(time),
+            expiresAt: new Date(time + idleMinutes * 60_000),
           })
           .catch(() => {
             // A failed touch must not fail the request.

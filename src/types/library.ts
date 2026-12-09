@@ -1,5 +1,5 @@
 // DTOs for the Onus Academic Library (frontend phase).
-// These types are the contract for the future Node/Express + Prisma service. File content is
+// These types are the contract for the future Node/Express service. File content is
 // deliberately separate from metadata: the UI only ever handles a stable material id and a
 // short-lived preview URL returned by the service.
 export type MaterialCategory =

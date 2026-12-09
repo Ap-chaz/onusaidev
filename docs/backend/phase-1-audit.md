@@ -8,6 +8,10 @@ Status: **for review**. No production code was changed in this phase.
 
 Date: 2026-12-09. Branch: `freebuff/9b2caa9deec6812b5727bb3b`.
 
+> Data-layer revision: the master prompt now requires `mysql2/promise` with hand-written SQL
+> migrations and forbids Prisma. Where this audit proposes Prisma, the implementation uses a
+> MySQL pool, repositories and numbered SQL migrations. See [`database.md`](./database.md).
+
 ---
 
 ## 1. What this phase covers

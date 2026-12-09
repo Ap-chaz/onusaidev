@@ -9,9 +9,9 @@ import { csrfProtection } from "./middleware/csrf.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
-import { healthRouter } from "./routes/health.js";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
+import { healthRouter } from "./routes/health.js";
 import { meRouter } from "./routes/me.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createUserService } from "./services/user.service.js";
@@ -45,12 +45,12 @@ function corsOptions(config) {
  *   config: import("./config/env.js").AppConfig,
  *   logger: import("pino").Logger,
  *   checkDatabase: () => Promise<void>,
- *   db?: any,
+ *   repos: ReturnType<typeof import("./repositories/index.js").createRepositories>,
  *   mailer?: { send: (message: { to: string, subject: string, text: string }) => Promise<unknown> }
  * }} deps
  * @returns {import("express").Express}
  */
-export function createApp({ config, logger, checkDatabase, db = null, mailer }) {
+export function createApp({ config, logger, checkDatabase, repos, mailer }) {
   const app = express();
   const mail =
     mailer ??
@@ -98,11 +98,11 @@ export function createApp({ config, logger, checkDatabase, db = null, mailer }) 
   app.use(cookieParser());
   app.use(csrfProtection(config));
 
-  const auth = createAuthMiddleware({ db, config });
+  const auth = createAuthMiddleware({ repos, config });
   app.use(auth.attachSession);
 
-  const authService = createAuthService({ db, config, mailer: mail, logger });
-  const userService = createUserService({ db, logger });
+  const authService = createAuthService({ repos, config, mailer: mail, logger });
+  const userService = createUserService({ repos, logger });
 
   app.use(healthRouter({ config, checkDatabase }));
   app.use("/api/auth", authRouter({ auth, service: authService, config }));

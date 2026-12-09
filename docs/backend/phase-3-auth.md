@@ -44,15 +44,18 @@ src/services/user.service.js
 src/routes/auth.js
 src/routes/me.js
 src/routes/admin.js
-prisma/migrations/20261209200000_auth_sessions_mfa/migration.sql
+database/migrations/001..005 (SQL schema, mysql2)
 tests/auth.test.js        registration, login, lockout, permission matrix, MFA
 tests/csrf.test.js
 tests/lib.test.js         crypto, TOTP, password, tokens
-tests/helpers/fake-db.js  in-memory Prisma double
+tests/helpers/fake-repos.js  in-memory repositories
 docs/backend/phase-3-auth.md
 ```
 
-Changed: `src/app.js` (cookie parser, CSRF, routers), `src/server.js` (database and mailer wired), `src/config/env.js` (session settings), `prisma/schema.prisma`, `backend/.env.example`, `tests/helpers/config.js`, `package.json` (adds `argon2`, `cookie-parser`).
+Changed: `src/app.js` (cookie parser, CSRF, routers, repositories), `src/server.js` (MySQL pool, repositories, mailer), `src/config/env.js` (session and database settings), `src/middleware/auth.js`, `backend/.env.example`, `tests/helpers/config.js`, `package.json` (adds `argon2`, `cookie-parser`, `mysql2`; removes Prisma).
+
+Data layer: `mysql2/promise` with a repository per table (`src/repositories/`), SQL migrations
+and a runner. See [`database.md`](./database.md).
 
 ---
 
@@ -64,7 +67,7 @@ Migration `20261209200000_auth_sessions_mfa`:
 - `sessions`: `mfaVerifiedAt` (null while an admin session is pending).
 - New table `mfa_recovery_codes` (`id`, `userId`, `codeHash` unique, `usedAt`, `createdAt`), cascade delete with the user.
 
-Apply with `cd backend && npx prisma migrate dev`.
+Apply with `cd backend && npm run db:migrate`.
 
 ---
 
@@ -124,15 +127,15 @@ Errors keep the Phase 2 shape `{ message, code, fields? }` with codes such as `U
 | `lib.test.js` | 10 | Argon2id round trip, tamper detection, TOTP RFC vector and drift, base32, tokens |
 | existing | 23 | health, errors, env, baseline security |
 
-Also run: `npx prisma validate` (valid), `npx prisma generate` (client generated), `node src/server.js` with the local dummy database → `/healthz` 200, `GET /api/auth/csrf` 200, `GET /api/admin/users` 401 without a session. Shutdown was graceful.
+Also run: `npm run db:status` against a stub connection in tests, and `node src/server.js` with placeholder database settings → `/healthz` 200, `/readyz` 503 (no MySQL in this workspace), `GET /api/auth/csrf` 200, `GET /api/admin/users` 401 without a session. Shutdown closed the pool cleanly.
 
-**Limit:** the auth tests use an in-memory Prisma double. No MySQL was available in this workspace, so the new migration has **not** been applied here, and the flows have not been run against MySQL yet. The migration must be applied on your machine with `npx prisma migrate dev`, then the real login flow tested with curl.
+**Limit:** the auth tests use in-memory repositories. No MySQL was available in this workspace, so the migrations have **not** been applied here, and the flows have not been run against MySQL yet. Apply them on your machine with `npm run db:migrate`, then test the real login flow with curl.
 
 ---
 
 ## 7. Outstanding issues
 
-1. `npx prisma migrate dev` must run on your local MySQL 8.4 (port 3307) to create the new columns and table.
+1. `npm run db:migrate` must run on your local MySQL 8.4 (port 3307) to create the tables. The SQL files use `IF NOT EXISTS`, so they can also sit beside the earlier prototype tables.
 2. The real flows (register → verify → login → admin MFA) still need a manual run against MySQL.
 3. No email provider: reset and verification links print to the backend log in development and return 503 in production.
 4. Rate limiting and lockout are per process.

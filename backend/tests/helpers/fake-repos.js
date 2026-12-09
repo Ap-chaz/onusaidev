@@ -1,0 +1,177 @@
+import { randomUUID } from "node:crypto";
+
+/**
+ * In-memory repositories for tests. They match the interfaces in `src/repositories/` so the
+ * services, middleware and routes run without MySQL.
+ *
+ * @param {{ users?: any[] }} [seed]
+ */
+export function createFakeRepos(seed = {}) {
+  const users = seed.users ?? [];
+  const sessions = [];
+  const resetTokens = [];
+  const verifyTokens = [];
+  const recoveryCodes = [];
+  const auditLogs = [];
+
+  /** @param {any} user @param {Record<string, any>} patch */
+  const applyPatch = (user, patch) => {
+    for (const [key, value] of Object.entries(patch)) {
+      if (value !== undefined) user[key] = value;
+    }
+    return user;
+  };
+
+  /** @param {any[]} rows @param {Record<string, any>} filters */
+  const matches = (rows, filters) =>
+    rows.filter(
+      (row) =>
+        (!filters.role || row.role === filters.role) &&
+        (!filters.status || row.status === filters.status) &&
+        (!filters.q || row.email.includes(filters.q) || row.email.includes(filters.q.toLowerCase())),
+    );
+
+  const usersRepo = {
+    async findById(id) {
+      return users.find((user) => user.id === id) ?? null;
+    },
+    async findByEmail(email) {
+      return users.find((user) => user.email === email) ?? null;
+    },
+    async create(data) {
+      const user = {
+        id: randomUUID(),
+        role: "STUDENT",
+        status: "PENDING",
+        language: "EN",
+        lowDataMode: false,
+        subscriptionTier: "FREE",
+        emailVerifiedAt: null,
+        lastLoginAt: null,
+        passwordChangedAt: null,
+        failedLoginCount: 0,
+        lockedUntil: null,
+        mfaEnabled: false,
+        mfaSecret: null,
+        institutionId: null,
+        studyLevel: null,
+        createdAt: new Date(),
+        ...data,
+      };
+      users.push(user);
+      return user;
+    },
+    async update(id, patch) {
+      const user = users.find((candidate) => candidate.id === id);
+      if (!user) throw new Error("User not found.");
+      return applyPatch(user, patch);
+    },
+    async list({ page, pageSize, ...filters }) {
+      const rows = matches(users, filters);
+      return rows.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize);
+    },
+    async count(filters = {}) {
+      return matches(users, filters).length;
+    },
+  };
+
+  const sessionsRepo = {
+    async create(data) {
+      const session = {
+        id: randomUUID(),
+        ipAddress: null,
+        userAgent: null,
+        createdAt: new Date(),
+        lastUsedAt: new Date(),
+        revokedAt: null,
+        mfaVerifiedAt: null,
+        ...data,
+      };
+      sessions.push(session);
+      return session;
+    },
+    async findById(id) {
+      return sessions.find((session) => session.id === id) ?? null;
+    },
+    async findByTokenHash(tokenHash) {
+      return sessions.find((session) => session.tokenHash === tokenHash) ?? null;
+    },
+    async update(id, patch) {
+      const session = sessions.find((candidate) => candidate.id === id);
+      if (!session) throw new Error("Session not found.");
+      return applyPatch(session, patch);
+    },
+    async revokeAllForUser(userId, at) {
+      for (const session of sessions) {
+        if (session.userId === userId && !session.revokedAt) session.revokedAt = at;
+      }
+    },
+    async listForUser(userId) {
+      return sessions.filter((session) => session.userId === userId);
+    },
+  };
+
+  /** @param {any[]} rows */
+  const tokenRepo = (rows) => ({
+    async create(data) {
+      const record = { id: randomUUID(), usedAt: null, createdAt: new Date(), ...data };
+      rows.push(record);
+      return record;
+    },
+    async findByHash(tokenHash) {
+      return rows.find((record) => record.tokenHash === tokenHash) ?? null;
+    },
+    async markUsed(id, at) {
+      const record = rows.find((candidate) => candidate.id === id);
+      if (record) record.usedAt = at;
+    },
+  });
+
+  const recoveryRepo = {
+    async create(data) {
+      const record = { id: randomUUID(), usedAt: null, createdAt: new Date(), ...data };
+      recoveryCodes.push(record);
+      return record;
+    },
+    async findByHash(codeHash) {
+      return recoveryCodes.find((record) => record.codeHash === codeHash) ?? null;
+    },
+    async markUsed(id, at) {
+      const record = recoveryCodes.find((candidate) => candidate.id === id);
+      if (record) record.usedAt = at;
+    },
+    async deleteForUser(userId) {
+      for (let index = recoveryCodes.length - 1; index >= 0; index -= 1) {
+        if (recoveryCodes[index].userId === userId) recoveryCodes.splice(index, 1);
+      }
+    },
+  };
+
+  const auditRepo = {
+    async record(entry) {
+      auditLogs.push({ id: auditLogs.length + 1, createdAt: new Date(), ...entry });
+    },
+    async list({ page, pageSize, action }) {
+      const rows = action ? auditLogs.filter((row) => row.action === action) : auditLogs;
+      const newestFirst = [...rows].reverse();
+      return newestFirst.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize);
+    },
+    async count(filters = {}) {
+      return filters.action ? auditLogs.filter((row) => row.action === filters.action).length : auditLogs.length;
+    },
+    async listForActor(actorId, limit = 500) {
+      return auditLogs.filter((row) => row.actorId === actorId).slice(-limit).reverse();
+    },
+  };
+
+  return {
+    users: usersRepo,
+    sessions: sessionsRepo,
+    resetTokens: tokenRepo(resetTokens),
+    verifyTokens: tokenRepo(verifyTokens),
+    recoveryCodes: recoveryRepo,
+    audit: auditRepo,
+    /** @internal reach in tests */
+    _tables: { users, sessions, resetTokens, verifyTokens, recoveryCodes, auditLogs },
+  };
+}

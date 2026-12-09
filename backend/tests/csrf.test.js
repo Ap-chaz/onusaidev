@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { createApp } from "../src/app.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
-import { createFakeDb } from "./helpers/fake-db.js";
+import { createFakeRepos } from "./helpers/fake-repos.js";
 
 const config = testConfig({ corsOrigins: ["http://localhost:3000"] });
 
@@ -12,7 +12,7 @@ function buildApp() {
     config,
     logger: silentLogger(),
     checkDatabase: async () => undefined,
-    db: createFakeDb(),
+    repos: createFakeRepos(),
   });
 }
 

@@ -3,9 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import { createApp } from "../src/app.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
+import { createFakeRepos } from "./helpers/fake-repos.js";
 
 const config = testConfig({ corsOrigins: ["https://app.onus.test"] });
-const app = createApp({ config, logger: silentLogger(), checkDatabase: async () => undefined });
+const app = createApp({
+  config,
+  logger: silentLogger(),
+  checkDatabase: async () => undefined,
+  repos: createFakeRepos(),
+});
 
 describe("baseline security middleware", () => {
   it("sets helmet headers and hides the framework name", async () => {

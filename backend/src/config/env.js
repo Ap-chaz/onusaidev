@@ -5,7 +5,14 @@ import { z } from "zod";
  * @property {"development" | "test" | "production"} nodeEnv
  * @property {boolean} isProduction
  * @property {number} port
- * @property {string | null} databaseUrl
+ * @property {string | null} dbHost
+ * @property {number} dbPort
+ * @property {string | null} dbUser
+ * @property {string | null} dbPassword
+ * @property {string | null} dbName
+ * @property {boolean} dbSsl
+ * @property {boolean} dbSslVerify
+ * @property {number} dbPoolSize
  * @property {string} sessionSecret
  * @property {string[]} corsOrigins
  * @property {string} appOrigin
@@ -30,7 +37,20 @@ const originPattern = /^https?:\/\/[^/\s]+$/;
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  DATABASE_URL: z.string().trim().min(1).optional(),
+  DB_HOST: z.string().trim().min(1).optional(),
+  DB_PORT: z.coerce.number().int().min(1).max(65535).default(3306),
+  DB_USER: z.string().trim().min(1).optional(),
+  DB_PASSWORD: z.string().optional(),
+  DB_NAME: z.string().trim().min(1).optional(),
+  DB_SSL: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+  DB_SSL_VERIFY: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+  DB_POOL_SIZE: z.coerce.number().int().min(1).max(50).default(10),
   SESSION_SECRET: z.string().optional(),
   CORS_ORIGINS: z.string().trim().min(1).default("http://localhost:3000"),
   APP_ORIGIN: z.string().trim().min(1).default("http://localhost:3000"),
@@ -96,11 +116,10 @@ export function loadEnv(source = process.env) {
   const problems = [];
   const isTest = env.NODE_ENV === "test";
 
-  if (!isTest && !env.DATABASE_URL) {
-    problems.push("DATABASE_URL is required outside tests");
-  }
-  if (env.DATABASE_URL && !/^mysql(s)?:\/\//i.test(env.DATABASE_URL)) {
-    problems.push("DATABASE_URL must be a mysql:// connection string");
+  if (!isTest) {
+    for (const key of ["DB_HOST", "DB_USER", "DB_PASSWORD", "DB_NAME"]) {
+      if (!env[key]) problems.push(`${key} is required outside tests`);
+    }
   }
   if (!isTest && (env.SESSION_SECRET ?? "").length < 32) {
     problems.push("SESSION_SECRET is required and must be at least 32 characters");
@@ -133,7 +152,14 @@ export function loadEnv(source = process.env) {
     nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === "production",
     port: env.PORT,
-    databaseUrl: env.DATABASE_URL ?? null,
+    dbHost: env.DB_HOST ?? null,
+    dbPort: env.DB_PORT,
+    dbUser: env.DB_USER ?? null,
+    dbPassword: env.DB_PASSWORD ?? null,
+    dbName: env.DB_NAME ?? null,
+    dbSsl: env.DB_SSL,
+    dbSslVerify: env.DB_SSL_VERIFY,
+    dbPoolSize: env.DB_POOL_SIZE,
     sessionSecret: env.SESSION_SECRET ?? "test-only-session-secret-with-no-authority",
     corsOrigins,
     appOrigin,

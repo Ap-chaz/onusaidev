@@ -5,30 +5,28 @@ import { toAuditDto, toUserDto } from "../lib/dto.js";
  * Profile, data-rights and admin user management.
  *
  * @param {{
- *   db: any,
+ *   repos: ReturnType<typeof import("../repositories/index.js").createRepositories>,
  *   logger: import("pino").Logger,
  *   now?: () => Date
  * }} deps
  */
-export function createUserService({ db, logger, now = () => new Date() }) {
+export function createUserService({ repos, logger, now = () => new Date() }) {
   /**
    * @param {Record<string, unknown>} entry
    */
   async function audit(entry) {
     try {
-      await db.auditLog.create({
-        data: {
-          actorId: entry.actorId ?? null,
-          actorLabel: String(entry.actorLabel ?? "unknown").slice(0, 160),
-          action: String(entry.action).slice(0, 80),
-          targetType: String(entry.targetType ?? "user").slice(0, 60),
-          targetId: entry.targetId ?? null,
-          detail: String(entry.detail ?? "").slice(0, 500),
-          outcome: entry.outcome ?? "SUCCESS",
-          ipAddress: entry.ip ?? null,
-          userAgent: entry.userAgent?.slice(0, 255) ?? null,
-          requestId: entry.requestId ?? null,
-        },
+      await repos.audit.record({
+        actorId: entry.actorId ?? null,
+        actorLabel: String(entry.actorLabel ?? "unknown").slice(0, 160),
+        action: String(entry.action).slice(0, 80),
+        targetType: String(entry.targetType ?? "user").slice(0, 60),
+        targetId: entry.targetId ?? null,
+        detail: String(entry.detail ?? "").slice(0, 500),
+        outcome: entry.outcome ?? "SUCCESS",
+        ipAddress: entry.ip ?? null,
+        userAgent: entry.userAgent?.slice(0, 255) ?? null,
+        requestId: entry.requestId ?? null,
       });
     } catch (error) {
       logger.warn({ err: error }, "Audit write failed");
@@ -51,7 +49,7 @@ export function createUserService({ db, logger, now = () => new Date() }) {
         throw badRequest("There is nothing to update.");
       }
 
-      const updated = await db.user.update({ where: { id: user.id }, data });
+      const updated = await repos.users.update(user.id, data);
       await audit({
         actorId: user.id,
         actorLabel: user.email,
@@ -70,8 +68,8 @@ export function createUserService({ db, logger, now = () => new Date() }) {
      */
     async exportData({ user }) {
       const [sessions, auditLogs] = await Promise.all([
-        db.session.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }),
-        db.auditLog.findMany({ where: { actorId: user.id }, orderBy: { createdAt: "desc" }, take: 500 }),
+        repos.sessions.listForUser(user.id),
+        repos.audit.listForActor(user.id, 500),
       ]);
 
       return {
@@ -98,11 +96,8 @@ export function createUserService({ db, logger, now = () => new Date() }) {
      * @param {{ ip?: string, userAgent?: string, requestId?: string }} context
      */
     async requestDeletion({ user }, context) {
-      await db.user.update({ where: { id: user.id }, data: { status: "SUSPENDED" } });
-      await db.session.updateMany({
-        where: { userId: user.id, revokedAt: null },
-        data: { revokedAt: now() },
-      });
+      await repos.users.update(user.id, { status: "SUSPENDED" });
+      await repos.sessions.revokeAllForUser(user.id, now());
       await audit({
         actorId: user.id,
         actorLabel: user.email,
@@ -117,20 +112,10 @@ export function createUserService({ db, logger, now = () => new Date() }) {
      * @param {{ page: number, pageSize: number, role?: string, status?: string, q?: string }} input
      */
     async listUsers({ page, pageSize, role, status, q }) {
-      /** @type {Record<string, any>} */
-      const where = {};
-      if (role) where.role = role;
-      if (status) where.status = status;
-      if (q) where.email = { contains: q };
-
+      const filters = { role, status, q };
       const [total, users] = await Promise.all([
-        db.user.count({ where }),
-        db.user.findMany({
-          where,
-          orderBy: { createdAt: "desc" },
-          skip: (page - 1) * pageSize,
-          take: pageSize,
-        }),
+        repos.users.count(filters),
+        repos.users.list({ page, pageSize, ...filters }),
       ]);
 
       return {
@@ -144,7 +129,7 @@ export function createUserService({ db, logger, now = () => new Date() }) {
      * @param {{ ip?: string, userAgent?: string, requestId?: string }} context
      */
     async updateUser({ actor, id, patch }, context) {
-      const target = await db.user.findUnique({ where: { id } });
+      const target = await repos.users.findById(id);
       if (!target) throw notFound("This user was not found.");
 
       if (actor.id === target.id && patch.role && patch.role !== "ADMIN") {
@@ -154,14 +139,11 @@ export function createUserService({ db, logger, now = () => new Date() }) {
         throw badRequest("You cannot suspend your own account.");
       }
 
-      const updated = await db.user.update({ where: { id }, data: patch });
+      const updated = await repos.users.update(id, patch);
 
       // A suspend or role change must not leave usable sessions behind.
       if (patch.status === "SUSPENDED" || patch.role) {
-        await db.session.updateMany({
-          where: { userId: id, revokedAt: null },
-          data: { revokedAt: now() },
-        });
+        await repos.sessions.revokeAllForUser(id, now());
       }
 
       await audit({
@@ -180,18 +162,9 @@ export function createUserService({ db, logger, now = () => new Date() }) {
      * @param {{ page: number, pageSize: number, action?: string }} input
      */
     async listAudit({ page, pageSize, action }) {
-      /** @type {Record<string, any>} */
-      const where = {};
-      if (action) where.action = action;
-
       const [total, entries] = await Promise.all([
-        db.auditLog.count({ where }),
-        db.auditLog.findMany({
-          where,
-          orderBy: { createdAt: "desc" },
-          skip: (page - 1) * pageSize,
-          take: pageSize,
-        }),
+        repos.audit.count({ action }),
+        repos.audit.list({ page, pageSize, action }),
       ]);
 
       return {

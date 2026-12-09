@@ -8,7 +8,7 @@ import { encryptSecret, sha256Hex } from "../src/lib/crypto.js";
 import { hashPassword } from "../src/lib/password.js";
 import { generateTotpSecret, totpCode } from "../src/lib/totp.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
-import { createFakeDb } from "./helpers/fake-db.js";
+import { createFakeRepos } from "./helpers/fake-repos.js";
 
 const config = testConfig({
   corsOrigins: ["http://localhost:3000"],
@@ -44,16 +44,16 @@ function userRow(overrides = {}) {
 
 /** @param {any[]} users */
 function buildApp(users) {
-  const db = createFakeDb({ users });
+  const repos = createFakeRepos({ users });
   const mailer = { send: vi.fn(async () => ({ delivered: true })) };
   const app = createApp({
     config,
     logger: silentLogger(),
     checkDatabase: async () => undefined,
-    db,
+    repos,
     mailer,
   });
-  return { app, db, mailer };
+  return { app, db: repos, mailer };
 }
 
 /** @param {import("express").Express} app */
@@ -74,7 +74,7 @@ async function csrf(agent) {
 }
 
 /**
- * @param {ReturnType<typeof createFakeDb>} db
+ * @param {ReturnType<typeof createFakeRepos>} db
  * @param {any} user
  */
 function seedSession(db, user, { mfaVerified = true } = {}) {
