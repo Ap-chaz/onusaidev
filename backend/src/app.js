@@ -1,12 +1,20 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 
+import { createAuthMiddleware } from "./middleware/auth.js";
+import { csrfProtection } from "./middleware/csrf.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
 import { healthRouter } from "./routes/health.js";
+import { adminRouter } from "./routes/admin.js";
+import { authRouter } from "./routes/auth.js";
+import { meRouter } from "./routes/me.js";
+import { createAuthService } from "./services/auth.service.js";
+import { createUserService } from "./services/user.service.js";
 
 /**
  * @param {import("./config/env.js").AppConfig} config
@@ -36,12 +44,19 @@ function corsOptions(config) {
  * @param {{
  *   config: import("./config/env.js").AppConfig,
  *   logger: import("pino").Logger,
- *   checkDatabase: () => Promise<void>
+ *   checkDatabase: () => Promise<void>,
+ *   db?: any,
+ *   mailer?: { send: (message: { to: string, subject: string, text: string }) => Promise<unknown> }
  * }} deps
  * @returns {import("express").Express}
  */
-export function createApp({ config, logger, checkDatabase }) {
+export function createApp({ config, logger, checkDatabase, db = null, mailer }) {
   const app = express();
+  const mail =
+    mailer ??
+    ({
+      send: async () => ({ delivered: false }),
+    });
 
   app.disable("x-powered-by");
   app.set("trust proxy", config.trustProxy);
@@ -80,8 +95,19 @@ export function createApp({ config, logger, checkDatabase }) {
   app.use(cors(corsOptions(config)));
   app.use(express.json({ limit: "256kb" }));
   app.use(express.urlencoded({ extended: false, limit: "256kb" }));
+  app.use(cookieParser());
+  app.use(csrfProtection(config));
+
+  const auth = createAuthMiddleware({ db, config });
+  app.use(auth.attachSession);
+
+  const authService = createAuthService({ db, config, mailer: mail, logger });
+  const userService = createUserService({ db, logger });
 
   app.use(healthRouter({ config, checkDatabase }));
+  app.use("/api/auth", authRouter({ auth, service: authService, config }));
+  app.use("/api/me", meRouter({ auth, service: userService }));
+  app.use("/api/admin", adminRouter({ auth, service: userService }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

@@ -78,9 +78,18 @@ model User {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
+  // Phase 3: authentication, lockout and admin MFA.
+  passwordChangedAt DateTime?
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime?
+  mfaEnabled        Boolean   @default(false)
+  // AES-256-GCM ciphertext of the TOTP secret. Never store the raw secret.
+  mfaSecret         String?   @db.VarChar(255)
+
   sessions                Session[]
   passwordResetTokens     PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
+  mfaRecoveryCodes        MfaRecoveryCode[]
   auditLogs               AuditLog[]             @relation("AuditActor")
 
   @@index([institutionId])
@@ -99,10 +108,24 @@ model Session {
   lastUsedAt DateTime  @default(now())
   expiresAt  DateTime
   revokedAt  DateTime?
+  // Null until a pending admin session passes the TOTP challenge.
+  mfaVerifiedAt DateTime?
 
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique @db.Char(64)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("mfa_recovery_codes")
 }
 
 model PasswordResetToken {

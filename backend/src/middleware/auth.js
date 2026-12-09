@@ -1,0 +1,110 @@
+import { AppError, forbidden, unauthorized } from "../lib/app-error.js";
+import { sha256Hex } from "../lib/crypto.js";
+
+/**
+ * Load the session from the cookie, reject revoked or expired sessions, and expose
+ * `req.user` / `req.session` to the routes. Never throws for an anonymous request.
+ *
+ * @param {{ db: import("../db/prisma.js").prisma, config: import("../config/env.js").AppConfig }} deps
+ */
+export function createAuthMiddleware({ db, config }) {
+  /** @type {import("express").RequestHandler} */
+  async function attachSession(req, _res, next) {
+    try {
+      const raw = req.cookies?.[config.sessionCookieName];
+      if (typeof raw !== "string" || raw.length < 20) {
+        next();
+        return;
+      }
+
+      const session = await db.session.findUnique({
+        where: { tokenHash: sha256Hex(raw) },
+        include: { user: true },
+      });
+      if (!session) {
+        next();
+        return;
+      }
+
+      const time = Date.now();
+      const absoluteMs = config.sessionAbsoluteDays * 24 * 60 * 60 * 1000;
+      if (
+        session.revokedAt ||
+        session.expiresAt.getTime() <= time ||
+        session.createdAt.getTime() + absoluteMs <= time
+      ) {
+        next();
+        return;
+      }
+
+      req.session = session;
+      req.user = session.user;
+
+      // Sliding idle expiry. Write at most once a minute to keep reads cheap.
+      if (time - session.lastUsedAt.getTime() > 60_000) {
+        const idleMinutes =
+          session.user.role === "ADMIN"
+            ? config.sessionIdleAdminMinutes
+            : config.sessionIdleStudentMinutes;
+        db.session
+          .update({
+            where: { id: session.id },
+            data: { lastUsedAt: new Date(time), expiresAt: new Date(time + idleMinutes * 60_000) },
+          })
+          .catch(() => {
+            // A failed touch must not fail the request.
+          });
+      }
+
+      next();
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /** @type {import("express").RequestHandler} */
+  function requireAuth(req, _res, next) {
+    if (!req.user || !req.session) {
+      next(unauthorized());
+      return;
+    }
+    next();
+  }
+
+  /**
+   * Admin sessions stay "pending" until the second factor passes.
+   *
+   * @type {import("express").RequestHandler}
+   */
+  function requireMfaVerified(req, _res, next) {
+    if (!req.user || !req.session) {
+      next(unauthorized());
+      return;
+    }
+    if (config.adminMfaRequired && req.user.role === "ADMIN" && !req.session.mfaVerifiedAt) {
+      next(new AppError(403, "MFA_REQUIRED", "Two-step verification is required."));
+      return;
+    }
+    next();
+  }
+
+  /**
+   * @param {...("STUDENT" | "LECTURER" | "ADMIN")} roles
+   * @returns {import("express").RequestHandler}
+   */
+  function requireRole(...roles) {
+    return (req, _res, next) => {
+      if (!req.user || !req.session) {
+        next(unauthorized());
+        return;
+      }
+      if (!roles.includes(req.user.role)) {
+        next(forbidden());
+        return;
+      }
+      next();
+    };
+  }
+
+  return { attachSession, requireAuth, requireMfaVerified, requireRole };
+}

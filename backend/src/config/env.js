@@ -14,6 +14,15 @@ import { z } from "zod";
  * @property {number} maxPdfBytes
  * @property {string} version
  * @property {string | null} commit
+ * @property {string} sessionCookieName
+ * @property {string} csrfCookieName
+ * @property {boolean} secureCookies
+ * @property {number} sessionIdleAdminMinutes
+ * @property {number} sessionIdleStudentMinutes
+ * @property {number} sessionAbsoluteDays
+ * @property {number} loginMaxAttempts
+ * @property {number} loginLockoutMinutes
+ * @property {boolean} adminMfaRequired
  */
 
 const originPattern = /^https?:\/\/[^/\s]+$/;
@@ -34,6 +43,15 @@ const schema = z.object({
     .default(20 * 1024 * 1024),
   APP_VERSION: z.string().trim().min(1).default("0.1.0"),
   GIT_COMMIT: z.string().trim().optional(),
+  SESSION_IDLE_ADMIN_MINUTES: z.coerce.number().int().min(1).max(1440).default(30),
+  SESSION_IDLE_STUDENT_MINUTES: z.coerce.number().int().min(1).max(100_000).default(10_080),
+  SESSION_ABSOLUTE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  LOGIN_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(100).default(5),
+  LOGIN_LOCKOUT_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+  ADMIN_MFA_REQUIRED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
 });
 
 /**
@@ -107,6 +125,10 @@ export function loadEnv(source = process.env) {
 
   if (problems.length > 0) throw new EnvironmentError(problems);
 
+  // __Host- cookies require Secure, a path of / and no Domain. In development the app runs on
+  // plain http, so the prefix is dropped there.
+  const cookiePrefix = env.NODE_ENV === "production" ? "__Host-" : "";
+
   return {
     nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === "production",
@@ -120,5 +142,14 @@ export function loadEnv(source = process.env) {
     maxPdfBytes: env.MAX_PDF_BYTES,
     version: env.APP_VERSION,
     commit: env.GIT_COMMIT ?? null,
+    sessionCookieName: `${cookiePrefix}onus.sid`,
+    csrfCookieName: `${cookiePrefix}onus.csrf`,
+    secureCookies: env.NODE_ENV === "production",
+    sessionIdleAdminMinutes: env.SESSION_IDLE_ADMIN_MINUTES,
+    sessionIdleStudentMinutes: env.SESSION_IDLE_STUDENT_MINUTES,
+    sessionAbsoluteDays: env.SESSION_ABSOLUTE_DAYS,
+    loginMaxAttempts: env.LOGIN_MAX_ATTEMPTS,
+    loginLockoutMinutes: env.LOGIN_LOCKOUT_MINUTES,
+    adminMfaRequired: env.ADMIN_MFA_REQUIRED,
   };
 }

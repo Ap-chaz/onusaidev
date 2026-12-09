@@ -18,6 +18,15 @@ export function testConfig(overrides = {}) {
     maxPdfBytes: 20 * 1024 * 1024,
     version: "test",
     commit: null,
+    sessionCookieName: "onus.sid",
+    csrfCookieName: "onus.csrf",
+    secureCookies: false,
+    sessionIdleAdminMinutes: 30,
+    sessionIdleStudentMinutes: 10_080,
+    sessionAbsoluteDays: 30,
+    loginMaxAttempts: 5,
+    loginLockoutMinutes: 15,
+    adminMfaRequired: true,
     ...overrides,
   };
 }

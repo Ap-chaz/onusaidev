@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
 import { prisma } from "./db/prisma.js";
+import { createMailer } from "./integrations/mail.js";
 import { createLogger } from "./lib/logger.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -16,6 +17,8 @@ async function main() {
   const app = createApp({
     config,
     logger,
+    db: prisma,
+    mailer: createMailer({ config, logger }),
     checkDatabase: async () => {
       await prisma.$queryRaw`SELECT 1`;
     },
