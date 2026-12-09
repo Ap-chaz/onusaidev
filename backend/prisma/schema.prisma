@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ---- Identity foundation ---------------------------------------------------------------------
+// Phase 2 creates the tables. Phase 3 adds MFA, sessions and the auth flows on top.
+
+enum UserRole {
+  STUDENT
+  LECTURER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum StudyLevel {
+  LLB_1
+  LLB_2
+  LLB_3
+  LLB_4
+  KSL_ATP
+}
+
+enum Language {
+  EN
+  SW
+}
+
+enum SubscriptionTier {
+  FREE
+  EXAM_CRUNCH
+  SEMESTER_SCHOLAR
+  INSTITUTIONAL
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+}
+
+model Institution {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(160)
+  slug      String   @unique @db.VarChar(120)
+  country   String   @default("Kenya") @db.VarChar(60)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users User[]
+
+  @@map("institutions")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  email           String           @unique @db.VarChar(191)
+  passwordHash    String           @db.VarChar(255)
+  fullName        String           @db.VarChar(160)
+  role            UserRole         @default(STUDENT)
+  status          UserStatus       @default(PENDING)
+  emailVerifiedAt DateTime?
+  institutionId   String?
+  institution     Institution?     @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  studyLevel      StudyLevel?
+  language        Language         @default(EN)
+  lowDataMode     Boolean          @default(false)
+  subscriptionTier SubscriptionTier @default(FREE)
+  lastLoginAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  sessions                Session[]
+  passwordResetTokens     PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  auditLogs               AuditLog[]             @relation("AuditActor")
+
+  @@index([institutionId])
+  @@index([role, status])
+  @@map("users")
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique @db.Char(64)
+  ipAddress  String?   @db.VarChar(45)
+  userAgent  String?   @db.VarChar(255)
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("email_verification_tokens")
+}
+
+model AuditLog {
+  id         BigInt       @id @default(autoincrement())
+  actorId    String?
+  actorUser  User?        @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorLabel String       @db.VarChar(160)
+  action     String       @db.VarChar(80)
+  targetType String       @db.VarChar(60)
+  targetId   String?      @db.VarChar(64)
+  detail     String       @db.VarChar(500)
+  outcome    AuditOutcome @default(SUCCESS)
+  ipAddress  String?      @db.VarChar(45)
+  userAgent  String?      @db.VarChar(255)
+  requestId  String?      @db.VarChar(64)
+  createdAt  DateTime     @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

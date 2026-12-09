@@ -1,0 +1,92 @@
+import "dotenv/config";
+
+import { createServer } from "node:http";
+
+import { createApp } from "./app.js";
+import { loadEnv } from "./config/env.js";
+import { prisma } from "./db/prisma.js";
+import { createLogger } from "./lib/logger.js";
+
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+
+async function main() {
+  const config = loadEnv();
+  const logger = createLogger(config);
+
+  const app = createApp({
+    config,
+    logger,
+    checkDatabase: async () => {
+      await prisma.$queryRaw`SELECT 1`;
+    },
+  });
+
+  const server = createServer(app);
+
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(config.port, "0.0.0.0", () => {
+      server.off("error", reject);
+      resolve();
+    });
+  });
+
+  logger.info(
+    { port: config.port, env: config.nodeEnv, version: config.version },
+    "Onus backend listening",
+  );
+
+  let shuttingDown = false;
+
+  /**
+   * @param {string} signal
+   * @param {number} [exitCode]
+   */
+  async function shutdown(signal, exitCode = 0) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logger.info({ signal }, "Shutting down");
+
+    const timer = setTimeout(() => {
+      logger.warn("Forced exit after shutdown timeout");
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+    timer.unref();
+
+    await closeServer(server);
+    await prisma.$disconnect().catch((error) => {
+      logger.error({ err: error }, "Prisma disconnect failed");
+    });
+
+    logger.info("Shutdown complete");
+    process.exit(exitCode);
+  }
+
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+  process.on("unhandledRejection", (reason) => {
+    logger.error({ err: reason }, "Unhandled promise rejection");
+  });
+  process.on("uncaughtException", (error) => {
+    logger.fatal({ err: error }, "Uncaught exception");
+    void shutdown("uncaughtException", 1);
+  });
+}
+
+/**
+ * @param {import("node:http").Server} server
+ * @returns {Promise<void>}
+ */
+function closeServer(server) {
+  return new Promise((resolve) => {
+    server.close(() => resolve());
+    // Keep-alive sockets would hold the close open until the timeout.
+    server.closeIdleConnections();
+  });
+}
+
+main().catch((error) => {
+  // The logger may not exist yet when the environment is invalid.
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

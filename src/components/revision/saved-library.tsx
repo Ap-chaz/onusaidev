@@ -1,16 +1,32 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { Trash2, FileText, Bookmark } from "lucide-react";
 import { api } from "@/services/api";
+import { libraryApi } from "@/services/library-api";
 import { savedQuery } from "@/lib/onus";
+import { categoryLabel } from "@/types/library";
 import { Tabs } from "../layout/tabs";
 import { SourceCard } from "../tutor/source-card";
 
-type Tab = "notes" | "bookmarks" | "offline";
+type Tab = "notes" | "bookmarks" | "library" | "offline";
 export function SavedLibrary() {
   const [tab, setTab] = useState<Tab>("notes");
-  const lib = useQuery(savedQuery);
   const client = useQueryClient();
+  const lib = useQuery(savedQuery);
+  const vaultSaved = useQuery({ queryKey: ["library-saved"], queryFn: libraryApi.getSavedMaterials });
+  const vaultMaterials = useQuery({
+    queryKey: ["library-materials"],
+    queryFn: () => libraryApi.getMaterials(),
+  });
+  const vaultUnits = useQuery({ queryKey: ["library-units"], queryFn: libraryApi.getAcademicUnits });
+  const unsave = useMutation({
+    mutationFn: libraryApi.removeSavedMaterial,
+    onSuccess: async (data) => {
+      client.setQueryData(["library-saved"], data);
+      await client.invalidateQueries({ queryKey: ["library-saved"] });
+    },
+  });
   const refresh = () => client.invalidateQueries({ queryKey: ["saved"] });
   const add = useMutation({ mutationFn: ({ t, b }: { t: string; b: string }) => api.addNote(t, b), onSuccess: refresh });
   const del = useMutation({ mutationFn: api.deleteNote, onSuccess: refresh });
@@ -20,7 +36,7 @@ export function SavedLibrary() {
   const d = lib.data;
   return (
     <div>
-      <Tabs<Tab> label="Saved library" active={tab} onChange={setTab} tabs={[{ id: "notes", label: `Notes (${d?.notes.length ?? 0})` }, { id: "bookmarks", label: `Bookmarks (${d?.bookmarks.length ?? 0})` }, { id: "offline", label: `Offline packs (${d?.packs.length ?? 0})` }]} />
+      <Tabs<Tab> label="Saved library" active={tab} onChange={setTab} tabs={[{ id: "notes", label: `Notes (${d?.notes.length ?? 0})` }, { id: "bookmarks", label: `Bookmarks (${d?.bookmarks.length ?? 0})` }, { id: "library", label: `Academic Library (${vaultSaved.data?.length ?? 0})` }, { id: "offline", label: `Offline packs (${d?.packs.length ?? 0})` }]} />
       <div className="tab-body">
         {lib.isLoading && <p className="micro">Loading…</p>}
         {lib.isError && <p role="alert" className="form-error">{lib.error.message}</p>}
@@ -45,6 +61,32 @@ export function SavedLibrary() {
           </>
         )}
         {tab === "bookmarks" && (d?.bookmarks.length ? d.bookmarks.map((s) => <SourceCard key={s.id} source={s} />) : <p className="muted">No bookmarks yet. Use Bookmark on any source card.</p>)}
+        {tab === "library" && (
+          <>
+            {unsave.isError && <p role="alert" className="form-error">{unsave.error.message}</p>}
+            {!vaultSaved.data?.length && (
+              <p className="muted">
+                No Academic Library documents saved. Use Save on any document in the <Link to="/app/library" search={{ tab: "browse", unit: "", q: "" }}>Academic Library</Link>.
+              </p>
+            )}
+            {vaultSaved.data?.map((entry) => {
+              const material = vaultMaterials.data?.find((m) => m.id === entry.materialId);
+              if (!material) return null;
+              const unit = vaultUnits.data?.find((u) => u.id === material.unitId);
+              return (
+                <article className="note-card" key={entry.materialId}>
+                  <span className="micro">PDF · {categoryLabel(material.category).toUpperCase()}</span>
+                  <p>
+                    <Bookmark size={13} aria-hidden="true" />{" "}
+                    <Link to="/app/library/material/$materialId" params={{ materialId: material.id }}>{material.title}</Link>
+                  </p>
+                  <p className="micro"><FileText size={12} aria-hidden="true" /> {unit?.name ?? material.unitId} · saved {entry.savedAt.slice(0, 10)}</p>
+                  <button className="icon-button" aria-label={`Remove ${material.title} from saved materials`} onClick={() => unsave.mutate(entry.materialId)}><Trash2 size={15} /></button>
+                </article>
+              );
+            })}
+          </>
+        )}
         {tab === "offline" && (
           <>
             {!d?.packs.length && <p className="muted">No offline packs. Use “Download Offline Pack” in Case Briefs &amp; Graph.</p>}

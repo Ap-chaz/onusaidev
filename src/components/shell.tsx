@@ -20,6 +20,7 @@ import {
   Settings,
   Wifi,
   Gavel,
+  LibraryBig,
 } from "lucide-react";
 import { api, USE_MOCK_API } from "@/services/api";
 import { chatQuery } from "@/lib/onus";
@@ -142,6 +143,10 @@ export function AppShell() {
           <Link to="/app/groups" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
             <Users size={18} />
             {t("nav.groups")}
+          </Link>
+          <Link to="/app/library" search={{ tab: "browse", unit: "", q: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <LibraryBig size={18} />
+            Academic Library
           </Link>
           <Link to="/app/saved" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
             <Bookmark size={18} />
