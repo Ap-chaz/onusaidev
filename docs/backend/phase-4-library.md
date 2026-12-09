@@ -69,12 +69,41 @@ POST /api/admin/library/units          { semesterId, code, title, description? }
 These tests use in-memory repositories; the migration has been applied on the developer machine
 (5 applied at that point). The new `006` migration still needs `npm run db:migrate` there.
 
+### Frontend integration (auth + hierarchy)
+
+Two per-module switches were added so only the finished backend sections go live; every other
+screen stays on demo data:
+
+```
+VITE_API_BASE_URL=http://localhost:4000
+VITE_AUTH_API_MODE=live
+VITE_LIBRARY_API_MODE=live
+```
+
+- **Auth** (`src/services/api.ts`): `me`, `login`, `register`, `logout`, `forgotPassword` and
+  `updateProfile` call the Express service. The adapter reads the CSRF cookie/token pair before
+  every unsafe request, sends `credentials: "include"`, unwraps `{ user }`, and maps the backend
+  user to `UserProfile` (`role`, `language`, `subscriptionTier` lower case). A 401 from `/api/auth/me`
+  means anonymous. Demo buttons are hidden while auth is live.
+- **Library hierarchy** (`src/services/library-api.ts`): `getProgrammes`, `getYears`,
+  `getSemesters` and `getAcademicUnits` call the backend and map rows to the existing DTOs
+  (`title` → `name`, `yearNumber` → `number`, `awardLevel` → `level`, `sample: false`). Materials,
+  uploads, saved items and entitlements still use the mocks.
+- Backend list endpoints now accept optional parent filters, and unit rows include `programmeId`
+  and `yearId` through joins, because the screens build one tree from flat lists.
+- The signup form now asks for at least 12 characters, matching the server policy.
+
+Both switches must be live together: the hierarchy endpoints need the session cookie that only the
+live login sets.
+
 ### Not yet done
 
 - Materials metadata and publication states.
 - PDF upload, private R2 storage, malware-scan hook.
 - Premium entitlements, saved materials, downloads.
-- Frontend integration for this module (the student screens still use `libraryApi` mocks).
+- The live hierarchy and auth flows have **not** been exercised against MySQL from this
+  workspace (no database here). They must be tested in the browser on the developer machine.
+- Materials, uploads and downloads are still mock data in the UI, so the demo badge stays.
 
 ## Step 2 — Materials and uploads (next)
 

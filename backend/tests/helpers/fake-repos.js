@@ -189,7 +189,9 @@ export function createFakeRepos(seed = {}) {
       return row;
     },
     async listProgrammes(institutionId) {
-      return programmes.filter((row) => row.institutionId === institutionId);
+      return institutionId
+        ? programmes.filter((row) => row.institutionId === institutionId)
+        : [...programmes];
     },
     async findProgramme(id) {
       return byId(programmes, id);
@@ -206,7 +208,7 @@ export function createFakeRepos(seed = {}) {
     },
     async listYears(programmeId) {
       return years
-        .filter((row) => row.programmeId === programmeId)
+        .filter((row) => !programmeId || row.programmeId === programmeId)
         .sort((a, b) => a.yearNumber - b.yearNumber);
     },
     async findYear(id) {
@@ -219,7 +221,7 @@ export function createFakeRepos(seed = {}) {
     },
     async listSemesters(yearId) {
       return semesters
-        .filter((row) => row.yearId === yearId)
+        .filter((row) => !yearId || row.yearId === yearId)
         .sort((a, b) => a.semesterNumber - b.semesterNumber);
     },
     async findSemester(id) {
@@ -232,8 +234,18 @@ export function createFakeRepos(seed = {}) {
     },
     async listUnits(semesterId) {
       return units
-        .filter((row) => row.semesterId === semesterId)
-        .sort((a, b) => a.code.localeCompare(b.code));
+        .filter((row) => !semesterId || row.semesterId === semesterId)
+        .sort((a, b) => a.code.localeCompare(b.code))
+        .map((row) => {
+          const semester = semesters.find((candidate) => candidate.id === row.semesterId);
+          const year = semester ? years.find((candidate) => candidate.id === semester.yearId) : null;
+          return {
+            ...row,
+            semesterId: row.semesterId,
+            yearId: year?.id ?? null,
+            programmeId: year?.programmeId ?? null,
+          };
+        });
     },
     async findUnit(id) {
       return byId(units, id);

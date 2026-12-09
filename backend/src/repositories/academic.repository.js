@@ -44,11 +44,19 @@ export const unitDto = (row) =>
   row && {
     id: row.id,
     semesterId: row.semester_id,
+    yearId: row.year_id ?? null,
+    programmeId: row.programme_id ?? null,
     code: row.code,
     title: row.title,
     description: row.description ?? null,
     createdAt: row.created_at,
   };
+
+/** Units always carry their year and programme, so the client can build the tree. */
+const UNIT_SELECT = `SELECT u.*, s.year_id AS year_id, y.programme_id AS programme_id
+  FROM units u
+  JOIN semesters s ON s.id = u.semester_id
+  JOIN academic_years y ON y.id = s.year_id`;
 
 /**
  * @param {import("mysql2/promise").Pool} pool
@@ -77,12 +85,14 @@ export function createAcademicRepository(pool) {
     },
 
     // ---- programmes -----------------------------------------------------------------------
-    /** @param {string} institutionId */
+    /** @param {string | null} [institutionId] */
     async listProgrammes(institutionId) {
-      const [rows] = await pool.execute(
-        "SELECT * FROM academic_programmes WHERE institution_id = ? ORDER BY name ASC",
-        [institutionId],
-      );
+      const [rows] = institutionId
+        ? await pool.execute(
+            "SELECT * FROM academic_programmes WHERE institution_id = ? ORDER BY name ASC",
+            [institutionId],
+          )
+        : await pool.execute("SELECT * FROM academic_programmes ORDER BY name ASC");
       return rows.map(programmeDto);
     },
     /** @param {string} id */
@@ -105,12 +115,14 @@ export function createAcademicRepository(pool) {
     },
 
     // ---- years ----------------------------------------------------------------------------
-    /** @param {string} programmeId */
+    /** @param {string | null} [programmeId] */
     async listYears(programmeId) {
-      const [rows] = await pool.execute(
-        "SELECT * FROM academic_years WHERE programme_id = ? ORDER BY year_number ASC",
-        [programmeId],
-      );
+      const [rows] = programmeId
+        ? await pool.execute(
+            "SELECT * FROM academic_years WHERE programme_id = ? ORDER BY year_number ASC",
+            [programmeId],
+          )
+        : await pool.execute("SELECT * FROM academic_years ORDER BY year_number ASC");
       return rows.map(yearDto);
     },
     /** @param {string} id */
@@ -130,12 +142,14 @@ export function createAcademicRepository(pool) {
     },
 
     // ---- semesters ------------------------------------------------------------------------
-    /** @param {string} yearId */
+    /** @param {string | null} [yearId] */
     async listSemesters(yearId) {
-      const [rows] = await pool.execute(
-        "SELECT * FROM semesters WHERE year_id = ? ORDER BY semester_number ASC",
-        [yearId],
-      );
+      const [rows] = yearId
+        ? await pool.execute(
+            "SELECT * FROM semesters WHERE year_id = ? ORDER BY semester_number ASC",
+            [yearId],
+          )
+        : await pool.execute("SELECT * FROM semesters ORDER BY semester_number ASC");
       return rows.map(semesterDto);
     },
     /** @param {string} id */
@@ -155,17 +169,18 @@ export function createAcademicRepository(pool) {
     },
 
     // ---- units ----------------------------------------------------------------------------
-    /** @param {string} semesterId */
+    /** @param {string | null} [semesterId] */
     async listUnits(semesterId) {
-      const [rows] = await pool.execute(
-        "SELECT * FROM units WHERE semester_id = ? ORDER BY code ASC",
-        [semesterId],
-      );
+      const [rows] = semesterId
+        ? await pool.execute(`${UNIT_SELECT} WHERE u.semester_id = ? ORDER BY u.code ASC`, [
+            semesterId,
+          ])
+        : await pool.execute(`${UNIT_SELECT} ORDER BY u.code ASC`);
       return rows.map(unitDto);
     },
     /** @param {string} id */
     async findUnit(id) {
-      const [rows] = await pool.execute("SELECT * FROM units WHERE id = ? LIMIT 1", [id]);
+      const [rows] = await pool.execute(`${UNIT_SELECT} WHERE u.id = ? LIMIT 1`, [id]);
       return unitDto(rows[0]);
     },
     /** @param {{ semesterId: string, code: string, title: string, description: string | null }} data */

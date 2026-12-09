@@ -18,6 +18,8 @@ import type {
 } from "@/types/library";
 
 export const USE_MOCK_LIBRARY = import.meta.env["VITE_USE_MOCK_API"] !== "false";
+/** The academic hierarchy can come from the Express service while materials stay demo data. */
+export const LIBRARY_HIERARCHY_LIVE = import.meta.env["VITE_LIBRARY_API_MODE"] === "live";
 /** Frontend limit. The backend must enforce its own limit and virus-scan the file. */
 export const MAX_PDF_BYTES = 20 * 1024 * 1024;
 export const PDF_MIME = "application/pdf";
@@ -75,20 +77,98 @@ export function validatePdfFile(file: { name: string; type: string; size: number
   return null;
 }
 
+/** Backend rows → the DTOs the screens already use. */
+function toProgramme(row: Record<string, unknown>): AcademicProgramme {
+  const award = String(row.awardLevel ?? "");
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    level: award.toUpperCase().includes("KSL") ? "KSL" : "LLB",
+    description: "",
+    sample: false,
+  };
+}
+
+function toYear(row: Record<string, unknown>): AcademicYear {
+  const number = Number(row.yearNumber);
+  return {
+    id: String(row.id),
+    programmeId: String(row.programmeId),
+    label: `Year ${number}`,
+    number,
+  };
+}
+
+function toSemester(row: Record<string, unknown>): Semester {
+  const number = Number(row.semesterNumber);
+  return {
+    id: String(row.id),
+    yearId: String(row.yearId),
+    label: `Semester ${number}`,
+    number: number === 2 ? 2 : 1,
+  };
+}
+
+function toUnit(row: Record<string, unknown>): AcademicUnit {
+  return {
+    id: String(row.id),
+    code: String(row.code),
+    name: String(row.title),
+    description: String(row.description ?? ""),
+    programmeId: String(row.programmeId),
+    yearId: String(row.yearId),
+    semesterId: String(row.semesterId),
+    sample: false,
+  };
+}
+
+/** @param {string} path */
+async function liveList<T>(path: string, map: (row: Record<string, unknown>) => T): Promise<T[]> {
+  const payload = await request<{ data: Array<Record<string, unknown>> }>(path);
+  return payload.data.map(map);
+}
+
+async function liveProgrammes(): Promise<AcademicProgramme[]> {
+  return liveList<AcademicProgramme>("/api/library/programmes", toProgramme);
+}
+
+async function liveYears(programmeId?: string): Promise<AcademicYear[]> {
+  const query = programmeId ? `?programmeId=${encodeURIComponent(programmeId)}` : "";
+  return liveList<AcademicYear>(`/api/library/years${query}`, toYear);
+}
+
+async function liveSemesters(yearId?: string): Promise<Semester[]> {
+  const query = yearId ? `?yearId=${encodeURIComponent(yearId)}` : "";
+  return liveList<Semester>(`/api/library/semesters${query}`, toSemester);
+}
+
+async function liveUnits(): Promise<AcademicUnit[]> {
+  return liveList<AcademicUnit>("/api/library/units", toUnit);
+}
+
 export const libraryApi = {
-  getProgrammes: () =>
-    run<AcademicProgramme[]>(() => mock.getProgrammes(), "/api/library/programmes"),
-  getYears: (programmeId?: string) =>
-    run<AcademicYear[]>(
-      () => mock.getYears(programmeId),
-      `/api/library/years${programmeId ? `?programmeId=${encodeURIComponent(programmeId)}` : ""}`,
-    ),
-  getSemesters: (yearId?: string) =>
-    run<Semester[]>(
-      () => mock.getSemesters(yearId),
-      `/api/library/semesters${yearId ? `?yearId=${encodeURIComponent(yearId)}` : ""}`,
-    ),
-  getAcademicUnits: () => run<AcademicUnit[]>(() => mock.getUnits(), "/api/library/units"),
+  getProgrammes: (): Promise<AcademicProgramme[]> =>
+    LIBRARY_HIERARCHY_LIVE
+      ? liveProgrammes()
+      : run<AcademicProgramme[]>(() => mock.getProgrammes(), "/api/library/programmes"),
+  getYears: (programmeId?: string): Promise<AcademicYear[]> =>
+    LIBRARY_HIERARCHY_LIVE
+      ? liveYears(programmeId)
+      : run<AcademicYear[]>(
+          () => mock.getYears(programmeId),
+          `/api/library/years${programmeId ? `?programmeId=${encodeURIComponent(programmeId)}` : ""}`,
+        ),
+  getSemesters: (yearId?: string): Promise<Semester[]> =>
+    LIBRARY_HIERARCHY_LIVE
+      ? liveSemesters(yearId)
+      : run<Semester[]>(
+          () => mock.getSemesters(yearId),
+          `/api/library/semesters${yearId ? `?yearId=${encodeURIComponent(yearId)}` : ""}`,
+        ),
+  getAcademicUnits: (): Promise<AcademicUnit[]> =>
+    LIBRARY_HIERARCHY_LIVE
+      ? liveUnits()
+      : run<AcademicUnit[]>(() => mock.getUnits(), "/api/library/units"),
   getMaterials: (filters?: MaterialFilters) =>
     run<LearningMaterial[]>(
       () => mock.getMaterials(filters),

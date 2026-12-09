@@ -71,6 +71,8 @@ import type {
   UsageCostMetrics,
 } from "@/types/api";
 export const USE_MOCK_API = import.meta.env["VITE_USE_MOCK_API"] !== "false";
+/** Auth alone can call the Express service while the rest of the app stays on demo data. */
+export const AUTH_API_LIVE = import.meta.env["VITE_AUTH_API_MODE"] === "live";
 const BASE_URL =
   (import.meta.env["VITE_API_BASE_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -106,30 +108,137 @@ async function run<T>(mock: () => T, path: string, method = "GET", body?: unknow
   await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 400));
   return mock();
 }
+/** Error body shape from the Express service. */
+async function readError(response: Response): Promise<Error> {
+  let message = "The service could not complete your request. Please try again.";
+  try {
+    const payload: unknown = await response.json();
+    if (
+      payload &&
+      typeof payload === "object" &&
+      "message" in payload &&
+      typeof (payload as { message?: unknown }).message === "string"
+    ) {
+      message = (payload as { message: string }).message;
+    }
+  } catch {
+    /* keep the generic message */
+  }
+  return new Error(message);
+}
+
+/**
+ * Fetch against the Express service. Unsafe methods first read the CSRF cookie/token pair and
+ * echo the token in a header, which the backend requires on POST/PATCH/DELETE.
+ */
+async function liveFetch(path: string, method = "GET", body?: unknown): Promise<Response> {
+  if (!BASE_URL)
+    throw new Error(
+      "The external service is not connected. Set VITE_API_BASE_URL or enable the demo.",
+    );
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (method !== "GET") {
+    const issued = await fetch(`${BASE_URL}/api/auth/csrf`, { credentials: "include" });
+    if (!issued.ok) throw new Error("Could not start a secure request. Please try again.");
+    const payload = (await issued.json()) as { csrfToken?: string };
+    if (!payload.csrfToken) throw new Error("Could not start a secure request. Please try again.");
+    headers["X-CSRF-Token"] = payload.csrfToken;
+  }
+  return fetch(`${BASE_URL}${path}`, {
+    method,
+    credentials: "include",
+    headers,
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+async function liveJson<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const response = await liveFetch(path, method, body);
+  if (!response.ok) throw await readError(response);
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+/** Backend user DTO → the profile shape the screens already use. */
+function toUserProfile(user: Record<string, unknown>): UserProfile {
+  const studyLevel = user.studyLevel as StudyLevel | null;
+  return {
+    id: String(user.id),
+    fullName: String(user.fullName),
+    email: String(user.email),
+    role: String(user.role).toLowerCase() as UserRole,
+    studyLevel: studyLevel ?? "LLB_1",
+    language: String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en",
+    lowDataMode: Boolean(user.lowDataMode),
+    subscriptionTier: String(user.subscriptionTier ?? "FREE").toLowerCase() as UserProfile["subscriptionTier"],
+  };
+}
+
 export const api = {
-  me: () => run<UserProfile | null>(() => mockApi.me(), "/api/auth/me"),
-  register: (data: RegisterRequest) =>
-    run<UserProfile>(() => mockApi.register(data), "/api/auth/register", "POST", data),
-  login: (data: LoginRequest) =>
-    run<UserProfile>(
-      () => mockApi.login(data.email, data.password),
-      "/api/auth/login",
+  me: async (): Promise<UserProfile | null> => {
+    if (!AUTH_API_LIVE) return run<UserProfile | null>(() => mockApi.me(), "/api/auth/me");
+    if (!BASE_URL) return null;
+    const response = await fetch(`${BASE_URL}/api/auth/me`, { credentials: "include" });
+    if (response.status === 401) return null;
+    if (!response.ok) throw await readError(response);
+    const payload = (await response.json()) as { user: Record<string, unknown> };
+    return toUserProfile(payload.user);
+  },
+  register: async (data: RegisterRequest): Promise<UserProfile> => {
+    if (!AUTH_API_LIVE)
+      return run<UserProfile>(() => mockApi.register(data), "/api/auth/register", "POST", data);
+    // The Express service validates strictly: send only the fields it accepts.
+    const payload = await liveJson<{ user: Record<string, unknown> }>(
+      "/api/auth/register",
       "POST",
-      data,
-    ),
+      {
+        fullName: data.fullName,
+        email: data.email,
+        password: data.password,
+        studyLevel: data.studyLevel,
+      },
+    );
+    return toUserProfile(payload.user);
+  },
+  login: async (data: LoginRequest): Promise<UserProfile> => {
+    if (!AUTH_API_LIVE)
+      return run<UserProfile>(
+        () => mockApi.login(data.email, data.password),
+        "/api/auth/login",
+        "POST",
+        data,
+      );
+    const payload = await liveJson<{ user: Record<string, unknown> }>("/api/auth/login", "POST", {
+      email: data.email,
+      password: data.password,
+    });
+    return toUserProfile(payload.user);
+  },
   demoLogin: (role: UserRole) => {
-    if (!USE_MOCK_API) return Promise.reject(new Error("Demo accounts are disabled."));
+    if (AUTH_API_LIVE || !USE_MOCK_API)
+      return Promise.reject(new Error("Demo accounts are disabled."));
     return run<UserProfile>(() => mockApi.login("", "", role), "/api/auth/login");
   },
   switchDemoRole: (role: UserRole) => {
-    if (!USE_MOCK_API) return Promise.reject(new Error("Demo role switching is disabled."));
+    if (AUTH_API_LIVE || !USE_MOCK_API)
+      return Promise.reject(new Error("Demo role switching is disabled."));
     return run<UserProfile>(() => mockApi.switchRole(role), "/api/auth/me");
   },
-  logout: () => run<void>(() => mockApi.logout(), "/api/auth/logout", "POST"),
-  forgotPassword: (email: string) =>
-    run<{ message: string }>(() => mockApi.forgotPassword(), "/api/auth/forgot-password", "POST", {
-      email,
-    }),
+  logout: async () => {
+    if (!AUTH_API_LIVE) return run<void>(() => mockApi.logout(), "/api/auth/logout", "POST");
+    await liveJson<{ ok: boolean }>("/api/auth/logout", "POST");
+  },
+  forgotPassword: async (email: string): Promise<{ message: string }> => {
+    if (!AUTH_API_LIVE)
+      return run<{ message: string }>(
+        () => mockApi.forgotPassword(),
+        "/api/auth/forgot-password",
+        "POST",
+        { email },
+      );
+    await liveJson<{ delivered: boolean }>("/api/auth/forgot-password", "POST", { email });
+    return { message: "If an account exists for that email, a reset link has been sent." };
+  },
   getUnits: () => run<LegalUnit[]>(() => mockApi.getUnits(), "/api/units"),
   getChats: () => run<ChatSession[]>(() => mockApi.getChats(), "/api/chats"),
   getChat: (id: string) =>
@@ -161,8 +270,18 @@ export const api = {
       "PATCH",
       data,
     ),
-  updateProfile: (data: UpdateProfileRequest) =>
-    run<UserProfile>(() => mockApi.updateProfile(data), "/api/me", "PATCH", data),
+  updateProfile: async (data: UpdateProfileRequest): Promise<UserProfile> => {
+    if (!AUTH_API_LIVE)
+      return run<UserProfile>(() => mockApi.updateProfile(data), "/api/me", "PATCH", data);
+    // `institution` has no column in Phase 3 and would be rejected by the strict schema.
+    const patch: Record<string, unknown> = {};
+    if (data.fullName !== undefined) patch.fullName = data.fullName;
+    if (data.studyLevel !== undefined) patch.studyLevel = data.studyLevel;
+    if (data.language !== undefined) patch.language = data.language.toUpperCase();
+    if (data.lowDataMode !== undefined) patch.lowDataMode = data.lowDataMode;
+    const payload = await liveJson<{ user: Record<string, unknown> }>("/api/me", "PATCH", patch);
+    return toUserProfile(payload.user);
+  },
   // Case briefs, citation graph, saved library and offline packs
   getCitationGraph: (id: string) =>
     run<CitationGraphData>(

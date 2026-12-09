@@ -142,10 +142,10 @@ export function AuthScreen({
               <input
                 name="password"
                 type="password"
-                minLength={8}
+                minLength={kind === "signup" ? 12 : 8}
                 autoComplete={kind === "signup" ? "new-password" : "current-password"}
                 required
-                placeholder="At least 8 characters"
+                placeholder={kind === "signup" ? "At least 12 characters" : "Your password"}
               />
             </label>
           )}

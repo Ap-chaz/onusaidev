@@ -6,7 +6,7 @@ import { validate } from "../middleware/validate.js";
 const idParam = z.object({ id: z.string().trim().min(1).max(64) });
 
 const parentQuery = (key) =>
-  z.object({ [key]: z.string().trim().min(1).max(64) }).strict();
+  z.object({ [key]: z.string().trim().min(1).max(64).optional() }).strict();
 
 /**
  * Student and lecturer library reads. Every route needs a session; there is no anonymous
@@ -32,23 +32,23 @@ export function libraryRouter({ auth, service }) {
     validate({ query: parentQuery("institutionId") }),
     async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
-      res.json({ data: await service.listProgrammes(req.validatedQuery.institutionId) });
+      res.json({ data: await service.listProgrammes(req.validatedQuery.institutionId ?? null) });
     },
   );
 
   router.get("/years", validate({ query: parentQuery("programmeId") }), async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listYears(req.validatedQuery.programmeId) });
+    res.json({ data: await service.listYears(req.validatedQuery.programmeId ?? null) });
   });
 
   router.get("/semesters", validate({ query: parentQuery("yearId") }), async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listSemesters(req.validatedQuery.yearId) });
+    res.json({ data: await service.listSemesters(req.validatedQuery.yearId ?? null) });
   });
 
   router.get("/units", validate({ query: parentQuery("semesterId") }), async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listUnits(req.validatedQuery.semesterId) });
+    res.json({ data: await service.listUnits(req.validatedQuery.semesterId ?? null) });
   });
 
   router.get("/units/:id", validate({ params: idParam }), async (req, res) => {

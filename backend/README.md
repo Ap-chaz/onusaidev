@@ -16,6 +16,7 @@ npm install
 cp .env.example .env       # fill the DB_* values and SESSION_SECRET
 mysql -u root -p -P 3307 -e "CREATE DATABASE IF NOT EXISTS onus CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
 npm run db:migrate          # applies database/migrations in order
+npm run db:seed:library     # optional: sample academic structure for the Library UI
 npm run dev                 # http://localhost:4000
 ```
 
@@ -30,6 +31,7 @@ Health checks: `GET /healthz` (process only), `GET /readyz` (runs `SELECT 1`), `
 | `npm test` | Vitest + Supertest (no database needed) |
 | `npm run db:migrate` | Apply pending SQL migrations |
 | `npm run db:status` | Show applied and pending migrations |
+| `npm run db:seed:library` | Seed a sample LLB hierarchy (development only) |
 
 Render:
 
