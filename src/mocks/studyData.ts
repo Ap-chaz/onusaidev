@@ -16,6 +16,11 @@ import type {
   LecturerAnalytics,
   GroupCard,
   GroupMootSeat,
+  EvalHistoryPoint,
+  AuditEntry,
+  Institution,
+  InviteUserRequest,
+  UsageSettings,
   MootProblem,
   MootScoreItem,
   MootSession,
@@ -66,6 +71,7 @@ import {
   setEndorsement,
   updateUser,
 } from "./legalData";
+import { logAudit, getAuditLog as readAudit } from "./audit";
 import { clearAll, load, remove, save } from "./store";
 
 const DAY = 86_400_000;
@@ -654,9 +660,18 @@ export function getEval(): EvalRun {
   requireAdmin();
   return load<EvalRun>("evalRun", runSuite());
 }
+const seedEvalHistory = (): EvalHistoryPoint[] =>
+  [74.1, 77.8, 81.5, 85.2, 88.9].map((passRate, i) => ({ ranAt: new Date(Date.now() - (5 - i) * 6 * DAY).toISOString(), total: 27, passed: Math.round((passRate / 100) * 27), passRate }));
+export function getEvalHistory(): EvalHistoryPoint[] {
+  requireAdmin();
+  return load<EvalHistoryPoint[]>("evalHistory", seedEvalHistory());
+}
 export function runEval(): EvalRun {
   requireAdmin();
-  return save("evalRun", runSuite());
+  const run = save("evalRun", runSuite());
+  save("evalHistory", [...getEvalHistory(), { ranAt: run.ranAt, total: run.total, passed: run.passed, passRate: run.passRate }].slice(-20));
+  logAudit(requireUser().fullName, "eval.run", "Evaluation suite", `Pass rate ${run.passRate}% (${run.passed}/${run.total}).`);
+  return run;
 }
 const seedUsers = (): AdminUser[] => [
   { id: "demo-student", name: "Wanjiku Kamau", email: "student@onus.demo", role: "student", status: "active", institution: "University of Nairobi" },
@@ -674,11 +689,63 @@ export function updateAdminUser(id: string, patch: { role?: UserRole; status?: A
   const list = getUsers();
   const u = list.find((x) => x.id === id);
   if (!u) throw new Error("User not found.");
-  if (patch.role) u.role = patch.role;
-  if (patch.status) u.status = patch.status;
+  if (u.id === requireUser().id && (patch.status === "suspended" || (patch.role && patch.role !== "admin")))
+    throw new Error("You cannot suspend yourself or remove your own admin role.");
+  if (patch.role && patch.role !== u.role) {
+    logAudit(requireUser().fullName, "user.role", u.name, `Role changed from ${u.role} to ${patch.role}.`);
+    u.role = patch.role;
+  }
+  if (patch.status && patch.status !== u.status) {
+    logAudit(requireUser().fullName, "user.status", u.name, patch.status === "suspended" ? "Account suspended." : "Account restored.");
+    u.status = patch.status;
+  }
   save("adminUsers", list);
   return copy(u);
 }
+export function inviteUser(req: InviteUserRequest): AdminUser {
+  requireAdmin();
+  const list = getUsers();
+  const email = req.email.trim().toLowerCase();
+  if (!req.name.trim() || !/^\S+@\S+\.\S+$/.test(email)) throw new Error("Enter a name and a valid email address.");
+  if (list.some((u) => u.email.toLowerCase() === email)) throw new Error("That email already has an account.");
+  const u: AdminUser = { id: newId(), name: req.name.trim(), email, role: req.role, status: "active", institution: req.institution.trim() || "Unassigned" };
+  save("adminUsers", [u, ...list]);
+  logAudit(requireUser().fullName, "user.invite", u.name, `Invited as ${u.role} (${u.institution}).`);
+  return copy(u);
+}
+
+// Usage limits, budget and institutions
+const seedUsageSettings = (): UsageSettings => ({ dailyBudgetKes: 2500, alertThresholdPct: 80, studentDailyLimit: 20, lecturerDailyLimit: 100 });
+export const getUsageSettings = (): UsageSettings => (requireAdmin(), load<UsageSettings>("usageSettings", seedUsageSettings()));
+export function updateUsageSettings(patch: Partial<UsageSettings>): UsageSettings {
+  requireAdmin();
+  const next = { ...getUsageSettings(), ...patch };
+  if (next.dailyBudgetKes < 100) throw new Error("The daily budget must be at least KES 100.");
+  if (next.alertThresholdPct < 10 || next.alertThresholdPct > 100) throw new Error("The alert threshold must be between 10% and 100%.");
+  if (next.studentDailyLimit < 1 || next.lecturerDailyLimit < 1) throw new Error("Daily limits must be at least 1.");
+  logAudit(requireUser().fullName, "usage.settings", "Usage limits", `Budget KES ${next.dailyBudgetKes}, alert at ${next.alertThresholdPct}%, limits ${next.studentDailyLimit}/${next.lecturerDailyLimit}.`);
+  return save("usageSettings", next);
+}
+const seedInstitutions = (): Institution[] => [
+  { id: "i1", name: "University of Nairobi", plan: "pilot", status: "active", seatLimit: 300, students: 212, lecturers: 6, queries30d: 4180, contact: "law-dean@uonbi.example" },
+  { id: "i2", name: "Strathmore Law School", plan: "pilot", status: "active", seatLimit: 150, students: 96, lecturers: 4, queries30d: 2210, contact: "law@strathmore.example" },
+  { id: "i3", name: "Kenya School of Law", plan: "campus", status: "active", seatLimit: 600, students: 388, lecturers: 11, queries30d: 7340, contact: "atp@ksl.example" },
+  { id: "i4", name: "Moi University", plan: "free", status: "active", seatLimit: 50, students: 41, lecturers: 2, queries30d: 530, contact: "law@mu.example" },
+  { id: "i5", name: "Kabarak University", plan: "free", status: "paused", seatLimit: 50, students: 12, lecturers: 1, queries30d: 0, contact: "law@kabarak.example" },
+];
+export const getInstitutions = (): Institution[] => (requireAdmin(), load<Institution[]>("institutions", seedInstitutions()));
+export function updateInstitution(id: string, patch: Partial<Pick<Institution, "plan" | "status" | "seatLimit">>): Institution {
+  requireAdmin();
+  const list = getInstitutions();
+  const i = list.find((x) => x.id === id);
+  if (!i) throw new Error("Institution not found.");
+  if (patch.seatLimit !== undefined && patch.seatLimit < i.students + i.lecturers) throw new Error(`The seat limit cannot be below current members (${i.students + i.lecturers}).`);
+  Object.assign(i, patch);
+  save("institutions", list);
+  logAudit(requireUser().fullName, "institution.update", i.name, `Plan ${i.plan}, ${i.status}, ${i.seatLimit} seats.`);
+  return copy(i);
+}
+export const getAuditEntries = (): AuditEntry[] => (requireAdmin(), readAudit());
 export function getUsage(): UsageCostMetrics {
   requireAdmin();
   const daily = Array.from({ length: 14 }, (_, i) => {
@@ -687,11 +754,16 @@ export function getUsage(): UsageCostMetrics {
   });
   const q = daily.reduce((n, d) => n + d.queries, 0);
   const c = daily.reduce((n, d) => n + d.cached, 0);
+  const settings = getUsageSettings();
+  const today = daily[daily.length - 1] ?? { queries: 0, cached: 0 };
+  const spendTodayKes = (today.queries - today.cached) * 8; // illustrative KES 8 per uncached answer
   return {
+    spendTodayKes,
+    budgetUsedPct: Math.round((spendTodayKes / settings.dailyBudgetKes) * 100),
     daily,
     cacheHitRate: Math.round((c / q) * 100),
     estimatedSavingsKes: c * 4,
-    rateLimits: getUsers().map((u, i) => ({ userId: u.id, name: u.name, used: 4 + ((i * 7) % 18), limit: u.role === "student" ? 20 : 100 })),
+    rateLimits: getUsers().map((u, i) => ({ userId: u.id, name: u.name, used: 4 + ((i * 7) % 18), limit: u.role === "student" ? settings.studentDailyLimit : settings.lecturerDailyLimit })),
   };
 }
 

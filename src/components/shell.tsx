@@ -153,12 +153,6 @@ export function AppShell() {
               {t("nav.lecturer")}
             </Link>
           )}
-          {user?.role === "admin" && (
-            <Link to="/app/admin" search={{ tab: "documents" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
-              <ShieldCheck size={18} />
-              {t("nav.admin")}
-            </Link>
-          )}
         </nav>
         <div className="sessions">
           <p className="sidebar-label">{t("nav.sessions")}</p>
@@ -225,6 +219,11 @@ export function AppShell() {
             <div className="profile-popover">
               <p>{user?.email}</p>
               <span className="micro">{roleLabel(user?.role)} profile</span>
+              {user?.role === "admin" && (
+                <Link to="/app/admin" search={{ tab: "overview" }} className="ghost" onClick={close}>
+                  <ShieldCheck size={15} /> Admin console
+                </Link>
+              )}
               {USE_MOCK_API && (
                 <div className="role-switcher" role="group" aria-label="Demo role switcher">
                   {ROLES.map((r) => (

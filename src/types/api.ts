@@ -398,7 +398,28 @@ export interface CorpusDocument {
   sourceUrl: string;
   chunkCount: number;
   lastCheckedAt: string;
-  status: "indexed" | "pending_review";
+  status: "indexed" | "pending_review" | "retired";
+  /** How later courts have treated a case. Only meaningful for cases. */
+  treatment?: TreatmentStatus | undefined;
+  history?: DocumentHistoryEntry[] | undefined;
+}
+export interface DocumentHistoryEntry {
+  at: string;
+  actor: string;
+  change: string;
+}
+export interface UpdateDocumentRequest {
+  title?: string;
+  citation?: string;
+  courtOrBody?: string;
+  year?: number;
+  unitId?: string;
+  licenceNote?: string;
+  sourceUrl?: string;
+  treatment?: TreatmentStatus | undefined;
+  status?: CorpusDocument["status"];
+  markChecked?: boolean;
+  note?: string;
 }
 export interface SyncLogEntry {
   id: string;
@@ -420,7 +441,12 @@ export interface FlaggedItem {
   reviewerNote?: string;
   createdAt: string;
   addedToEval?: boolean;
+  assigneeId?: string | undefined;
+  assigneeName?: string | undefined;
+  classification?: FlagClassification | undefined;
+  resolvedAt?: string | undefined;
 }
+export type FlagClassification = "corpus_error" | "ai_error" | "student_error" | "other";
 
 export interface EvalTestResult {
   id: string;
@@ -439,6 +465,7 @@ export interface EvalRun {
   results: EvalTestResult[];
 }
 export interface AdminUser {
+  lastActiveAt?: string | undefined;
   id: string;
   name: string;
   email: string;
@@ -446,7 +473,46 @@ export interface AdminUser {
   status: "active" | "suspended";
   institution: string;
 }
+export interface EvalHistoryPoint {
+  ranAt: string;
+  total: number;
+  passed: number;
+  passRate: number;
+}
+export interface UsageSettings {
+  dailyBudgetKes: number;
+  alertThresholdPct: number;
+  studentDailyLimit: number;
+  lecturerDailyLimit: number;
+}
+export interface Institution {
+  id: string;
+  name: string;
+  plan: "free" | "pilot" | "campus";
+  status: "active" | "paused";
+  seatLimit: number;
+  students: number;
+  lecturers: number;
+  queries30d: number;
+  contact: string;
+}
+export interface AuditEntry {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  target: string;
+  detail: string;
+}
+export interface InviteUserRequest {
+  name: string;
+  email: string;
+  role: UserRole;
+  institution: string;
+}
 export interface UsageCostMetrics {
+  spendTodayKes: number;
+  budgetUsedPct: number;
   daily: { date: string; queries: number; cached: number }[];
   cacheHitRate: number;
   estimatedSavingsKes: number;
@@ -481,6 +547,8 @@ export interface ReviewFlagRequest {
   status: "open" | "resolved";
   reviewerNote: string;
   addToEval?: boolean;
+  assigneeId?: string | undefined;
+  classification?: FlagClassification | undefined;
 }
 
 // ---- Moot court ----

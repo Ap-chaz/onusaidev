@@ -27,6 +27,12 @@ import type {
   IracReviewResponse,
   LecturerAnalytics,
   GroupMootSeat,
+  EvalHistoryPoint,
+  AuditEntry,
+  Institution,
+  InviteUserRequest,
+  UsageSettings,
+  UpdateDocumentRequest,
   MootProblem,
   MootSession,
   MootSide,
@@ -128,6 +134,8 @@ export const api = {
   getDocuments: () => run<CorpusDocument[]>(() => mockApi.getDocuments(), "/api/admin/documents"),
   addDocument: (data: DocumentMetadataRequest) =>
     run<CorpusDocument>(() => mockApi.addDocument(data), "/api/admin/documents", "POST", data),
+  updateDocument: (id: string, patch: UpdateDocumentRequest) =>
+    run<CorpusDocument>(() => mockApi.updateDocument(id, patch), `/api/admin/documents/${encodeURIComponent(id)}`, "PATCH", patch),
   getFlags: () => run<FlaggedItem[]>(() => mockApi.getFlags(), "/api/admin/flags"),
   reviewFlag: (id: string, data: ReviewFlagRequest) =>
     run<FlaggedItem>(
@@ -308,6 +316,15 @@ export const api = {
       "PATCH",
       patch,
     ),
+  getEvalHistory: () => run<EvalHistoryPoint[]>(() => study.getEvalHistory(), "/api/admin/eval/history"),
+  inviteUser: (data: InviteUserRequest) => run<AdminUser>(() => study.inviteUser(data), "/api/admin/users", "POST", data),
+  getUsageSettings: () => run<UsageSettings>(() => study.getUsageSettings(), "/api/admin/usage/settings"),
+  updateUsageSettings: (patch: Partial<UsageSettings>) =>
+    run<UsageSettings>(() => study.updateUsageSettings(patch), "/api/admin/usage/settings", "PATCH", patch),
+  getInstitutions: () => run<Institution[]>(() => study.getInstitutions(), "/api/admin/institutions"),
+  updateInstitution: (id: string, patch: Partial<Pick<Institution, "plan" | "status" | "seatLimit">>) =>
+    run<Institution>(() => study.updateInstitution(id, patch), `/api/admin/institutions/${encodeURIComponent(id)}`, "PATCH", patch),
+  getAuditLog: () => run<AuditEntry[]>(() => study.getAuditEntries(), "/api/admin/audit"),
   getUsage: () => run<UsageCostMetrics>(() => study.getUsage(), "/api/admin/usage"),
   // Kenya Data Protection Act 2019 controls
   exportStudyData: () => run<StudyDataExport>(() => study.exportStudyData(), "/api/me/export"),

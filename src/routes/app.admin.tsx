@@ -1,21 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, FileText, Flag, ShieldCheck, Users, BarChart3, RefreshCw } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus, FileText, Flag, ShieldCheck, Users, BarChart3, LayoutDashboard, Gauge, Building2, ScrollText } from "lucide-react";
 import { useAuth } from "@/components/auth";
-import { Modal, Loading, ErrorState, External } from "@/components/common";
+import { Modal } from "@/components/common";
 import { api } from "@/services/api";
 import { pageHead } from "@/lib/onus";
 import type { DocumentMetadataRequest } from "@/types/api";
 import { FlagQueue } from "@/components/admin/flag-queue";
-import { EvalPanel, SyncLog, UsagePanel, UsersPanel } from "@/components/admin/panels";
+import { AuditPanel, EvalPanel, InstitutionsPanel, OverviewPanel, SyncLog, UsagePanel, UsersPanel } from "@/components/admin/panels";
+import { CorpusPanel } from "@/components/admin/corpus";
+const TABS = ["overview", "documents", "flags", "eval", "users", "usage", "institutions", "audit"] as const;
+type AdminTab = (typeof TABS)[number];
 export const Route = createFileRoute("/app/admin")({
-  validateSearch: (s: Record<string, unknown>) => ({
-    tab: (["documents", "eval", "users", "usage"].includes(String(s["tab"])) ? String(s["tab"]) : "documents") as
-      | "documents"
-      | "eval"
-      | "users"
-      | "usage",
+  validateSearch: (s: Record<string, unknown>): { tab: AdminTab } => ({
+    tab: (TABS as readonly string[]).includes(String(s["tab"])) ? (String(s["tab"]) as AdminTab) : "overview",
   }),
   head: () => pageHead("Admin Review"),
   component: Admin,
@@ -26,16 +25,12 @@ function Admin() {
   const navigate = Route.useNavigate();
   const [add, setAdd] = useState(false);
   const client = useQueryClient();
-  const documents = useQuery({
-    queryKey: ["documents"],
-    queryFn: api.getDocuments,
-    enabled: user?.role === "admin",
-  });
   const create = useMutation({
     mutationFn: api.addDocument,
     onSuccess: async () => {
       setAdd(false);
       await client.invalidateQueries({ queryKey: ["documents"] });
+      await client.invalidateQueries({ queryKey: ["audit"] });
     },
   });
   function submitDocument(e: React.FormEvent<HTMLFormElement>) {
@@ -71,14 +66,14 @@ function Admin() {
       <span className="eyebrow">CARE FOR THE CORPUS</span>
       <div className="admin-title">
         <div>
-          <h1>Admin &amp; Eval</h1>
+          <h1>Admin Console</h1>
           <p className="muted">Good answers begin with well-kept sources.</p>
         </div>
         <span className="neutral-badge">Administrator</span>
       </div>
       <div className="admin-toolbar">
         <div className="segmented tabs" role="tablist" aria-label="Admin sections">
-          {([["documents", "Corpus & Licensing", FileText], ["eval", "Eval & Flagged Queue", Flag], ["users", "Users & Roles", Users], ["usage", "Usage & AI Cost", BarChart3]] as const).map(([id, label, Icon]) => (
+          {([["overview", "Overview", LayoutDashboard], ["documents", "Corpus & Licensing", FileText], ["flags", "Flagged Answers", Flag], ["eval", "Evaluation", Gauge], ["users", "Users & Roles", Users], ["usage", "Usage & Cost", BarChart3], ["institutions", "Institutions", Building2], ["audit", "Audit Log", ScrollText]] as const).map(([id, label, Icon]) => (
             <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "selected" : ""} onClick={() => navigate({ search: { tab: id } })}>
               <Icon size={15} />
               {label}
@@ -92,68 +87,18 @@ function Admin() {
           </button>
         )}
       </div>
+      {tab === "overview" && <OverviewPanel />}
+      {tab === "flags" && <FlagQueue allowEval />}
       {tab === "eval" && <EvalPanel />}
       {tab === "users" && <UsersPanel />}
       {tab === "usage" && <UsagePanel />}
-      {tab !== "documents" ? null : (
-        documents.isLoading ? (
-          <Loading label="Loading corpus metadata…" />
-        ) : documents.isError ? (
-          <ErrorState error={documents.error} retry={() => documents.refetch()} />
-        ) : (
-          <>
-            <div className="admin-notice">
-              <ShieldCheck size={18} />
-              <p>
-                Demo metadata only. Adding a document does not upload, index, or verify its
-                contents. Licensing must be confirmed before live use.
-              </p>
-            </div>
-            <div className="document-list">
-              {documents.data?.map((doc) => (
-                <article className="document-card" key={doc.id}>
-                  <div className="document-icon">
-                    <FileText size={22} />
-                  </div>
-                  <div className="document-details">
-                    <div className="document-heading">
-                      <h2>{doc.title}</h2>
-                      <span className="neutral-badge">
-                        {doc.status === "indexed" ? "Indexed" : "Pending review"}
-                      </span>
-                    </div>
-                    <p className="mono">
-                      {doc.citation} · {doc.courtOrBody} · {doc.year}
-                    </p>
-                    <div className="document-metadata">
-                      <span>
-                        {doc.type === "case"
-                          ? "Case"
-                          : doc.type === "statute"
-                            ? "Statute"
-                            : "Constitution"}
-                      </span>
-                      <span>{doc.unitId}</span>
-                      <span>{doc.chunkCount} indexed passages</span>
-                    </div>
-                    <p className="micro">Licence note: {doc.licenceNote}</p>
-                    <div className="document-bottom">
-                      <span className="micro">Last checked: {doc.lastCheckedAt}</span>
-                      <External href={doc.sourceUrl}>Source</External>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <SyncLog />
-            {!documents.data?.length && (
-              <div className="empty-state">
-                <h2>No documents yet</h2>
-                <p>Add metadata for your first source.</p>
-              </div>
-            )}
-          </>
-        )
+      {tab === "institutions" && <InstitutionsPanel />}
+      {tab === "audit" && <AuditPanel />}
+      {tab === "documents" && (
+        <>
+          <CorpusPanel />
+          <SyncLog />
+        </>
       )}
       {add && (
         <Modal title="Add document metadata" onClose={() => setAdd(false)}>
