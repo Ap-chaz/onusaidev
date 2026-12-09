@@ -1,0 +1,83 @@
+# Phase 4 — Onus Academic Library
+
+Status: **in progress**. Step 1 (academic hierarchy) is complete and pushed. Step 2 (materials,
+uploads, storage) is next.
+
+Branch: `freebuff/9b2caa9deec6812b5727bb3b`.
+
+## Step 1 — Academic hierarchy
+
+### Implemented
+
+- Tables for institution → programme → academic year → semester → unit, with foreign keys and
+  uniqueness at each level.
+- Student/lecturer read endpoints for the whole chain. Every read needs a session.
+- Admin-only creation endpoints. Hidden buttons are not enough: the server checks `ADMIN` and an
+  MFA-verified session on every write.
+- Slug and code normalisation, duplicate handling (409), parent existence checks (404), strict
+  Zod bodies that reject unknown fields.
+- Audit entries for every create action.
+- No delete or update yet, on purpose: materials must not be orphaned before those rules exist.
+
+### Database changes
+
+Migration `006_academic_structure.sql`:
+
+| Table | Keys |
+| --- | --- |
+| `academic_programmes` | unique `(institution_id, slug)`, FK institution |
+| `academic_years` | unique `(programme_id, year_number)`, FK programme |
+| `semesters` | unique `(year_id, semester_number)`, FK year |
+| `units` | unique `(semester_id, code)`, FK semester, index on `code` |
+
+Apply with `cd backend && npm run db:migrate`.
+
+### Endpoints
+
+Student / lecturer (session required):
+
+```
+GET /api/library/institutions
+GET /api/library/programmes?institutionId=
+GET /api/library/years?programmeId=
+GET /api/library/semesters?yearId=
+GET /api/library/units?semesterId=
+GET /api/library/units/:id
+```
+
+Admin (session + ADMIN + MFA verified):
+
+```
+POST /api/admin/library/institutions   { name, slug, country? }
+POST /api/admin/library/programmes     { institutionId, name, slug, awardLevel? }
+POST /api/admin/library/years          { programmeId, yearNumber }
+POST /api/admin/library/semesters      { yearId, semesterNumber }
+POST /api/admin/library/units          { semesterId, code, title, description? }
+```
+
+### Tests run
+
+`cd backend && npm test` → **69 passed, 10 files**, including `tests/library.test.js`:
+
+- admin creates the whole chain and a student reads every level;
+- duplicate slug → 409;
+- unknown parent → 404;
+- no session → 401; student and lecturer cannot write → 403, but can read → 200;
+- unknown field and malformed slug → 400;
+- audit rows exist for each create.
+
+These tests use in-memory repositories; the migration has been applied on the developer machine
+(5 applied at that point). The new `006` migration still needs `npm run db:migrate` there.
+
+### Not yet done
+
+- Materials metadata and publication states.
+- PDF upload, private R2 storage, malware-scan hook.
+- Premium entitlements, saved materials, downloads.
+- Frontend integration for this module (the student screens still use `libraryApi` mocks).
+
+## Step 2 — Materials and uploads (next)
+
+Planned: `file_objects` and `materials` tables, draft → published → unpublished → archived,
+admin-only metadata and upload, R2 signed downloads, entitlement checks, saved materials, then the
+frontend adapter switch for the Library only (`VITE_LIBRARY_API_MODE=live`).

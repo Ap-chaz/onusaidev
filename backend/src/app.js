@@ -9,10 +9,13 @@ import { csrfProtection } from "./middleware/csrf.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
+import { adminLibraryRouter } from "./routes/admin-library.js";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { healthRouter } from "./routes/health.js";
+import { libraryRouter } from "./routes/library.js";
 import { meRouter } from "./routes/me.js";
+import { createAcademicService } from "./services/academic.service.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createUserService } from "./services/user.service.js";
 
@@ -103,11 +106,14 @@ export function createApp({ config, logger, checkDatabase, repos, mailer }) {
 
   const authService = createAuthService({ repos, config, mailer: mail, logger });
   const userService = createUserService({ repos, logger });
+  const academicService = createAcademicService({ repos, logger });
 
   app.use(healthRouter({ config, checkDatabase }));
   app.use("/api/auth", authRouter({ auth, service: authService, config }));
   app.use("/api/me", meRouter({ auth, service: userService }));
   app.use("/api/admin", adminRouter({ auth, service: userService }));
+  app.use("/api/library", libraryRouter({ auth, service: academicService }));
+  app.use("/api/admin/library", adminLibraryRouter({ auth, service: academicService }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

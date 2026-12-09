@@ -164,6 +164,87 @@ export function createFakeRepos(seed = {}) {
     },
   };
 
+  const institutions = [];
+  const programmes = [];
+  const years = [];
+  const semesters = [];
+  const units = [];
+  const byId = (rows, id) => rows.find((row) => row.id === id) ?? null;
+
+  const academicRepo = {
+    async listInstitutions() {
+      return [...institutions].sort((a, b) => a.name.localeCompare(b.name));
+    },
+    async findInstitution(id) {
+      return byId(institutions, id);
+    },
+    async createInstitution(data) {
+      if (institutions.some((row) => row.slug === data.slug)) {
+        const error = new Error("Duplicate entry");
+        error.code = "ER_DUP_ENTRY";
+        throw error;
+      }
+      const row = { id: randomUUID(), country: "Kenya", createdAt: new Date(), ...data };
+      institutions.push(row);
+      return row;
+    },
+    async listProgrammes(institutionId) {
+      return programmes.filter((row) => row.institutionId === institutionId);
+    },
+    async findProgramme(id) {
+      return byId(programmes, id);
+    },
+    async createProgramme(data) {
+      if (programmes.some((row) => row.institutionId === data.institutionId && row.slug === data.slug)) {
+        const error = new Error("Duplicate entry");
+        error.code = "ER_DUP_ENTRY";
+        throw error;
+      }
+      const row = { id: randomUUID(), awardLevel: null, createdAt: new Date(), ...data };
+      programmes.push(row);
+      return row;
+    },
+    async listYears(programmeId) {
+      return years
+        .filter((row) => row.programmeId === programmeId)
+        .sort((a, b) => a.yearNumber - b.yearNumber);
+    },
+    async findYear(id) {
+      return byId(years, id);
+    },
+    async createYear(data) {
+      const row = { id: randomUUID(), createdAt: new Date(), ...data };
+      years.push(row);
+      return row;
+    },
+    async listSemesters(yearId) {
+      return semesters
+        .filter((row) => row.yearId === yearId)
+        .sort((a, b) => a.semesterNumber - b.semesterNumber);
+    },
+    async findSemester(id) {
+      return byId(semesters, id);
+    },
+    async createSemester(data) {
+      const row = { id: randomUUID(), createdAt: new Date(), ...data };
+      semesters.push(row);
+      return row;
+    },
+    async listUnits(semesterId) {
+      return units
+        .filter((row) => row.semesterId === semesterId)
+        .sort((a, b) => a.code.localeCompare(b.code));
+    },
+    async findUnit(id) {
+      return byId(units, id);
+    },
+    async createUnit(data) {
+      const row = { id: randomUUID(), description: null, createdAt: new Date(), ...data };
+      units.push(row);
+      return row;
+    },
+  };
+
   return {
     users: usersRepo,
     sessions: sessionsRepo,
@@ -171,7 +252,20 @@ export function createFakeRepos(seed = {}) {
     verifyTokens: tokenRepo(verifyTokens),
     recoveryCodes: recoveryRepo,
     audit: auditRepo,
+    academic: academicRepo,
     /** @internal reach in tests */
-    _tables: { users, sessions, resetTokens, verifyTokens, recoveryCodes, auditLogs },
+    _tables: {
+      users,
+      sessions,
+      resetTokens,
+      verifyTokens,
+      recoveryCodes,
+      auditLogs,
+      institutions,
+      programmes,
+      years,
+      semesters,
+      units,
+    },
   };
 }

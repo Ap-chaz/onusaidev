@@ -1,3 +1,4 @@
+import { createAcademicRepository } from "./academic.repository.js";
 import { createAuditRepository } from "./audit.repository.js";
 import { createRecoveryCodeRepository } from "./recovery-code.repository.js";
 import { createSessionRepository } from "./session.repository.js";
@@ -17,5 +18,6 @@ export function createRepositories(pool) {
     verifyTokens: createTokenRepository(pool, "emailVerification"),
     recoveryCodes: createRecoveryCodeRepository(pool),
     audit: createAuditRepository(pool),
+    academic: createAcademicRepository(pool),
   };
 }
