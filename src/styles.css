@@ -3974,3 +3974,13 @@ html[data-low-data] .flash-card { transition: none; }
   .admin-title > div:first-child { flex: 1 1 100%; min-width: 0; }
   .admin-title > .ghost, .admin-title > .ink-button { flex: 1 1 100%; justify-content: center; }
 }
+
+/* Lecturer portal: many tabs scroll sideways instead of wrapping */
+.lecturer-tabs .tabs, .page-content .tabs[aria-label="Lecturer sections"] { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; max-width: 100%; }
+.page-content .tabs[aria-label="Lecturer sections"] button { flex: none; white-space: nowrap; }
+.empty-state.compact { padding: 24px 12px; }
+.paper-card .bar { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; margin: 8px 0; }
+.paper-card .bar > span { display: block; height: 100%; background: #016a71; }
+.paper-card { min-width: 0; max-width: 100%; }
+.paper-card .table-scroll { max-width: 100%; }
+.paper-card > p button.ghost { margin-top: 4px; }

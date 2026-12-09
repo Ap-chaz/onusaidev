@@ -1,5 +1,6 @@
 import { mockApi } from "@/mocks/legalData";
 import * as study from "@/mocks/studyData";
+import * as lec from "@/mocks/lecturerData";
 import type {
   AskTutorRequest,
   AskTutorResponse,
@@ -26,6 +27,22 @@ import type {
   IracReviewRequest,
   IracReviewResponse,
   LecturerAnalytics,
+  Announcement,
+  BriefReview,
+  ClassInsights,
+  CreateAnnouncementRequest,
+  CreateClassRequest,
+  LecturerAssignment,
+  LecturerClass,
+  LecturerExam,
+  LecturerMaterial,
+  LecturerOverview,
+  LecturerSettings,
+  MarkSubmissionRequest,
+  MarkingSubmission,
+  ReviewBriefRequest,
+  SaveExamRequest,
+  SaveLecturerAssignmentRequest,
   GroupMootSeat,
   EvalHistoryPoint,
   AuditEntry,
@@ -277,6 +294,44 @@ export const api = {
       "POST",
       { text, sourceId },
     ),
+  // Lecturer portal v2 (classes, assignments, exams, marking, insights, review, announcements)
+  getLecturerOverview: () => run<LecturerOverview>(() => lec.getLecturerOverview(), "/api/lecturer/overview"),
+  getClasses: () => run<LecturerClass[]>(() => lec.getClasses(), "/api/lecturer/classes"),
+  createClass: (d: CreateClassRequest) => run<LecturerClass>(() => lec.createClass(d), "/api/lecturer/classes", "POST", d),
+  updateClass: (id: string, d: { archived?: boolean; rotateCode?: boolean; name?: string }) =>
+    run<LecturerClass>(() => lec.updateClass(id, d), `/api/lecturer/classes/${encodeURIComponent(id)}`, "PATCH", d),
+  setStudent: (classId: string, studentId: string, action: "mute" | "unmute" | "remove") =>
+    run<LecturerClass>(() => lec.setStudent(classId, studentId, action), `/api/lecturer/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}`, "POST", { action }),
+  getLecturerAssignments: () => run<LecturerAssignment[]>(() => lec.getLecturerAssignments(), "/api/lecturer/v2/assignments"),
+  saveLecturerAssignment: (d: SaveLecturerAssignmentRequest) =>
+    run<LecturerAssignment>(() => lec.saveLecturerAssignment(d), "/api/lecturer/v2/assignments", d.id ? "PUT" : "POST", d),
+  deleteLecturerAssignment: (id: string) => run<void>(() => lec.deleteLecturerAssignment(id), `/api/lecturer/v2/assignments/${encodeURIComponent(id)}`, "DELETE"),
+  duplicateLecturerAssignment: (id: string) =>
+    run<LecturerAssignment>(() => lec.duplicateLecturerAssignment(id), `/api/lecturer/v2/assignments/${encodeURIComponent(id)}/duplicate`, "POST"),
+  nudgeAssignment: (id: string) =>
+    run<{ notified: number }>(() => lec.nudgeAssignment(id), `/api/lecturer/v2/assignments/${encodeURIComponent(id)}/nudge`, "POST"),
+  getExams: () => run<LecturerExam[]>(() => lec.getExams(), "/api/lecturer/exams"),
+  saveExam: (d: SaveExamRequest) => run<LecturerExam>(() => lec.saveExam(d), "/api/lecturer/exams", d.id ? "PUT" : "POST", d),
+  releaseExam: (id: string) => run<LecturerExam>(() => lec.releaseExam(id), `/api/lecturer/exams/${encodeURIComponent(id)}/release`, "POST"),
+  deleteExam: (id: string) => run<void>(() => lec.deleteExam(id), `/api/lecturer/exams/${encodeURIComponent(id)}`, "DELETE"),
+  getSubmissions: () => run<MarkingSubmission[]>(() => lec.getSubmissions(), "/api/lecturer/submissions"),
+  markSubmission: (id: string, d: MarkSubmissionRequest) =>
+    run<MarkingSubmission>(() => lec.markSubmission(id, d), `/api/lecturer/submissions/${encodeURIComponent(id)}/mark`, "POST", d),
+  exportMarksCsv: (classId: string) => run<string>(() => lec.exportMarksCsv(classId), `/api/lecturer/submissions/export?classId=${encodeURIComponent(classId)}`),
+  getClassInsights: (classId: string, rangeDays: number) =>
+    run<ClassInsights>(() => lec.getClassInsights(classId, rangeDays), `/api/lecturer/insights?classId=${encodeURIComponent(classId)}&days=${rangeDays}`),
+  getBriefReviews: () => run<BriefReview[]>(() => lec.getBriefReviews(), "/api/lecturer/brief-reviews"),
+  reviewBrief: (briefId: string, d: ReviewBriefRequest) =>
+    run<BriefReview>(() => lec.reviewBrief(briefId, d), `/api/lecturer/brief-reviews/${encodeURIComponent(briefId)}`, "POST", d),
+  getMaterials: () => run<LecturerMaterial[]>(() => lec.getMaterials(), "/api/lecturer/materials"),
+  addMaterial: (classId: string, title: string) => run<LecturerMaterial>(() => lec.addMaterial(classId, title), "/api/lecturer/materials", "POST", { classId, title }),
+  sendMaterialToAdmin: (id: string) =>
+    run<LecturerMaterial>(() => lec.sendMaterialToAdmin(id), `/api/lecturer/materials/${encodeURIComponent(id)}/submit`, "POST"),
+  getAnnouncements: () => run<Announcement[]>(() => lec.getAnnouncements(), "/api/lecturer/announcements"),
+  createAnnouncement: (d: CreateAnnouncementRequest) => run<Announcement>(() => lec.createAnnouncement(d), "/api/lecturer/announcements", "POST", d),
+  deleteAnnouncement: (id: string) => run<void>(() => lec.deleteAnnouncement(id), `/api/lecturer/announcements/${encodeURIComponent(id)}`, "DELETE"),
+  getLecturerSettings: () => run<LecturerSettings>(() => lec.getLecturerSettings(), "/api/lecturer/settings"),
+  saveLecturerSettings: (d: LecturerSettings) => run<LecturerSettings>(() => lec.saveLecturerSettings(d), "/api/lecturer/settings", "PUT", d),
   // Lecturer portal
   getAssignments: () =>
     run<GroupAssignment[]>(() => study.getAssignments(), "/api/lecturer/assignments"),

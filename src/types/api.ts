@@ -602,3 +602,176 @@ export interface MootSubmitRequest {
   sessionId: string;
   submission: string;
 }
+
+// ---- Lecturer portal ---------------------------------------------------------------------------
+// Privacy contract: student-level fields (name, email) are only ever returned for students whose
+// `sharesData` is true. A real backend must enforce this server-side, not in the UI.
+export interface ClassStudent {
+  id: string;
+  /** Real name when the student opted in, otherwise an anonymous label such as "Student 07". */
+  label: string;
+  email?: string | undefined;
+  sharesData: boolean;
+  status: "active" | "muted";
+  masteryPct: number;
+  lastActiveAt: string;
+}
+export interface LecturerClass {
+  id: string;
+  name: string;
+  unitId: string;
+  institution: string;
+  joinCode: string;
+  archived: boolean;
+  createdAt: string;
+  students: ClassStudent[];
+}
+export interface CreateClassRequest {
+  name: string;
+  unitId: string;
+}
+export type AssignmentStatus = "draft" | "published";
+export type LatePolicy = "closed" | "penalty10" | "open";
+export interface LecturerAssignment {
+  id: string;
+  classId: string;
+  title: string;
+  instructions: string;
+  unitId: string;
+  caseIds: string[];
+  statutes: string[];
+  readingList: string[];
+  pastPaperId?: string | undefined;
+  /** ISO date-time. */
+  dueAt: string;
+  releaseAt: string;
+  latePolicy: LatePolicy;
+  status: AssignmentStatus;
+  nudgedAt?: string | undefined;
+  createdAt: string;
+  progress: { started: number; completed: number; overdue: number; total: number };
+}
+export interface SaveLecturerAssignmentRequest {
+  id?: string | undefined;
+  classId: string;
+  title: string;
+  instructions: string;
+  unitId: string;
+  caseIds: string[];
+  statutes: string[];
+  readingList: string[];
+  pastPaperId?: string | undefined;
+  dueAt: string;
+  releaseAt: string;
+  latePolicy: LatePolicy;
+  status: AssignmentStatus;
+}
+export interface ExamCustomQuestion {
+  id: string;
+  text: string;
+  marks: number;
+}
+export interface LecturerExam {
+  id: string;
+  classId: string;
+  title: string;
+  durationMins: number;
+  paperIds: string[];
+  custom: ExamCustomQuestion[];
+  totalMarks: number;
+  status: "draft" | "released" | "closed";
+  releasedAt?: string | undefined;
+  /** Scores out of totalMarks; empty until students submit. */
+  scores: number[];
+}
+export interface SaveExamRequest {
+  id?: string | undefined;
+  classId: string;
+  title: string;
+  durationMins: number;
+  paperIds: string[];
+  custom: ExamCustomQuestion[];
+}
+export interface MarkingSubmission {
+  id: string;
+  classId: string;
+  studentLabel: string;
+  kind: "irac" | "moot";
+  prompt: string;
+  answer: string;
+  aiMark: number;
+  maxMark: number;
+  aiComment: string;
+  lecturerMark?: number | undefined;
+  lecturerComment?: string | undefined;
+  markedAt?: string | undefined;
+  submittedAt: string;
+}
+export interface MarkSubmissionRequest {
+  mark: number;
+  comment: string;
+}
+export interface ClassInsights {
+  classId: string;
+  rangeDays: number;
+  studentsActive: number;
+  studentsTotal: number;
+  topics: { topic: string; unitId: string; masteryPct: number }[];
+  missedQuestions: { question: string; missRate: number; attempts: number }[];
+  wrongAuthorities: { authority: string; correct: string; count: number }[];
+  corpusGaps: { query: string; count: number }[];
+  engagement: { day: string; active: number }[];
+}
+export type BriefReviewStatus = "pending" | "approved" | "changes_requested" | "rejected";
+export interface BriefReviewEntry {
+  at: string;
+  by: string;
+  status: BriefReviewStatus;
+  note: string;
+}
+export interface BriefReview {
+  briefId: string;
+  status: BriefReviewStatus;
+  history: BriefReviewEntry[];
+}
+export interface ReviewBriefRequest {
+  status: Exclude<BriefReviewStatus, "pending">;
+  note: string;
+}
+export interface LecturerMaterial {
+  id: string;
+  classId: string;
+  title: string;
+  uploadedAt: string;
+  status: "uploaded" | "sent_to_admin";
+}
+export interface Announcement {
+  id: string;
+  classId: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  pinned: boolean;
+}
+export interface CreateAnnouncementRequest {
+  classId: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+}
+export interface LecturerSettings {
+  displayName: string;
+  title: string;
+  notifyFlags: boolean;
+  notifySubmissions: boolean;
+  notifyWeeklyDigest: boolean;
+  defaultShareStudentData: boolean;
+}
+export interface LecturerOverview {
+  classes: number;
+  students: number;
+  awaitingMarking: number;
+  openFlags: number;
+  needsAttention: { kind: "marking" | "overdue" | "gap" | "review"; text: string; tab: string }[];
+  recent: { at: string; text: string }[];
+}
