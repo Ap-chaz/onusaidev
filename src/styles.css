@@ -4604,3 +4604,11 @@ html[data-low-data] .flash-card { transition: none; }
   .document-heading .neutral-badge, .document-heading .treatment { font-size: 11px; padding: 3px 9px; }
   .paper-card .admin-filters .ink-button, .paper-card .admin-filters .ghost { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Space between the role pill and the section tabs */
+.admin-title + .tabs, .admin-title + .segmented { margin-top: 20px; }
+.admin-title .neutral-badge { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .admin-title { flex-wrap: wrap; gap: 12px; }
+  .admin-title + .tabs, .admin-title + .segmented { margin-top: 24px; }
+}
