@@ -26,6 +26,7 @@ import type {
   IracReviewRequest,
   IracReviewResponse,
   LecturerAnalytics,
+  GroupMootSeat,
   MootProblem,
   MootSession,
   MootSide,
@@ -185,6 +186,20 @@ export const api = {
   getPastPapers: () => run<PastPaperQuestion[]>(() => study.getPastPapers(), "/api/past-papers"),
   reviewIrac: (data: IracReviewRequest) =>
     run<IracReviewResponse>(() => study.reviewIrac(data), "/api/irac/review", "POST", data),
+  addGroupCard: (groupId: string, front: string, back: string) =>
+    run<StudyGroup>(() => study.addGroupCard(groupId, front, back), `/api/groups/${encodeURIComponent(groupId)}/deck`, "POST", { front, back }),
+  reviewGroupCard: (groupId: string, cardId: string, correct: boolean) =>
+    run<StudyGroup>(() => study.reviewGroupCard(groupId, cardId, correct), `/api/groups/${encodeURIComponent(groupId)}/deck/${encodeURIComponent(cardId)}/review`, "POST", { correct }),
+  startGroupMoot: (groupId: string, problemId: string) =>
+    run<StudyGroup>(() => study.startGroupMoot(groupId, problemId), `/api/groups/${encodeURIComponent(groupId)}/moots`, "POST", { problemId }),
+  setGroupMootSeat: (groupId: string, mootId: string, seat: GroupMootSeat, memberId: string) =>
+    run<StudyGroup>(() => study.setGroupMootSeat(groupId, mootId, seat, memberId), `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/seats`, "PUT", { seat, memberId }),
+  beginGroupMoot: (groupId: string, mootId: string) =>
+    run<StudyGroup>(() => study.beginGroupMoot(groupId, mootId), `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/begin`, "POST"),
+  submitGroupMootTurn: (groupId: string, mootId: string, text: string, demoDraft = false) =>
+    run<StudyGroup>(() => study.submitGroupMootTurn(groupId, mootId, text, demoDraft), `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/turns`, "POST", { text, demoDraft }),
+  submitGroupMootVerdict: (groupId: string, mootId: string, appellantScore: number, respondentScore: number, comment: string, demoDraft = false) =>
+    run<StudyGroup>(() => study.submitGroupMootVerdict(groupId, mootId, appellantScore, respondentScore, comment, demoDraft), `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/verdict`, "POST", { appellantScore, respondentScore, comment, demoDraft }),
   // Moot court
   getMootProblems: () => run<MootProblem[]>(() => study.getMootProblems(), "/api/moot/problems"),
   getMootSessions: () => run<MootSession[]>(() => study.getMootSessions(), "/api/moot/sessions"),

@@ -300,6 +300,42 @@ export interface GroupMessage {
   sourceId?: string;
   createdAt: string;
 }
+export interface GroupCard {
+  id: string;
+  front: string;
+  back: string;
+  authorId: string;
+  /** Member ids who got it right / missed it on their last review. */
+  gotBy: string[];
+  missedBy: string[];
+}
+export type GroupMootSeat = "appellant" | "respondent" | "bench";
+export interface GroupMootTurn {
+  n: number;
+  side: "appellant" | "respondent";
+  authorId: string;
+  text: string;
+  benchQuestion: string;
+  demoDraft?: boolean;
+}
+export interface GroupMootVerdict {
+  appellantScore: number;
+  respondentScore: number;
+  comment: string;
+  winner: "appellant" | "respondent" | "draw";
+  demoDraft?: boolean;
+}
+export interface GroupMoot {
+  id: string;
+  problemId: string;
+  title: string;
+  issue: string;
+  seats: Partial<Record<GroupMootSeat, string>>;
+  turns: GroupMootTurn[];
+  totalTurns: number;
+  status: "setup" | "active" | "judging" | "complete";
+  verdict?: GroupMootVerdict;
+}
 export interface StudyGroup {
   id: string;
   name: string;
@@ -310,6 +346,8 @@ export interface StudyGroup {
   sharedBriefIds: string[];
   notes: GroupNote[];
   messages: GroupMessage[];
+  deck: GroupCard[];
+  moots: GroupMoot[];
 }
 export interface GroupAssignment {
   id: string;

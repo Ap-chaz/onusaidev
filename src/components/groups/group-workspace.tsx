@@ -4,6 +4,8 @@ import { Check, Copy } from "lucide-react";
 import { api } from "@/services/api";
 import type { StudyGroup } from "@/types/api";
 import { sourceLookup } from "./source-options";
+import { GroupDeck } from "./group-deck";
+import { GroupMootSection } from "./group-moot";
 
 export function GroupWorkspace({ group }: { group: StudyGroup }) {
   const client = useQueryClient();
@@ -53,6 +55,8 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
         <label>Note<textarea rows={2} value={noteText} onChange={(e) => setNoteText(e.target.value)} /></label>
         <button className="ghost" disabled={!noteText.trim()}>Share note</button>
       </form>
+      <GroupDeck group={group} />
+      <GroupMootSection group={group} />
       <h3>Group study discussion</h3>
       <div className="thread">
         {group.messages.map((m) => (

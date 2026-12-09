@@ -14,6 +14,8 @@ import type {
   IracReviewRequest,
   IracReviewResponse,
   LecturerAnalytics,
+  GroupCard,
+  GroupMootSeat,
   MootProblem,
   MootScoreItem,
   MootSession,
@@ -363,6 +365,13 @@ function seedGroups(): StudyGroup[] {
       sharedBriefIds: ["carlill", "dunlop"],
       notes: [{ id: "n1", author: "Achieng Atieno", briefId: "carlill", text: "Exam tip: always separate 'offer' from 'invitation to treat' before discussing acceptance." }],
       messages: [{ id: "m1", author: "Brian Odhiambo", text: "Which authority do we cite for past consideration?", sourceId: "roscorla", createdAt: new Date(Date.now() - 3 * 3_600_000).toISOString() }],
+      deck: [
+        { id: "c1", authorId: "m3", front: "What are the elements of a valid simple contract?", back: "Offer, acceptance, consideration, intention to create legal relations and capacity.", gotBy: ["m3"], missedBy: ["m2"] },
+        { id: "c2", authorId: "m2", front: "Carlill v Carbolic Smoke Ball: why was the advert an offer and not an invitation to treat?", back: "It was a unilateral offer to the world, backed by a deposit that showed serious intent, and accepted by performing its conditions.", gotBy: ["m2"], missedBy: ["m3"] },
+        { id: "c3", authorId: "m3", front: "Roscorla v Thomas: can past consideration support a promise?", back: "No. Past consideration is not good consideration. (English authority, persuasive in Kenya.)", gotBy: [], missedBy: ["m2", "m3"] },
+        { id: "c4", authorId: "m2", front: "Dunlop v Selfridge: what rule does it state?", back: "Privity of contract: only a party to a contract can sue on it.", gotBy: ["m3"], missedBy: [] },
+      ],
+      moots: [],
     },
   ];
 }
@@ -370,7 +379,7 @@ const joinable: StudyGroup = {
   id: "g2", name: "KSL ATP Litigation Squad", unitId: "civil-litigation", inviteCode: "ONUS-L3X9",
   members: [{ id: "m5", name: "Mercy Chebet", role: "owner" }, { id: "m6", name: "Kevin Mutua", role: "member" }],
   reading: [{ id: "r1", title: "Giella and Mrao: injunction principles", doneBy: ["m5"] }, { id: "r2", title: "Order 40 CPR", doneBy: [] }],
-  sharedBriefIds: ["giella", "mrao"], notes: [], messages: [],
+  sharedBriefIds: ["giella", "mrao"], notes: [], messages: [], deck: [], moots: [],
 };
 const groupList = () => load<StudyGroup[]>("groups", seedGroups());
 function viewGroup(g: StudyGroup): StudyGroup {
@@ -379,6 +388,8 @@ function viewGroup(g: StudyGroup): StudyGroup {
   c.members = c.members.map((m) => (m.id === "me" ? { ...m, name } : m));
   c.messages = c.messages.map((m) => (m.author === "me" ? { ...m, author: name } : m));
   c.notes = c.notes.map((m) => (m.author === "me" ? { ...m, author: name } : m));
+  c.deck = c.deck ?? [];
+  c.moots = c.moots ?? [];
   return c;
 }
 export const getGroups = () => (requireUser(), groupList().map(viewGroup));
@@ -386,7 +397,7 @@ export function createGroup(name: string, unitId: string): StudyGroup {
   requireUser();
   if (!name.trim()) throw new Error("Give your study group a name.");
   const code = `ONUS-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  const g: StudyGroup = { id: newId(), name: name.trim(), unitId, inviteCode: code, members: [{ id: "me", name: "You", role: "owner" }], reading: [], sharedBriefIds: [], notes: [], messages: [] };
+  const g: StudyGroup = { id: newId(), name: name.trim(), unitId, inviteCode: code, members: [{ id: "me", name: "You", role: "owner" }], reading: [], sharedBriefIds: [], notes: [], messages: [], deck: [], moots: [] };
   save("groups", [g, ...groupList()]);
   return viewGroup(g);
 }
@@ -430,6 +441,92 @@ export const postGroupMessage = (gid: string, text: string, sourceId?: string) =
   mutateGroup(gid, (g) => {
     if (!text.trim() && !sourceId) throw new Error("Write a message or attach a source.");
     g.messages.push({ id: newId(), author: "me", text: text.trim(), createdAt: new Date().toISOString(), ...(sourceId ? { sourceId } : {}) });
+  });
+
+// ---- Group deck and group moot ----------------------------------------------------------------
+export const addGroupCard = (gid: string, front: string, back: string) =>
+  mutateGroup(gid, (g) => {
+    if (!front.trim() || !back.trim()) throw new Error("A card needs a question and an answer.");
+    g.deck = g.deck ?? [];
+    g.deck.unshift({ id: newId(), authorId: "me", front: front.trim(), back: back.trim(), gotBy: [], missedBy: [] });
+  });
+export const reviewGroupCard = (gid: string, cid: string, correct: boolean) =>
+  mutateGroup(gid, (g) => {
+    const c = (g.deck ?? []).find((x) => x.id === cid);
+    if (!c) throw new Error("Card not found.");
+    c.gotBy = c.gotBy.filter((x) => x !== "me");
+    c.missedBy = c.missedBy.filter((x) => x !== "me");
+    (correct ? c.gotBy : c.missedBy).push("me");
+  });
+
+const findMoot = (g: StudyGroup, mid: string) => {
+  const m = (g.moots ?? []).find((x) => x.id === mid);
+  if (!m) throw new Error("Group moot not found.");
+  return m;
+};
+export const startGroupMoot = (gid: string, problemId: string) =>
+  mutateGroup(gid, (g) => {
+    const t = topics.find((x) => x.id === problemId);
+    if (!t) throw new Error("That moot problem is not in the demo corpus.");
+    g.moots = g.moots ?? [];
+    g.moots.unshift({ id: newId(), problemId: t.id, title: t.title, issue: t.issue, seats: {}, turns: [], totalTurns: 4, status: "setup" });
+  });
+export const setGroupMootSeat = (gid: string, mid: string, seat: GroupMootSeat, memberId: string) =>
+  mutateGroup(gid, (g) => {
+    const m = findMoot(g, mid);
+    if (m.status !== "setup") throw new Error("Seats are locked once the moot has started.");
+    if (memberId && !g.members.some((x) => x.id === memberId)) throw new Error("That person is not in this group.");
+    if (memberId) m.seats[seat] = memberId;
+    else delete m.seats[seat];
+  });
+export const beginGroupMoot = (gid: string, mid: string) =>
+  mutateGroup(gid, (g) => {
+    const m = findMoot(g, mid);
+    if (!m.seats.appellant || !m.seats.respondent || !m.seats.bench) throw new Error("Fill the appellant, respondent and bench seats first.");
+    m.status = "active";
+  });
+export const submitGroupMootTurn = (gid: string, mid: string, text: string, demoDraft = false) =>
+  mutateGroup(gid, (g) => {
+    const m = findMoot(g, mid);
+    if (m.status !== "active") throw new Error("This moot is not accepting submissions.");
+    const t = topics.find((x) => x.id === m.problemId);
+    if (!t) throw new Error("Moot problem not found.");
+    const idx = m.turns.length;
+    const side = idx % 2 === 0 ? "appellant" : "respondent";
+    const authorId = m.seats[side] ?? "me";
+    let body = text.trim();
+    if (demoDraft) {
+      body = side === "appellant"
+        ? `May it please the court. It is submitted that ${lowerFirst(firstSentence(t.rule))} Accordingly, the appellant asks the court to allow the appeal.`
+        : `My Lord, the respondent submits that ${lowerFirst(resolveTokens(t.counter[Math.floor(idx / 2) % t.counter.length] ?? t.counter[0] ?? ""))}`;
+    } else {
+      if (authorId !== "me") throw new Error("It is another member's turn. Wait for them, or use the demo draft.");
+      if (body.length < 40) throw new Error("Make a fuller submission: a few sentences, as you would to the bench.");
+    }
+    m.turns.push({ n: idx + 1, side, authorId, text: body, benchQuestion: t.bench[idx % t.bench.length] ?? "", ...(demoDraft ? { demoDraft: true } : {}) });
+    if (m.turns.length >= m.totalTurns) m.status = "judging";
+  });
+export const submitGroupMootVerdict = (gid: string, mid: string, appellantScore: number, respondentScore: number, comment: string, demoDraft = false) =>
+  mutateGroup(gid, (g) => {
+    const m = findMoot(g, mid);
+    if (m.status !== "judging") throw new Error("The bench can only score once all rounds are done.");
+    let a = appellantScore, r = respondentScore, c = comment.trim();
+    if (demoDraft) {
+      // Mock heuristic: reward longer submissions and citations of the topic's authorities.
+      const t = topics.find((x) => x.id === m.problemId);
+      const keys = (t?.sourceIds ?? []).map((id) => (sourceMap.get(id)?.shortLabel ?? id).toLowerCase().split(" ")[0]?.replace(/[^a-z0-9]/g, "") ?? "");
+      const score = (side: "appellant" | "respondent") => {
+        const txt = m.turns.filter((x) => x.side === side).map((x) => x.text.toLowerCase()).join(" ");
+        const cited = keys.filter((k) => k.length > 2 && txt.includes(k)).length;
+        return Math.max(3, Math.min(10, 4 + cited * 2 + Math.min(2, Math.floor(txt.length / 400))));
+      };
+      a = score("appellant"); r = score("respondent");
+      c = "Demo draft: scored on authorities cited and depth of submission. A real bench member should replace this.";
+    }
+    if ([a, r].some((x) => !Number.isFinite(x) || x < 0 || x > 10)) throw new Error("Scores must be between 0 and 10.");
+    if (!c) throw new Error("Add a short comment for the advocates.");
+    m.verdict = { appellantScore: a, respondentScore: r, comment: c, winner: a === r ? "draw" : a > r ? "appellant" : "respondent", ...(demoDraft ? { demoDraft: true } : {}) };
+    m.status = "complete";
   });
 
 // ---- Lecturer ---------------------------------------------------------------------------------
@@ -623,7 +720,12 @@ export { unitName };
 // and the scorecard counts cited authorities and structural cues. No model is involved.
 const resolveTokens = (s: string) =>
   s.replace(/\{\{([\w-]+)\}\}/g, (_m, id: string) => sourceMap.get(id)?.shortLabel ?? id);
-const firstSentence = (s: string) => (/^.*?\.(?=\s|$)/.exec(resolveTokens(s))?.[0] ?? resolveTokens(s));
+const firstSentence = (s: string) => {
+  const t = resolveTokens(s);
+  // Stop at a full stop followed by a capital, not at abbreviations such as "Art. 50" or "s.204".
+  return /^.*?[a-z)]\.(?=\s+[A-Z]|\s*$)/.exec(t)?.[0] ?? t;
+};
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const mootRounds = (t: { bench: string[] }) => Math.max(2, Math.min(3, t.bench.length));
 export function getMootProblems(): MootProblem[] {
   requireUser();
