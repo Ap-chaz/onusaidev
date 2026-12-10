@@ -101,6 +101,10 @@ const schema = z.object({
   R2_BUCKET: z.string().trim().min(1).optional(),
   CLAMAV_HOST: z.string().trim().min(1).optional(),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+  ALLOW_STRUCTURAL_PDF_SCAN_ONLY: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(15).max(300).default(60),
   UPLOAD_TEMP_DIR: z.string().trim().min(1).optional(),
   PRIVATE_STORAGE_DIR: z.string().trim().min(1).optional(),
@@ -248,6 +252,7 @@ export function loadEnv(source = process.env) {
     r2Bucket: env.R2_BUCKET ?? null,
     clamavHost: env.CLAMAV_HOST ?? null,
     clamavPort: env.CLAMAV_PORT,
+    allowStructuralPdfScanOnly: env.ALLOW_STRUCTURAL_PDF_SCAN_ONLY,
     signedUrlTtlSeconds: env.SIGNED_URL_TTL_SECONDS,
     uploadTempDir: env.UPLOAD_TEMP_DIR ?? path.join(backendRoot, "uploads"),
     privateStorageDir: env.PRIVATE_STORAGE_DIR ?? path.join(backendRoot, "storage", "private"),

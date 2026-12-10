@@ -95,7 +95,7 @@ export function createMalwareScanner({ config, logger }) {
         return result;
       }
 
-      if (config.isProduction) {
+      if (config.isProduction && !config.allowStructuralPdfScanOnly) {
         return {
           status: "FAILED",
           detail: "Production malware scanner is not configured.",
@@ -107,7 +107,12 @@ export function createMalwareScanner({ config, logger }) {
         return { status: "FAILED", detail: structure.reason ?? "Invalid PDF structure." };
       }
 
-      return { status: "CLEAN", detail: "Structural PDF verification passed (development)." };
+      return {
+        status: "CLEAN",
+        detail: config.isProduction
+          ? "Structural PDF verification passed (ClamAV fallback)."
+          : "Structural PDF verification passed (development).",
+      };
     },
   };
 }
