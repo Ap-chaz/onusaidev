@@ -44,12 +44,38 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+const DEFAULT_BACKEND_ORIGIN = "https://onus-backend-production.up.railway.app";
+
+function isBackendPath(pathname: string): boolean {
+  return pathname === "/api" || pathname.startsWith("/api/") || pathname === "/healthz" || pathname === "/readyz";
+}
+
+async function proxyToBackend(request: Request, url: URL, env: unknown): Promise<Response> {
+  const backendOrigin =
+    (typeof env === "object" && env !== null && "BACKEND_ORIGIN" in env && typeof (env as { BACKEND_ORIGIN?: unknown }).BACKEND_ORIGIN === "string"
+      ? (env as { BACKEND_ORIGIN: string }).BACKEND_ORIGIN.trim().replace(/\/$/, "")
+      : "") || DEFAULT_BACKEND_ORIGIN;
+
+  const targetUrl = `${backendOrigin}${url.pathname}${url.search}`;
+  const proxied = new Request(targetUrl, {
+    method: request.method,
+    headers: request.headers,
+    body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+    redirect: "manual",
+  });
+  return fetch(proxied);
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (isBackendPath(url.pathname)) {
+        return await proxyToBackend(request, url, env);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
