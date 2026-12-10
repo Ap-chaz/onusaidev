@@ -1,0 +1,6 @@
+[deploy]
+startCommand = "node src/db/migrate-cli.js up && node src/server.js"
+healthcheckPath = "/healthz"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

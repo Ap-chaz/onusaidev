@@ -10,7 +10,8 @@
   },
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
+    "start": "node src/db/migrate-cli.js up && node database/seeds/library-structure.js && node src/server.js",
+    "start:server": "node src/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate": "node src/db/migrate-cli.js up",
