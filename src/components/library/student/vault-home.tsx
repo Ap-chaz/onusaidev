@@ -113,9 +113,22 @@ export function VaultHome({
     });
   }, [materials.data, filters, query, units.data]);
 
+  const failed = [materials, units, saved, entitlements].find((query) => query.isError);
+
   if (materials.isLoading || units.isLoading || saved.isLoading || entitlements.isLoading)
     return <Loading label="Opening the Academic Library…" />;
-  if (materials.isError) return <ErrorState error={materials.error} retry={() => materials.refetch()} />;
+  if (failed)
+    return (
+      <ErrorState
+        error={failed.error}
+        retry={() => {
+          void materials.refetch();
+          void units.refetch();
+          void saved.refetch();
+          void entitlements.refetch();
+        }}
+      />
+    );
 
   const published = materials.data ?? [];
   const savedMaterials = savedIds

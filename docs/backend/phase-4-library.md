@@ -96,6 +96,16 @@ VITE_LIBRARY_API_MODE=live
 Both switches must be live together: the hierarchy endpoints need the session cookie that only the
 live login sets.
 
+The frontend must be an allowed origin, or the browser blocks every call ("Failed to fetch"). Put
+the port the dev server prints in `backend/.env`:
+
+```
+CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+APP_ORIGIN=http://localhost:8080
+```
+
+Restart the backend after you change it.
+
 ### Not yet done
 
 - Materials metadata and publication states.
