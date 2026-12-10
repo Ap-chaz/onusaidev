@@ -363,8 +363,8 @@ function Answer({
           <h2>Not found in verified Kenyan sources</h2>
           <p>{message.contentMarkdown}</p>
           <p className="muted">
-            Onus AI won’t fabricate a case name, statutory section, or holding. This demonstration
-            corpus is intentionally small.
+            Onus AI won’t fabricate a case name, statutory section, or holding. We only cite
+            verified statutes and decisions from the Onus AI legal corpus.
           </p>
           <ul>
             <li>Check the case name and spelling.</li>
