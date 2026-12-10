@@ -42,7 +42,7 @@ export function CitationGraph({ nodeId, onPick }: { nodeId: string; onPick: (id:
       <div className="graph-grid" role="group" aria-label="Citation graph">
         <div className="graph-col">
           <p className="micro">AUTHORITIES RELIED UPON</p>
-          {col(data.authorities, "left", "No upstream authorities recorded in the demo corpus.")}
+          {col(data.authorities, "left", "No upstream authorities recorded.")}
         </div>
         <div className="graph-col center">
           <p className="micro">FOCUS</p>
@@ -55,13 +55,13 @@ export function CitationGraph({ nodeId, onPick }: { nodeId: string; onPick: (id:
         </div>
         <div className="graph-col">
           <p className="micro">CITED BY / FOLLOWED / DISTINGUISHED</p>
-          {col(data.citedBy, "right", "No later citing cases recorded in the demo corpus.")}
+          {col(data.citedBy, "right", "No later citing cases recorded.")}
         </div>
       </div>
       <div className="graph-summary">
         <h3>{c.label}</h3>
         <p>{c.summary}</p>
-        <p className="micro">Demo graph: relationships are illustrative; check a citator before relying on treatment.</p>
+        <p className="micro">Citation graph: check an official citator before relying on treatment.</p>
         <div className="answer-actions">
           {c.briefId && (
             <Link className="ghost" to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: c.briefId, node: "" }}>

@@ -15,15 +15,21 @@
     "test:watch": "vitest",
     "db:migrate": "node src/db/migrate-cli.js up",
     "db:status": "node src/db/migrate-cli.js status",
-    "db:seed:library": "node database/seeds/library-structure.js"
+    "db:seed:library": "node database/seeds/library-structure.js",
+    "db:seed:admin": "node database/seeds/admin-console.js",
+    "db:seed:study": "node database/seeds/student-study.js",
+    "db:seed:lecturer": "node database/seeds/lecturer-portal.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1188.0",
+    "@aws-sdk/s3-request-presigner": "^3.1188.0",
     "argon2": "^0.44.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.2.1",
     "express": "^5.3.0",
     "helmet": "^9.0.0",
+    "multer": "^2.5.0",
     "mysql2": "^3.15.3",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

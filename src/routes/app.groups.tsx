@@ -44,7 +44,7 @@ function Groups() {
         <Modal title="Create a study group" onClose={() => setCreating(false)}>
           <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); create.mutate({ n: String(f.get("name")), u: String(f.get("unit")) }); }}>
             <label>Group name<input name="name" required placeholder="e.g. KU Constitutional Law Circle" /></label>
-            <label>Unit<select name="unit"><option value="contract">Law of Contract</option><option value="constitutional">Constitutional Law</option><option value="torts">Law of Torts</option><option value="criminal">Criminal Law</option><option value="civil-litigation">Civil Litigation [KSL]</option></select></label>
+            <label>Unit<select name="unit"><option value="torts">Law of Torts</option><option value="contract">Law of Contract</option><option value="social-foundations">Social Foundations of Law</option><option value="constitutional">Constitutional Law</option><option value="legal-systems">Legal Systems and Methods</option></select></label>
             {create.isError && <p role="alert" className="form-error">{create.error.message}</p>}
             <button className="ink-button" disabled={create.isPending}>{create.isPending ? "Creating…" : "Create group"}</button>
           </form>

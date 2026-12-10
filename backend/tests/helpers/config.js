@@ -1,4 +1,7 @@
-import { createLogger } from "../../src/lib/logger.js";
+import os from "node:os";
+import path from "node:path";
+
+import { createLogger } from "../../src/utils/logger.js";
 
 /**
  * @param {Partial<import("../../src/config/env.js").AppConfig>} [overrides]
@@ -34,6 +37,16 @@ export function testConfig(overrides = {}) {
     loginMaxAttempts: 5,
     loginLockoutMinutes: 15,
     adminMfaRequired: true,
+    storageDriver: "local",
+    r2AccountId: null,
+    r2AccessKeyId: null,
+    r2SecretAccessKey: null,
+    r2Bucket: null,
+    clamavHost: null,
+    clamavPort: 3310,
+    signedUrlTtlSeconds: 60,
+    uploadTempDir: path.join(os.tmpdir(), "onus-test-uploads"),
+    privateStorageDir: path.join(os.tmpdir(), "onus-test-private"),
     ...overrides,
   };
 }

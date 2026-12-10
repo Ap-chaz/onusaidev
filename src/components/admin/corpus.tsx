@@ -6,7 +6,7 @@ import type { CorpusDocument, TreatmentStatus, UpdateDocumentRequest } from "@/t
 import { TreatmentPill } from "../tutor/source-card";
 import { ErrorState, External, Loading, Modal } from "../common";
 
-const UNITS = [["contract", "Law of Contract"], ["constitutional", "Constitutional Law"], ["torts", "Law of Torts"], ["criminal", "Criminal Law"], ["civil-litigation", "Civil Litigation [KSL]"]] as const;
+const UNITS = [["torts", "Law of Torts"], ["contract", "Law of Contract"], ["social-foundations", "Social Foundations of Law"], ["constitutional", "Constitutional Law"], ["legal-systems", "Legal Systems and Methods"]] as const;
 const STATUS_LABEL = { indexed: "Indexed", pending_review: "Pending review", retired: "Retired" } as const;
 const day = (iso: string) => iso.slice(0, 10);
 
@@ -42,7 +42,7 @@ export function CorpusPanel() {
         <select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option value="all">All units</option>{UNITS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">All statuses</option><option value="indexed">Indexed</option><option value="pending_review">Pending review</option><option value="retired">Retired</option></select>
       </div>
-      <p className="micro">Showing {list.length} of {all.length}. Demo metadata only: no files are uploaded, indexed or verified. Confirm licensing before live use. A retired document stops being cited by the tutor.</p>
+      <p className="micro">Showing {list.length} of {all.length}. Confirm licensing before live use. A retired document stops being cited by the tutor.</p>
       <div className="document-list">
         {list.map((doc) => (
           <article className={`document-card${doc.status === "retired" ? " retired" : ""}`} key={doc.id}>

@@ -1,4 +1,4 @@
-import { conflict, notFound } from "../lib/app-error.js";
+import { conflict, notFound } from "../utils/app-error.js";
 
 /** MySQL duplicate key. */
 const DUPLICATE = "ER_DUP_ENTRY";

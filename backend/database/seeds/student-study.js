@@ -1,0 +1,231 @@
+import "dotenv/config";
+
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { createPool } from "../../src/config/database.js";
+import { loadEnv } from "../../src/config/env.js";
+
+/**
+ * Development seed for Phase 5B Student Study reference curriculum (units, sources,
+ * case briefs, lecturer endorsements, citation graph, topics, quizzes, past papers)
+ * plus a joinable sample Study Group (invite code: ONUS-L3X9).
+ *
+ *   npm run db:seed:study
+ */
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const corpusPath = path.join(__dirname, "data", "study-corpus.json");
+
+const INITIAL_ENDORSEMENTS = ["muruatetu", "giella", "mrao", "pipeplastic"];
+const REVIEWER_LABEL = "Advocate Otieno (Lecturer, University of Nairobi)";
+
+async function main() {
+  const raw = JSON.parse(fs.readFileSync(corpusPath, "utf8"));
+  const config = loadEnv();
+  const pool = createPool(config, { connectionLimit: 1 });
+
+  try {
+    for (let i = 0; i < raw.units.length; i += 1) {
+      const u = raw.units[i];
+      await pool.execute(
+        `INSERT INTO study_units (id, slug, name, code, level, description, topics_json, document_count, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           name = VALUES(name), code = VALUES(code), description = VALUES(description),
+           topics_json = VALUES(topics_json), document_count = VALUES(document_count), sort_order = VALUES(sort_order)`,
+        [
+          u.id,
+          u.slug,
+          u.name,
+          u.code,
+          u.level,
+          u.description,
+          JSON.stringify(u.topics ?? []),
+          Number(u.documentCount ?? 0),
+          i + 1,
+        ],
+      );
+    }
+
+    for (const s of raw.sources) {
+      await pool.execute(
+        `INSERT INTO legal_sources
+          (id, title, short_label, unit_id, source_type, citation, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title), paragraph_ref = VALUES(paragraph_ref), excerpt = VALUES(excerpt), treatment_status = VALUES(treatment_status)`,
+        [
+          s.id,
+          s.title,
+          s.shortLabel,
+          s.unitId ?? "contract",
+          s.type,
+          s.citation,
+          Number(s.year ?? 2010),
+          s.paragraphRef ?? "",
+          s.excerpt,
+          s.sourceUrl,
+          s.treatmentStatus ?? "good_law",
+          s.treatmentNote ?? null,
+          s.principle ?? null,
+          s.ratio ?? null,
+          s.section ?? null,
+          s.verified ? 1 : 0,
+          s.lastCheckedAt ?? raw.checked,
+        ],
+      );
+    }
+
+    for (const b of raw.briefs) {
+      await pool.execute(
+        `INSERT INTO case_briefs
+          (id, case_name, citation, court, doc_year, unit_id, facts, procedural_history, issues_json, holding, ratio_decidendi, statutes_cited_json, source_url, treatment_status, treatment_note, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           case_name = VALUES(case_name), holding = VALUES(holding), ratio_decidendi = VALUES(ratio_decidendi)`,
+        [
+          b.id,
+          b.caseName,
+          b.citation,
+          b.court,
+          Number(b.year ?? 2000),
+          b.unitId,
+          b.facts,
+          b.proceduralHistory,
+          JSON.stringify(b.issues ?? []),
+          b.holding,
+          b.ratioDecidendi,
+          JSON.stringify(b.statutesAndCasesCited ?? []),
+          b.sourceUrl,
+          b.treatmentStatus ?? "good_law",
+          b.treatmentNote ?? null,
+          b.lastCheckedAt ?? raw.checked,
+        ],
+      );
+    }
+
+    for (const briefId of INITIAL_ENDORSEMENTS) {
+      await pool.execute(
+        `INSERT IGNORE INTO brief_endorsements (brief_id, reviewer_label) VALUES (?, ?)`,
+        [briefId, REVIEWER_LABEL],
+      );
+    }
+
+    for (const n of raw.graphNodes) {
+      await pool.execute(
+        `INSERT INTO citation_graph_nodes (id, label, citation, court, doc_year, treatment_status, summary, brief_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE label = VALUES(label), summary = VALUES(summary)`,
+        [
+          n.id,
+          n.label,
+          n.citation,
+          n.court ?? null,
+          n.year ?? null,
+          n.treatmentStatus ?? null,
+          n.summary,
+          n.briefId ?? null,
+        ],
+      );
+    }
+
+    for (const e of raw.graphEdges) {
+      await pool.execute(
+        `INSERT IGNORE INTO citation_graph_edges (id, from_node_id, to_node_id, relation)
+         VALUES (?, ?, ?, ?)`,
+        [randomUUID(), e.from, e.to, e.relation],
+      );
+    }
+
+    for (const t of raw.topics) {
+      await pool.execute(
+        `INSERT INTO study_topics (id, title, unit_id, source_ids_json, issue, rule_text, application_text, bench_json, counter_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE title = VALUES(title), rule_text = VALUES(rule_text)`,
+        [
+          t.id,
+          t.title,
+          t.unitId,
+          JSON.stringify(t.sourceIds ?? []),
+          t.issue,
+          t.rule,
+          t.application,
+          JSON.stringify(t.bench ?? []),
+          JSON.stringify(t.counter ?? []),
+        ],
+      );
+    }
+
+    for (let i = 0; i < raw.quizQuestions.length; i += 1) {
+      const q = raw.quizQuestions[i];
+      await pool.execute(
+        `INSERT INTO quiz_questions
+          (id, unit_id, topic, q_type, source_id, prompt, options_json, correct_option, key_points_json, explanation, expected_answer, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE prompt = VALUES(prompt), explanation = VALUES(explanation)`,
+        [
+          q.id,
+          q.unitId,
+          q.topic,
+          q.type,
+          q.sourceId,
+          q.prompt,
+          q.options ? JSON.stringify(q.options) : null,
+          q.key?.correct ?? null,
+          q.key?.keyPoints ? JSON.stringify(q.key.keyPoints) : null,
+          q.key?.explanation ?? "",
+          q.key?.expected ?? "",
+          i + 1,
+        ],
+      );
+    }
+
+    for (const p of raw.pastPapers) {
+      await pool.execute(
+        `INSERT INTO past_papers
+          (id, title, institution, exam_year, unit_id, level, marks, question_text, authorities_json, outline_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE question_text = VALUES(question_text)`,
+        [
+          p.id,
+          p.title,
+          p.institution,
+          Number(p.year),
+          p.unitId,
+          p.level,
+          Number(p.marks),
+          p.question,
+          JSON.stringify(p.key?.authorities ?? []),
+          JSON.stringify(p.key?.outline ?? []),
+        ],
+      );
+    }
+
+    const joinableGroupId = "33333333-3333-4333-8333-333333333301";
+    await pool.execute(
+      `INSERT IGNORE INTO study_groups (id, name, unit_id, invite_code, owner_id)
+       VALUES (?, 'KSL ATP Litigation Squad', 'civil-litigation', 'ONUS-L3X9', NULL)`,
+      [joinableGroupId],
+    );
+    await pool.execute(
+      `INSERT IGNORE INTO study_group_readings (id, group_id, title)
+       VALUES ('33333333-3333-4333-8333-333333333311', ?, 'Giella and Mrao: injunction principles'),
+              ('33333333-3333-4333-8333-333333333312', ?, 'Order 40 Civil Procedure Rules')`,
+      [joinableGroupId, joinableGroupId],
+    );
+
+    console.log(
+      `Seeded ${raw.units.length} units, ${raw.sources.length} sources, ${raw.briefs.length} briefs, ${raw.quizQuestions.length} quizzes, ${raw.pastPapers.length} past papers, and sample study group ONUS-L3X9.`,
+    );
+  } finally {
+    await pool.end();
+  }
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
+});

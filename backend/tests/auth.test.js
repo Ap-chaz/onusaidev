@@ -4,9 +4,9 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 
 import { createApp } from "../src/app.js";
-import { encryptSecret, sha256Hex } from "../src/lib/crypto.js";
-import { hashPassword } from "../src/lib/password.js";
-import { generateTotpSecret, totpCode } from "../src/lib/totp.js";
+import { encryptSecret, sha256Hex } from "../src/utils/crypto.js";
+import { hashPassword } from "../src/utils/password.js";
+import { generateTotpSecret, totpCode } from "../src/utils/totp.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
 import { createFakeRepos } from "./helpers/fake-repos.js";
 
@@ -430,5 +430,46 @@ describe("admin MFA", () => {
       .set("Cookie", cookie);
     expect(audit.status).toBe(200);
     expect(audit.body.data[0].action).toBe("admin.user_update");
+  });
+
+  it("verifies email with a 6-digit OTP sent at signup and rejects wrong codes", async () => {
+    const { app, mailer } = buildApp([]);
+    const csrfRes = await request(app).get("/api/auth/csrf");
+    const csrfCookie = csrfRes.headers["set-cookie"][0].split(";")[0];
+    const csrfToken = csrfRes.body.csrfToken;
+
+    const reg = await request(app)
+      .post("/api/auth/register")
+      .set("Cookie", csrfCookie)
+      .set("X-CSRF-Token", csrfToken)
+      .send({
+        email: "otp.student@jkuat.ac.ke",
+        fullName: "OTP Student",
+        password: PASSWORD,
+        studyLevel: "LLB_1",
+      });
+    expect(reg.status).toBe(201);
+    expect(reg.body.user.emailVerified).toBe(false);
+
+    const sentMail = mailer.send.mock.calls[0][0];
+    const match = sentMail.text.match(/\b(\d{6})\b/);
+    expect(match).not.toBeNull();
+    const otp = match[1];
+
+    const bad = await request(app)
+      .post("/api/auth/verify-email")
+      .set("Cookie", csrfCookie)
+      .set("X-CSRF-Token", csrfToken)
+      .send({ email: "otp.student@jkuat.ac.ke", otp: "000000" });
+    expect(bad.status).toBe(400);
+
+    const ok = await request(app)
+      .post("/api/auth/verify-email")
+      .set("Cookie", csrfCookie)
+      .set("X-CSRF-Token", csrfToken)
+      .send({ email: "otp.student@jkuat.ac.ke", otp });
+    expect(ok.status).toBe(200);
+    expect(ok.body.user.emailVerified).toBe(true);
+    expect(ok.body.user.status).toBe("active");
   });
 });

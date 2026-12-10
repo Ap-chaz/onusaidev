@@ -1,5 +1,5 @@
-import { AppError, forbidden, unauthorized } from "../lib/app-error.js";
-import { sha256Hex } from "../lib/crypto.js";
+import { AppError, forbidden, unauthorized } from "../utils/app-error.js";
+import { sha256Hex } from "../utils/crypto.js";
 
 /**
  * Load the session from the cookie, reject revoked or expired sessions, and expose

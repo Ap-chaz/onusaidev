@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -13,20 +13,22 @@ import {
   ChevronDown,
   Plus,
 } from "lucide-react";
-import { api } from "@/services/api";
+import { api, USE_MOCK_API } from "@/services/api";
 import { modes, sessionQuery, unitQuery } from "@/lib/onus";
 import type { ChatMessage, FlagAnswerRequest, SourceCitation, TutorMode } from "@/types/api";
+import { useAuth } from "./auth";
 import { Mark, Modal } from "./common";
 import { usePrefs } from "./prefs";
 import { ReviewedBadge, SourceCard } from "./tutor/source-card";
 
 const UNIT_OPTIONS = [
-  { id: "contract", name: "Law of Contract" },
-  { id: "constitutional", name: "Constitutional Law" },
   { id: "torts", name: "Law of Torts" },
-  { id: "criminal", name: "Criminal Law" },
-  { id: "civil-litigation", name: "Civil Litigation [KSL]" },
+  { id: "contract", name: "Law of Contract" },
+  { id: "social-foundations", name: "Social Foundations of Law" },
+  { id: "constitutional", name: "Constitutional Law" },
+  { id: "legal-systems", name: "Legal Systems and Methods" },
 ];
+const UNIT_ORDER = new Map(UNIT_OPTIONS.map((u, idx) => [u.id, idx]));
 const unitLabel = (id?: string) => UNIT_OPTIONS.find((u) => u.id === id)?.name ?? "Law";
 export function Composer({
   question,
@@ -119,6 +121,7 @@ const suggestions = [
   { icon: ShieldQuestion, title: "What if there’s no verified source?", description: "Try an imaginary case. See an honest “Not Found”.", q: "What did the Supreme Court rule in Republic v Imaginary Test Case 2099?", unit: "constitutional" },
 ];
 export function TutorHome({ prefill }: { prefill: string }) {
+  const { user } = useAuth();
   const { data: units } = useSuspenseQuery(unitQuery);
   const { t, lang } = usePrefs();
   const [unit, setUnit] = useState(/article 50/i.test(prefill) ? "constitutional" : "contract");
@@ -127,11 +130,19 @@ export function TutorHome({ prefill }: { prefill: string }) {
   const [question, setQuestion] = useState(prefill);
   const navigate = useNavigate();
   const client = useQueryClient();
+  const sub = useQuery({
+    queryKey: ["billing-subscription"],
+    queryFn: api.getSubscription,
+    enabled: Boolean(user && !USE_MOCK_API),
+  });
   useEffect(() => setQuestion(prefill), [prefill]);
   const ask = useMutation({
     mutationFn: api.askTutor,
     onSuccess: async (res) => {
-      await client.invalidateQueries({ queryKey: ["chats"] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["chats"] }),
+        client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+      ]);
       await navigate({ to: "/app/chat/$id", params: { id: res.chatId } });
     },
   });
@@ -139,13 +150,17 @@ export function TutorHome({ prefill }: { prefill: string }) {
     if (question.trim() && !ask.isPending)
       ask.mutate({ question: question.trim(), unitId: unit, mode, language: lang });
   }
+  const llb1Units = units
+    .filter((u) => UNIT_ORDER.has(u.id))
+    .sort((a, b) => (UNIT_ORDER.get(a.id) ?? 99) - (UNIT_ORDER.get(b.id) ?? 99));
+  const visibleUnits = llb1Units.length ? llb1Units : units;
   return (
     <div className="tutor-home">
       <div className="unit-filter">
         <button className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>
           {t("tutor.allunits")}
         </button>
-        {units.map((u) => (
+        {visibleUnits.map((u) => (
           <button
             key={u.id}
             className={filter === u.id ? "selected" : ""}
@@ -175,9 +190,19 @@ export function TutorHome({ prefill }: { prefill: string }) {
           busy={ask.isPending}
           onSubmit={submit}
         />
+        {sub.data && sub.data.dailyLimit !== null && (
+          <div className="tutor-quota-bar">
+            <span className="micro">
+              {sub.data.remainingToday} of {sub.data.dailyLimit} questions left today
+            </span>
+            <Link to="/app/pricing" className="micro">
+              {sub.data.tier === "free" ? "Upgrade plan" : "View plan"}
+            </Link>
+          </div>
+        )}
         {ask.isPending && (
           <p className="query-status" role="status">
-            Retrieving demo sources and preparing your answer…
+            Retrieving verified sources and preparing your answer…
           </p>
         )}
         {ask.isError && (
@@ -541,7 +566,7 @@ export function Conversation({ id }: { id: string }) {
         )}
         {mutation.isPending && (
           <p role="status" className="query-status">
-            Checking demo sources and preparing your answer…
+            Checking verified sources and preparing your answer…
           </p>
         )}
         {mutation.isError && (

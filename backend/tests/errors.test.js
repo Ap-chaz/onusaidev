@@ -3,7 +3,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { AppError, badRequest } from "../src/lib/app-error.js";
+import { AppError, badRequest } from "../src/utils/app-error.js";
 import { createErrorHandler } from "../src/middleware/error-handler.js";
 import { silentLogger } from "./helpers/config.js";
 

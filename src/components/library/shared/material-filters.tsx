@@ -131,6 +131,8 @@ export function MaterialFiltersBar({
             <option value="all">All statuses</option>
             <option value="published">Published</option>
             <option value="draft">Draft</option>
+            <option value="unpublished">Unpublished</option>
+            <option value="archived">Archived</option>
           </select>
         </div>
       )}

@@ -1,5 +1,5 @@
-import { badRequest, notFound } from "../lib/app-error.js";
-import { toAuditDto, toUserDto } from "../lib/dto.js";
+import { badRequest, notFound } from "../utils/app-error.js";
+import { toAuditDto, toUserDto } from "../utils/dto.js";
 
 /**
  * Profile, data-rights and admin user management.
@@ -67,9 +67,12 @@ export function createUserService({ repos, logger, now = () => new Date() }) {
      * @param {{ user: any }} input
      */
     async exportData({ user }) {
-      const [sessions, auditLogs] = await Promise.all([
+      const [sessions, auditLogs, savedLib, flashcards, chats] = await Promise.all([
         repos.sessions.listForUser(user.id),
         repos.audit.listForActor(user.id, 500),
+        repos.study ? repos.study.getSavedLibrary(user.id) : Promise.resolve(null),
+        repos.study ? repos.study.listFlashcards(user.id) : Promise.resolve([]),
+        repos.ai ? repos.ai.listChats(user.id) : Promise.resolve([]),
       ]);
 
       return {
@@ -85,6 +88,10 @@ export function createUserService({ repos, logger, now = () => new Date() }) {
           userAgent: session.userAgent,
         })),
         auditLogs: auditLogs.map(toAuditDto),
+        notes: savedLib?.notes ?? [],
+        bookmarks: (savedLib?.bookmarks ?? []).map((b) => b.id),
+        flashcards: flashcards ?? [],
+        chats: chats ?? [],
       };
     },
 

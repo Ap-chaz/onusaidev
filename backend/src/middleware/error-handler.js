@@ -1,6 +1,6 @@
 import { ZodError } from "zod";
 
-import { isAppError } from "../lib/app-error.js";
+import { isAppError } from "../utils/app-error.js";
 
 /**
  * @param {unknown} error

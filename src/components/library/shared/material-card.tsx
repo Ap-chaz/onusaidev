@@ -70,7 +70,7 @@ export function MaterialCard({
               title={
                 locked
                   ? "Unlock premium access to download this document."
-                  : "No file is attached to this demo record."
+                  : "No file is attached to this record."
               }
             >
               <Download size={14} /> Download

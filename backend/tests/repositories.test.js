@@ -76,14 +76,14 @@ describe("user repository", () => {
     expect(update.params).toEqual(["New Name", 1, "u1"]);
   });
 
-  it("builds list filters with placeholders", async () => {
+  it("builds list filters with placeholders and clamped pagination", async () => {
     const pool = capturePool([]);
     await createUserRepository(pool).list({ page: 2, pageSize: 10, role: "ADMIN", q: "onus" });
 
     const call = pool.calls[0];
     expect(call.sql).toMatch(/WHERE role = \? AND email LIKE \?/);
-    expect(call.sql).toMatch(/LIMIT \? OFFSET \?/);
-    expect(call.params).toEqual(["ADMIN", "%onus%", 10, 10]);
+    expect(call.sql).toMatch(/LIMIT 10 OFFSET 10/);
+    expect(call.params).toEqual(["ADMIN", "%onus%"]);
   });
 });
 

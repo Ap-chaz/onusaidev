@@ -5,8 +5,8 @@ import { api } from "@/services/api";
 import { SourceCard } from "../tutor/source-card";
 
 const UNITS = [
-  ["contract", "Law of Contract"], ["constitutional", "Constitutional Law"], ["torts", "Law of Torts"],
-  ["criminal", "Criminal Law"], ["civil-litigation", "Civil Litigation [KSL]"],
+  ["torts", "Law of Torts"], ["contract", "Law of Contract"], ["social-foundations", "Social Foundations of Law"],
+  ["constitutional", "Constitutional Law"], ["legal-systems", "Legal Systems and Methods"],
 ] as const;
 export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id: string) => void }) {
   const papers = useQuery({ queryKey: ["papers"], queryFn: api.getPastPapers });
@@ -39,7 +39,7 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
         {paper ? (
           <div className="problem-question">
             <span className="micro">
-              {paper.institution.toUpperCase()} · {paper.year} · {paper.marks} MARKS · DEMO QUESTION
+              {paper.institution.toUpperCase()} · {paper.year} · {paper.marks} MARKS · PRACTICE QUESTION
             </span>
             <p>{paper.question}</p>
           </div>
@@ -69,7 +69,7 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
           {mark.isPending ? "Marking…" : "Mark my answer"}
         </button>
         {mark.isError && <p role="alert" className="form-error">{mark.error.message}</p>}
-        <p className="micro">Demo marker: a keyword-based illustration, not a real examiner. Ask your lecturer for a grade.</p>
+        <p className="micro">Automated practice feedback — consult your lecturer for formal grading.</p>
       </div>
       <div className="irac-pane feedback" aria-live="polite">
         {!r ? (

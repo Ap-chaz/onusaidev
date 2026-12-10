@@ -4,8 +4,8 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import { createApp } from "../src/app.js";
-import { sha256Hex } from "../src/lib/crypto.js";
-import { hashPassword } from "../src/lib/password.js";
+import { sha256Hex } from "../src/utils/crypto.js";
+import { hashPassword } from "../src/utils/password.js";
 import { silentLogger, testConfig } from "./helpers/config.js";
 import { createFakeRepos } from "./helpers/fake-repos.js";
 

@@ -5,8 +5,9 @@ import { api } from "@/services/api";
 import { SourceCard } from "../tutor/source-card";
 
 const UNITS = [
-  { id: "all", label: "All units" }, { id: "contract", label: "Contract" }, { id: "constitutional", label: "Constitutional" },
-  { id: "torts", label: "Torts" }, { id: "criminal", label: "Criminal" }, { id: "civil-litigation", label: "Civil Litigation [KSL]" },
+  { id: "all", label: "All units" }, { id: "torts", label: "Torts" }, { id: "contract", label: "Contract" },
+  { id: "social-foundations", label: "Social Foundations" }, { id: "constitutional", label: "Constitutional" },
+  { id: "legal-systems", label: "Legal Systems" },
 ];
 export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) => void }) {
   const quiz = useQuery({ queryKey: ["quiz", unit], queryFn: () => api.getQuiz(unit) });

@@ -4,19 +4,33 @@ import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 
+import { createAiProvider } from "./integrations/ai-provider.js";
+import { createMalwareScanner } from "./integrations/scanner.js";
+import { createStorageClient } from "./integrations/storage.js";
 import { createAuthMiddleware } from "./middleware/auth.js";
 import { csrfProtection } from "./middleware/csrf.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
+import { createPdfUploadMiddleware } from "./middleware/upload.js";
 import { adminLibraryRouter } from "./routes/admin-library.js";
 import { adminRouter } from "./routes/admin.js";
+import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js";
+import { billingRouter } from "./routes/billing.js";
 import { healthRouter } from "./routes/health.js";
+import { lecturerRouter } from "./routes/lecturer.js";
 import { libraryRouter } from "./routes/library.js";
 import { meRouter } from "./routes/me.js";
+import { studyRouter } from "./routes/study.js";
 import { createAcademicService } from "./services/academic.service.js";
+import { createAdminConsoleService } from "./services/admin-console.service.js";
+import { createAiService } from "./services/ai.service.js";
 import { createAuthService } from "./services/auth.service.js";
+import { createBillingService } from "./services/billing.service.js";
+import { createLecturerService } from "./services/lecturer.service.js";
+import { createMaterialService } from "./services/material.service.js";
+import { createStudyService } from "./services/study.service.js";
 import { createUserService } from "./services/user.service.js";
 
 /**
@@ -49,11 +63,13 @@ function corsOptions(config) {
  *   logger: import("pino").Logger,
  *   checkDatabase: () => Promise<void>,
  *   repos: ReturnType<typeof import("./repositories/index.js").createRepositories>,
- *   mailer?: { send: (message: { to: string, subject: string, text: string }) => Promise<unknown> }
+ *   mailer?: { send: (message: { to: string, subject: string, text: string }) => Promise<unknown> },
+ *   storage?: ReturnType<typeof import("./integrations/storage.js").createStorageClient>,
+ *   scanner?: ReturnType<typeof import("./integrations/scanner.js").createMalwareScanner>
  * }} deps
  * @returns {import("express").Express}
  */
-export function createApp({ config, logger, checkDatabase, repos, mailer }) {
+export function createApp({ config, logger, checkDatabase, repos, mailer, storage, scanner }) {
   const app = express();
   const mail =
     mailer ??
@@ -106,14 +122,44 @@ export function createApp({ config, logger, checkDatabase, repos, mailer }) {
 
   const authService = createAuthService({ repos, config, mailer: mail, logger });
   const userService = createUserService({ repos, logger });
+  const adminConsoleService = createAdminConsoleService({
+    repos,
+    config,
+    mailer: mail,
+    logger,
+  });
   const academicService = createAcademicService({ repos, logger });
+  const studyService = createStudyService({ repos });
+  const lecturerService = createLecturerService({ repos, logger });
+  const aiProvider = createAiProvider({ config, logger });
+  const aiService = createAiService({ repos, aiProvider, logger });
+  const billingService = createBillingService({
+    billingRepo: repos.billing,
+    aiRepo: repos.ai,
+    adminConsoleRepo: repos.adminConsole,
+  });
+  const materialService = createMaterialService({
+    repos,
+    storage: storage ?? createStorageClient({ config, logger }),
+    scanner: scanner ?? createMalwareScanner({ config, logger }),
+    config,
+    logger,
+  });
+  const uploadPdf = createPdfUploadMiddleware(config);
 
   app.use(healthRouter({ config, checkDatabase }));
   app.use("/api/auth", authRouter({ auth, service: authService, config }));
   app.use("/api/me", meRouter({ auth, service: userService }));
-  app.use("/api/admin", adminRouter({ auth, service: userService }));
-  app.use("/api/library", libraryRouter({ auth, service: academicService }));
-  app.use("/api/admin/library", adminLibraryRouter({ auth, service: academicService }));
+  app.use("/api/admin", adminRouter({ auth, service: userService, consoleService: adminConsoleService }));
+  app.use("/api/library", libraryRouter({ auth, academicService, materialService }));
+  app.use(
+    "/api/admin/library",
+    adminLibraryRouter({ auth, academicService, materialService, uploadPdf }),
+  );
+  app.use("/api/lecturer", lecturerRouter({ auth, lecturerService }));
+  app.use("/api/billing", billingRouter({ auth, service: billingService }));
+  app.use("/api", studyRouter({ auth, studyService }));
+  app.use("/api", aiRouter({ auth, aiService }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

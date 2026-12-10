@@ -3,7 +3,7 @@ import { api } from "@/services/api";
 export const unitQuery = queryOptions({
   queryKey: ["units"],
   queryFn: api.getUnits,
-  staleTime: Infinity,
+  staleTime: 5 * 60_000,
 });
 export const briefQuery = queryOptions({
   queryKey: ["briefs"],

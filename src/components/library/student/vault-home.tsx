@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, BookOpen, Info, LibraryBig, Lock, SearchX, Unlock } from "lucide-react";
 import { ErrorState, Loading } from "@/components/common";
@@ -35,7 +35,10 @@ export function VaultHome({
   onSearch: (patch: Partial<LibrarySearch>) => void;
 }) {
   const client = useQueryClient();
-  const materials = useQuery({ queryKey: ["library-materials"], queryFn: () => libraryApi.getMaterials() });
+  const materials = useQuery({
+    queryKey: ["library-materials"],
+    queryFn: () => libraryApi.getMaterials(),
+  });
   const units = useQuery({ queryKey: ["library-units"], queryFn: libraryApi.getAcademicUnits });
   const years = useQuery({ queryKey: ["library-years"], queryFn: () => libraryApi.getYears() });
   const semesters = useQuery({
@@ -71,8 +74,11 @@ export function VaultHome({
   const yearLabel = (id: string) => years.data?.find((year) => year.id === id)?.label ?? id;
   const semesterLabel = (id: string) =>
     semesters.data?.find((semester) => semester.id === id)?.label ?? id;
-  const unitById = (id: string) => (units.data ?? []).find((unit) => unit.id === id);
-  const unitName = (id: string) => unitById(id)?.name ?? id;
+  const unitById = useCallback(
+    (id: string) => (units.data ?? []).find((unit) => unit.id === id),
+    [units.data],
+  );
+  const unitName = useCallback((id: string) => unitById(id)?.name ?? id, [unitById]);
 
   const onChange = (patch: Partial<LibraryFilters>) => {
     const next: Partial<LibraryFilters> = { ...patch };
@@ -104,18 +110,29 @@ export function VaultHome({
           `${material.title} ${unitName(material.unitId)} ${categoryLabel(material.category)} ${material.lectureDate ?? ""} ${material.description}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
-      if (filters.programmeId !== "all" && material.programmeId !== filters.programmeId) return false;
+      if (filters.programmeId !== "all" && material.programmeId !== filters.programmeId)
+        return false;
       if (filters.yearId !== "all" && material.yearId !== filters.yearId) return false;
       if (filters.semesterId !== "all" && material.semesterId !== filters.semesterId) return false;
       if (filters.category !== "all" && material.category !== filters.category) return false;
       if (filters.access !== "all" && material.access !== filters.access) return false;
       return true;
     });
-  }, [materials.data, filters, query, units.data]);
+  }, [materials.data, filters, query, unitName]);
 
-  const failed = [materials, units, saved, entitlements].find((query) => query.isError);
+  const failed = [materials, units, programmes, years, semesters, saved, entitlements].find(
+    (q) => q.isError,
+  );
 
-  if (materials.isLoading || units.isLoading || saved.isLoading || entitlements.isLoading)
+  if (
+    materials.isLoading ||
+    units.isLoading ||
+    programmes.isLoading ||
+    years.isLoading ||
+    semesters.isLoading ||
+    saved.isLoading ||
+    entitlements.isLoading
+  )
     return <Loading label="Opening the Academic Library…" />;
   if (failed)
     return (
@@ -124,6 +141,9 @@ export function VaultHome({
         retry={() => {
           void materials.refetch();
           void units.refetch();
+          void programmes.refetch();
+          void years.refetch();
+          void semesters.refetch();
           void saved.refetch();
           void entitlements.refetch();
         }}
@@ -135,7 +155,10 @@ export function VaultHome({
     .map((id) => published.find((material) => material.id === id))
     .filter((material): material is LearningMaterial => Boolean(material));
   const recent = published.slice(0, 4);
-  const popular = published.slice().sort((a, b) => b.downloads - a.downloads).slice(0, 3);
+  const popular = published
+    .slice()
+    .sort((a, b) => b.downloads - a.downloads)
+    .slice(0, 3);
 
   const toggleSave = (id: string, isSaved: boolean) => save.mutate({ id, isSaved });
   const cardProps = { savedIds, premiumUnlocked, saving: save.isPending, onToggleSave: toggleSave };
@@ -161,22 +184,38 @@ export function VaultHome({
         }
       />
 
-      <div className="admin-notice vault-notice">
-        <Info size={16} aria-hidden="true" />
-        <span>
-          Demo library. The academic structure is sample data, downloads are illustrative, and no
-          PDF file is stored except the labelled sample document. Premium access is a demo switch —
-          the backend will enforce real entitlements.
-        </span>
-      </div>
+      {USE_MOCK_LIBRARY && (
+        <div className="admin-notice vault-notice">
+          <Info size={16} aria-hidden="true" />
+          <span>
+            Demo library. The academic structure is sample data, downloads are illustrative, and no
+            PDF file is stored except the labelled sample document. Premium access is a demo switch
+            — the backend will enforce real entitlements.
+          </span>
+        </div>
+      )}
 
       <Tabs<VaultTab>
         label="Academic Library sections"
         active={search.tab}
         onChange={(tab) => onSearch({ tab })}
         tabs={[
-          { id: "browse", label: (<><LibraryBig size={14} /> Browse materials</>) },
-          { id: "saved", label: (<><Bookmark size={14} /> My saved materials ({savedIds.length})</>) },
+          {
+            id: "browse",
+            label: (
+              <>
+                <LibraryBig size={14} /> Browse materials
+              </>
+            ),
+          },
+          {
+            id: "saved",
+            label: (
+              <>
+                <Bookmark size={14} /> My saved materials ({savedIds.length})
+              </>
+            ),
+          },
         ]}
       />
 
@@ -323,7 +362,10 @@ export function VaultHome({
             <section className="vault-section" aria-label="Browse by programme">
               <h2 className="section-title">Browse the shelves</h2>
               {(programmes.data ?? [])
-                .filter((programme) => filters.programmeId === "all" || programme.id === filters.programmeId)
+                .filter(
+                  (programme) =>
+                    filters.programmeId === "all" || programme.id === filters.programmeId,
+                )
                 .map((programme) => {
                   const programmeYears = (years.data ?? []).filter(
                     (year) => year.programmeId === programme.id,

@@ -67,7 +67,7 @@ export function SourceCard({
         {source.paragraphRef} · Last checked: {source.lastCheckedAt}
       </p>
       <p className="micro source-kind">
-        Demo corpus summary, not a verbatim extract. Verify against the official source.
+        Corpus summary, not a verbatim extract. Verify against the official source.
       </p>
       <p className="source-excerpt">
         {open ? source.excerpt : source.excerpt.slice(0, 155) + (source.excerpt.length > 155 ? "…" : "")}

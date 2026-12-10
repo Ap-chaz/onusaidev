@@ -1,0 +1,14 @@
+# Dependencies and local environment
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Temporary PDF staging and local private storage (never commit uploaded files)
+uploads/*
+!uploads/.gitkeep
+storage/
+
+# Logs
+*.log
+npm-debug.log*

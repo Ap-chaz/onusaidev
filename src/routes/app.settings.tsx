@@ -1,6 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { api } from "@/services/api";
+import { api, AUTH_API_LIVE } from "@/services/api";
 import { pageHead } from "@/lib/onus";
 import type { MpesaCheckoutRequest, StudyLevel, SubscriptionTier } from "@/types/api";
 import { useAuth } from "@/components/auth";
@@ -16,9 +16,24 @@ export const Route = createFileRoute("/app/settings")({
 });
 const PLANS: { id: SubscriptionTier; name: string; price: string; blurb: string }[] = [
   { id: "free", name: "Free Starter", price: "KES 0", blurb: "Daily grounded queries" },
-  { id: "exam_crunch", name: "Exam Crunch Pass", price: "KES 150 / week", blurb: "Unlimited grounded queries and IRAC marking for exam week" },
-  { id: "semester_scholar", name: "Semester Scholar", price: "KES 450 / month", blurb: "Everything in Exam Crunch, plus offline packs and group workspaces" },
-  { id: "institutional", name: "Law School Institutional Access", price: "Contact us", blurb: "Cohort analytics, assigned readings and lecturer endorsements" },
+  {
+    id: "exam_crunch",
+    name: "Exam Crunch Pass",
+    price: "KES 150 / week",
+    blurb: "Unlimited grounded queries and IRAC marking for exam week",
+  },
+  {
+    id: "semester_scholar",
+    name: "Semester Scholar",
+    price: "KES 450 / month",
+    blurb: "Everything in Exam Crunch, plus offline packs and group workspaces",
+  },
+  {
+    id: "institutional",
+    name: "Law School Institutional Access",
+    price: "Contact us",
+    blurb: "Cohort analytics, assigned readings and lecturer endorsements",
+  },
 ];
 function Settings() {
   const { user, setUser } = useAuth();
@@ -33,66 +48,179 @@ function Settings() {
   async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    setError(""); setSaved("");
+    setError("");
+    setSaved("");
     try {
-      setUser(await api.updateProfile({ fullName: String(f.get("name")), institution: String(f.get("institution")), studyLevel: String(f.get("level")) as StudyLevel }));
+      const inst = f.get("institution");
+      setUser(
+        await api.updateProfile({
+          fullName: String(f.get("name")),
+          ...(typeof inst === "string" ? { institution: inst } : {}),
+          studyLevel: String(f.get("level")) as StudyLevel,
+        }),
+      );
       setSaved("Profile saved.");
-    } catch (er) { setError(er instanceof Error ? er.message : "Could not save."); }
+    } catch (er) {
+      setError(er instanceof Error ? er.message : "Could not save.");
+    }
   }
   async function exportData() {
     try {
       const data = await api.exportStudyData();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
       const a = document.createElement("a");
-      a.href = url; a.download = "onus-study-data.json"; a.click();
+      a.href = url;
+      a.download = "onus-study-data.json";
+      a.click();
       URL.revokeObjectURL(url);
-    } catch (er) { setError(er instanceof Error ? er.message : "Could not export."); }
+    } catch (er) {
+      setError(er instanceof Error ? er.message : "Could not export.");
+    }
   }
   async function deleteAccount() {
     setBusy(true);
-    try { await api.deleteAccount(); setUser(null); await navigate({ to: "/" }); }
-    catch (er) { setError(er instanceof Error ? er.message : "Could not delete."); setBusy(false); }
+    try {
+      await api.deleteAccount();
+      setUser(null);
+      await navigate({ to: "/" });
+    } catch (er) {
+      setError(er instanceof Error ? er.message : "Could not delete.");
+      setBusy(false);
+    }
   }
   return (
     <div className="page-content">
-      <PageHead eyebrow="YOUR PREFERENCES" title={t("settings.heading")} desc="Profile, language, low-data mode, plans and your data rights." />
+      <PageHead
+        eyebrow="YOUR PREFERENCES"
+        title={t("settings.heading")}
+        desc="Profile, language, low-data mode, plans and your data rights."
+      />
+      {AUTH_API_LIVE && user.emailVerified === false && (
+        <section className="settings-card">
+          <h2>Email verification</h2>
+          <p className="muted">
+            Your email ({user.email}) is not verified yet. Verify it with the 6-digit OTP sent to
+            your inbox.
+          </p>
+          <Link to="/verify-email" search={{ email: user.email }} className="ink-button">
+            Verify email with OTP
+          </Link>
+        </section>
+      )}
       <section className="settings-card">
         <h2>Profile &amp; preferences</h2>
         <form onSubmit={saveProfile}>
-          <label>Full name<input name="name" defaultValue={user.fullName} required /></label>
-          <label>Institution<input name="institution" defaultValue={user.institution ?? ""} /></label>
-          <label>Study level<select name="level" defaultValue={user.studyLevel}><option value="LLB_1">LLB Year 1</option><option value="LLB_2">LLB Year 2</option><option value="LLB_3">LLB Year 3</option><option value="LLB_4">LLB Year 4</option><option value="KSL_ATP">KSL ATP</option></select></label>
+          <label>
+            Full name
+            <input name="name" defaultValue={user.fullName} required />
+          </label>
+          {!AUTH_API_LIVE && (
+            <label>
+              Institution
+              <input name="institution" defaultValue={user.institution ?? ""} />
+            </label>
+          )}
+          <label>
+            Study level
+            <select name="level" defaultValue="LLB_1">
+              <option value="LLB_1">LLB Year 1</option>
+            </select>
+          </label>
           <div className="form-row">
-            <label>Language<select value={lang} onChange={(e) => setLang(e.target.value as "en" | "sw")}><option value="en">English</option><option value="sw">Kiswahili</option></select></label>
-            <label>Jurisdiction<span className="settings-jurisdiction"><JurisdictionPill /></span></label>
+            <label>
+              Language
+              <select value={lang} onChange={(e) => setLang(e.target.value as "en" | "sw")}>
+                <option value="en">English</option>
+                <option value="sw">Kiswahili</option>
+              </select>
+            </label>
+            <label>
+              Jurisdiction
+              <span className="settings-jurisdiction">
+                <JurisdictionPill />
+              </span>
+            </label>
           </div>
-          <label className="checkbox-label"><input type="checkbox" checked={lowData} onChange={(e) => setLowData(e.target.checked)} /> <span>Low-Data Mode: hides imagery and animation, uses lightweight text layouts</span></label>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={lowData}
+              onChange={(e) => setLowData(e.target.checked)}
+            />{" "}
+            <span>Low-Data Mode: hides imagery and animation, uses lightweight text layouts</span>
+          </label>
           <button className="ink-button">Save profile</button>
-          {saved && <p role="status" className="form-notice">{saved}</p>}
+          {saved && (
+            <p role="status" className="form-notice">
+              {saved}
+            </p>
+          )}
         </form>
       </section>
       <section className="settings-card">
         <h2>Subscription &amp; M-Pesa billing</h2>
         <div className="plan-grid">
           {PLANS.map((p) => (
-            <article key={p.id} className={`plan ${user.subscriptionTier === p.id ? "current" : ""}`}>
-              <h3>{p.name}</h3><strong>{p.price}</strong><p className="muted">{p.blurb}</p>
-              {user.subscriptionTier === p.id ? <span className="verified-badge">CURRENT PLAN</span> : p.id === "exam_crunch" || p.id === "semester_scholar" ? <button className="ghost" onClick={() => setPay(p.id as MpesaCheckoutRequest["plan"])}>Pay with M-Pesa</button> : p.id === "institutional" ? <a className="ghost" href="mailto:hello@onus.example">Contact us</a> : null}
+            <article
+              key={p.id}
+              className={`plan ${user.subscriptionTier === p.id ? "current" : ""}`}
+            >
+              <h3>{p.name}</h3>
+              <strong>{p.price}</strong>
+              <p className="muted">{p.blurb}</p>
+              {user.subscriptionTier === p.id ? (
+                <span className="verified-badge">CURRENT PLAN</span>
+              ) : p.id === "exam_crunch" || p.id === "semester_scholar" ? (
+                <button
+                  className="ghost"
+                  onClick={() => setPay(p.id as MpesaCheckoutRequest["plan"])}
+                >
+                  Pay with M-Pesa
+                </button>
+              ) : p.id === "institutional" ? (
+                <a className="ghost" href="mailto:hello@onus.example">
+                  Contact us
+                </a>
+              ) : null}
             </article>
           ))}
         </div>
       </section>
       <section className="settings-card">
         <h2>Kenya Data Protection Act 2019 controls</h2>
-        <p className="muted">Download what Onus AI holds for you in this demo, or delete it.</p>
-        <div className="answer-actions"><button className="ghost" onClick={exportData}>Download My Study Data (JSON)</button><button className="ghost danger" onClick={() => setDel(true)}>Delete Account</button></div>
+        <p className="muted">Download all study and account data Onus AI holds for you, or permanently delete your account.</p>
+        <div className="answer-actions">
+          <button className="ghost" onClick={exportData}>
+            Download My Study Data (JSON)
+          </button>
+          <button className="ghost danger" onClick={() => setDel(true)}>
+            Delete Account
+          </button>
+        </div>
       </section>
-      {error && <p role="alert" className="form-error">{error}</p>}
-      {pay && <MpesaModal initial={pay} onClose={() => setPay(null)} onPaid={() => api.me().then((u) => u && setUser(u))} />}
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+      {pay && (
+        <MpesaModal
+          initial={pay}
+          onClose={() => setPay(null)}
+          onPaid={() => api.me().then((u) => u && setUser(u))}
+        />
+      )}
       {del && (
         <Modal title="Delete your account?" onClose={() => setDel(false)}>
-          <p>This removes your profile, notes, flashcards, bookmarks, chats and offline packs from this browser. It cannot be undone.</p>
-          <button className="ink-button" disabled={busy} onClick={deleteAccount}>{busy ? "Deleting…" : "Yes, delete everything"}</button>
+          <p>
+            This removes your profile, notes, flashcards, bookmarks, chats and offline packs from
+            this browser. It cannot be undone.
+          </p>
+          <button className="ink-button" disabled={busy} onClick={deleteAccount}>
+            {busy ? "Deleting…" : "Yes, delete everything"}
+          </button>
         </Modal>
       )}
     </div>

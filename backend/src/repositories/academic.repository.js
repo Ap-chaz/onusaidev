@@ -46,17 +46,19 @@ export const unitDto = (row) =>
     semesterId: row.semester_id,
     yearId: row.year_id ?? null,
     programmeId: row.programme_id ?? null,
+    institutionId: row.institution_id ?? null,
     code: row.code,
     title: row.title,
     description: row.description ?? null,
     createdAt: row.created_at,
   };
 
-/** Units always carry their year and programme, so the client can build the tree. */
-const UNIT_SELECT = `SELECT u.*, s.year_id AS year_id, y.programme_id AS programme_id
+/** Units always carry their year, programme and institution, so the client can build the tree. */
+const UNIT_SELECT = `SELECT u.*, s.year_id AS year_id, y.programme_id AS programme_id, p.institution_id AS institution_id
   FROM units u
   JOIN semesters s ON s.id = u.semester_id
-  JOIN academic_years y ON y.id = s.year_id`;
+  JOIN academic_years y ON y.id = s.year_id
+  JOIN academic_programmes p ON p.id = y.programme_id`;
 
 /**
  * @param {import("mysql2/promise").Pool} pool
@@ -190,7 +192,7 @@ export function createAcademicRepository(pool) {
         "INSERT INTO units (id, semester_id, code, title, description) VALUES (?, ?, ?, ?, ?)",
         [id, data.semesterId, data.code, data.title, data.description],
       );
-      const [rows] = await pool.execute("SELECT * FROM units WHERE id = ?", [id]);
+      const [rows] = await pool.execute(`${UNIT_SELECT} WHERE u.id = ? LIMIT 1`, [id]);
       return unitDto(rows[0]);
     },
   };

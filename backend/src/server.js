@@ -1,12 +1,22 @@
 import "dotenv/config";
 
+import dns from "node:dns";
 import { createServer } from "node:http";
+import net from "node:net";
+
+// Avoid Node Happy Eyeballs 250ms IPv6 timeouts on networks without IPv6 routing
+dns.setDefaultResultOrder("ipv4first");
+if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === "function") {
+  net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
+}
 
 import { createApp } from "./app.js";
 import { checkDatabaseConnection, createPool } from "./config/database.js";
 import { loadEnv } from "./config/env.js";
 import { createMailer } from "./integrations/mail.js";
-import { createLogger } from "./lib/logger.js";
+import { createMalwareScanner } from "./integrations/scanner.js";
+import { createStorageClient } from "./integrations/storage.js";
+import { createLogger } from "./utils/logger.js";
 import { createRepositories } from "./repositories/index.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -23,6 +33,8 @@ async function main() {
     logger,
     repos,
     mailer: createMailer({ config, logger }),
+    storage: createStorageClient({ config, logger }),
+    scanner: createMalwareScanner({ config, logger }),
     checkDatabase: () => checkDatabaseConnection(pool),
   });
 

@@ -66,7 +66,7 @@ export function Flashcards() {
             <label>Ratio<textarea name="ratio" rows={3} required /></label>
             <div className="form-row">
               <label>Statutory section<input name="section" placeholder="e.g. Cap. 23 s.3(3)" /></label>
-              <label>Unit<select name="unit"><option value="contract">Contract</option><option value="constitutional">Constitutional</option><option value="torts">Torts</option><option value="criminal">Criminal</option><option value="civil-litigation">Civil Litigation [KSL]</option></select></label>
+              <label>Unit<select name="unit"><option value="torts">Torts</option><option value="contract">Contract</option><option value="social-foundations">Social Foundations of Law</option><option value="constitutional">Constitutional</option><option value="legal-systems">Legal Systems and Methods</option></select></label>
             </div>
             <label>Citation<input name="citation" placeholder="e.g. [1973] EA 358" /></label>
             {create.isError && <p role="alert" className="form-error">{create.error.message}</p>}

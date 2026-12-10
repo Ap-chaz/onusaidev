@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import { createFakeAdminConsoleRepo } from "./fake-admin-console-repo.js";
+import { createFakeAiRepo } from "./fake-ai-repo.js";
+import { createFakeBillingRepo } from "./fake-billing-repo.js";
+import { createFakeLecturerRepo } from "./fake-lecturer-repo.js";
+import { createFakeStudyRepo } from "./fake-study-repo.js";
+
 /**
  * In-memory repositories for tests. They match the interfaces in `src/repositories/` so the
  * services, middleware and routes run without MySQL.
@@ -13,6 +19,7 @@ export function createFakeRepos(seed = {}) {
   const verifyTokens = [];
   const recoveryCodes = [];
   const auditLogs = [];
+  const briefEndorsements = new Map(Object.entries(seed.briefEndorsements ?? {}));
 
   /** @param {any} user @param {Record<string, any>} patch */
   const applyPatch = (user, patch) => {
@@ -248,12 +255,240 @@ export function createFakeRepos(seed = {}) {
         });
     },
     async findUnit(id) {
-      return byId(units, id);
+      const row = byId(units, id);
+      if (!row) return null;
+      const semester = semesters.find((candidate) => candidate.id === row.semesterId);
+      const year = semester ? years.find((candidate) => candidate.id === semester.yearId) : null;
+      const programme = year ? programmes.find((candidate) => candidate.id === year.programmeId) : null;
+      return {
+        ...row,
+        semesterId: row.semesterId,
+        yearId: year?.id ?? null,
+        programmeId: year?.programmeId ?? null,
+        institutionId: programme?.institutionId ?? null,
+      };
     },
     async createUnit(data) {
       const row = { id: randomUUID(), description: null, createdAt: new Date(), ...data };
       units.push(row);
+      return academicRepo.findUnit(row.id);
+    },
+  };
+
+  const fileObjects = [];
+  const materials = [];
+  const materialVersions = [];
+  const savedMaterials = [];
+  const entitlements = [];
+  const accessEvents = [];
+
+  const hydrateMaterial = (m) => {
+    if (!m || m.deletedAt) return null;
+    const version = materialVersions.find((v) => v.id === m.currentVersionId) ?? null;
+    const fileObj = version ? fileObjects.find((f) => f.id === version.fileObjectId) ?? null : null;
+    return {
+      ...m,
+      versionNumber: version?.versionNumber ?? 1,
+      fileObjectId: fileObj?.id ?? null,
+      storageKey: fileObj?.storageKey ?? null,
+      fileName: fileObj?.originalFilename ?? null,
+      fileSizeBytes: fileObj?.byteSize ?? 0,
+      fileMimeType: fileObj?.mimeType ?? "application/pdf",
+      scanStatus: fileObj?.scanStatus ?? null,
+    };
+  };
+
+  const materialRepo = {
+    async findById(id) {
+      return hydrateMaterial(materials.find((m) => m.id === id) ?? null);
+    },
+    async createFileObject(data) {
+      const row = { id: randomUUID(), createdAt: new Date(), ...data };
+      fileObjects.push(row);
       return row;
+    },
+    async listFileObjects({ page, pageSize }) {
+      const sorted = [...fileObjects].reverse();
+      return {
+        data: sorted.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize),
+        total: sorted.length,
+      };
+    },
+    async createMaterialWithVersion({ material, fileObject }) {
+      const fileObj = { id: randomUUID(), createdAt: new Date(), ...fileObject };
+      fileObjects.push(fileObj);
+      const materialId = randomUUID();
+      const versionId = randomUUID();
+      const now = new Date();
+      const mat = {
+        id: materialId,
+        downloadCount: 0,
+        deletedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        currentVersionId: versionId,
+        ...material,
+      };
+      materials.push(mat);
+      materialVersions.push({
+        id: versionId,
+        materialId,
+        fileObjectId: fileObj.id,
+        versionNumber: 1,
+        uploadedBy: material.createdBy ?? null,
+        createdAt: now,
+      });
+      return hydrateMaterial(mat);
+    },
+    async replaceMaterialFile({ materialId, fileObject, uploadedBy }) {
+      const mat = materials.find((m) => m.id === materialId && !m.deletedAt);
+      if (!mat) return null;
+      const maxVer = materialVersions
+        .filter((v) => v.materialId === materialId)
+        .reduce((max, v) => Math.max(max, v.versionNumber), 0);
+      const fileObj = { id: randomUUID(), createdAt: new Date(), ...fileObject };
+      fileObjects.push(fileObj);
+      const versionId = randomUUID();
+      materialVersions.push({
+        id: versionId,
+        materialId,
+        fileObjectId: fileObj.id,
+        versionNumber: maxVer + 1,
+        uploadedBy,
+        createdAt: new Date(),
+      });
+      mat.currentVersionId = versionId;
+      mat.updatedAt = new Date();
+      return hydrateMaterial(mat);
+    },
+    async list(filters = {}) {
+      let rows = materials.map(hydrateMaterial).filter(Boolean);
+      if (filters.publishedOnly) rows = rows.filter((m) => m.status === "PUBLISHED");
+      else if (filters.status) {
+        rows = rows.filter((m) => m.status === String(filters.status).toUpperCase());
+      }
+      if (filters.programmeId) rows = rows.filter((m) => m.programmeId === filters.programmeId);
+      if (filters.yearId) rows = rows.filter((m) => m.yearId === filters.yearId);
+      if (filters.semesterId) rows = rows.filter((m) => m.semesterId === filters.semesterId);
+      if (filters.unitId) rows = rows.filter((m) => m.unitId === filters.unitId);
+      if (filters.category) rows = rows.filter((m) => m.category === filters.category);
+      if (filters.access) rows = rows.filter((m) => m.accessLevel === String(filters.access).toUpperCase());
+      if (filters.q) {
+        const q = String(filters.q).toLowerCase();
+        rows = rows.filter(
+          (m) =>
+            m.title.toLowerCase().includes(q) ||
+            m.description.toLowerCase().includes(q) ||
+            (m.fileName ?? "").toLowerCase().includes(q),
+        );
+      }
+      rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      const page = Number(filters.page) || 1;
+      const pageSize = Number(filters.pageSize) || 50;
+      return {
+        data: rows.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize),
+        total: rows.length,
+      };
+    },
+    async update(id, patch) {
+      const mat = materials.find((m) => m.id === id && !m.deletedAt);
+      if (!mat) return null;
+      applyPatch(mat, patch);
+      mat.updatedAt = new Date();
+      return hydrateMaterial(mat);
+    },
+    async incrementDownloadCount(id) {
+      const mat = materials.find((m) => m.id === id && !m.deletedAt);
+      if (mat) mat.downloadCount += 1;
+    },
+    async getOverview() {
+      const active = materials.map(hydrateMaterial).filter(Boolean);
+      return {
+        totalMaterials: active.length,
+        totalUnits: units.length,
+        unitsWithMaterials: new Set(active.map((m) => m.unitId)).size,
+        published: active.filter((m) => m.status === "PUBLISHED").length,
+        drafts: active.filter((m) => m.status === "DRAFT").length,
+        unpublished: active.filter((m) => m.status === "UNPUBLISHED").length,
+        archived: active.filter((m) => m.status === "ARCHIVED").length,
+        totalDownloads: active.reduce((sum, m) => sum + m.downloadCount, 0),
+        recentUploads: [...active].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5),
+      };
+    },
+    async listSaved(userId) {
+      return savedMaterials
+        .filter((s) => {
+          if (s.userId !== userId) return false;
+          const mat = materials.find((m) => m.id === s.materialId);
+          return Boolean(mat && !mat.deletedAt && mat.status === "PUBLISHED");
+        })
+        .map((s) => ({ materialId: s.materialId, savedAt: s.savedAt.toISOString() }));
+    },
+    async saveMaterial(userId, materialId) {
+      if (!savedMaterials.some((s) => s.userId === userId && s.materialId === materialId)) {
+        savedMaterials.unshift({ userId, materialId, savedAt: new Date() });
+      }
+    },
+    async removeSavedMaterial(userId, materialId) {
+      for (let i = savedMaterials.length - 1; i >= 0; i -= 1) {
+        if (savedMaterials[i].userId === userId && savedMaterials[i].materialId === materialId) {
+          savedMaterials.splice(i, 1);
+        }
+      }
+    },
+    async hasActiveEntitlement({ userId, materialId = null, programmeId = null, at = new Date() }) {
+      return entitlements.some(
+        (e) =>
+          e.userId === userId &&
+          e.status === "ACTIVE" &&
+          !e.revokedAt &&
+          e.startsAt <= at &&
+          (!e.expiresAt || e.expiresAt > at) &&
+          (e.scope === "ALL_PREMIUM" ||
+            (e.scope === "PROGRAMME" && programmeId && e.targetId === programmeId) ||
+            (e.scope === "MATERIAL" && materialId && e.targetId === materialId)),
+      );
+    },
+    async listEntitlements(filters = {}) {
+      return filters.userId
+        ? entitlements.filter((e) => e.userId === filters.userId)
+        : [...entitlements];
+    },
+    async createEntitlement(data) {
+      const row = {
+        id: randomUUID(),
+        status: "ACTIVE",
+        revokedAt: null,
+        startsAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...data,
+      };
+      entitlements.unshift(row);
+      return row;
+    },
+    async revokeEntitlement(id, at = new Date()) {
+      const row = entitlements.find((e) => e.id === id);
+      if (!row) return null;
+      row.status = "REVOKED";
+      row.revokedAt = at;
+      row.updatedAt = at;
+      return row;
+    },
+    async recordAccessEvent(entry) {
+      accessEvents.push({ id: String(accessEvents.length + 1), createdAt: new Date(), ...entry });
+    },
+    async listAccessEvents({ page, pageSize, materialId }) {
+      const rows = (materialId
+        ? accessEvents.filter((e) => e.materialId === materialId)
+        : accessEvents
+      )
+        .slice()
+        .reverse();
+      return {
+        data: rows.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize),
+        total: rows.length,
+      };
     },
   };
 
@@ -265,6 +500,12 @@ export function createFakeRepos(seed = {}) {
     recoveryCodes: recoveryRepo,
     audit: auditRepo,
     academic: academicRepo,
+    materials: materialRepo,
+    adminConsole: createFakeAdminConsoleRepo({ users, institutions, seed }),
+    study: createFakeStudyRepo({ users, briefEndorsements, seed }),
+    lecturer: createFakeLecturerRepo({ briefEndorsements, seed }),
+    ai: createFakeAiRepo({ flags: seed.flags }),
+    billing: createFakeBillingRepo(users),
     /** @internal reach in tests */
     _tables: {
       users,
@@ -278,6 +519,12 @@ export function createFakeRepos(seed = {}) {
       years,
       semesters,
       units,
+      fileObjects,
+      materials,
+      materialVersions,
+      savedMaterials,
+      entitlements,
+      accessEvents,
     },
   };
 }

@@ -23,7 +23,7 @@ export function Progress() {
           </div>
         ))}
       </div>
-      <p className="micro">Mastery blends demo baseline values with your logged quiz results.</p>
+      <p className="micro">Mastery reflects your logged quiz and revision results.</p>
     </div>
   );
 }

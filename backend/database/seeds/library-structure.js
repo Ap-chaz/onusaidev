@@ -14,10 +14,11 @@ import { loadEnv } from "../../src/config/env.js";
  */
 const PROGRAMME = { name: "Bachelor of Laws", slug: "llb", awardLevel: "LLB" };
 const UNITS = [
+  { year: 1, semester: 1, code: "LLB103", title: "Law of Torts" },
   { year: 1, semester: 1, code: "LLB101", title: "Law of Contract" },
+  { year: 1, semester: 1, code: "LLB104", title: "Social Foundations of Law" },
   { year: 1, semester: 1, code: "LLB102", title: "Constitutional Law" },
-  { year: 1, semester: 2, code: "LLB103", title: "Law of Torts" },
-  { year: 2, semester: 1, code: "LLB201", title: "Criminal Law" },
+  { year: 1, semester: 1, code: "LLB105", title: "Legal Systems and Methods" },
 ];
 
 async function main() {
@@ -29,11 +30,11 @@ async function main() {
     await pool.execute(
       `INSERT INTO institutions (id, name, slug, country) VALUES (?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE name = VALUES(name)`,
-      [institutionId, "School of Law", "school-of-law", "Kenya"],
+      [institutionId, "JKUAT Karen Campus", "jkuat-karen-campus", "Kenya"],
     );
     const [institutions] = await pool.execute(
       "SELECT id FROM institutions WHERE slug = ? LIMIT 1",
-      ["school-of-law"],
+      ["jkuat-karen-campus"],
     );
     const schoolId = institutions[0].id;
 
@@ -78,14 +79,14 @@ async function main() {
         )) {
           await pool.execute(
             `INSERT INTO units (id, semester_id, code, title) VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE title = VALUES(title)`,
+             ON DUPLICATE KEY UPDATE semester_id = VALUES(semester_id), title = VALUES(title)`,
             [randomUUID(), semesterId, unit.code, unit.title],
           );
         }
       }
     }
 
-    console.log("Seeded institution, LLB programme, years 1-2, semesters 1-2 and 4 units.");
+    console.log("Seeded institution, LLB programme, years 1-2, semesters 1-2 and 5 LLB 1.1 units.");
   } finally {
     await pool.end();
   }

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Download, FileClock, FileText, Plus, Upload } from "lucide-react";
-import { libraryApi } from "@/services/library-api";
+import { libraryApi, USE_MOCK_LIBRARY } from "@/services/library-api";
 import { ErrorState, Loading } from "@/components/common";
 import { formatDate } from "../shared/format";
 
@@ -28,14 +28,17 @@ export function VaultDashboard({ onUpload }: { onUpload: () => void }) {
           <Plus size={16} /> Upload Learning Material
         </button>
       </div>
-      <div className="admin-notice">
-        <Upload size={16} aria-hidden="true" />
-        <span>
-          Demo phase: uploads record PDF metadata in this browser only. No file leaves your device,
-          nothing is stored on a server, and the sample PDF under <code>/library</code> is the only
-          previewable file. Real storage, virus scanning and access control are backend work.
-        </span>
-      </div>
+      {USE_MOCK_LIBRARY && (
+        <div className="admin-notice">
+          <Upload size={16} aria-hidden="true" />
+          <span>
+            Demo phase: uploads record PDF metadata in this browser only. No file leaves your
+            device, nothing is stored on a server, and the sample PDF under <code>/library</code>{" "}
+            is the only previewable file. Real storage, virus scanning and access control are
+            backend work.
+          </span>
+        </div>
+      )}
       <div className="kpi-strip vault-kpis">
         <div className="kpi">
           <span className="micro">TOTAL MATERIALS</span>
@@ -84,10 +87,12 @@ export function VaultDashboard({ onUpload }: { onUpload: () => void }) {
           ))}
         </ul>
       )}
-      <p className="micro vault-footnote">
-        <BookOpenCheck size={12} aria-hidden="true" /> Downloads are demo figures. A real service
-        will count them server-side.
-      </p>
+      {USE_MOCK_LIBRARY && (
+        <p className="micro vault-footnote">
+          <BookOpenCheck size={12} aria-hidden="true" /> Downloads are demo figures. A real service
+          will count them server-side.
+        </p>
+      )}
     </div>
   );
 }

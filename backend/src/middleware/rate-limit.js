@@ -1,4 +1,4 @@
-import { AppError } from "../lib/app-error.js";
+import { AppError } from "../utils/app-error.js";
 
 /**
  * In-memory fixed-window limiter for the login endpoint.

@@ -58,12 +58,46 @@ const putSessions = (s: ChatSession[]) => {
 const seedFlags = (): FlaggedItem[] => {
   const d = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
   return [
-    { id: "f1", messageId: "seed-m1", question: "Is a promise to pay for past work enforceable?", answerPreview: "Past consideration is generally not good consideration, relying on Roscorla v Thomas (English authority)...", reason: "missing_kenyan_authority", studentNotes: "No Kenyan case cited. Is there one?", status: "open", createdAt: d(5) },
-    { id: "f2", messageId: "seed-m2", question: "What did Muruatetu decide about the death sentence?", answerPreview: "The Supreme Court held the mandatory death sentence for murder under s.204 unconstitutional...", reason: "outdated_or_incorrect", studentNotes: "Did the 2021 directions change this?", status: "open", createdAt: d(20) },
-    { id: "f3", messageId: "seed-m3", question: "Explain the Giella v Cassman Brown test", answerPreview: "An applicant must show a prima facie case, irreparable harm and balance of convenience...", reason: "other", studentNotes: "Looks right, just checking.", status: "resolved", reviewerNote: "Verified against the source card.", classification: "student_error", resolvedAt: d(30), createdAt: d(48) },
+    {
+      id: "f1",
+      messageId: "seed-m1",
+      question: "Is a promise to pay for past work enforceable?",
+      answerPreview:
+        "Past consideration is generally not good consideration, relying on Roscorla v Thomas (English authority)...",
+      reason: "missing_kenyan_authority",
+      studentNotes: "No Kenyan case cited. Is there one?",
+      status: "open",
+      createdAt: d(5),
+    },
+    {
+      id: "f2",
+      messageId: "seed-m2",
+      question: "What did Muruatetu decide about the death sentence?",
+      answerPreview:
+        "The Supreme Court held the mandatory death sentence for murder under s.204 unconstitutional...",
+      reason: "outdated_or_incorrect",
+      studentNotes: "Did the 2021 directions change this?",
+      status: "open",
+      createdAt: d(20),
+    },
+    {
+      id: "f3",
+      messageId: "seed-m3",
+      question: "Explain the Giella v Cassman Brown test",
+      answerPreview:
+        "An applicant must show a prima facie case, irreparable harm and balance of convenience...",
+      reason: "other",
+      studentNotes: "Looks right, just checking.",
+      status: "resolved",
+      reviewerNote: "Verified against the source card.",
+      classification: "student_error",
+      resolvedAt: d(30),
+      createdAt: d(48),
+    },
   ];
 };
-export const getFlagList = (): FlaggedItem[] => (flagsState ??= load<FlaggedItem[]>("flags", seedFlags()));
+export const getFlagList = (): FlaggedItem[] =>
+  (flagsState ??= load<FlaggedItem[]>("flags", seedFlags()));
 export const putFlagList = (f: FlaggedItem[]) => {
   flagsState = f;
   save("flags", f);
@@ -73,6 +107,15 @@ export function resetMockState() {
   sessionsState = undefined;
   flagsState = undefined;
   documents = null;
+}
+
+/**
+ * Mirror the live Express session user into the in-memory demo context while study modules
+ * remain in demo mode (`VITE_USE_MOCK_API=true` + `VITE_AUTH_API_MODE=live`).
+ */
+export function syncLiveSessionUser(user: UserProfile | null) {
+  userState = user;
+  if (user === null) save("user", null);
 }
 
 export function demoProfile(role: UserRole): UserProfile {
@@ -117,7 +160,8 @@ export function requireUser() {
   return u;
 }
 export function requireStaff() {
-  if (requireUser().role === "student") throw new Error("This screen is for lecturers and administrators only.");
+  if (requireUser().role === "student")
+    throw new Error("This screen is for lecturers and administrators only.");
 }
 export function requireAdmin() {
   if (requireUser().role !== "admin") throw new Error("This screen is for administrators only.");
@@ -267,13 +311,23 @@ function initialDocuments(): CorpusDocument[] {
     lastCheckedAt: checked,
     status: "indexed",
     ...(s.type === "case" ? { treatment: s.treatmentStatus ?? "good_law" } : {}),
-    history: [{ at: new Date(Date.now() - 20 * 86_400_000).toISOString(), actor: "Corpus team", change: "Ingested for the demo corpus." }],
+    history: [
+      {
+        at: new Date(Date.now() - 20 * 86_400_000).toISOString(),
+        actor: "Corpus team",
+        change: "Ingested for the demo corpus.",
+      },
+    ],
   }));
 }
 const accountsHint =
   "Email or password not recognised. Use a demo account or create a demo profile.";
 
-const STAFF: Record<string, string> = { "demo-admin": "Amani Mwangi", "demo-lecturer": "Advocate Grace Otieno", u7: "Dr. Peter Mwangi" };
+const STAFF: Record<string, string> = {
+  "demo-admin": "Amani Mwangi",
+  "demo-lecturer": "Advocate Grace Otieno",
+  u7: "Dr. Peter Mwangi",
+};
 const staffName = (id: string) => STAFF[id] ?? "Reviewer";
 
 export const mockApi = {
@@ -432,10 +486,17 @@ export const mockApi = {
       lastCheckedAt: new Date().toISOString().slice(0, 10),
       status: "pending_review",
     };
-    doc.history = [{ at: new Date().toISOString(), actor: requireUser().fullName, change: "Added for review." }];
+    doc.history = [
+      { at: new Date().toISOString(), actor: requireUser().fullName, change: "Added for review." },
+    ];
     documents.unshift(doc);
     save("documents", documents);
-    logAudit(requireUser().fullName, "document.add", doc.title, `Added ${doc.citation} for review.`);
+    logAudit(
+      requireUser().fullName,
+      "document.add",
+      doc.title,
+      `Added ${doc.citation} for review.`,
+    );
     return copy(doc);
   },
   updateDocument: (id: string, patch: UpdateDocumentRequest) => {
@@ -444,7 +505,12 @@ export const mockApi = {
     const doc = documents.find((d) => d.id === id);
     if (!doc) throw new Error("Document not found.");
     const changes: string[] = [];
-    const set = <K extends "title" | "citation" | "courtOrBody" | "year" | "unitId" | "licenceNote" | "sourceUrl">(k: K) => {
+    const set = <
+      K extends
+        "title" | "citation" | "courtOrBody" | "year" | "unitId" | "licenceNote" | "sourceUrl",
+    >(
+      k: K,
+    ) => {
       const v = patch[k];
       if (v !== undefined && v !== doc[k]) {
         if (typeof v === "string" && !v.trim()) throw new Error(`${k} cannot be empty.`);
@@ -452,7 +518,9 @@ export const mockApi = {
         (doc as unknown as Record<string, unknown>)[k] = v;
       }
     };
-    (["title", "citation", "courtOrBody", "year", "unitId", "licenceNote", "sourceUrl"] as const).forEach(set);
+    (
+      ["title", "citation", "courtOrBody", "year", "unitId", "licenceNote", "sourceUrl"] as const
+    ).forEach(set);
     if ("treatment" in patch && patch.treatment !== doc.treatment) {
       if (doc.type !== "case") throw new Error("Only cases carry a treatment.");
       changes.push(`treatment set to ${patch.treatment ?? "none"}`);
@@ -468,7 +536,10 @@ export const mockApi = {
     }
     if (!changes.length) return copy(doc);
     const change = `${changes.join("; ")}${patch.note?.trim() ? `. Note: ${patch.note.trim()}` : ""}`;
-    doc.history = [{ at: new Date().toISOString(), actor: requireUser().fullName, change }, ...(doc.history ?? [])];
+    doc.history = [
+      { at: new Date().toISOString(), actor: requireUser().fullName, change },
+      ...(doc.history ?? []),
+    ];
     save("documents", documents);
     logAudit(requireUser().fullName, "document.update", doc.title, change);
     return copy(doc);
@@ -492,7 +563,12 @@ export const mockApi = {
     }
     flag.resolvedAt = data.status === "resolved" ? new Date().toISOString() : undefined;
     putFlagList(list);
-    logAudit(requireUser().fullName, "flag.review", flag.question.slice(0, 70), `${data.status === "resolved" ? "Resolved" : "Updated"}${data.classification ? ` as ${data.classification.replace("_", " ")}` : ""}.`);
+    logAudit(
+      requireUser().fullName,
+      "flag.review",
+      flag.question.slice(0, 70),
+      `${data.status === "resolved" ? "Resolved" : "Updated"}${data.classification ? ` as ${data.classification.replace("_", " ")}` : ""}.`,
+    );
     return copy(flag);
   },
 };

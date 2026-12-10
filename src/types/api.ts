@@ -16,6 +16,10 @@ export interface UserProfile {
   language: Language;
   lowDataMode: boolean;
   subscriptionTier: SubscriptionTier;
+  emailVerified?: boolean;
+  mfaEnabled?: boolean;
+  mfaPending?: boolean;
+  mfaEnrolled?: boolean;
 }
 export interface UpdateProfileRequest {
   fullName?: string;
@@ -274,6 +278,7 @@ export interface SavedLibrary {
   notes: SavedNote[];
   bookmarks: SourceCitation[];
   offlineSources: string[];
+  offlineItems?: SourceCitation[];
   packs: OfflinePack[];
 }
 
@@ -373,14 +378,50 @@ export interface LecturerAnalytics {
   unanswered: { query: string; count: number }[];
 }
 
+export type BillingCycle = "monthly" | "exam_season";
+export interface BillingPlan {
+  id: SubscriptionTier;
+  name: { en: string; sw: string };
+  badge: { en: string; sw: string };
+  blurb: { en: string; sw: string };
+  monthlyKes: number;
+  examSeasonKes: number;
+  dailyTutorLimit: number;
+  durationDays: { monthly: number | null; exam_season: number | null };
+  features: { en: string[]; sw: string[] };
+}
+export interface PaymentRecord {
+  checkoutId: string;
+  planId: string;
+  billingCycle: BillingCycle;
+  phoneMasked: string;
+  amountKes: number;
+  status: "pending" | "confirmed" | "failed";
+  receipt?: string;
+  message: string;
+  createdAt: string;
+}
+export interface SubscriptionStatus {
+  tier: SubscriptionTier;
+  status: string;
+  billingCycle: BillingCycle;
+  expiresAt: string | null;
+  cancelledAt: string | null;
+  dailyLimit: number | null;
+  usedToday: number;
+  remainingToday: number | null;
+  payments: PaymentRecord[];
+}
 export interface MpesaCheckoutRequest {
   phone: string;
   plan: Exclude<SubscriptionTier, "free" | "institutional">;
+  billingCycle?: BillingCycle;
 }
 export interface MpesaPaymentStatus {
   checkoutId: string;
   state: "pending" | "confirmed" | "failed";
   plan: MpesaCheckoutRequest["plan"];
+  billingCycle?: BillingCycle;
   amountKes: number;
   message: string;
   receipt?: string;
@@ -526,6 +567,8 @@ export interface StudyDataExport {
   bookmarks: string[];
   chats: ChatSession[];
   offlinePacks: OfflinePack[];
+  sessions?: unknown[];
+  auditLogs?: unknown[];
 }
 
 export interface RegisterRequest {

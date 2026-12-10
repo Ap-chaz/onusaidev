@@ -22,7 +22,7 @@ export function SavedMaterials({
       <div className="empty-state compact">
         <Bookmark size={26} />
         <h2>No saved materials yet</h2>
-        <p>Use Save on any document to keep it on your shelf. Saves stay in this browser for the demo.</p>
+        <p>Use Save on any document to keep it on your shelf.</p>
       </div>
     );
   return (

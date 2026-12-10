@@ -12,7 +12,7 @@ export type MaterialCategory =
   | "other";
 
 export type MaterialAccess = "free" | "premium";
-export type PublicationStatus = "draft" | "published";
+export type PublicationStatus = "draft" | "published" | "unpublished" | "archived";
 export type ProgrammeLevel = "LLB" | "KSL";
 
 export interface AcademicProgramme {
@@ -108,6 +108,13 @@ export interface UploadMaterialRequest {
   access: MaterialAccess;
   status: PublicationStatus;
   lectureDate?: string;
+  file: MaterialFile;
+  rawFile?: File;
+}
+
+export interface MaterialAccessGrant {
+  url: string;
+  expiresAt: string;
   file: MaterialFile;
 }
 

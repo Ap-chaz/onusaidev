@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,7 +14,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { ErrorState, Loading, Modal } from "@/components/common";
-import { libraryApi, validatePdfFile } from "@/services/library-api";
+import { libraryApi, USE_MOCK_LIBRARY, validatePdfFile } from "@/services/library-api";
 import {
   MATERIAL_CATEGORIES,
   categoryLabel,
@@ -68,7 +68,10 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
     },
   });
 
-  const unitOf = (id: string) => units.data?.find((unit) => unit.id === id);
+  const unitOf = useCallback(
+    (id: string) => units.data?.find((unit) => unit.id === id),
+    [units.data],
+  );
   const yearLabel = (id: string) => years.data?.find((year) => year.id === id)?.label ?? id;
   const semesterLabel = (id: string) =>
     semesters.data?.find((semester) => semester.id === id)?.label ?? id;
@@ -93,7 +96,7 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
       if (filters.status !== "all" && material.status !== filters.status) return false;
       return true;
     });
-  }, [materials.data, filters, units.data]);
+  }, [materials.data, filters, unitOf]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount - 1);
@@ -110,7 +113,10 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
       <div className="vault-admin-head">
         <div>
           <h2 className="section-title">Manage materials</h2>
-          <p className="muted">{filtered.length} of {materials.data?.length ?? 0} records in this demo library.</p>
+          <p className="muted">
+            {filtered.length} of {materials.data?.length ?? 0} records
+            {USE_MOCK_LIBRARY ? " in this demo library." : "."}
+          </p>
         </div>
         <button className="ink-button" onClick={onUpload}>
           <Upload size={16} /> Upload Learning Material
@@ -190,7 +196,7 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
                     <button className="ghost" onClick={() => setDetails(material)}>
                       <Eye size={14} /> View details
                     </button>
-                    {material.previewUrl ? (
+                    {material.previewUrl || !USE_MOCK_LIBRARY ? (
                       <Link
                         to="/app/library/material/$materialId"
                         params={{ materialId: material.id }}
@@ -202,7 +208,7 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
                       <button
                         className="ghost"
                         disabled
-                        title="No file is attached to this demo record."
+                        title="No file is attached to this record."
                       >
                         <FileText size={14} /> Preview PDF
                       </button>
@@ -284,11 +290,16 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
             <dt>Uploaded</dt>
             <dd>{formatDate(details.uploadedAt)}</dd>
             <dt>Downloads</dt>
-            <dd>{details.downloads} (demo figure)</dd>
+            <dd>
+              {details.downloads}
+              {USE_MOCK_LIBRARY ? " (demo figure)" : ""}
+            </dd>
           </dl>
-          <p className="micro">
-            This record stores metadata only. No document file is held by the demo.
-          </p>
+          {USE_MOCK_LIBRARY && (
+            <p className="micro">
+              This record stores metadata only. No document file is held by the demo.
+            </p>
+          )}
           <button className="ghost" onClick={() => setDetails(null)}>
             Close
           </button>
@@ -312,8 +323,9 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
       {deleting && (
         <Modal title="Delete this material?" onClose={() => setDeleting(null)}>
           <p>
-            “{deleting.title}” will be removed from the library records. This demo deletes the mock
-            record only, not a stored file, because no storage exists yet.
+            “{deleting.title}” will be removed from the library records.
+            {USE_MOCK_LIBRARY &&
+              " This demo deletes the mock record only, not a stored file, because no storage exists yet."}
           </p>
           {remove.isError && (
             <p role="alert" className="form-error">
@@ -378,11 +390,15 @@ function EditMaterialModal({
         lectureDate,
       });
       if (replacement)
-        return libraryApi.replaceMaterialFile(material.id, {
-          name: replacement.name,
-          sizeBytes: replacement.size,
-          mimeType: "application/pdf",
-        });
+        return libraryApi.replaceMaterialFile(
+          material.id,
+          {
+            name: replacement.name,
+            sizeBytes: replacement.size,
+            mimeType: "application/pdf",
+          },
+          replacement,
+        );
       return updated;
     },
     onSuccess: onSaved,
@@ -480,8 +496,8 @@ function EditMaterialModal({
         <p className="micro">Current file: {material.file.name}</p>
         {replacement && (
           <p className="micro">
-            <UploadCloud size={12} aria-hidden="true" /> Will replace metadata with {replacement.name} (
-            {formatBytes(replacement.size)}).
+            <UploadCloud size={12} aria-hidden="true" /> Will replace metadata with{" "}
+            {replacement.name} ({formatBytes(replacement.size)}).
           </p>
         )}
         {fileError && (

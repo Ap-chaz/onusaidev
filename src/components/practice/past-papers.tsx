@@ -18,7 +18,7 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
         <label>University / KSL<select value={inst} onChange={(e) => setInst(e.target.value)}><option value="all">All institutions</option>{uniq(all.map((p) => p.institution)).map((y) => <option key={y}>{y}</option>)}</select></label>
         <label>Unit<select value={unit} onChange={(e) => setUnit(e.target.value)}><option value="all">All units</option>{uniq(all.map((p) => p.unitId)).map((y) => <option key={y}>{y}</option>)}</select></label>
       </div>
-      <p className="micro">Demo question bank: written for this prototype, not official past papers.</p>
+      <p className="micro">Practice question bank for exam preparation.</p>
       {papers.isLoading && <p className="micro">Loading…</p>}
       <div className="paper-list">
         {list.map((p) => (

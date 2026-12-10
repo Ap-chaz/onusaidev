@@ -66,7 +66,7 @@ function Arena({ session, onChange }: { session: MootSession; onChange: (s: Moot
           <p className="micro">Issue: {session.issue}</p>
         </div>
         <aside className="moot-authorities" aria-label="Authorities">
-          <p className="micro">AUTHORITIES (demo corpus)</p>
+          <p className="micro">AUTHORITIES</p>
           <ul>{session.authorities.map((a) => (
             <li key={a.sourceId} className={a.used ? "used" : ""}>{a.used ? <Check size={14} /> : <Circle size={14} />} {a.label}</li>
           ))}</ul>
@@ -84,7 +84,7 @@ function Arena({ session, onChange }: { session: MootSession; onChange: (s: Moot
       ))}
       {done && session.scorecard && (
         <section className="moot-score" aria-label="Scorecard">
-          <p className="micro">SCORECARD · DEMO HEURISTIC, NOT A MARKER</p>
+          <p className="micro">SCORECARD · PRACTICE ASSESSMENT</p>
           <h3>{session.scorecard.band} — {session.scorecard.score}/{session.scorecard.outOf}</h3>
           {session.scorecard.items.map((i) => (
             <div key={i.label} className="moot-score-row">

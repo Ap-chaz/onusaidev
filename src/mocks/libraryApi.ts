@@ -109,13 +109,17 @@ export function getOverview(): VaultOverview {
 export async function uploadMaterial(
   request: UploadMaterialRequest,
   onProgress?: (percent: number) => void,
+  options?: { allowExternalUnit?: boolean },
 ): Promise<LearningMaterial> {
   requireAdmin();
   const title = request.title.trim();
   const description = request.description.trim();
   if (!title) throw new Error("Enter a document title.");
   if (!description) throw new Error("Enter a short description.");
-  if (!academicUnits.some((u) => u.id === request.unitId))
+  if (
+    !request.unitId.trim() ||
+    (!options?.allowExternalUnit && !academicUnits.some((u) => u.id === request.unitId))
+  )
     throw new Error("Choose the academic unit for this material.");
   if (request.file.mimeType !== "application/pdf" || !/\.pdf$/i.test(request.file.name))
     throw new Error("Only PDF files can be added to the Academic Library.");
@@ -213,7 +217,11 @@ export function deleteMaterial(id: string): void {
   );
 }
 
-export function replaceMaterialFile(id: string, file: MaterialFile, previewUrl?: string): LearningMaterial {
+export function replaceMaterialFile(
+  id: string,
+  file: MaterialFile,
+  previewUrl?: string,
+): LearningMaterial {
   requireAdmin();
   const list = readMaterials();
   const index = list.findIndex((m) => m.id === id);

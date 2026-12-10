@@ -18,11 +18,12 @@ import {
   Bookmark,
   GraduationCap,
   Settings,
+  Sparkles,
   Wifi,
   Gavel,
   LibraryBig,
 } from "lucide-react";
-import { api, USE_MOCK_API } from "@/services/api";
+import { api, AUTH_API_LIVE, USE_MOCK_API } from "@/services/api";
 import { chatQuery } from "@/lib/onus";
 import type { UserRole } from "@/types/api";
 import { useAuth } from "./auth";
@@ -48,7 +49,7 @@ export function AppShell() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const chats = useQuery(chatQuery);
+  const chats = useQuery({ ...chatQuery, enabled: Boolean(user) });
   const close = () => setOpen(false);
   async function signout() {
     setBusy(true);
@@ -93,6 +94,9 @@ export function AppShell() {
         <Link to="/app" search={{ q: "" }}>
           <Mark size={22} /> onus
         </Link>
+        <Link to="/app/pricing" className="header-pricing-link">
+          Pricing
+        </Link>
         {USE_MOCK_API && <span className="demo-badge">{t("demo")}</span>}
       </div>
       {open && (
@@ -120,40 +124,92 @@ export function AppShell() {
           {t("nav.new")}
         </Link>
         <nav aria-label="Workspace">
-          <Link to="/app" search={{ q: "" }} activeOptions={{ exact: true }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app"
+            search={{ q: "" }}
+            activeOptions={{ exact: true }}
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <MessageSquare size={18} />
             {t("nav.tutor")}
           </Link>
-          <Link to="/app/briefs" search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/briefs"
+            search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <BookOpen size={18} />
             {t("nav.briefs")}
           </Link>
-          <Link to="/app/practice" search={{ tab: "irac", unit: "all", paper: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/practice"
+            search={{ tab: "irac", unit: "all", paper: "" }}
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <PenLine size={18} />
             {t("nav.practice")}
           </Link>
-          <Link to="/app/moot" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/moot"
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <Gavel size={18} />
             {t("nav.moot")}
           </Link>
-          <Link to="/app/revision" search={{ tab: "cards" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/revision"
+            search={{ tab: "cards" }}
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <Layers size={18} />
             {t("nav.revision")}
           </Link>
-          <Link to="/app/groups" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/groups"
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <Users size={18} />
             {t("nav.groups")}
           </Link>
-          <Link to="/app/library" search={{ tab: "browse", unit: "", q: "" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/library"
+            search={{ tab: "browse", unit: "", q: "" }}
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <LibraryBig size={18} />
             Academic Library
           </Link>
-          <Link to="/app/saved" className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+          <Link
+            to="/app/saved"
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
             <Bookmark size={18} />
             {t("nav.saved")}
           </Link>
           {(user?.role === "lecturer" || user?.role === "admin") && (
-            <Link to="/app/lecturer" search={{ tab: "assignments" }} className="nav-item" activeProps={{ className: "nav-item active" }} onClick={close}>
+            <Link
+              to="/app/lecturer"
+              search={{ tab: "assignments" }}
+              className="nav-item"
+              activeProps={{ className: "nav-item active" }}
+              onClick={close}
+            >
               <GraduationCap size={18} />
               {t("nav.lecturer")}
             </Link>
@@ -185,13 +241,19 @@ export function AppShell() {
                 ) ?? [];
               return list.length ? (
                 <div key={group}>
-                  <p className="micro session-group">{t(group === "Today" ? "nav.today" : "nav.earlier")}</p>
+                  <p className="micro session-group">
+                    {t(group === "Today" ? "nav.today" : "nav.earlier")}
+                  </p>
                   {list.map((s) => (
                     <div className="session-link" key={s.id}>
                       <Link to="/app/chat/$id" params={{ id: s.id }} onClick={close}>
                         {s.title}
                       </Link>
-                      <button className="icon-button" aria-label={`Delete ${s.title}`} onClick={() => remove(s.id)}>
+                      <button
+                        className="icon-button"
+                        aria-label={`Delete ${s.title}`}
+                        onClick={() => remove(s.id)}
+                      >
                         <Trash2 size={13} />
                       </button>
                     </div>
@@ -210,11 +272,17 @@ export function AppShell() {
               title="Low-Data Mode removes imagery and motion"
             >
               <Wifi size={13} />
-              {t("side.lowdata")}: {lowData ? (lang === "sw" ? "Imewashwa" : "On") : (lang === "sw" ? "Imezimwa" : "Off")}
+              {t("side.lowdata")}:{" "}
+              {lowData ? (lang === "sw" ? "Imewashwa" : "On") : lang === "sw" ? "Imezimwa" : "Off"}
             </button>
             <div className="lang-switch" role="group" aria-label="Language">
               {(["en", "sw"] as const).map((l) => (
-                <button key={l} aria-pressed={lang === l} className={lang === l ? "on" : ""} onClick={() => setLang(l)}>
+                <button
+                  key={l}
+                  aria-pressed={lang === l}
+                  className={lang === l ? "on" : ""}
+                  onClick={() => setLang(l)}
+                >
                   {l.toUpperCase()}
                 </button>
               ))}
@@ -225,11 +293,16 @@ export function AppShell() {
               <p>{user?.email}</p>
               <span className="micro">{roleLabel(user?.role)} profile</span>
               {user?.role === "admin" && (
-                <Link to="/app/admin" search={{ tab: "overview" }} className="ghost" onClick={close}>
+                <Link
+                  to="/app/admin"
+                  search={{ tab: "overview" }}
+                  className="ghost"
+                  onClick={close}
+                >
                   <ShieldCheck size={15} /> Admin console
                 </Link>
               )}
-              {USE_MOCK_API && (
+              {USE_MOCK_API && !AUTH_API_LIVE && (
                 <div className="role-switcher" role="group" aria-label="Demo role switcher">
                   {ROLES.map((r) => (
                     <button
@@ -244,7 +317,25 @@ export function AppShell() {
                   ))}
                 </div>
               )}
-              <Link to="/app/settings" className="ghost" onClick={() => { setProfile(false); close(); }}>
+              <Link
+                to="/app/pricing"
+                className="ghost"
+                onClick={() => {
+                  setProfile(false);
+                  close();
+                }}
+              >
+                <Sparkles size={15} />
+                Plans &amp; Pricing ({user?.subscriptionTier === "semester_scholar" ? "Student" : user?.subscriptionTier === "exam_crunch" ? "Exam Pass" : "Free"})
+              </Link>
+              <Link
+                to="/app/settings"
+                className="ghost"
+                onClick={() => {
+                  setProfile(false);
+                  close();
+                }}
+              >
                 <Settings size={15} />
                 {t("side.settings")}
               </Link>
@@ -254,15 +345,25 @@ export function AppShell() {
               </button>
             </div>
           )}
-          <button className="profile-button" onClick={() => setProfile(!profile)} aria-expanded={profile}>
+          <button
+            className="profile-button"
+            onClick={() => setProfile(!profile)}
+            aria-expanded={profile}
+          >
             <span className="avatar">
-              {user?.fullName.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+              {user?.fullName
+                .split(" ")
+                .map((n) => n[0])
+                .slice(0, 2)
+                .join("")}
             </span>
             <span>
               <span>{user?.fullName}</span>
               <small>
                 {roleLabel(user?.role)} ·{" "}
-                {user?.studyLevel === "KSL_ATP" ? "KSL ATP" : user?.studyLevel.replace("LLB_", "LLB Year ")}
+                {user?.studyLevel === "KSL_ATP"
+                  ? "KSL ATP"
+                  : user?.studyLevel.replace("LLB_", "LLB Year ")}
               </small>
             </span>
             <ChevronUp size={14} />
@@ -277,13 +378,20 @@ export function AppShell() {
       </aside>
       <main className="app-main">
         {collapsed && (
-          <button className="expand-sidebar icon-button" aria-label="Expand sidebar" onClick={() => setCollapsed(false)}>
+          <button
+            className="expand-sidebar icon-button"
+            aria-label="Expand sidebar"
+            onClick={() => setCollapsed(false)}
+          >
             <Menu size={18} />
           </button>
         )}
         <div className="workspace-top">
           <span className="micro">A LITTLE CLARITY. A STRONGER FOUNDATION.</span>
           <span className="top-right">
+            <Link to="/app/pricing" className="header-pricing-link">
+              Pricing
+            </Link>
             {USE_MOCK_API && <span className="demo-badge">{t("demo")}</span>}
             <JurisdictionPill />
           </span>
@@ -293,7 +401,13 @@ export function AppShell() {
         </Suspense>
         <footer className="app-footer">
           <Disclaimer />
-          <span className="micro">The burden of proof is on the source.</span>
+          <span className="micro">
+            <a href="tel:+254714637437">+254 714 637 437</a> ·{" "}
+            <a href="mailto:onusai.dev@gmail.com">onusai.dev@gmail.com</a> · Made with ❤️ by{" "}
+            <a href="https://www.alvaninc.co.ke" target="_blank" rel="noopener noreferrer">
+              AlvanInc
+            </a>
+          </span>
         </footer>
       </main>
     </div>

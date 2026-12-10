@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { FileText, Paperclip, Trash2, UploadCloud } from "lucide-react";
 import { Modal } from "@/components/common";
 import {
   MAX_PDF_BYTES,
+  USE_MOCK_LIBRARY,
   libraryApi,
   validatePdfFile,
 } from "@/services/library-api";
@@ -34,18 +35,60 @@ export function UploadMaterial({
   onClose: () => void;
   onUploaded: (material: LearningMaterial) => void;
 }) {
-  const programmes = useQuery({ queryKey: ["library-programmes"], queryFn: libraryApi.getProgrammes });
+  const programmes = useQuery({
+    queryKey: ["library-programmes"],
+    queryFn: libraryApi.getProgrammes,
+  });
   const years = useQuery({ queryKey: ["library-years"], queryFn: () => libraryApi.getYears() });
   const semesters = useQuery({
     queryKey: ["library-semesters"],
     queryFn: () => libraryApi.getSemesters(),
   });
   const units = useQuery({ queryKey: ["library-units"], queryFn: libraryApi.getAcademicUnits });
+  const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState(initialForm);
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
+  const [formError, setFormError] = useState("");
   const [progress, setProgress] = useState(0);
   const set = (patch: Partial<typeof initialForm>) => setForm((prev) => ({ ...prev, ...patch }));
+
+  // Align initial mock defaults with the loaded (possibly live UUID) hierarchy.
+  useEffect(() => {
+    const progs = programmes.data ?? [];
+    const allYears = years.data ?? [];
+    const allSemesters = semesters.data ?? [];
+    const allUnits = units.data ?? [];
+    if (!progs.length) return;
+    setForm((prev) => {
+      const programmeId = progs.some((p) => p.id === prev.programmeId)
+        ? prev.programmeId
+        : (progs[0]?.id ?? prev.programmeId);
+      const progYears = allYears.filter((y) => y.programmeId === programmeId);
+      const yearId = progYears.some((y) => y.id === prev.yearId)
+        ? prev.yearId
+        : (progYears[0]?.id ?? prev.yearId);
+      const yearSemesters = allSemesters.filter((s) => s.yearId === yearId);
+      const semesterId = yearSemesters.some((s) => s.id === prev.semesterId)
+        ? prev.semesterId
+        : (yearSemesters[0]?.id ?? prev.semesterId);
+      const semUnits = allUnits.filter(
+        (u) => u.programmeId === programmeId && u.yearId === yearId && u.semesterId === semesterId,
+      );
+      const unitId = semUnits.some((u) => u.id === prev.unitId)
+        ? prev.unitId
+        : (semUnits[0]?.id ?? "");
+      if (
+        programmeId === prev.programmeId &&
+        yearId === prev.yearId &&
+        semesterId === prev.semesterId &&
+        unitId === prev.unitId
+      ) {
+        return prev;
+      }
+      return { ...prev, programmeId, yearId, semesterId, unitId };
+    });
+  }, [programmes.data, years.data, semesters.data, units.data]);
 
   const yearOptions = (years.data ?? []).filter((year) => year.programmeId === form.programmeId);
   const semesterOptions = (semesters.data ?? []).filter((s) => s.yearId === form.yearId);
@@ -81,6 +124,7 @@ export function UploadMaterial({
           status,
           ...(form.lectureDate ? { lectureDate: form.lectureDate } : {}),
           file: metadata,
+          rawFile: file,
         },
         setProgress,
       );
@@ -113,6 +157,20 @@ export function UploadMaterial({
 
   function submit(status: "draft" | "published") {
     upload.reset();
+    setFormError("");
+    if (formRef.current && !formRef.current.reportValidity()) return;
+    if (form.title.trim().length < 2) {
+      setFormError("Enter a document title (at least 2 characters).");
+      return;
+    }
+    if (form.description.trim().length < 2) {
+      setFormError("Enter a short document description (at least 2 characters).");
+      return;
+    }
+    if (!form.unitId) {
+      setFormError("Choose an academic unit.");
+      return;
+    }
     if (!file) {
       setFileError("Choose a PDF file before you save or publish.");
       return;
@@ -129,10 +187,12 @@ export function UploadMaterial({
   return (
     <Modal title="Upload learning material" onClose={busy ? () => undefined : onClose}>
       <p className="muted">
-        PDF documents only. The demo records the file name, size and metadata in this browser; it
-        does not upload the file.
+        {USE_MOCK_LIBRARY
+          ? "PDF documents only. The demo records the file name, size and metadata in this browser; it does not upload the file."
+          : "PDF documents only. Files are validated, scanned, and stored privately."}
       </p>
       <form
+        ref={formRef}
         onSubmit={(event) => {
           event.preventDefault();
           submit("draft");
@@ -169,7 +229,9 @@ export function UploadMaterial({
                 value={form.programmeId}
                 onChange={(event) => {
                   const programmeId = event.target.value;
-                  const nextYear = (years.data ?? []).find((year) => year.programmeId === programmeId);
+                  const nextYear = (years.data ?? []).find(
+                    (year) => year.programmeId === programmeId,
+                  );
                   const yearId = nextYear?.id ?? "";
                   const semesterId =
                     (semesters.data ?? []).find((s) => s.yearId === yearId)?.id ?? "";
@@ -238,7 +300,9 @@ export function UploadMaterial({
                 onChange={(event) => set({ unitId: event.target.value })}
                 required
               >
-                {unitOptions.length === 0 && <option value="">No units in this semester yet</option>}
+                {unitOptions.length === 0 && (
+                  <option value="">No units in this semester yet</option>
+                )}
                 {unitOptions.map((unit) => (
                   <option key={unit.id} value={unit.id}>
                     {unit.name}
@@ -351,9 +415,9 @@ export function UploadMaterial({
             {selectedUnit.sample ? " (sample unit)" : ""}.
           </p>
         )}
-        {upload.isError && (
+        {(formError || upload.isError) && (
           <p role="alert" className="form-error">
-            {upload.error.message}
+            {formError || upload.error?.message}
           </p>
         )}
         <div className="vault-form-actions">
@@ -372,9 +436,11 @@ export function UploadMaterial({
             {busy ? "Uploading…" : "Publish"}
           </button>
         </div>
-        <p className="micro">
-          “Uploading” here is a simulated progress bar. The backend phase adds real storage.
-        </p>
+        {USE_MOCK_LIBRARY && (
+          <p className="micro">
+            “Uploading” here is a simulated progress bar. The backend phase adds real storage.
+          </p>
+        )}
       </form>
     </Modal>
   );

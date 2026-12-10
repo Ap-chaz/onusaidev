@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { decryptSecret, encryptSecret, safeEqual, sha256Hex } from "../src/lib/crypto.js";
-import { hashPassword, needsRehash, verifyPassword } from "../src/lib/password.js";
+import { decryptSecret, encryptSecret, safeEqual, sha256Hex } from "../src/utils/crypto.js";
+import { hashPassword, needsRehash, verifyPassword } from "../src/utils/password.js";
 import {
   base32Decode,
   base32Encode,
@@ -9,8 +9,8 @@ import {
   otpauthUrl,
   totpCode,
   verifyTotp,
-} from "../src/lib/totp.js";
-import { newOpaqueToken, newRecoveryCode, normalizeRecoveryCode } from "../src/lib/tokens.js";
+} from "../src/utils/totp.js";
+import { newOpaqueToken, newRecoveryCode, normalizeRecoveryCode } from "../src/utils/tokens.js";
 
 describe("password hashing", () => {
   it("hashes with Argon2id and verifies the right password", async () => {

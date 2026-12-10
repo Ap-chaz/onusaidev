@@ -40,8 +40,8 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
   const name = (id?: string) => (id ? group.members.find((m) => m.id === id)?.name ?? "Member" : "Unfilled");
   const seat = useMutation({ mutationFn: (v: { s: GroupMootSeat; id: string }) => api.setGroupMootSeat(group.id, moot.id, v.s, v.id), onSuccess: onChange });
   const begin = useMutation({ mutationFn: () => api.beginGroupMoot(group.id, moot.id), onSuccess: onChange });
-  const turn = useMutation({ mutationFn: (demo: boolean) => api.submitGroupMootTurn(group.id, moot.id, text, demo), onSuccess: () => { setText(""); onChange(); } });
-  const verdict = useMutation({ mutationFn: (demo: boolean) => api.submitGroupMootVerdict(group.id, moot.id, a, r, comment, demo), onSuccess: onChange });
+  const turn = useMutation({ mutationFn: () => api.submitGroupMootTurn(group.id, moot.id, text, false), onSuccess: () => { setText(""); onChange(); } });
+  const verdict = useMutation({ mutationFn: () => api.submitGroupMootVerdict(group.id, moot.id, a, r, comment, false), onSuccess: onChange });
   const next = moot.turns.length % 2 === 0 ? "appellant" : "respondent";
   const speaker = moot.seats[next];
   const mine = speaker === "me";
@@ -68,24 +68,23 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
       {moot.status === "setup" && <button className="ink-button" disabled={begin.isPending} onClick={() => begin.mutate()}>Begin moot</button>}
       {moot.turns.map((t) => (
         <section key={t.n} className="moot-round" aria-label={`Submission ${t.n}`}>
-          <p className="micro">{t.side.toUpperCase()} · {name(t.authorId).toUpperCase()}{t.demoDraft ? " · DEMO DRAFT" : ""}</p>
+          <p className="micro">{t.side.toUpperCase()} · {name(t.authorId).toUpperCase()}</p>
           <p>{t.text}</p>
           <p className="micro">THE BENCH ASKS</p>
           <p className="moot-bench">{t.benchQuestion}</p>
         </section>
       ))}
       {moot.status === "active" && (
-        <form onSubmit={(e) => { e.preventDefault(); turn.mutate(false); }} className="gmoot-turn">
+        <form onSubmit={(e) => { e.preventDefault(); turn.mutate(); }} className="gmoot-turn">
           <p className="micro">NEXT: {next.toUpperCase()} · {name(speaker).toUpperCase()}</p>
           {mine && <textarea rows={5} aria-label="Your submission" value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />}
           <div className="moot-actions">
             {mine && <button className="ink-button" disabled={turn.isPending}>Submit to the bench</button>}
-            <button type="button" className="ghost" disabled={turn.isPending} onClick={() => turn.mutate(true)}>Draft this turn for the demo</button>
           </div>
         </form>
       )}
       {moot.status === "judging" && (
-        <form className="gmoot-turn" onSubmit={(e) => { e.preventDefault(); verdict.mutate(false); }}>
+        <form className="gmoot-turn" onSubmit={(e) => { e.preventDefault(); verdict.mutate(); }}>
           <p className="micro">BENCH: {name(moot.seats.bench).toUpperCase()}</p>
           {moot.seats.bench === "me" && (
             <>
@@ -96,13 +95,12 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           )}
           <div className="moot-actions">
             {moot.seats.bench === "me" && <button className="ink-button" disabled={verdict.isPending}>Deliver verdict</button>}
-            <button type="button" className="ghost" disabled={verdict.isPending} onClick={() => verdict.mutate(true)}>Draft verdict for the demo</button>
           </div>
         </form>
       )}
       {moot.verdict && (
         <section className="moot-score" aria-label="Verdict">
-          <p className="micro">VERDICT{moot.verdict.demoDraft ? " · DEMO DRAFT, NOT A MARKER" : ""}</p>
+          <p className="micro">VERDICT</p>
           <h3>{moot.verdict.winner === "draw" ? "A draw" : `${moot.verdict.winner === "appellant" ? "Appellant" : "Respondent"} carries the day`}</h3>
           <p>Appellant {moot.verdict.appellantScore}/10 · Respondent {moot.verdict.respondentScore}/10</p>
           <p className="micro">{moot.verdict.comment}</p>

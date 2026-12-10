@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { LayoutDashboard, LibraryBig } from "lucide-react";
 import { Tabs } from "@/components/layout/tabs";
+import { USE_MOCK_LIBRARY } from "@/services/library-api";
 import type { LearningMaterial } from "@/types/library";
 import { VaultDashboard } from "./vault-dashboard";
 import { ManageMaterials } from "./manage-materials";
@@ -18,7 +19,7 @@ export function LibraryManagement() {
   async function afterUpload(material: LearningMaterial) {
     setUploadOpen(false);
     setNotice(
-      `“${material.title}” was ${material.status === "published" ? "published to the library" : "saved as a draft"}. Demo record only — no file was uploaded to a server.`,
+      `“${material.title}” was ${material.status === "published" ? "published to the library" : "saved as a draft"}.${USE_MOCK_LIBRARY ? " Demo record only — no file was uploaded to a server." : ""}`,
     );
     setTab("materials");
     for (const key of ["library-admin-materials", "library-materials", "library-overview"])
@@ -42,9 +43,12 @@ export function LibraryManagement() {
             {notice}
           </p>
         )}
-        <p className="micro vault-demo-caption">
-          Demo data: academic structure and downloads are samples. Files are not uploaded or stored.
-        </p>
+        {USE_MOCK_LIBRARY && (
+          <p className="micro vault-demo-caption">
+            Demo data: academic structure and downloads are samples. Files are not uploaded or
+            stored.
+          </p>
+        )}
         {tab === "overview" && <VaultDashboard onUpload={() => setUploadOpen(true)} />}
         {tab === "materials" && <ManageMaterials onUpload={() => setUploadOpen(true)} />}
       </div>

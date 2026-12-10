@@ -110,10 +110,12 @@ export function createUserRepository(pool) {
      * @param {{ page: number, pageSize: number, role?: string, status?: string, q?: string }} input
      */
     async list({ page, pageSize, ...filters }) {
+      const limit = Math.max(1, Math.min(100, Math.trunc(Number(pageSize) || 20)));
+      const offset = (Math.max(1, Math.trunc(Number(page) || 1)) - 1) * limit;
       const { where, values } = buildFilters(filters);
       const [rows] = await pool.execute(
-        `SELECT * FROM users ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-        [...values, pageSize, (page - 1) * pageSize],
+        `SELECT * FROM users ${where} ORDER BY created_at DESC LIMIT ${limit} OFFSET ${offset}`,
+        values,
       );
       return rows.map(userRow);
     },

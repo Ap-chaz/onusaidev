@@ -1,21 +1,53 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, FileText, Flag, ShieldCheck, Users, BarChart3, LayoutDashboard, Gauge, Building2, ScrollText, LibraryBig } from "lucide-react";
+import {
+  Plus,
+  FileText,
+  Flag,
+  ShieldCheck,
+  Users,
+  BarChart3,
+  LayoutDashboard,
+  Gauge,
+  Building2,
+  ScrollText,
+  LibraryBig,
+} from "lucide-react";
 import { useAuth } from "@/components/auth";
 import { Modal } from "@/components/common";
-import { api } from "@/services/api";
+import { api, AUTH_API_LIVE } from "@/services/api";
 import { pageHead } from "@/lib/onus";
 import type { DocumentMetadataRequest } from "@/types/api";
 import { FlagQueue } from "@/components/admin/flag-queue";
-import { AuditPanel, EvalPanel, InstitutionsPanel, OverviewPanel, SyncLog, UsagePanel, UsersPanel } from "@/components/admin/panels";
+import {
+  AuditPanel,
+  EvalPanel,
+  InstitutionsPanel,
+  OverviewPanel,
+  SyncLog,
+  UsagePanel,
+  UsersPanel,
+} from "@/components/admin/panels";
 import { CorpusPanel } from "@/components/admin/corpus";
 import { LibraryManagement } from "@/components/library/admin/library-management";
-const TABS = ["overview", "library", "documents", "flags", "eval", "users", "usage", "institutions", "audit"] as const;
+const TABS = [
+  "overview",
+  "library",
+  "documents",
+  "flags",
+  "eval",
+  "users",
+  "usage",
+  "institutions",
+  "audit",
+] as const;
 type AdminTab = (typeof TABS)[number];
 export const Route = createFileRoute("/app/admin")({
   validateSearch: (s: Record<string, unknown>): { tab: AdminTab } => ({
-    tab: (TABS as readonly string[]).includes(String(s["tab"])) ? (String(s["tab"]) as AdminTab) : "overview",
+    tab: (TABS as readonly string[]).includes(String(s["tab"]))
+      ? (String(s["tab"]) as AdminTab)
+      : "overview",
   }),
   head: () => pageHead("Admin Review"),
   component: Admin,
@@ -54,8 +86,8 @@ function Admin() {
         <ShieldCheck size={30} />
         <h1>Administrator access only</h1>
         <p>
-          This review space is reserved for the corpus team. Use the demo role switcher to explore
-          it.
+          This review space is reserved for the corpus team.
+          {!AUTH_API_LIVE && " Use the demo role switcher to explore it."}
         </p>
         <Link to="/app" search={{ q: "" }} className="ghost">
           Return to Tutor
@@ -74,8 +106,26 @@ function Admin() {
       </div>
       <div className="admin-toolbar">
         <div className="segmented tabs" role="tablist" aria-label="Admin sections">
-          {([["overview", "Overview", LayoutDashboard], ["library", "Learning Vault", LibraryBig], ["documents", "Corpus & Licensing", FileText], ["flags", "Flagged Answers", Flag], ["eval", "Evaluation", Gauge], ["users", "Users & Roles", Users], ["usage", "Usage & Cost", BarChart3], ["institutions", "Institutions", Building2], ["audit", "Audit Log", ScrollText]] as const).map(([id, label, Icon]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "selected" : ""} onClick={() => navigate({ search: { tab: id } })}>
+          {(
+            [
+              ["overview", "Overview", LayoutDashboard],
+              ["library", "Learning Vault", LibraryBig],
+              ["documents", "Corpus & Licensing", FileText],
+              ["flags", "Flagged Answers", Flag],
+              ["eval", "Evaluation", Gauge],
+              ["users", "Users & Roles", Users],
+              ["usage", "Usage & Cost", BarChart3],
+              ["institutions", "Institutions", Building2],
+              ["audit", "Audit Log", ScrollText],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={tab === id}
+              className={tab === id ? "selected" : ""}
+              onClick={() => navigate({ search: { tab: id } })}
+            >
               <Icon size={15} />
               {label}
             </button>
@@ -105,7 +155,7 @@ function Admin() {
       {add && (
         <Modal title="Add document metadata" onClose={() => setAdd(false)}>
           <p className="muted">
-            Record a source for review. This demo does not process or store uploaded files.
+            Record a legal source for review and indexing in the corpus.
           </p>
           <form onSubmit={submitDocument}>
             <label>
@@ -124,11 +174,11 @@ function Admin() {
               <label>
                 Unit
                 <select name="unit">
-                  <option value="contract">Law of Contract</option>
-                  <option value="constitutional">Constitutional Law</option>
                   <option value="torts">Law of Torts</option>
-                  <option value="criminal">Criminal Law</option>
-                  <option value="civil-litigation">Civil Litigation [KSL]</option>
+                  <option value="contract">Law of Contract</option>
+                  <option value="social-foundations">Social Foundations of Law</option>
+                  <option value="constitutional">Constitutional Law</option>
+                  <option value="legal-systems">Legal Systems and Methods</option>
                 </select>
               </label>
             </div>

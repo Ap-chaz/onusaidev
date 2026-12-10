@@ -1,60 +1,77 @@
 import { Router } from "express";
-import { z } from "zod";
 
+import { createLibraryController } from "../controllers/library.controller.js";
 import { validate } from "../middleware/validate.js";
-
-const idParam = z.object({ id: z.string().trim().min(1).max(64) });
-
-const parentQuery = (key) =>
-  z.object({ [key]: z.string().trim().min(1).max(64).optional() }).strict();
+import {
+  libraryIdParam,
+  listMaterialsQuery,
+  parentQuery,
+  savedMaterialParam,
+  signedTokenParam,
+} from "../validators/library.validator.js";
 
 /**
- * Student and lecturer library reads. Every route needs a session; there is no anonymous
- * browsing. Content visibility rules are added with the materials endpoints.
+ * Student and lecturer library reads, saved items, entitlements, and authorised PDF access.
  *
  * @param {{
  *   auth: ReturnType<typeof import("../middleware/auth.js").createAuthMiddleware>,
- *   service: ReturnType<typeof import("../services/academic.service.js").createAcademicService>
+ *   academicService: ReturnType<typeof import("../services/academic.service.js").createAcademicService>,
+ *   materialService: ReturnType<typeof import("../services/material.service.js").createMaterialService>
  * }} deps
  */
-export function libraryRouter({ auth, service }) {
+export function libraryRouter({ auth, academicService, materialService }) {
   const router = Router();
+  const controller = createLibraryController({ academicService, materialService });
 
   router.use(auth.requireAuth);
 
-  router.get("/institutions", async (_req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listInstitutions() });
-  });
-
+  router.get("/institutions", controller.listInstitutions);
   router.get(
     "/programmes",
     validate({ query: parentQuery("institutionId") }),
-    async (req, res) => {
-      res.setHeader("Cache-Control", "no-store");
-      res.json({ data: await service.listProgrammes(req.validatedQuery.institutionId ?? null) });
-    },
+    controller.listProgrammes,
+  );
+  router.get("/years", validate({ query: parentQuery("programmeId") }), controller.listYears);
+  router.get("/semesters", validate({ query: parentQuery("yearId") }), controller.listSemesters);
+  router.get("/units", validate({ query: parentQuery("semesterId") }), controller.listUnits);
+  router.get("/units/:id", validate({ params: libraryIdParam }), controller.getUnit);
+
+  router.get("/materials", validate({ query: listMaterialsQuery }), controller.listMaterials);
+  router.get("/materials/:id", validate({ params: libraryIdParam }), controller.getMaterial);
+  router.get(
+    "/materials/:id/preview",
+    validate({ params: libraryIdParam }),
+    controller.previewMaterial,
+  );
+  router.get(
+    "/materials/:id/download",
+    validate({ params: libraryIdParam }),
+    controller.downloadMaterial,
+  );
+  router.get(
+    "/files/signed/:token",
+    validate({ params: signedTokenParam }),
+    controller.serveSignedLocalFile,
+  );
+  router.get(
+    "/files/signed/:token/:filename",
+    validate({ params: signedTokenParam }),
+    controller.serveSignedLocalFile,
   );
 
-  router.get("/years", validate({ query: parentQuery("programmeId") }), async (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listYears(req.validatedQuery.programmeId ?? null) });
-  });
+  router.get("/saved", controller.listSaved);
+  router.put(
+    "/saved/:materialId",
+    validate({ params: savedMaterialParam }),
+    controller.saveMaterial,
+  );
+  router.delete(
+    "/saved/:materialId",
+    validate({ params: savedMaterialParam }),
+    controller.removeSaved,
+  );
 
-  router.get("/semesters", validate({ query: parentQuery("yearId") }), async (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listSemesters(req.validatedQuery.yearId ?? null) });
-  });
-
-  router.get("/units", validate({ query: parentQuery("semesterId") }), async (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.listUnits(req.validatedQuery.semesterId ?? null) });
-  });
-
-  router.get("/units/:id", validate({ params: idParam }), async (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.json({ data: await service.getUnit(req.params.id) });
-  });
+  router.get("/entitlements", controller.getEntitlements);
 
   return router;
 }

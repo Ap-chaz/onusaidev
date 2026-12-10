@@ -26,11 +26,11 @@ export const Route = createFileRoute("/app/briefs")({
 });
 const UNITS = [
   { id: "all", label: "All units" },
-  { id: "contract", label: "Law of Contract" },
-  { id: "constitutional", label: "Constitutional Law" },
   { id: "torts", label: "Law of Torts" },
-  { id: "criminal", label: "Criminal Law" },
-  { id: "civil-litigation", label: "Civil Litigation [KSL]" },
+  { id: "contract", label: "Law of Contract" },
+  { id: "social-foundations", label: "Social Foundations of Law" },
+  { id: "constitutional", label: "Constitutional Law" },
+  { id: "legal-systems", label: "Legal Systems and Methods" },
 ];
 function Briefs() {
   const { data: briefs } = useSuspenseQuery(briefQuery);
@@ -72,7 +72,7 @@ function Briefs() {
               <input aria-label="Search case briefs" placeholder="Find a case or citation..." value={search.q} onChange={(e) => set({ q: e.target.value })} />
             </label>
             <p className="micro">
-              {filtered.length} curated {filtered.length === 1 ? "brief" : "briefs"} · Illustrative demo summaries; read the original judgments
+              {filtered.length} curated {filtered.length === 1 ? "brief" : "briefs"} · Study summaries; read the original judgments
             </p>
           </div>
           <div className="brief-grid">

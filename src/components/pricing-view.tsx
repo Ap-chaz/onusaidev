@@ -1,0 +1,281 @@
+import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, Sparkles } from "lucide-react";
+import { api } from "@/services/api";
+import type { BillingCycle, MpesaCheckoutRequest } from "@/types/api";
+import { useAuth } from "@/components/auth";
+import { usePrefs } from "@/components/prefs";
+import { PageHead } from "@/components/layout/tabs";
+import { MpesaModal } from "@/components/settings/mpesa-modal";
+
+const COPY = {
+  en: {
+    eyebrow: "PLANS & PRICING",
+    title: "Choose your study plan",
+    desc: "Start free with grounded Kenyan law answers, or upgrade via M-Pesa for exam season.",
+    monthly: "Monthly / Weekly",
+    examSeason: "Exam Season",
+    current: "Current plan",
+    upgrade: "Upgrade via M-Pesa",
+    signInToUpgrade: "Log in to upgrade",
+    freeBtn: "Included",
+    cancel: "Cancel active plan",
+    quotaLabel: (rem: number | null, lim: number | null) =>
+      lim === null
+        ? "Unlimited tutor queries"
+        : `${rem ?? lim} of ${lim} tutor questions left today`,
+    compareTitle: "What each tier includes",
+    paymentsTitle: "Payment history",
+    noPayments: "No M-Pesa checkout transactions yet.",
+    rows: [
+      ["Grounded Tutor queries / day", "5", "100", "100"],
+      ["Academic Library daily lecture notes", "Free PDFs", "All PDFs", "All PDFs"],
+      ["Case briefs, citation graph & flashcards", "Included", "Included", "Included"],
+      ["IRAC practice & past papers", "Starter", "Full", "Full"],
+      ["Solo Moot Court & offline packs", "Starter", "Included", "Included"],
+    ],
+  },
+  sw: {
+    eyebrow: "MIPANGO NA BEI",
+    title: "Chagua mpango wako wa masomo",
+    desc: "Anza bure na majibu yaliyothibitishwa ya sheria ya Kenya, au panda daraja kwa M-Pesa.",
+    monthly: "Kwa Mwezi / Wiki",
+    examSeason: "Msimu wa Mitihani",
+    current: "Mpango wa sasa",
+    upgrade: "Lipia kwa M-Pesa",
+    signInToUpgrade: "Ingia ili kulipia",
+    freeBtn: "Imejumuishwa",
+    cancel: "Sitisha mpango wa sasa",
+    quotaLabel: (rem: number | null, lim: number | null) =>
+      lim === null
+        ? "Maswali yasiyo na kikomo"
+        : `Maswali ${rem ?? lim} kati ya ${lim} yamebaki leo`,
+    compareTitle: "Kinachojumuishwa katika kila mpango",
+    paymentsTitle: "Historia ya malipo",
+    noPayments: "Hakuna miamala ya M-Pesa bado.",
+    rows: [
+      ["Maswali ya Mkufunzi kwa siku", "5", "100", "100"],
+      ["Maelezo ya mihadhara (Academic Library)", "PDF za bure", "PDF zote", "PDF zote"],
+      ["Muhtasari wa kesi, grafu na kadi", "Imejumuishwa", "Imejumuishwa", "Imejumuishwa"],
+      ["Mazoezi ya IRAC na mitihani iliyopita", "Msingi", "Kamili", "Kamili"],
+      ["Moot Court na vifurushi vya nje ya mtandao", "Msingi", "Imejumuishwa", "Imejumuishwa"],
+    ],
+  },
+} as const;
+
+export function PricingView() {
+  const { user } = useAuth();
+  const { lang } = usePrefs();
+  const navigate = useNavigate();
+  const c = COPY[lang];
+  const client = useQueryClient();
+  const [cycle, setCycle] = useState<BillingCycle>("monthly");
+  const [payPlan, setPayPlan] = useState<MpesaCheckoutRequest["plan"] | null>(null);
+
+  const plans = useQuery({ queryKey: ["billing-plans"], queryFn: api.getPricingPlans });
+  const sub = useQuery({
+    queryKey: ["billing-subscription"],
+    queryFn: api.getSubscription,
+    enabled: Boolean(user),
+  });
+  const cancel = useMutation({
+    mutationFn: api.cancelSubscription,
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["billing-subscription"] });
+    },
+  });
+
+  const activeTier = user ? (sub.data?.tier ?? user.subscriptionTier ?? "free") : null;
+
+  return (
+    <div className="page-content wide">
+      <PageHead eyebrow={c.eyebrow} title={c.title} desc={c.desc} />
+
+      <div className="pricing-toolbar">
+        <div className="segmented" role="group" aria-label="Billing cycle">
+          <button
+            type="button"
+            className={cycle === "monthly" ? "on" : ""}
+            onClick={() => setCycle("monthly")}
+          >
+            {c.monthly}
+          </button>
+          <button
+            type="button"
+            className={cycle === "exam_season" ? "on" : ""}
+            onClick={() => setCycle("exam_season")}
+          >
+            {c.examSeason}
+          </button>
+        </div>
+        {sub.data && (
+          <p className="micro">
+            <Sparkles size={13} aria-hidden="true" />{" "}
+            {c.quotaLabel(sub.data.remainingToday, sub.data.dailyLimit)}
+            {sub.data.expiresAt ? ` · Expires ${sub.data.expiresAt.slice(0, 10)}` : ""}
+          </p>
+        )}
+      </div>
+
+      {plans.isLoading && <p className="micro">Loading plans…</p>}
+      {plans.isError && (
+        <p role="alert" className="form-error">
+          {plans.error.message}
+        </p>
+      )}
+
+      <div className="pricing-grid">
+        {(plans.data ?? []).map((p) => {
+          const isCurrent = activeTier === p.id;
+          const kes = cycle === "exam_season" ? p.examSeasonKes : p.monthlyKes;
+          const unitLabel =
+            kes === 0
+              ? ""
+              : cycle === "exam_season"
+                ? lang === "sw"
+                  ? " / msimu"
+                  : " / exam season"
+                : p.id === "exam_crunch"
+                  ? lang === "sw"
+                    ? " / wiki"
+                    : " / week"
+                  : lang === "sw"
+                    ? " / mwezi"
+                    : " / month";
+          return (
+            <article key={p.id} className={`pricing-card ${isCurrent ? "current" : ""}`}>
+              <div className="pricing-card-head">
+                <span className="neutral-badge">{p.badge[lang]}</span>
+                {isCurrent && <span className="review-badge">{c.current}</span>}
+              </div>
+              <h2>{p.name[lang]}</h2>
+              <p className="pricing-price">
+                <strong>KES {kes}</strong>
+                {unitLabel && <span>{unitLabel}</span>}
+              </p>
+              <p className="muted">{p.blurb[lang]}</p>
+              <ul className="pricing-features">
+                {p.features[lang].map((f) => (
+                  <li key={f}>
+                    <Check size={14} aria-hidden="true" /> {f}
+                  </li>
+                ))}
+              </ul>
+              {p.id === "free" ? (
+                <button type="button" className="ghost" disabled>
+                  {isCurrent ? c.current : c.freeBtn}
+                </button>
+              ) : !user ? (
+                <button
+                  type="button"
+                  className="ink-button"
+                  onClick={() => navigate({ to: "/login" })}
+                >
+                  {c.signInToUpgrade}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={isCurrent ? "ghost" : "ink-button"}
+                  onClick={() => setPayPlan(p.id as MpesaCheckoutRequest["plan"])}
+                >
+                  {isCurrent ? c.current : c.upgrade}
+                </button>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      {user && activeTier && activeTier !== "free" && activeTier !== "institutional" && (
+        <div className="pricing-cancel-row">
+          <button
+            type="button"
+            className="ghost danger"
+            disabled={cancel.isPending}
+            onClick={() => cancel.mutate()}
+          >
+            {cancel.isPending ? "Cancelling…" : c.cancel}
+          </button>
+          {cancel.isError && (
+            <p role="alert" className="form-error">
+              {cancel.error.message}
+            </p>
+          )}
+        </div>
+      )}
+
+      <section className="settings-card">
+        <h2>{c.compareTitle}</h2>
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Free</th>
+                <th>Student</th>
+                <th>Exam Pass</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.rows.map(([feat, freeVal, stuVal, examVal]) => (
+                <tr key={feat}>
+                  <td>{feat}</td>
+                  <td>{freeVal}</td>
+                  <td>{stuVal}</td>
+                  <td>{examVal}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {user && (
+        <section className="settings-card">
+          <h2>{c.paymentsTitle}</h2>
+          {!sub.data?.payments.length ? (
+            <p className="muted">{c.noPayments}</p>
+          ) : (
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sub.data.payments.map((tx) => (
+                    <tr key={tx.checkoutId}>
+                      <td>{tx.createdAt.slice(0, 10)}</td>
+                      <td>{tx.planId}</td>
+                      <td className="mono">KES {tx.amountKes}</td>
+                      <td className="mono">{tx.phoneMasked}</td>
+                      <td>
+                        <span className="neutral-badge">{tx.status}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {payPlan && (
+        <MpesaModal
+          initial={payPlan}
+          billingCycle={cycle}
+          onClose={() => setPayPlan(null)}
+          onPaid={() => client.invalidateQueries({ queryKey: ["billing-subscription"] })}
+        />
+      )}
+    </div>
+  );
+}

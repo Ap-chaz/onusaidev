@@ -10,7 +10,7 @@ export const Route = createFileRoute("/app/moot")({
 function Moot() {
   return (
     <div className="page-content wide">
-      <PageHead eyebrow="ARGUE THE POINT" title="Moot Court" desc="Take a side, make your submissions, answer the bench. Demo problems are drawn from the demo corpus." />
+      <PageHead eyebrow="ARGUE THE POINT" title="Moot Court" desc="Take a side, make your submissions, answer the bench. Practice problems are drawn from the Kenyan legal corpus." />
       <MootCourt />
     </div>
   );

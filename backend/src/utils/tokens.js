@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 
 /**
  * 256-bit opaque token for session ids, reset links and verification links.
@@ -28,4 +28,13 @@ export function newRecoveryCode() {
  */
 export function normalizeRecoveryCode(code) {
   return code.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * Six-digit numeric OTP for email verification.
+ *
+ * @returns {string}
+ */
+export function newOtpCode() {
+  return String(randomInt(100_000, 1_000_000));
 }

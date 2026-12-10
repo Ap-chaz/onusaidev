@@ -1,4 +1,9 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const backendRoot = path.resolve(here, "../..");
 
 /**
  * @typedef {object} AppConfig
@@ -30,6 +35,23 @@ import { z } from "zod";
  * @property {number} loginMaxAttempts
  * @property {number} loginLockoutMinutes
  * @property {boolean} adminMfaRequired
+ * @property {"local" | "r2"} storageDriver
+ * @property {string | null} r2AccountId
+ * @property {string | null} r2AccessKeyId
+ * @property {string | null} r2SecretAccessKey
+ * @property {string | null} r2Bucket
+ * @property {string | null} clamavHost
+ * @property {number} clamavPort
+ * @property {number} signedUrlTtlSeconds
+ * @property {string} uploadTempDir
+ * @property {string | null} aiApiKey
+ * @property {string} aiModel
+ * @property {string} aiBaseUrl
+ * @property {"log" | "brevo"} mailProvider
+ * @property {string | null} brevoApiKey
+ * @property {string | null} mailFromEmail
+ * @property {string} mailFromName
+ * @property {string} brevoApiUrl
  */
 
 const originPattern = /^https?:\/\/[^/\s]+$/;
@@ -72,6 +94,25 @@ const schema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((value) => value === "true"),
+  STORAGE_DRIVER: z.enum(["local", "r2"]).optional(),
+  R2_ACCOUNT_ID: z.string().trim().min(1).optional(),
+  R2_ACCESS_KEY_ID: z.string().trim().min(1).optional(),
+  R2_SECRET_ACCESS_KEY: z.string().trim().min(1).optional(),
+  R2_BUCKET: z.string().trim().min(1).optional(),
+  CLAMAV_HOST: z.string().trim().min(1).optional(),
+  CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+  SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(15).max(300).default(60),
+  UPLOAD_TEMP_DIR: z.string().trim().min(1).optional(),
+  PRIVATE_STORAGE_DIR: z.string().trim().min(1).optional(),
+  AI_PROVIDER: z.enum(["grounded", "openai", "openrouter"]).default("grounded"),
+  AI_API_KEY: z.string().trim().min(1).optional(),
+  AI_MODEL: z.string().trim().min(1).default("gpt-4o-mini"),
+  AI_BASE_URL: z.string().trim().min(1).optional(),
+  MAIL_PROVIDER: z.enum(["log", "brevo"]).default("log"),
+  BREVO_API_KEY: z.string().trim().min(1).optional(),
+  MAIL_FROM_EMAIL: z.string().trim().email().optional(),
+  MAIL_FROM_NAME: z.string().trim().min(1).default("Onus AI"),
+  BREVO_API_URL: z.string().trim().url().default("https://api.brevo.com/v3/smtp/email"),
 });
 
 /**
@@ -142,6 +183,29 @@ export function loadEnv(source = process.env) {
     problems.push(`APP_ORIGIN "${env.APP_ORIGIN}" must be an origin such as https://app.example.com`);
   }
 
+  const storageDriver = env.STORAGE_DRIVER ?? "local";
+  if (!isTest && storageDriver === "r2") {
+    for (const key of ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"]) {
+      if (!env[key]) problems.push(`${key} is required when STORAGE_DRIVER=r2`);
+    }
+  }
+
+  const aiProvider = env.AI_PROVIDER;
+  if (!isTest && (aiProvider === "openai" || aiProvider === "openrouter") && !env.AI_API_KEY) {
+    problems.push(`AI_API_KEY is required when AI_PROVIDER=${aiProvider}`);
+  }
+  const aiBaseUrl =
+    env.AI_BASE_URL ??
+    (aiProvider === "openrouter"
+      ? "https://openrouter.ai/api/v1"
+      : "https://api.openai.com/v1");
+
+  const mailProvider = env.MAIL_PROVIDER;
+  if (!isTest && mailProvider === "brevo") {
+    if (!env.BREVO_API_KEY) problems.push("BREVO_API_KEY is required when MAIL_PROVIDER=brevo");
+    if (!env.MAIL_FROM_EMAIL) problems.push("MAIL_FROM_EMAIL is required when MAIL_PROVIDER=brevo");
+  }
+
   if (problems.length > 0) throw new EnvironmentError(problems);
 
   // __Host- cookies require Secure, a path of / and no Domain. In development the app runs on
@@ -177,5 +241,24 @@ export function loadEnv(source = process.env) {
     loginMaxAttempts: env.LOGIN_MAX_ATTEMPTS,
     loginLockoutMinutes: env.LOGIN_LOCKOUT_MINUTES,
     adminMfaRequired: env.ADMIN_MFA_REQUIRED,
+    storageDriver,
+    r2AccountId: env.R2_ACCOUNT_ID ?? null,
+    r2AccessKeyId: env.R2_ACCESS_KEY_ID ?? null,
+    r2SecretAccessKey: env.R2_SECRET_ACCESS_KEY ?? null,
+    r2Bucket: env.R2_BUCKET ?? null,
+    clamavHost: env.CLAMAV_HOST ?? null,
+    clamavPort: env.CLAMAV_PORT,
+    signedUrlTtlSeconds: env.SIGNED_URL_TTL_SECONDS,
+    uploadTempDir: env.UPLOAD_TEMP_DIR ?? path.join(backendRoot, "uploads"),
+    privateStorageDir: env.PRIVATE_STORAGE_DIR ?? path.join(backendRoot, "storage", "private"),
+    aiProvider,
+    aiApiKey: env.AI_API_KEY ?? null,
+    aiModel: env.AI_MODEL,
+    aiBaseUrl,
+    mailProvider,
+    brevoApiKey: env.BREVO_API_KEY ?? null,
+    mailFromEmail: env.MAIL_FROM_EMAIL ?? null,
+    mailFromName: env.MAIL_FROM_NAME,
+    brevoApiUrl: env.BREVO_API_URL,
   };
 }

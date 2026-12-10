@@ -13,9 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppBriefsRouteImport } from './routes/app.briefs'
@@ -24,6 +27,7 @@ import { Route as AppLecturerRouteImport } from './routes/app.lecturer'
 import { Route as AppLibraryRouteImport } from './routes/app.library'
 import { Route as AppMootRouteImport } from './routes/app.moot'
 import { Route as AppPracticeRouteImport } from './routes/app.practice'
+import { Route as AppPricingRouteImport } from './routes/app.pricing'
 import { Route as AppRevisionRouteImport } from './routes/app.revision'
 import { Route as AppSavedRouteImport } from './routes/app.saved'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
@@ -51,9 +55,19 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -64,6 +78,11 @@ const SignupRoute = SignupRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -106,6 +125,11 @@ const AppPracticeRoute = AppPracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPricingRoute = AppPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRevisionRoute = AppRevisionRouteImport.update({
   id: '/revision',
   path: '/revision',
@@ -143,9 +167,12 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
@@ -153,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/app/library': typeof AppLibraryRouteWithChildren
   '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
+  '/app/pricing': typeof AppPricingRoute
   '/app/revision': typeof AppRevisionRoute
   '/app/saved': typeof AppSavedRoute
   '/app/settings': typeof AppSettingsRoute
@@ -165,15 +193,19 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
   '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
+  '/app/pricing': typeof AppPricingRoute
   '/app/revision': typeof AppRevisionRoute
   '/app/saved': typeof AppSavedRoute
   '/app/settings': typeof AppSettingsRoute
@@ -188,9 +220,12 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
   '/app/groups': typeof AppGroupsRoute
@@ -198,6 +233,7 @@ export interface FileRoutesById {
   '/app/library': typeof AppLibraryRouteWithChildren
   '/app/moot': typeof AppMootRoute
   '/app/practice': typeof AppPracticeRoute
+  '/app/pricing': typeof AppPricingRoute
   '/app/revision': typeof AppRevisionRoute
   '/app/saved': typeof AppSavedRoute
   '/app/settings': typeof AppSettingsRoute
@@ -213,9 +249,12 @@ export interface FileRouteTypes {
     | '/app'
     | '/forgot-password'
     | '/login'
+    | '/pricing'
     | '/privacy'
+    | '/reset-password'
     | '/signup'
     | '/terms'
+    | '/verify-email'
     | '/app/admin'
     | '/app/briefs'
     | '/app/groups'
@@ -223,6 +262,7 @@ export interface FileRouteTypes {
     | '/app/library'
     | '/app/moot'
     | '/app/practice'
+    | '/app/pricing'
     | '/app/revision'
     | '/app/saved'
     | '/app/settings'
@@ -235,15 +275,19 @@ export interface FileRouteTypes {
     | '/'
     | '/forgot-password'
     | '/login'
+    | '/pricing'
     | '/privacy'
+    | '/reset-password'
     | '/signup'
     | '/terms'
+    | '/verify-email'
     | '/app/admin'
     | '/app/briefs'
     | '/app/groups'
     | '/app/lecturer'
     | '/app/moot'
     | '/app/practice'
+    | '/app/pricing'
     | '/app/revision'
     | '/app/saved'
     | '/app/settings'
@@ -257,9 +301,12 @@ export interface FileRouteTypes {
     | '/app'
     | '/forgot-password'
     | '/login'
+    | '/pricing'
     | '/privacy'
+    | '/reset-password'
     | '/signup'
     | '/terms'
+    | '/verify-email'
     | '/app/admin'
     | '/app/briefs'
     | '/app/groups'
@@ -267,6 +314,7 @@ export interface FileRouteTypes {
     | '/app/library'
     | '/app/moot'
     | '/app/practice'
+    | '/app/pricing'
     | '/app/revision'
     | '/app/saved'
     | '/app/settings'
@@ -281,9 +329,12 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -316,11 +367,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -335,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -391,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/practice'
       fullPath: '/app/practice'
       preLoaderRoute: typeof AppPracticeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/pricing': {
+      id: '/app/pricing'
+      path: '/pricing'
+      fullPath: '/app/pricing'
+      preLoaderRoute: typeof AppPricingRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/revision': {
@@ -460,6 +539,7 @@ interface AppRouteChildren {
   AppLibraryRoute: typeof AppLibraryRouteWithChildren
   AppMootRoute: typeof AppMootRoute
   AppPracticeRoute: typeof AppPracticeRoute
+  AppPricingRoute: typeof AppPricingRoute
   AppRevisionRoute: typeof AppRevisionRoute
   AppSavedRoute: typeof AppSavedRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -475,6 +555,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLibraryRoute: AppLibraryRouteWithChildren,
   AppMootRoute: AppMootRoute,
   AppPracticeRoute: AppPracticeRoute,
+  AppPricingRoute: AppPricingRoute,
   AppRevisionRoute: AppRevisionRoute,
   AppSavedRoute: AppSavedRoute,
   AppSettingsRoute: AppSettingsRoute,
@@ -489,9 +570,12 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

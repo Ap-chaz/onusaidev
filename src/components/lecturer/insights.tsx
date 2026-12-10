@@ -36,7 +36,7 @@ export function ClassInsightsView() {
         {d.engagement.map((e) => <div className="trend-col" key={e.day} title={`${e.day}: ${e.active}`}><span style={{ height: `${(e.active / Math.max(1, d.studentsTotal)) * 100}%` }} /><small>{e.day}</small></div>)}
       </div>
       <table className="visually-hidden"><caption>Active students per period</caption><tbody>{d.engagement.map((e) => <tr key={e.day}><td>{e.day}</td><td>{e.active}</td></tr>)}</tbody></table>
-      <p className="micro">Demo figures, shown at class level only. Individual students are never identified here.</p>
+      <p className="micro">Aggregated class-level figures only. Individual students are never identified here.</p>
     </div>
   );
 }

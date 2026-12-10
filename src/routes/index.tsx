@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen, Building2, Check, ChevronRight, FileText, Gavel, GraduationCap, Landmark, Scale } from "lucide-react";
+import { ArrowUpRight, BookOpen, Building2, Check, ChevronRight, FileText, Gavel, GraduationCap, Landmark, Menu, Scale, X } from "lucide-react";
 import botanical from "@/assets/onus-conservatory.asset.json";
 import { Mark, Disclaimer } from "@/components/common";
 import { useAuth } from "@/components/auth";
@@ -57,6 +57,7 @@ export const Route = createFileRoute("/")({
 });
 function Landing() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useAuth();
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 60);
@@ -75,6 +76,7 @@ function Landing() {
           <a href="#how-it-works">How It Works</a>
           <a href="#units">Units</a>
           <a href="#trust">Trust</a>
+          <Link to="/pricing">Pricing</Link>
         </nav>
         <div className="nav-actions">
           <Link to={user ? "/app" : "/login"} search={{ q: "" }} className="login-link">
@@ -84,8 +86,30 @@ function Landing() {
             Try Onus AI
             <ArrowUpRight size={15} />
           </Link>
+          <button
+            type="button"
+            className="landing-menu-btn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </header>
+      <nav
+        aria-label="Mobile navigation"
+        className={`landing-mobile-menu ${menuOpen ? "open" : ""}`}
+        aria-hidden={!menuOpen}
+      >
+        <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How It Works</a>
+        <a href="#units" onClick={() => setMenuOpen(false)}>Units</a>
+        <a href="#trust" onClick={() => setMenuOpen(false)}>Trust</a>
+        <Link to="/pricing" onClick={() => setMenuOpen(false)}>Pricing</Link>
+        <Link to={user ? "/app" : "/login"} search={{ q: "" }} onClick={() => setMenuOpen(false)}>
+          {user ? "Workspace" : "Log in"}
+        </Link>
+      </nav>
       <main>
         {/* 1. Hero */}
         <section className="hp-hero">
@@ -445,17 +469,26 @@ function Landing() {
             <p>
               Study aid for Kenyan law students — grounded in verified sources, not legal advice.
             </p>
+            <div className="hp-footer-contact">
+              <a href="tel:+254714637437">+254 714 637 437</a>
+              <a href="mailto:onusai.dev@gmail.com">onusai.dev@gmail.com</a>
+            </div>
           </div>
           <nav aria-label="Footer">
             <div>
               <h4>Tutor</h4>
               <Link to="/app" search={{ q: "" }}>Workspace</Link>
+              <Link to="/app/library" search={{ tab: "browse", unit: "", q: "" }}>Academic Library</Link>
               <Link to="/app/briefs" search={{ tab: "lists", unit: "all", q: "", case: "", node: "" }}>Case Briefs</Link>
+              <Link to="/pricing">Pricing</Link>
             </div>
             <div>
-              <h4>Corpus</h4>
+              <h4>LLB 1.1 Corpus</h4>
+              <Link to="/app" search={{ q: "Explain the duty of care in negligence" }}>Law of Torts</Link>
               <Link to="/app" search={{ q: "Explain the principles of offer and acceptance" }}>Law of Contract</Link>
+              <Link to="/app" search={{ q: "" }}>Social Foundations of Law</Link>
               <Link to="/app" search={{ q: "Explain Article 50 fair hearing" }}>Constitutional Law</Link>
+              <Link to="/app" search={{ q: "" }}>Legal Systems and Methods</Link>
             </div>
             <div>
               <h4>Trust &amp; Legal</h4>
@@ -464,6 +497,7 @@ function Landing() {
             </div>
             <div>
               <h4>Account</h4>
+              <Link to="/pricing">Plans &amp; Pricing</Link>
               <Link to="/login">Log in</Link>
               <Link to="/signup">Sign up</Link>
             </div>
@@ -471,6 +505,12 @@ function Landing() {
         </div>
         <div className="hp-wrap hp-footer-bottom">
           <span>© 2026 Onus AI</span>
+          <span>
+            Made with ❤️ by{" "}
+            <a href="https://www.alvaninc.co.ke" target="_blank" rel="noopener noreferrer">
+              AlvanInc
+            </a>
+          </span>
           <Link to="/privacy">Privacy Notice</Link>
           <Link to="/terms">Study-Aid Disclaimer</Link>
         </div>

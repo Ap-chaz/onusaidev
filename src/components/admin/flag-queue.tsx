@@ -11,7 +11,7 @@ const CLASS_LABEL: Record<FlagClassification, string> = { corpus_error: "Corpus 
 /** Student-flagged answers: assign, classify, resolve, and optionally turn the fix into an eval test. */
 export function FlagQueue({ allowEval = false }: { allowEval?: boolean }) {
   const flags = useQuery({ queryKey: ["flags"], queryFn: api.getFlags });
-  const users = useQuery({ queryKey: ["users"], queryFn: api.getUsers });
+  const users = useQuery({ queryKey: ["flag-assignees"], queryFn: api.getFlagAssignees });
   const client = useQueryClient();
   const [review, setReview] = useState<FlaggedItem | null>(null);
   const [note, setNote] = useState("");
@@ -19,7 +19,7 @@ export function FlagQueue({ allowEval = false }: { allowEval?: boolean }) {
   const [toEval, setToEval] = useState(true);
   const [fStatus, setFStatus] = useState("open");
   const [fClass, setFClass] = useState("all");
-  const reviewers = (users.data ?? []).filter((u) => u.role !== "student" && u.status === "active");
+  const reviewers = users.data ?? [];
   const done = async () => { setReview(null); setNote(""); await client.invalidateQueries({ queryKey: ["flags"] }); await client.invalidateQueries({ queryKey: ["eval"] }); await client.invalidateQueries({ queryKey: ["audit"] }); };
   const update = useMutation({
     mutationFn: (v: { id: string; status: "open" | "resolved"; note: string; evalIt?: boolean; classification?: FlagClassification; assigneeId?: string }) =>

@@ -1,7 +1,6 @@
 # Phase 4 — Onus Academic Library
 
-Status: **in progress**. Step 1 (academic hierarchy) is complete and pushed. Step 2 (materials,
-uploads, storage) is next.
+Status: **complete** (Step 1: academic hierarchy + Step 2: materials, PDF uploads, storage, and entitlements).
 
 Branch: `freebuff/9b2caa9deec6812b5727bb3b`.
 
@@ -115,8 +114,19 @@ Restart the backend after you change it.
   workspace (no database here). They must be tested in the browser on the developer machine.
 - Materials, uploads and downloads are still mock data in the UI, so the demo badge stays.
 
-## Step 2 — Materials and uploads (next)
+## Step 2 — Materials, PDF uploads, storage, and entitlements
 
-Planned: `file_objects` and `materials` tables, draft → published → unpublished → archived,
-admin-only metadata and upload, R2 signed downloads, entitlement checks, saved materials, then the
-frontend adapter switch for the Library only (`VITE_LIBRARY_API_MODE=live`).
+### Implemented
+
+- Migration `007_library_materials.sql`: `file_objects`, `materials`, `material_versions`, `saved_materials`, `entitlements`, and `material_access_events`.
+- Multipart PDF upload staging (`src/middleware/upload.js`) into `backend/uploads/` (always cleaned up before HTTP responses return), PDF magic-byte/EOF validation (`src/utils/pdf.js`), malware scanning (`src/integrations/scanner.js` with EICAR detection, ClamAV TCP `INSTREAM` support, and fail-closed production check), and private storage (`src/integrations/storage.js` supporting Cloudflare R2 presigned URLs or private local files behind HMAC-signed short-lived URLs).
+- Student/lecturer endpoints (`src/routes/library.js`): list/filter/search/paginate published materials, material details, authorised preview/download signed URLs, saved materials (`GET/PUT/DELETE`), and entitlements (`GET`).
+- Admin endpoints (`src/routes/admin-library.js`): overview stats, list all states, upload PDF, edit metadata, replace PDF file (versioned), publish/unpublish/archive/soft-delete, upload/scan history, access event history, and grant/revoke entitlements.
+- Frontend cutover (`src/services/library-api.ts`, `src/services/http.ts`, and `src/components/library/*`): `VITE_LIBRARY_API_MODE=live` switches hierarchy, materials, XHR upload progress, signed previews/downloads, saved items, and entitlements to Express, while other platform modules stay on demo data.
+
+### Tests run
+
+- `cd backend && npm test` → **73 passed, 11 files** (including `tests/library-materials.test.js`).
+- `npx tsc --noEmit` → **0 errors**.
+- `npm test` (frontend) → **38 passed, 5 files**.
+- `cd backend && npm run db:migrate` → `007_library_materials.sql` applied on MySQL `8.4.13`.

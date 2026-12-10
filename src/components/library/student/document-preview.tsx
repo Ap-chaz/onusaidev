@@ -6,13 +6,15 @@ import {
   Bookmark,
   BookmarkCheck,
   Download,
+  ExternalLink,
   FileQuestion,
   FileText,
   Lock,
   Unlock,
 } from "lucide-react";
 import { ErrorState, Loading } from "@/components/common";
-import { libraryApi } from "@/services/library-api";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { libraryApi, USE_MOCK_LIBRARY } from "@/services/library-api";
 import { categoryLabel } from "@/types/library";
 import { formatBytes, formatDate } from "../shared/format";
 
@@ -34,6 +36,22 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
     queryFn: libraryApi.getEntitlements,
   });
   const [notice, setNotice] = useState("");
+  const [downloadError, setDownloadError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+
+  const isMobile = useIsMobile();
+  const doc = material.data;
+  const premiumUnlocked = entitlements.data?.premiumUnlocked ?? false;
+  const locked = Boolean(doc && doc.access === "premium" && !premiumUnlocked);
+
+  const previewGrant = useQuery({
+    queryKey: ["library-preview", materialId],
+    queryFn: () => libraryApi.getMaterialPreviewUrl(materialId),
+    enabled: Boolean(!USE_MOCK_LIBRARY && doc && !locked),
+    staleTime: 30_000,
+    refetchInterval: 45_000,
+    retry: false,
+  });
 
   const save = useMutation({
     mutationFn: ({ isSaved }: { isSaved: boolean }) =>
@@ -54,16 +72,34 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
         </Link>
       </div>
     );
-  if (!material.data) return null;
+  if (!doc) return null;
 
-  const doc = material.data;
   const unit = units.data?.find((candidate) => candidate.id === doc.unitId);
   const yearLabel = years.data?.find((year) => year.id === doc.yearId)?.label ?? doc.yearId;
   const semesterLabel =
     semesters.data?.find((semester) => semester.id === doc.semesterId)?.label ?? doc.semesterId;
-  const premiumUnlocked = entitlements.data?.premiumUnlocked ?? false;
-  const locked = doc.access === "premium" && !premiumUnlocked;
   const isSaved = (saved.data ?? []).some((entry) => entry.materialId === doc.id);
+  const resolvedPreviewUrl = USE_MOCK_LIBRARY ? doc.previewUrl : previewGrant.data?.url;
+
+  async function handleDownload() {
+    setDownloadError("");
+    setDownloading(true);
+    try {
+      const grant = await libraryApi.getMaterialDownloadUrl(doc!.id);
+      const anchor = document.createElement("a");
+      anchor.href = grant.url;
+      anchor.download = grant.file.name;
+      anchor.rel = "noopener noreferrer";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      await client.invalidateQueries({ queryKey: ["library-material", materialId] });
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : "Could not download PDF.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
     <div className="page-content wide vault-page vault-preview-page">
@@ -102,7 +138,11 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
           {isSaved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
           {isSaved ? "Saved to my library" : "Save to my library"}
         </button>
-        {!locked && doc.previewUrl ? (
+        {!USE_MOCK_LIBRARY && !locked ? (
+          <button className="ghost" disabled={downloading} onClick={handleDownload}>
+            <Download size={15} /> {downloading ? "Preparing…" : "Download PDF"}
+          </button>
+        ) : !locked && doc.previewUrl ? (
           <a href={doc.previewUrl} download={doc.file.name} className="ghost">
             <Download size={15} /> Download PDF
           </a>
@@ -110,14 +150,14 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
           <button
             className="ghost"
             disabled
-            title={locked ? "Unlock premium access to download." : "No file is attached to this demo record."}
+            title={locked ? "Unlock premium access to download." : "No file is attached to this record."}
           >
             <Download size={15} /> Download PDF
           </button>
         )}
-        {save.isError && (
+        {(save.isError || downloadError) && (
           <p role="alert" className="form-error">
-            {save.error.message}
+            {downloadError || save.error?.message}
           </p>
         )}
       </div>
@@ -134,7 +174,9 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
             className="ink-button"
             onClick={() =>
               setNotice(
-                "Premium checkout is not part of this demo. The payment gateway and entitlement checks arrive with the backend phase.",
+                USE_MOCK_LIBRARY
+                  ? "Premium checkout is not part of this demo. The payment gateway and entitlement checks arrive with the backend phase."
+                  : "An active premium entitlement is required to view or download this material.",
               )
             }
           >
@@ -145,14 +187,64 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
               {notice}
             </p>
           )}
-          <p className="micro">No payment is taken and no access is granted in the demo.</p>
+          {USE_MOCK_LIBRARY && (
+            <p className="micro">No payment is taken and no access is granted in the demo.</p>
+          )}
         </section>
-      ) : doc.previewUrl ? (
+      ) : !USE_MOCK_LIBRARY && previewGrant.isLoading ? (
+        <Loading label="Authorising secure PDF preview…" />
+      ) : !USE_MOCK_LIBRARY && previewGrant.isError ? (
+        <ErrorState error={previewGrant.error} retry={() => previewGrant.refetch()} />
+      ) : resolvedPreviewUrl ? (
         <section className="vault-viewer" aria-label={`PDF preview of ${doc.title}`}>
-          <iframe src={doc.previewUrl} title={doc.file.name} />
+          {isMobile ? (
+            <div className="vault-mobile-card">
+              <div className="vault-mobile-file">
+                <span className="vault-mobile-icon" aria-hidden="true">
+                  <FileText size={22} />
+                </span>
+                <div className="vault-mobile-meta">
+                  <strong>{doc.file.name}</strong>
+                  <span className="micro">
+                    PDF document · {formatBytes(doc.file.sizeBytes)}
+                  </span>
+                </div>
+              </div>
+              <p className="muted">
+                Mobile browsers open PDFs directly in your device’s document viewer.
+              </p>
+              <a
+                href={resolvedPreviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ink-button"
+              >
+                Open PDF <ExternalLink size={15} />
+              </a>
+            </div>
+          ) : (
+            <>
+              <div className="vault-viewer-bar">
+                <span className="micro">
+                  <FileText size={13} aria-hidden="true" /> {doc.file.name} ·{" "}
+                  {formatBytes(doc.file.sizeBytes)}
+                </span>
+                <a
+                  href={resolvedPreviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ghost vault-open-link"
+                >
+                  Open in new tab <ExternalLink size={13} />
+                </a>
+              </div>
+              <iframe src={resolvedPreviewUrl} title={doc.file.name} />
+            </>
+          )}
           <p className="micro">
-            Sample PDF supplied with the demo. A real deployment loads the file from an authorised,
-            short-lived storage URL.
+            {USE_MOCK_LIBRARY
+              ? "Sample PDF supplied with the demo. A real deployment loads the file from an authorised, short-lived storage URL."
+              : "Served from an authorised, short-lived storage link."}
           </p>
         </section>
       ) : (
@@ -160,9 +252,7 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
           <FileQuestion size={30} />
           <h2>Preview is not available</h2>
           <p>
-            This demo record stores metadata only. The selected PDF was never uploaded, so there is
-            nothing to display. The viewer will load documents from secure storage once the backend
-            exists.
+            No PDF file is attached to this record yet.
           </p>
           <p className="micro">
             <FileText size={12} aria-hidden="true" /> Recorded file: {doc.file.name} ·{" "}
@@ -195,7 +285,10 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
           <dt>Uploaded</dt>
           <dd>{formatDate(doc.uploadedAt)}</dd>
           <dt>Downloads</dt>
-          <dd>{doc.downloads} (demo figure)</dd>
+          <dd>
+            {doc.downloads}
+            {USE_MOCK_LIBRARY ? " (demo figure)" : ""}
+          </dd>
         </dl>
       </section>
     </div>

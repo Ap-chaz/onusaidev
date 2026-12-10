@@ -33,7 +33,7 @@ export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () 
           { title: "Issues", text: brief.issues.join("\n") },
           { title: "Holding", text: brief.holding },
           { title: "Ratio Decidendi", text: brief.ratioDecidendi },
-          { title: "Statutes & Cases Cited", text: brief.statutesAndCasesCited.join("\n") || "None recorded in the demo corpus." },
+          { title: "Statutes & Cases Cited", text: brief.statutesAndCasesCited.join("\n") || "None recorded." },
         ].map((s) => (
           <section key={s.title}>
             <h3>{s.title}</h3>
@@ -42,7 +42,7 @@ export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () 
         ))}
       </div>
       <External href={brief.sourceUrl}>Open original authority{brief.sourceUrl.includes("/search/") ? " (search)" : ""}</External>
-      <p className="micro">Demo summary, not a verbatim judgment · Last checked: {brief.lastCheckedAt}</p>
+      <p className="micro">Case summary, not a verbatim judgment · Last checked: {brief.lastCheckedAt}</p>
       <div className="answer-actions">
         <Link className="ghost" to="/app" search={{ q: `Explain ${brief.caseName} ${brief.citation}` }}>
           Discuss in Tutor <ArrowUpRight size={15} />

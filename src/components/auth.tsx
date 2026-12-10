@@ -1,8 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, ArrowLeft } from "lucide-react";
-import { api, USE_MOCK_API } from "@/services/api";
+import { ArrowRight, ArrowLeft, Check, Copy, Eye, EyeOff } from "lucide-react";
+import { api, AUTH_API_LIVE, USE_MOCK_API } from "@/services/api";
+import { onUnauthorized } from "@/services/http";
+import { syncLiveSessionUser } from "@/mocks/legalData";
 import type { UserProfile, UserRole, StudyLevel } from "@/types/api";
 import { Mark, Disclaimer, Loading } from "./common";
 const AuthContext = createContext<{
@@ -20,12 +22,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: Infinity,
   });
   const client = useQueryClient();
+  useEffect(() => {
+    if (!AUTH_API_LIVE) return;
+    return onUnauthorized(() => {
+      if (USE_MOCK_API) syncLiveSessionUser(null);
+      client.setQueryData(["me"], null);
+    });
+  }, [client]);
   return (
     <AuthContext.Provider
       value={{
         user: query.data ?? null,
         loading: !hydrated || query.isLoading,
         setUser: (user) => {
+          if (AUTH_API_LIVE && USE_MOCK_API) syncLiveSessionUser(user);
           client.removeQueries({
             predicate: (q) =>
               q.queryKey[0] !== "me" && q.queryKey[0] !== "units" && q.queryKey[0] !== "briefs",
@@ -39,6 +49,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 export const useAuth = () => useContext(AuthContext);
+
+export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="password-field">
+      <input {...props} type={visible ? "text" : "password"} />
+      <button
+        type="button"
+        className="password-toggle"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        title={visible ? "Hide password" : "Show password"}
+      >
+        {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
 export function AuthScreen({
   kind,
   embedded = false,
@@ -46,6 +76,7 @@ export function AuthScreen({
   kind: "login" | "signup" | "forgot";
   embedded?: boolean;
 }) {
+  const hydrated = useHydrated();
   const { setUser } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
@@ -85,7 +116,11 @@ export function AuthScreen({
               })
             : await api.login({ email, password: String(data.get("password")) });
         setUser(user);
-        await navigate({ to: "/app", search: { q: "" } });
+        if (kind === "signup" && AUTH_API_LIVE) {
+          await navigate({ to: "/verify-email", search: { email: user.email } });
+        } else {
+          await navigate({ to: "/app", search: { q: "" } });
+        }
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
@@ -118,7 +153,7 @@ export function AuthScreen({
               ? "Enter your email to request a password reset."
               : "The law is complex. Studying it doesn’t have to be."}
         </p>
-        {USE_MOCK_API && <span className="demo-badge">Demo Corpus Active</span>}
+        {USE_MOCK_API && !AUTH_API_LIVE && <span className="demo-badge">Demo Corpus Active</span>}
         <form onSubmit={submit}>
           {kind === "signup" && (
             <label>
@@ -139,9 +174,8 @@ export function AuthScreen({
           {kind !== "forgot" && (
             <label>
               Password
-              <input
+              <PasswordInput
                 name="password"
-                type="password"
                 minLength={kind === "signup" ? 12 : 8}
                 autoComplete={kind === "signup" ? "new-password" : "current-password"}
                 required
@@ -151,30 +185,28 @@ export function AuthScreen({
           )}
           {kind === "signup" && (
             <>
-              <label>
-                University / campus
-                <select name="institution" defaultValue="University of Nairobi">
-                  {[
-                    "University of Nairobi",
-                    "Kenyatta University",
-                    "Strathmore Law School",
-                    "Moi University",
-                    "Kabarak University",
-                    "Kenya School of Law",
-                    "Other",
-                  ].map((u) => (
-                    <option key={u}>{u}</option>
-                  ))}
-                </select>
-              </label>
+              {!AUTH_API_LIVE && (
+                <label>
+                  University / campus
+                  <select name="institution" defaultValue="University of Nairobi">
+                    {[
+                      "University of Nairobi",
+                      "Kenyatta University",
+                      "Strathmore Law School",
+                      "Moi University",
+                      "Kabarak University",
+                      "Kenya School of Law",
+                      "Other",
+                    ].map((u) => (
+                      <option key={u}>{u}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Study level
-                <select name="level">
+                <select name="level" defaultValue="LLB_1">
                   <option value="LLB_1">LLB Year 1</option>
-                  <option value="LLB_2">LLB Year 2</option>
-                  <option value="LLB_3">LLB Year 3</option>
-                  <option value="LLB_4">LLB Year 4</option>
-                  <option value="KSL_ATP">KSL ATP</option>
                 </select>
               </label>
               <label className="checkbox-label">
@@ -200,14 +232,16 @@ export function AuthScreen({
               {notice}
             </p>
           )}
-          <button className="ink-button" disabled={busy}>
-            {busy
-              ? "Please wait…"
-              : kind === "signup"
-                ? "Create account"
-                : kind === "forgot"
-                  ? "Request reset"
-                  : "Log in"}
+          <button className="ink-button" disabled={!hydrated || busy}>
+            {!hydrated
+              ? "Preparing…"
+              : busy
+                ? "Please wait…"
+                : kind === "signup"
+                  ? "Create account"
+                  : kind === "forgot"
+                    ? "Request reset"
+                    : "Log in"}
             <ArrowRight size={16} />
           </button>
         </form>
@@ -216,7 +250,7 @@ export function AuthScreen({
             <Link className="auth-small-link" to="/forgot-password">
               Forgot password?
             </Link>
-            {USE_MOCK_API && (
+            {USE_MOCK_API && !AUTH_API_LIVE && (
               <div className="demo-options">
                 <div className="separator-label">OR EXPLORE THE DEMO</div>
                 <button className="ghost" disabled={busy} onClick={() => demo("student")}>
@@ -254,9 +288,191 @@ export function AuthScreen({
     </div>
   );
 }
+function MfaGateScreen({ user }: { user: UserProfile }) {
+  const hydrated = useHydrated();
+  const { setUser } = useAuth();
+  const navigate = useNavigate();
+  const [code, setCode] = useState("");
+  const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string } | null>(null);
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [verifiedProfile, setVerifiedProfile] = useState<UserProfile | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState<"" | "key" | "codes">("");
+  const enrolled = Boolean(user.mfaEnrolled ?? user.mfaEnabled);
+
+  async function copyText(kind: "key" | "codes", text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
+      setTimeout(() => setCopied((prev) => (prev === kind ? "" : prev)), 2000);
+    } catch {
+      /* clipboard permission optional */
+    }
+  }
+
+  async function beginSetup() {
+    setBusy(true);
+    setError("");
+    try {
+      setSetup(await api.setupMfa());
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Could not start two-step setup.";
+      if (msg.toLowerCase().includes("already enabled")) {
+        setUser({ ...user, mfaEnabled: true, mfaEnrolled: true });
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCode(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      if (!enrolled && setup) {
+        const res = await api.enableMfa(code);
+        const nextUser = await api.verifyMfa(code);
+        setVerifiedProfile(nextUser);
+        setRecoveryCodes(res.recoveryCodes);
+      } else {
+        setUser(await api.verifyMfa(code));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Verification failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      await api.logout();
+      setUser(null);
+      await navigate({ to: "/login" });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not sign out.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-screen embedded">
+      <Link to="/" className="auth-brand">
+        <Mark size={28} />
+        onus
+      </Link>
+      <div className="auth-card">
+        <span className="eyebrow">ADMINISTRATOR SECURITY</span>
+        <h1>{enrolled ? "Two-step verification" : "Set up two-step verification"}</h1>
+        <p className="muted">
+          {recoveryCodes
+            ? "Save these single-use recovery codes somewhere safe before continuing."
+            : enrolled
+              ? `Enter the 6-digit authenticator code or a recovery code for ${user.email}.`
+              : "Administrator accounts require an authenticator app before entering the workspace."}
+        </p>
+        {recoveryCodes && verifiedProfile ? (
+          <div className="mfa-block">
+            <ul className="mfa-recovery-grid" aria-label="Recovery codes">
+              {recoveryCodes.map((item) => (
+                <li key={item} className="mono">
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="ghost auth-full-ghost"
+              onClick={() => void copyText("codes", recoveryCodes.join("\n"))}
+            >
+              {copied === "codes" ? <Check size={14} /> : <Copy size={14} />}
+              {copied === "codes" ? "Recovery codes copied" : "Copy recovery codes"}
+            </button>
+            <button className="ink-button" onClick={() => setUser(verifiedProfile)}>
+              I saved these codes — Continue
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        ) : !enrolled && !setup ? (
+          <div className="mfa-block">
+            <button className="ink-button" disabled={busy} onClick={beginSetup}>
+              {busy ? "Preparing…" : "Generate authenticator key"}
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submitCode}>
+            {setup && (
+              <div className="admin-notice mfa-key-box">
+                <div className="mfa-key-inner">
+                  <div className="mfa-key-head">
+                    <p>Add this key in your authenticator app:</p>
+                    <button
+                      type="button"
+                      className="ghost mfa-copy"
+                      onClick={() => void copyText("key", setup.secret)}
+                    >
+                      {copied === "key" ? <Check size={13} /> : <Copy size={13} />}
+                      {copied === "key" ? "Copied" : "Copy key"}
+                    </button>
+                  </div>
+                  <code className="mono mfa-secret">{setup.secret}</code>
+                </div>
+              </div>
+            )}
+            <label>
+              Verification code
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                autoComplete="one-time-code"
+                inputMode={enrolled ? "text" : "numeric"}
+                required
+                placeholder={enrolled ? "6-digit code or recovery code" : "6-digit code"}
+              />
+            </label>
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
+            <button className="ink-button" disabled={!hydrated || busy}>
+              {!hydrated
+                ? "Preparing…"
+                : busy
+                  ? "Verifying…"
+                  : enrolled
+                    ? "Verify and continue"
+                    : "Enable two-step verification"}
+              <ArrowRight size={16} />
+            </button>
+          </form>
+        )}
+        {error && !enrolled && !setup && (
+          <p role="alert" className="form-error">
+            {error}
+          </p>
+        )}
+        <div className="auth-secondary-actions">
+          <button type="button" className="ghost auth-full-ghost" disabled={busy} onClick={signOut}>
+            Sign out
+          </button>
+        </div>
+      </div>
+      <Disclaimer />
+    </div>
+  );
+}
+
 export function AuthGate({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
   if (!user) return <AuthScreen kind="login" embedded />;
+  if (user.mfaPending) return <MfaGateScreen user={user} />;
   return children;
 }

@@ -1,5 +1,5 @@
-import { AppError } from "../lib/app-error.js";
-import { safeEqual } from "../lib/crypto.js";
+import { AppError } from "../utils/app-error.js";
+import { safeEqual } from "../utils/crypto.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 

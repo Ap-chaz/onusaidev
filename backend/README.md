@@ -48,15 +48,20 @@ with every problem listed. Outside tests, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `
 ## Layout
 
 ```
-src/config      validated environment, MySQL pool
-src/db          row mappers, migration runner and CLI
+src/config       validated environment, MySQL pool
+src/controllers  HTTP request/response handlers
+src/db           row mappers, migration runner and CLI
+src/integrations external adapters (mail, storage, scanners)
+src/jobs         scheduled cleanup and retention jobs
+src/middleware   request id, auth, CSRF, rate limit, errors
 src/repositories SQL access per table (parameterised queries only)
-src/services    business rules
-src/routes      HTTP routes and Zod validation
-src/middleware  request id, auth, CSRF, rate limit, errors
-src/lib         errors, logging, crypto, TOTP, cookies, DTOs
-database        SQL migrations
-tests           Vitest + Supertest
+src/routes       Express routers wiring middleware, validators and controllers
+src/services     business rules
+src/utils        errors, logging, crypto, TOTP, cookies, DTOs, request helpers
+src/validators   Zod request schemas
+database         SQL migrations and dev seeds
+uploads          temporary PDF staging directory (gitignored, cleaned after upload)
+tests            Vitest + Supertest
 ```
 
 Migration rules and the ERD live in [`docs/backend/database.md`](../../docs/backend/database.md).

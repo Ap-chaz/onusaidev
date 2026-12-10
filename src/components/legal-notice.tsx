@@ -10,28 +10,22 @@ export function LegalNotice({ privacy }: { privacy: boolean }) {
       <span className="eyebrow">A THOUGHTFUL START</span>
       <h1>{privacy ? "Privacy & Data Notice" : "Terms — Study Aid Only"}</h1>
       <p className="form-notice">
-        Draft notice for the frontend demo. A reviewed privacy policy and terms are required before
-        collecting real student data.
+        Study-aid notice for Onus AI. Confirm your institution&apos;s academic integrity policy and
+        applicable data-protection disclosures for your deployment.
       </p>
       {privacy ? (
         <>
-          <h2>The current demonstration</h2>
+          <h2>How your data is handled</h2>
           <p>
-            This frontend demo uses simulated profiles, messages, and corpus metadata in temporary
-            memory. No real reset email is sent. Refreshing the page resets demo state. Do not enter
-            confidential case facts or sensitive personal information.
+            Onus AI stores your account profile, saved library items, notes, flashcards, study
+            queries, and audit records on the connected backend service. Do not enter confidential
+            client facts or sensitive personal data into tutor prompts.
           </p>
           <h2>Kenya Data Protection Act 2019</h2>
           <p>
-            A live service must identify its data controller, purpose and lawful basis for
-            processing, retention periods, student rights, safeguards, and a contact for privacy
-            requests. These details have not yet been supplied or reviewed.
-          </p>
-          <h2>Your connected service</h2>
-          <p>
-            When an external service is connected, it will handle authentication and stored
-            information. Its reviewed privacy notice must explain how profile details, study
-            queries, flagged answers, and documents are processed.
+            You can export your stored data or permanently delete your account from Settings. Ensure
+            your organisation&apos;s published privacy policy identifies the data controller, lawful
+            basis, retention periods, and privacy contact before public launch.
           </p>
         </>
       ) : (
@@ -49,10 +43,9 @@ export function LegalNotice({ privacy }: { privacy: boolean }) {
           </p>
           <h2>Sources and limitations</h2>
           <p>
-            Verification labels in this demo illustrate the intended interface, not live
-            verification. Case summaries are illustrative, and some links open an official-source
-            search. Confirm the current law, judgment, and paragraph before relying on any
-            statement.
+            Source verification labels reflect the indexed legal corpus. Case summaries are study
+            aids, and some links open an official-source search. Confirm the current law, judgment,
+            and paragraph before relying on any statement.
           </p>
         </>
       )}

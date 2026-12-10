@@ -25,7 +25,7 @@ export function Overview() {
       ) : <p className="muted">All caught up.</p>}
       <h2 className="section-title">Recent activity</h2>
       <ul className="history-list">{o.recent.map((r) => <li key={r.text}><span className="micro">{whenTime(r.at)}</span> {r.text}</li>)}</ul>
-      <p className="micro">Demo activity. By default you see class-level figures; names appear only for students who chose to share their data.</p>
+      <p className="micro">Class-level activity by default; student names appear only for learners who opted into sharing.</p>
     </div>
   );
 }

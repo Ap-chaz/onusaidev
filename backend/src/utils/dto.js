@@ -1,0 +1,84 @@
+/**
+ * Public shape of a user. Roles, statuses and tiers are lower case, matching the frontend DTOs.
+ * Password hash, TOTP secret and lockout counters never leave the service.
+ *
+ * @param {Record<string, any>} user
+ */
+export function toUserDto(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    role: String(user.role).toLowerCase(),
+    status: String(user.status).toLowerCase(),
+    emailVerified: Boolean(user.emailVerifiedAt),
+    institutionId: user.institutionId ?? null,
+    studyLevel: user.studyLevel ?? null,
+    language: String(user.language ?? "EN").toLowerCase(),
+    lowDataMode: Boolean(user.lowDataMode),
+    subscriptionTier: String(user.subscriptionTier ?? "FREE").toLowerCase(),
+    mfaEnabled: Boolean(user.mfaEnabled),
+    createdAt: user.createdAt ?? null,
+  };
+}
+
+/**
+ * @param {Record<string, any>} entry
+ */
+export function toAuditDto(entry) {
+  return {
+    id: String(entry.id),
+    actorId: entry.actorId ?? null,
+    actorLabel: entry.actorLabel,
+    action: entry.action,
+    targetType: entry.targetType,
+    targetId: entry.targetId ?? null,
+    detail: entry.detail,
+    outcome: String(entry.outcome).toLowerCase(),
+    ipAddress: entry.ipAddress ?? null,
+    createdAt: entry.createdAt,
+  };
+}
+
+/**
+ * Format a Date or yyyy-mm-dd string as an ISO calendar date.
+ *
+ * @param {Date | string | null | undefined} value
+ * @returns {string | undefined}
+ */
+function formatLectureDate(value) {
+  if (!value) return undefined;
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value).slice(0, 10);
+}
+
+/**
+ * Public shape of a library material. Storage keys and file hashes never leave the service.
+ *
+ * @param {Record<string, any>} material
+ */
+export function toMaterialDto(material) {
+  return {
+    id: material.id,
+    title: material.title,
+    description: material.description,
+    institutionId: material.institutionId,
+    programmeId: material.programmeId,
+    yearId: material.yearId,
+    semesterId: material.semesterId,
+    unitId: material.unitId,
+    category: material.category,
+    access: String(material.accessLevel).toLowerCase(),
+    status: String(material.status).toLowerCase(),
+    ...(material.lectureDate ? { lectureDate: formatLectureDate(material.lectureDate) } : {}),
+    file: {
+      name: material.fileName ?? "document.pdf",
+      sizeBytes: Number(material.fileSizeBytes ?? 0),
+      mimeType: "application/pdf",
+    },
+    versionNumber: Number(material.versionNumber ?? 1),
+    uploadedAt: material.createdAt instanceof Date ? material.createdAt.toISOString() : material.createdAt,
+    updatedAt: material.updatedAt instanceof Date ? material.updatedAt.toISOString() : material.updatedAt,
+    downloads: Number(material.downloadCount ?? 0),
+  };
+}

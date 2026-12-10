@@ -36,7 +36,7 @@ export function SavedLibrary() {
   const d = lib.data;
   return (
     <div>
-      <Tabs<Tab> label="Saved library" active={tab} onChange={setTab} tabs={[{ id: "notes", label: `Notes (${d?.notes.length ?? 0})` }, { id: "bookmarks", label: `Bookmarks (${d?.bookmarks.length ?? 0})` }, { id: "library", label: `Academic Library (${vaultSaved.data?.length ?? 0})` }, { id: "offline", label: `Offline packs (${d?.packs.length ?? 0})` }]} />
+      <Tabs<Tab> label="Saved library" active={tab} onChange={setTab} tabs={[{ id: "notes", label: `Notes (${d?.notes.length ?? 0})` }, { id: "bookmarks", label: `Bookmarks (${d?.bookmarks.length ?? 0})` }, { id: "library", label: `Academic Library (${vaultSaved.data?.length ?? 0})` }, { id: "offline", label: `Offline (${(d?.packs.length ?? 0) + (d?.offlineSources.length ?? 0)})` }]} />
       <div className="tab-body">
         {lib.isLoading && <p className="micro">Loading…</p>}
         {lib.isError && <p role="alert" className="form-error">{lib.error.message}</p>}
@@ -89,15 +89,20 @@ export function SavedLibrary() {
         )}
         {tab === "offline" && (
           <>
-            {!d?.packs.length && <p className="muted">No offline packs. Use “Download Offline Pack” in Case Briefs &amp; Graph.</p>}
+            {!d?.packs.length && !d?.offlineItems?.length && !d?.offlineSources.length && (
+              <p className="muted">No offline sources or packs yet. Use “Save Offline” on any source card or “Download Offline Pack” in Case Briefs &amp; Graph.</p>
+            )}
             {d?.packs.map((p) => (
               <article className="note-card" key={p.unitId}>
                 <span className="micro">SAVED {p.savedAt.slice(0, 10)}</span>
-                <p>{p.name}: {p.briefCount} briefs · {p.sizeKb} KB cached in this browser</p>
+                <p>{p.name}: {p.briefCount} briefs · {p.sizeKb} KB cached</p>
                 <button className="icon-button" aria-label={`Remove ${p.name} pack`} onClick={() => drop.mutate(p.unitId)}><Trash2 size={15} /></button>
               </article>
             ))}
-            {!!d?.offlineSources.length && <p className="micro">{d.offlineSources.length} individual sources marked “Save Offline”.</p>}
+            {!!d?.offlineItems?.length && d.offlineItems.map((s) => <SourceCard key={s.id} source={s} />)}
+            {!d?.offlineItems?.length && !!d?.offlineSources.length && (
+              <p className="micro">{d.offlineSources.length} individual sources marked “Save Offline”.</p>
+            )}
           </>
         )}
       </div>

@@ -35,11 +35,13 @@ export function createAuditRepository(pool) {
      * @param {{ page: number, pageSize: number, action?: string }} input
      */
     async list({ page, pageSize, action }) {
+      const limit = Math.max(1, Math.min(100, Math.trunc(Number(pageSize) || 20)));
+      const offset = (Math.max(1, Math.trunc(Number(page) || 1)) - 1) * limit;
       const where = action ? "WHERE action = ?" : "";
       const values = action ? [action] : [];
       const [rows] = await pool.execute(
-        `SELECT * FROM audit_logs ${where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
-        [...values, pageSize, (page - 1) * pageSize],
+        `SELECT * FROM audit_logs ${where} ORDER BY created_at DESC, id DESC LIMIT ${limit} OFFSET ${offset}`,
+        values,
       );
       return rows.map(auditRow);
     },
@@ -59,9 +61,10 @@ export function createAuditRepository(pool) {
 
     /** @param {string} actorId */
     async listForActor(actorId, limit = 500) {
+      const safeLimit = Math.max(1, Math.min(1000, Math.trunc(Number(limit) || 500)));
       const [rows] = await pool.execute(
-        "SELECT * FROM audit_logs WHERE actor_id = ? ORDER BY created_at DESC LIMIT ?",
-        [actorId, limit],
+        `SELECT * FROM audit_logs WHERE actor_id = ? ORDER BY created_at DESC LIMIT ${safeLimit}`,
+        [actorId],
       );
       return rows.map(auditRow);
     },

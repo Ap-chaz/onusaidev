@@ -4,15 +4,16 @@ import {
   conflict,
   forbidden,
   unauthorized,
-} from "../lib/app-error.js";
-import { decryptSecret, encryptSecret, sha256Hex } from "../lib/crypto.js";
-import { toUserDto } from "../lib/dto.js";
-import { hashPassword, needsRehash, verifyPassword } from "../lib/password.js";
-import { generateTotpSecret, otpauthUrl, verifyTotp } from "../lib/totp.js";
-import { newOpaqueToken, newRecoveryCode, normalizeRecoveryCode } from "../lib/tokens.js";
+} from "../utils/app-error.js";
+import { decryptSecret, encryptSecret, sha256Hex } from "../utils/crypto.js";
+import { toUserDto } from "../utils/dto.js";
+import { hashPassword, needsRehash, verifyPassword } from "../utils/password.js";
+import { generateTotpSecret, otpauthUrl, verifyTotp } from "../utils/totp.js";
+import { newOpaqueToken, newOtpCode, newRecoveryCode, normalizeRecoveryCode } from "../utils/tokens.js";
+import { renderOnusEmail } from "../integrations/mail.js";
 
 const RESET_TTL_MS = 60 * 60 * 1000;
-const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+const VERIFY_TTL_MS = 15 * 60 * 1000;
 const RECOVERY_CODE_COUNT = 10;
 
 /**
@@ -100,6 +101,32 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
     });
   }
 
+  /** @param {{ id: string, email: string }} user */
+  async function issueVerificationOtp(user) {
+    const otp = newOtpCode();
+    await repos.verifyTokens.create({
+      userId: user.id,
+      tokenHash: sha256Hex(`${user.id}:${otp}`),
+      expiresAt: new Date(now().getTime() + VERIFY_TTL_MS),
+    });
+
+    const rendered = renderOnusEmail({
+      eyebrow: "ACCOUNT VERIFICATION",
+      title: "Verify your Onus AI email",
+      intro: "Enter this 6-digit verification code in Onus AI to activate your account:",
+      code: otp,
+      note: "This code expires in 15 minutes. If you did not create an Onus AI account, you can safely ignore this email.",
+    });
+
+    await mailer
+      .send({
+        to: user.email,
+        subject: `${otp} is your Onus AI verification code`,
+        ...rendered,
+      })
+      .catch((error) => logger.warn({ err: error }, "Verification email failed"));
+  }
+
   return {
     /**
      * @param {{ email: string, fullName: string, password: string, institutionId?: string | null,
@@ -123,20 +150,7 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         language: input.language ?? "EN",
       });
 
-      const token = newOpaqueToken();
-      await repos.verifyTokens.create({
-        userId: user.id,
-        tokenHash: sha256Hex(token),
-        expiresAt: new Date(now().getTime() + VERIFY_TTL_MS),
-      });
-
-      await mailer
-        .send({
-          to: email,
-          subject: "Verify your Onus AI email",
-          text: `Open this link to verify your email: ${config.appOrigin}/verify-email?token=${token}`,
-        })
-        .catch((error) => logger.warn({ err: error }, "Verification email failed"));
+      await issueVerificationOtp(user);
 
       await audit({
         actorId: user.id,
@@ -429,11 +443,20 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         expiresAt: new Date(now().getTime() + RESET_TTL_MS),
       });
 
+      const rendered = renderOnusEmail({
+        eyebrow: "PASSWORD RESET",
+        title: "Reset your Onus AI password",
+        intro: "We received a request to reset the password for your Onus AI account.",
+        ctaLabel: "Choose a new password",
+        ctaUrl: `${config.appOrigin}/reset-password?token=${token}`,
+        note: "This link expires in 1 hour. If you did not request a password reset, you can ignore this email.",
+      });
+
       await mailer
         .send({
           to: normalized,
           subject: "Reset your Onus AI password",
-          text: `Open this link to choose a new password: ${config.appOrigin}/reset-password?token=${token}`,
+          ...rendered,
         })
         .catch((error) => logger.warn({ err: error }, "Password reset email failed"));
 
@@ -482,14 +505,17 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
     },
 
     /**
-     * @param {{ token: string }} input
+     * @param {{ otp: string, email?: string, user?: any }} input
      * @param {RequestContext} context
      */
-    async verifyEmail({ token }, context) {
-      const record = await repos.verifyTokens.findByHash(sha256Hex(token));
+    async verifyEmail({ otp, email, user: sessionUser }, context) {
+      const targetUser = sessionUser ?? (email ? await repos.users.findByEmail(email) : null);
+      const record = targetUser
+        ? await repos.verifyTokens.findByHash(sha256Hex(`${targetUser.id}:${otp}`))
+        : null;
 
-      if (!record || record.usedAt || record.expiresAt.getTime() <= now().getTime()) {
-        throw badRequest("This verification link is not valid or has expired.", "INVALID_TOKEN");
+      if (!targetUser || !record || record.usedAt || record.expiresAt.getTime() <= now().getTime()) {
+        throw badRequest("This verification code is not valid or has expired.", "INVALID_TOKEN");
       }
 
       await repos.users.update(record.userId, {
@@ -503,7 +529,7 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         actorId: record.userId,
         actorLabel: user?.email ?? "unknown",
         action: "auth.verify_email",
-        detail: "Email verified",
+        detail: "Email verified via OTP",
         ...context,
       });
 
@@ -517,20 +543,7 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
     async resendVerification({ user }, context) {
       if (user.emailVerifiedAt) throw conflict("This email is already verified.");
 
-      const token = newOpaqueToken();
-      await repos.verifyTokens.create({
-        userId: user.id,
-        tokenHash: sha256Hex(token),
-        expiresAt: new Date(now().getTime() + VERIFY_TTL_MS),
-      });
-
-      await mailer
-        .send({
-          to: user.email,
-          subject: "Verify your Onus AI email",
-          text: `Open this link to verify your email: ${config.appOrigin}/verify-email?token=${token}`,
-        })
-        .catch((error) => logger.warn({ err: error }, "Verification email failed"));
+      await issueVerificationOtp(user);
 
       await audit({
         actorId: user.id,
