@@ -42,12 +42,26 @@ const COVERAGE = [
 ];
 
 export const Route = createFileRoute("/")({
-  head: () =>
-    pageHead(
+  head: () => ({
+    ...pageHead(
       "Kenyan Law, Verified.",
       "A calmer way to study Kenyan law. Source-grounded explanations and case briefs for LLB and KSL students.",
       "/",
     ),
+    links: [{ rel: "canonical", href: "https://onusai.dpdns.org/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Onus AI",
+          alternateName: ["Onus", "OnusAi"],
+          url: "https://onusai.dpdns.org/",
+        }),
+      },
+    ],
+  }),
   component: Landing,
 });
 function Landing() {
