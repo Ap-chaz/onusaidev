@@ -42,17 +42,12 @@ const COVERAGE = [
 ];
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    ...pageHead(
+  head: () =>
+    pageHead(
       "Kenyan Law, Verified.",
       "A calmer way to study Kenyan law. Source-grounded explanations and case briefs for LLB and KSL students.",
+      "/",
     ),
-    meta: [
-      ...pageHead("Kenyan Law, Verified.").meta,
-      { property: "og:image", content: botanical.url },
-      { name: "twitter:image", content: botanical.url },
-    ],
-  }),
   component: Landing,
 });
 function Landing() {

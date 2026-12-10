@@ -60,7 +60,7 @@ async function proxyToBackend(request: Request, url: URL, env: unknown): Promise
   const proxied = new Request(targetUrl, {
     method: request.method,
     headers: request.headers,
-    body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
+    body: request.method === "GET" || request.method === "HEAD" ? null : request.body,
     redirect: "manual",
   });
   return fetch(proxied);
