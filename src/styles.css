@@ -4785,7 +4785,6 @@ html[data-low-data] .flash-card { transition: none; }
     font-size: 16px;
   }
 }
-
 .pricing-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -4980,3 +4979,58 @@ html[data-low-data] {
     transform: scale(0.98);
   }
 }
+
+/* Corpus cards: footer wraps cleanly on narrow screens */
+.document-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.document-bottom > .micro { flex: 1 1 100%; }
+.document-bottom > a, .document-bottom > button { flex: none; white-space: nowrap; }
+.document-bottom > button.ghost { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Stacked cards for wide tables on phones */
+@media (max-width: 640px) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+  .stack-table { border: 0; background: transparent; }
+  .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .stack-table tr { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 6px 14px; margin-bottom: 12px; }
+  .stack-table td { border: 0; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: right; }
+  .stack-table td::before { content: attr(data-label); font-size: 11px; color: var(--muted-foreground); text-align: left; flex: none; }
+  .stack-table td:first-child { display: block; text-align: left; font-weight: 500; }
+  .stack-table td:first-child::before { display: none; }
+  .stack-table td select, .stack-table td button { max-width: 60%; }
+}
+
+/* Fields inside cards (outside <form>) need the same styling as form fields */
+.paper-card label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; margin: 12px 0; color: var(--foreground); }
+.paper-card label.checkbox-label { flex-direction: row; align-items: center; gap: 8px; }
+.paper-card label input:not([type="checkbox"]), .paper-card label select, .paper-card label textarea { border: 1px solid var(--border); background: var(--background); border-radius: 8px; min-height: 44px; padding: 10px 12px; width: 100%; font-size: 13px; color: var(--foreground); }
+.paper-card .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.paper-card .admin-filters .ink-button, .paper-card .admin-filters .ghost { width: auto; }
+.treatment { white-space: nowrap; flex: none; }
+.document-heading .neutral-badge { white-space: nowrap; flex: none; }
+[aria-label="Academic Library sections"] button { flex: 1; justify-content: center; }
+@media (max-width: 640px) {
+  .paper-card .form-row { grid-template-columns: 1fr; gap: 0; }
+  .document-heading { flex-wrap: wrap; row-gap: 8px; }
+  .document-heading h2 { flex: 1 1 100%; }
+  .document-heading .neutral-badge, .document-heading .treatment { font-size: 11px; padding: 3px 9px; }
+  .paper-card .admin-filters .ink-button, .paper-card .admin-filters .ghost { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Space between the role pill and the section tabs */
+.admin-title + .tabs, .admin-title + .segmented { margin-top: 20px; }
+.admin-title .neutral-badge { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .admin-title { flex-wrap: wrap; gap: 12px; }
+  .admin-title + .tabs, .admin-title + .segmented { margin-top: 24px; }
+}
+
+/* Breathing room between stacked cards in the lecturer and admin tabs */
+.tab-body > div > .paper-card, .tab-body > .paper-card { margin-bottom: 20px; }
+.tab-body .paper-card + .paper-card { margin-top: 20px; }
+
+/* Library admin: breathing room around the upload button and notice */
+.vault-admin-head { margin-bottom: 20px; }
+.vault-admin-head .ink-button { margin-top: 4px; }
+.admin-notice { margin: 20px 0; }
+.vault-kpis { margin-top: 20px; }
+.vault-toolbar { margin-top: 20px; }

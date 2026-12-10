@@ -13,28 +13,30 @@ export function SyncLog() {
   return (
     <section>
       <h2 className="section-title">Daily Kenya Law sync log</h2>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Run</th>
-            <th>Status</th>
-            <th>Added</th>
-            <th>Updated</th>
-            <th>Note</th>
-          </tr>
-        </thead>
-        <tbody>
-          {log.data?.map((l) => (
-            <tr key={l.id}>
-              <td className="mono">{when(l.ranAt)}</td>
-              <td>{l.status}</td>
-              <td className="mono">{l.added}</td>
-              <td className="mono">{l.updated}</td>
-              <td>{l.note}</td>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Run</th>
+              <th>Status</th>
+              <th>Added</th>
+              <th>Updated</th>
+              <th>Note</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {log.data?.map((l) => (
+              <tr key={l.id}>
+                <td className="mono">{when(l.ranAt)}</td>
+                <td>{l.status}</td>
+                <td className="mono">{l.added}</td>
+                <td className="mono">{l.updated}</td>
+                <td>{l.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {log.isError && (
         <p role="alert" className="form-error">
           {log.error.message}
@@ -358,7 +360,7 @@ export function UsersPanel() {
         suspension changes are confirmed and recorded in the audit log.
       </p>
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table stack-table">
           <thead>
             <tr>
               <th>Name</th>
@@ -370,13 +372,13 @@ export function UsersPanel() {
           <tbody>
             {list.map((u) => (
               <tr key={u.id}>
-                <td>
+                <td data-label="Name">
                   {u.name}
                   <br />
                   <span className="micro">{u.email}</span>
                 </td>
-                <td>{u.institution}</td>
-                <td>
+                <td data-label="Institution">{u.institution}</td>
+                <td data-label="Role">
                   <select
                     aria-label={`Role for ${u.name}`}
                     value={u.role}
@@ -391,7 +393,7 @@ export function UsersPanel() {
                     <option value="admin">Admin</option>
                   </select>
                 </td>
-                <td>
+                <td data-label="Status">
                   <button
                     className="ghost"
                     onClick={() => {
