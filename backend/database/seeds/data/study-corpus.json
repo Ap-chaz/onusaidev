@@ -1744,6 +1744,246 @@
       "principle": "Restraints of trade are void unless reasonable in duration, purpose, and public interest",
       "ratio": "Contracts in restraint of trade are prima facie void unless proved reasonable in duration, scope, and public interest; 21 years went beyond what was reasonably necessary.",
       "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "rylands",
+      "title": "Rylands v Fletcher",
+      "shortLabel": "Rylands, 1868",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "(1868) LR 3 HL 330",
+      "court": "House of Lords",
+      "year": 1868,
+      "paragraphRef": "Strict liability for escape",
+      "excerpt": "A person who for his own purposes brings on his land and collects and keeps there anything likely to do mischief if it escapes must keep it in at his peril, and is prima facie answerable for all the damage which is the natural consequence of its escape.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1868/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Strict liability for non-natural use of land and escape of dangerous things",
+      "ratio": "Liability arises without proof of negligence where a non-natural user brings a dangerous thing onto land and it escapes causing foreseeable damage.",
+      "section": "Law of Torts — Strict Liability"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "hedley-byrne",
+      "title": "Hedley Byrne & Co Ltd v Heller & Partners Ltd",
+      "shortLabel": "Hedley Byrne, 1964",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1964] AC 465",
+      "court": "House of Lords",
+      "year": 1964,
+      "paragraphRef": "Negligent misstatement",
+      "excerpt": "Where a person in a special relationship voluntarily assumes responsibility for giving advice or information knowing another relies on their skill and judgment, a duty of care arises for pure economic loss.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1963/4.html",
+      "treatmentStatus": "good_law",
+      "principle": "Duty of care for negligent misstatement causing pure economic loss",
+      "ratio": "Special relationship and voluntary assumption of responsibility create liability for negligent words unless expressly disclaimed.",
+      "section": "Law of Torts — Negligence"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "occupiers-cap34",
+      "title": "Occupiers' Liability Act",
+      "shortLabel": "Cap. 34",
+      "unitId": "torts",
+      "type": "statute",
+      "citation": "Cap. 34, Laws of Kenya",
+      "court": "Parliament of Kenya",
+      "year": 1963,
+      "paragraphRef": "Sections 3–5",
+      "excerpt": "An occupier of premises owes the common duty of care to all visitors to take such care as in all the circumstances is reasonable to see that the visitor will be reasonably safe in using the premises.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1962/44",
+      "treatmentStatus": "good_law",
+      "principle": "Common duty of care owed by occupiers to lawful visitors in Kenya",
+      "ratio": "Occupiers must take reasonable care for visitors' safety; children require higher vigilance, and warnings only discharge duty if they render the visitor reasonably safe.",
+      "section": "Occupiers' Liability Act, Cap. 34, s. 3"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "defamation-cap36",
+      "title": "Defamation Act",
+      "shortLabel": "Cap. 36",
+      "unitId": "torts",
+      "type": "statute",
+      "citation": "Cap. 36, Laws of Kenya",
+      "court": "Parliament of Kenya",
+      "year": 1970,
+      "paragraphRef": "Sections 3–16",
+      "excerpt": "Governs libel and slander in Kenya, including statutory defences of justification (truth), fair comment on a matter of public interest, and absolute or qualified privilege.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1970/10",
+      "treatmentStatus": "good_law",
+      "principle": "Statutory framework for libel, slander, and defamation defences in Kenya",
+      "ratio": "A claimant must prove publication of a defamatory statement referring to them; defendants may plead truth, fair comment, or privilege.",
+      "section": "Defamation Act, Cap. 36"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "cok-art1-2",
+      "title": "Constitution of Kenya, 2010",
+      "shortLabel": "Arts. 1 & 2",
+      "unitId": "constitutional",
+      "type": "constitution",
+      "citation": "Articles 1 & 2, CoK 2010",
+      "court": "Constitution of Kenya",
+      "year": 2010,
+      "paragraphRef": "Articles 1 & 2",
+      "excerpt": "All sovereign power belongs to the people of Kenya and shall be exercised only in accordance with this Constitution. This Constitution is the supreme law of the Republic and binds all persons and all State organs.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Sovereignty of the people and supremacy of the Constitution",
+      "ratio": "Any law, including customary law, inconsistent with the Constitution is void to the extent of the inconsistency.",
+      "section": "Constitution of Kenya, Arts. 1–2"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "cok-art10",
+      "title": "Constitution of Kenya, 2010",
+      "shortLabel": "Art. 10",
+      "unitId": "constitutional",
+      "type": "constitution",
+      "citation": "Article 10, CoK 2010",
+      "court": "Constitution of Kenya",
+      "year": 2010,
+      "paragraphRef": "Article 10(2)",
+      "excerpt": "National values and principles of governance include patriotism, national unity, sharing and devolution of power, the rule of law, democracy and participation of the people, human dignity, equity, social justice, and integrity.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "National values, rule of law, and public participation",
+      "ratio": "Article 10 binds all State organs, State officers, and public officers whenever applying or interpreting the Constitution or enacting law.",
+      "section": "Constitution of Kenya, Art. 10"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "david-ndii",
+      "title": "David Ndii & Others v Attorney General & Others (BBI)",
+      "shortLabel": "BBI Case, 2021/2022",
+      "unitId": "constitutional",
+      "type": "case",
+      "citation": "[2021] eKLR / [2022] KESC 8 (KLR)",
+      "court": "Supreme Court / Court of Appeal / High Court of Kenya",
+      "year": 2022,
+      "paragraphRef": "Articles 255–257 & Basic Structure",
+      "excerpt": "Examined constituent power, public participation, and whether the basic structure doctrine limits constitutional amendments under Chapter 16 (Articles 255–257) of the Constitution of Kenya, 2010.",
+      "sourceUrl": "https://new.kenyalaw.org/",
+      "treatmentStatus": "good_law",
+      "principle": "Constituent power, Articles 255–257 amendment procedure, and public participation",
+      "ratio": "While the Supreme Court held the rigid basic structure doctrine did not strictly apply beyond Chapter 16's tiered thresholds, the President cannot initiate a popular initiative under Article 257 and meaningful public participation is mandatory.",
+      "section": "Constitution of Kenya, Arts. 255–257"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "marbury",
+      "title": "Marbury v Madison",
+      "shortLabel": "Marbury v Madison, 1803",
+      "unitId": "constitutional",
+      "type": "case",
+      "citation": "5 U.S. (1 Cranch) 137 (1803)",
+      "court": "U.S. Supreme Court",
+      "year": 1803,
+      "paragraphRef": "Judicial review",
+      "excerpt": "It is emphatically the province and duty of the judicial department to say what the law is; a statute repugnant to the constitution is void.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Marbury_v._Madison",
+      "treatmentStatus": "good_law",
+      "principle": "Foundation of judicial review of legislation and separation of powers",
+      "ratio": "Courts have the constitutional authority and duty to invalidate legislative or executive acts that conflict with a supreme written constitution.",
+      "section": "Comparative Constitutional Authority"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "judicature-cap8",
+      "title": "Judicature Act",
+      "shortLabel": "Cap. 8 s.3",
+      "unitId": "legal-systems",
+      "type": "statute",
+      "citation": "Cap. 8, s. 3, Laws of Kenya",
+      "court": "Parliament of Kenya",
+      "year": 1967,
+      "paragraphRef": "Section 3(1)–(2)",
+      "excerpt": "Sets out the hierarchy of sources of law in Kenya: the Constitution, written laws (Acts of Parliament), substance of the common law, doctrines of equity and statutes of general application in force in England on 12 August 1897, and African customary law (subject to the repugnancy clause).",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1967/16",
+      "treatmentStatus": "good_law",
+      "principle": "Sources of Kenyan law and the repugnancy test for customary law",
+      "ratio": "Courts exercise jurisdiction in conformity with the Constitution, written laws, received English common law/equity (where written law does not extend), and African customary law not repugnant to justice and morality.",
+      "section": "Judicature Act, Cap. 8, s. 3"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "cok-art159",
+      "title": "Constitution of Kenya, 2010",
+      "shortLabel": "Art. 159",
+      "unitId": "legal-systems",
+      "type": "constitution",
+      "citation": "Article 159, CoK 2010",
+      "court": "Constitution of Kenya",
+      "year": 2010,
+      "paragraphRef": "Article 159(1)–(2)",
+      "excerpt": "Judicial authority is derived from the people and vests in courts and tribunals. Courts shall be guided by principles including justice to all, no undue delay, alternative forms of dispute resolution (ADR), and substantive justice without undue regard to procedural technicalities.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Principles of judicial authority, ADR, and substantive justice",
+      "ratio": "Article 159(2)(c) promotes reconciliation, mediation, arbitration, and traditional dispute resolution mechanisms.",
+      "section": "Constitution of Kenya, Art. 159"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "cok-art162-169",
+      "title": "Constitution of Kenya, 2010",
+      "shortLabel": "Arts. 162–169",
+      "unitId": "legal-systems",
+      "type": "constitution",
+      "citation": "Articles 162–169, CoK 2010",
+      "court": "Constitution of Kenya",
+      "year": 2010,
+      "paragraphRef": "Chapter 10 — Judiciary",
+      "excerpt": "Establishes the hierarchy of courts in Kenya: Superior Courts (Supreme Court, Court of Appeal, High Court, and specialized courts of equal status: ELRC & ELC) and Subordinate Courts (Magistrates' Courts, Kadhis' Courts, Courts Martial, and Tribunals).",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Hierarchy, composition, and jurisdiction of Kenyan courts",
+      "ratio": "Article 163(7) makes Supreme Court decisions binding on all other courts.",
+      "section": "Constitution of Kenya, Arts. 162–169"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "interpretation-cap2",
+      "title": "Interpretation and General Provisions Act",
+      "shortLabel": "Cap. 2",
+      "unitId": "legal-systems",
+      "type": "statute",
+      "citation": "Cap. 2, Laws of Kenya",
+      "court": "Parliament of Kenya",
+      "year": 1956,
+      "paragraphRef": "Statutory interpretation",
+      "excerpt": "Provides statutory definitions and general rules for interpreting Acts of Parliament, subsidiary (delegated) legislation, and commencement/computation of time alongside the Literal, Golden, and Mischief rules.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1956/14",
+      "treatmentStatus": "good_law",
+      "principle": "Statutory interpretation and controls on delegated legislation in Kenya",
+      "ratio": "Read alongside common-law canons (Literal, Golden, and Mischief rules) and Article 259 of the Constitution.",
+      "section": "Interpretation and General Provisions Act, Cap. 2"
     }
   ],
   "briefs": [
@@ -5441,6 +5681,1113 @@
           "Rule: Anarita Karimi Njeru, reasonable precision",
           "Application: name each Article and plead how it was infringed",
           "Conclusion: redraft before filing to avoid being struck out"
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2021-aug-q1a",
+      "title": "CLS 103 (Aug 2021) Q1(a): Covenant not to compete & past consideration",
+      "institution": "CUEA (CLS 103)",
+      "year": 2021,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Kamau has worked for his employer for five years. Last week, he was asked to sign a document entitled 'Covenant Not to Compete' promising not to compete regarding accounts he serviced for two years after leaving. Kamau did not receive anything for signing this agreement. Where is the consideration? Is this agreement enforceable?",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "currie-misa",
+            "terms": [
+              "currie",
+              "benefit",
+              "detriment"
+            ]
+          },
+          {
+            "sourceId": "roscorla",
+            "terms": [
+              "roscorla",
+              "past consideration",
+              "fresh consideration"
+            ]
+          },
+          {
+            "sourceId": "esso-harpers",
+            "terms": [
+              "restraint of trade",
+              "reasonable",
+              "esso"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether a post-employment non-compete signed after 5 years without new benefit is supported by consideration and valid as a restraint of trade.",
+          "Rule: Consideration requires a fresh benefit or detriment (Currie v Misa); past service cannot support a new promise (Roscorla v Thomas); restraints of trade are prima facie void unless reasonable (Esso Petroleum v Harper's Garage).",
+          "Application: Kamau's five years of past employment cannot serve as consideration, and he received no fresh bonus, promotion, or continued-employment bargain; additionally, a two-year restraint must be tested for reasonableness.",
+          "Conclusion: The covenant is likely unenforceable for want of consideration (and potentially as an unreasonable restraint of trade)."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2021-aug-q1c",
+      "title": "CLS 103 (Aug 2021) Q1(c): Minor's contract for health club membership",
+      "institution": "CUEA (CLS 103)",
+      "year": 2021,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Hassan Abdi, a 15-year old boy who looks older, just signed a contract joining a health club which has 'dues' of Kshs. 5,000 a month. Is this contract valid? Use case law to illustrate your answer.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "nash-inman",
+            "terms": [
+              "nash",
+              "necessaries"
+            ]
+          },
+          {
+            "sourceId": "leslie-sheill",
+            "terms": [
+              "leslie",
+              "sheill",
+              "minor",
+              "age"
+            ]
+          },
+          {
+            "sourceId": "de-francesco",
+            "terms": [
+              "minor",
+              "beneficial"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether a 15-year-old minor is bound by a monthly Kshs. 5,000 health-club membership contract.",
+          "Rule: Under the Age of Majority Act (Kenya), a person under 18 is a minor; contracts with minors are binding only for necessaries (Nash v Inman) or beneficial contracts of service/education; non-necessary goods/services are void or unenforceable even if the minor looks older (Leslie Ltd v Sheill).",
+          "Application: A luxury health-club subscription at Kshs. 5,000/month is not a necessary suitable to a 15-year-old's actual requirements, and looking older does not strip a minor of statutory/common-law protection.",
+          "Conclusion: The contract is not enforceable against Hassan."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2021-dec-q1a",
+      "title": "CLS 103 (Dec 2021) Q1(a): Contract to cultivate Cannabis Sativa",
+      "institution": "CUEA (CLS 103)",
+      "year": 2021,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Nderagwa offered Wamalwa Kshs. 1,500,000 to plant 5 acres of Cannabis Sativa, paying Kshs. 500,000 on signing and Kshs. 1,000,000 on harvest. After harvest, Nderagwa refused delivery citing police surveillance. Advise Wamalwa.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "pearce-brooks",
+            "terms": [
+              "illegal",
+              "public policy",
+              "pearce"
+            ]
+          },
+          {
+            "sourceId": "parkinson",
+            "terms": [
+              "void",
+              "enforce",
+              "illegal"
+            ]
+          },
+          {
+            "sourceId": "cap23",
+            "terms": [
+              "cap. 23",
+              "common law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether Wamalwa can enforce the contract or recover the remaining Kshs. 1,000,000 for cultivating an illegal substance.",
+          "Rule: A contract whose formation or object is prohibited by statute or contrary to public policy is void ab initio; courts will not assist a party relying on an illegal bargain (ex turpi causa).",
+          "Application: Cultivating cannabis without statutory authority is illegal in Kenya, so the agreement is void from the outset despite part-payment and harvest.",
+          "Conclusion: Wamalwa cannot sue to enforce the contract or recover the balance."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2021-dec-q3",
+      "title": "CLS 103 (Dec 2021) Q3: Counter-offer vs acceptance of perfume collection",
+      "institution": "CUEA (CLS 103)",
+      "year": 2021,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Amira offered to sell her perfume collection to Njeri for Kshs. 38,000. Njeri responded that she would buy it for Kshs. 34,000, which Amira refused. Hours later Njeri called saying she wanted the collection delivered to her at the original price, but Amira had already sold it. Using case law, analyse the legal issues.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "hyde",
+            "terms": [
+              "hyde",
+              "wrench",
+              "counter-offer",
+              "counter offer"
+            ]
+          },
+          {
+            "sourceId": "stevenson",
+            "terms": [
+              "stevenson",
+              "mclean",
+              "inquiry"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether Njeri's later acceptance revived Amira's original Kshs. 38,000 offer after Njeri offered Kshs. 34,000.",
+          "Rule: Under Hyde v Wrench, a counter-offer proposing different terms terminates and destroys the original offer, unlike a mere inquiry (Stevenson v McLean).",
+          "Application: Njeri's offer of Kshs. 34,000 was a counter-offer (not an inquiry), terminating the Kshs. 38,000 offer; her later attempt to accept could only operate as a new offer which Amira had already sold past.",
+          "Conclusion: No contract was formed; Amira is not liable to Njeri."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2022-dec-q3",
+      "title": "CLS 103 (Dec 2022) Q3: Self-service display & 15% discount poster",
+      "institution": "CUEA (CLS 103)",
+      "year": 2022,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Rigathi's self-service clothes shop advertised '15% discount on all sales above Kshs. 20,000'. Miss Pretty bought goods worth Kshs. 12,000 on 1 Dec and Kshs. 10,000 on 2 Dec, and claimed 15% off at the till on 2 Dec. Rigathi declined, saying it applied only to single sales over Kshs. 20,000. Advise Miss Pretty.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "boots",
+            "terms": [
+              "boots",
+              "invitation to treat",
+              "cash desk",
+              "till"
+            ]
+          },
+          {
+            "sourceId": "fisher-bell",
+            "terms": [
+              "fisher",
+              "bell",
+              "display"
+            ]
+          },
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "carlill",
+              "offer"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether the shop poster and shelf display constituted a binding offer for cumulative purchases.",
+          "Rule: Price displays and self-service shelves are invitations to treat (Fisher v Bell; Boots Cash Chemists); the customer makes the offer at the cash desk/till, which the shopkeeper may accept or reject.",
+          "Application: Each day's purchase was a separate transaction at the till under Kshs. 20,000; Rigathi was free to decline the 15% discount offer on the second day's Kshs. 10,000 basket.",
+          "Conclusion: Miss Pretty cannot enforce the 15% discount in the small claims court."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2023-aug-q1a",
+      "title": "CLS 103 (Aug 2023) Q1(A): Silence, counter-offer & misaddressed postal acceptance",
+      "institution": "CUEA (CLS 103)",
+      "year": 2023,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Advise Bahati on whether he is bound in three scenarios: (1) Bahati offered his car to Jimmy for Kshs. 750,000 stating he would assume Jimmy accepted unless told otherwise; Jimmy did not reply; (2) Bahati offered bricks with Jimmy to collect, Jimmy 'accepted' subject to Bahati delivering; (3) Jimmy accepted golf clubs by letter but wrongly addressed it so it never arrived.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "felthouse",
+            "terms": [
+              "felthouse",
+              "bindley",
+              "silence"
+            ]
+          },
+          {
+            "sourceId": "hyde",
+            "terms": [
+              "hyde",
+              "wrench",
+              "counter"
+            ]
+          },
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "adams",
+              "lindsell",
+              "postal"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether valid acceptance occurred in each of the three scenarios.",
+          "Rule: (1) Silence cannot amount to acceptance (Felthouse v Bindley); (2) Varying delivery terms is a counter-offer, not unconditional acceptance (Hyde v Wrench); (3) The postal rule (Adams v Lindsell) applies only when the acceptance letter is properly addressed and stamped.",
+          "Application: In (1) Jimmy's silence did not bind him; in (2) Jimmy's delivery condition terminated Bahati's offer; in (3) Jimmy's misaddressing prevented the postal rule from applying.",
+          "Conclusion: No binding contract exists in any of the three scenarios."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2023-dec-q1",
+      "title": "CLS 103 (Dec 2023) Q1: Balfour v Balfour, Tweddle v Atkinson & Carlill",
+      "institution": "CUEA (CLS 103)",
+      "year": 2023,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 30,
+      "question": "Discuss brief facts, the judgment, and the element of a valid contract represented by: (a) Balfour v Balfour; (b) Tweddle v Atkinson; (c) Carlill v Carbolic Smoke Ball Co.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "balfour",
+            "terms": [
+              "balfour",
+              "intention",
+              "domestic"
+            ]
+          },
+          {
+            "sourceId": "tweddle",
+            "terms": [
+              "tweddle",
+              "atkinson",
+              "privity",
+              "consideration"
+            ]
+          },
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "carlill",
+              "offer",
+              "acceptance",
+              "unilateral"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Identify the core contractual element, facts, and holding of each landmark authority.",
+          "Rule & Application: (a) Balfour v Balfour (1919) — Intention to create legal relations (domestic promises presumed non-binding); (b) Tweddle v Atkinson (1861) — Privity & consideration must move from the promisee; (c) Carlill v Carbolic Smoke Ball Co (1893) — Unilateral offer, acceptance by performance, and commercial intention.",
+          "Conclusion: Together these three cases illustrate offer/acceptance, consideration/privity, and legal intention."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2024-aug-q1b",
+      "title": "CLS 103 (Aug 2024) Q1(b): High Trees promissory estoppel & Pinnel's Rule",
+      "institution": "CUEA (CLS 103)",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 10,
+      "question": "'A promise to accept a smaller sum [in satisfaction of a greater debt], if acted upon, is binding notwithstanding the absence of consideration.' Per Denning J in Central London Property Trust Ltd v High Trees House Ltd [1947] KB 130. Discuss.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "high-trees",
+            "terms": [
+              "high trees",
+              "estoppel",
+              "reliance"
+            ]
+          },
+          {
+            "sourceId": "pinnel",
+            "terms": [
+              "pinnel",
+              "smaller sum"
+            ]
+          },
+          {
+            "sourceId": "foakes",
+            "terms": [
+              "foakes",
+              "beer"
+            ]
+          },
+          {
+            "sourceId": "combe",
+            "terms": [
+              "combe",
+              "shield",
+              "sword"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How equitable promissory estoppel modifies the common-law rule on part-payment of debts.",
+          "Rule: At common law, part-payment of a debt does not discharge the balance (Pinnel's Case; Foakes v Beer). In High Trees, equity estops a promisor from resiling on a clear promise relied upon, though only as a shield, not a sword (Combe v Combe).",
+          "Application: Contrast wartime arrears (extinguished/estopped) with ongoing rent once war ended, plus conditions (existing legal relationship, reliance, inequitability).",
+          "Conclusion: High Trees softens Pinnel's Rule without abolishing consideration."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls103-2025-aug-q1-q2",
+      "title": "CLS 103 (Aug 2025) Q1 & Q2: Social media post & supermarket shelf pricing",
+      "institution": "CUEA (CLS 103)",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Angela walks into a supermarket in Nairobi and picks a box of cereal priced at KES 500 from the shelf. At the cashier, she is told the actual price is KES 650 and the cashier refuses to sell at KES 500. Angela insists a contract was formed when she picked the item. Advise Angela with case law.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "boots",
+            "terms": [
+              "boots",
+              "invitation to treat",
+              "cashier",
+              "shelf"
+            ]
+          },
+          {
+            "sourceId": "fisher-bell",
+            "terms": [
+              "fisher",
+              "bell",
+              "price tag"
+            ]
+          },
+          {
+            "sourceId": "cap23",
+            "terms": [
+              "cap. 23",
+              "law of contract act"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether picking a price-marked item off a supermarket shelf forms a binding contract at KES 500.",
+          "Rule: Under Boots Cash Chemists and Fisher v Bell (received in Kenya via Cap. 23 s.2(1)), displaying goods with price tags on shelves is an invitation to treat, not an offer.",
+          "Application: Angela made an offer to buy at KES 500 when she presented the cereal at the cashier; the cashier was entitled to reject that offer and state KES 650.",
+          "Conclusion: No contract was formed at the shelf; Angela's claim fails."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2021-aug-q4",
+      "title": "CLS 104 (Aug 2021) Q4: Hedley Byrne & negligent misstatement",
+      "institution": "CUEA (CLS 104)",
+      "year": 2021,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Explain the Hedley Byrne principle and evaluate the value of the concept of 'voluntary assumption of responsibility' as a criterion for liability in claims for negligent misstatement.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "hedley-byrne",
+            "terms": [
+              "hedley byrne",
+              "assumption of responsibility",
+              "misstatement"
+            ]
+          },
+          {
+            "sourceId": "caparo",
+            "terms": [
+              "caparo",
+              "proximity",
+              "foreseeability"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: When does a duty of care arise for negligent misstatements causing pure economic loss?",
+          "Rule: Hedley Byrne v Heller (1964) established liability where there is a special relationship, reasonable reliance, and voluntary assumption of responsibility (refined by Caparo v Dickman's three-stage test).",
+          "Application: Evaluate how 'assumption of responsibility' explains liability to known advisees while Caparo prevents indeterminate liability to the wider public.",
+          "Conclusion: Voluntary assumption of responsibility remains a core pillar alongside Caparo proximity."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2021-dec-q3",
+      "title": "CLS 104 (Dec 2021) Q3: Defective products & Donoghue v Stevenson",
+      "institution": "CUEA (CLS 104)",
+      "year": 2021,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "State the ways in which liability for defective products is regulated in tort law. Explain the manufacturers' liability in negligence and the problems claimants may encounter when trying to sue.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "donoghue",
+              "stevenson",
+              "neighbour",
+              "manufacturer"
+            ]
+          },
+          {
+            "sourceId": "caparo",
+            "terms": [
+              "caparo",
+              "duty of care"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Basis and practical hurdles of a manufacturer's tortious liability for defective products.",
+          "Rule: Donoghue v Stevenson (1932) established that a manufacturer owes a duty of care to the ultimate consumer where goods reach them without reasonable possibility of intermediate inspection.",
+          "Application: Discuss proof of breach, causation, intermediate examination, and limits of fault-based negligence compared to statutory consumer protection.",
+          "Conclusion: Claimants face evidentiary burdens proving fault in the manufacturing process."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2022-aug-q2",
+      "title": "CLS 104 (Aug 2022) Q2: Elements of strict liability under Rylands v Fletcher",
+      "institution": "CUEA (CLS 104)",
+      "year": 2022,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Describe the elements of the tort of Rylands v Fletcher and assess the extent to which it is a tort of strict liability.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "rylands",
+            "terms": [
+              "rylands",
+              "fletcher",
+              "non-natural",
+              "escape"
+            ]
+          },
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "foreseeability",
+              "negligence"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Elements of Rylands v Fletcher and whether it remains truly strict.",
+          "Rule: Four elements: (1) bringing onto land for own purposes something likely to do mischief if it escapes; (2) non-natural use of land; (3) escape; (4) foreseeable damage of the relevant type.",
+          "Application: Assess defences (Act of God, act of stranger, statutory authority, consent) and the foreseeability requirement that narrow strictness.",
+          "Conclusion: It is a form of strict liability for isolated escapes, though tempered by foreseeability and defences."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2023-aug-q1a",
+      "title": "CLS 104 (Aug 2023) Q1(A): Occupiers' liability at Nairobi Trade Fair",
+      "institution": "CUEA (CLS 104)",
+      "year": 2023,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Onyango runs a small museum with warning signs 'please do not touch the exhibits' and roped-off machines. Five-year-old Leo climbs an antique plough and cuts his leg; Aggie ignores a sign at the top of cellar stairs without her glasses and falls due to a missing handrail; Lucy, a tea-shop worker, is burned when Bob's faulty wiring explodes a coffee machine. Advise the parties.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "occupiers-cap34",
+            "terms": [
+              "occupiers",
+              "cap. 34",
+              "common duty of care",
+              "visitor"
+            ]
+          },
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "negligence",
+              "duty of care"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Liability of Onyango as occupier to a child (Leo), an adult visitor (Aggie), and an employee injured by an independent contractor (Lucy).",
+          "Rule: Under Occupiers' Liability Act Cap. 34, occupiers owe the common duty of care, must expect children to be less careful than adults, and warnings only absolve liability if enough to make the visitor reasonably safe; occupiers are generally not liable for competent independent contractors if reasonable care was taken.",
+          "Application: Leo's age makes an allurement/plough foreseeable; Aggie's failure to wear glasses goes to contributory negligence against the missing handrail; Bob (and potentially the employer if Bob was incompetent) faces negligence liability to Lucy.",
+          "Conclusion: Onyango is likely liable to Leo (and partially to Aggie); Bob is liable in negligence to Lucy."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2023-dec-q4",
+      "title": "CLS 104 (Dec 2023) Q4: Donoghue v Stevenson (1932) neighbour principle",
+      "institution": "CUEA (CLS 104)",
+      "year": 2023,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the facts, issues and tests developed in Donoghue v Stevenson (1932) by Lord Atkin in determining the degree of liability in negligence.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "donoghue",
+              "stevenson",
+              "atkin",
+              "neighbour"
+            ]
+          },
+          {
+            "sourceId": "caparo",
+            "terms": [
+              "caparo",
+              "duty of care"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How Lord Atkin's neighbour principle in Donoghue v Stevenson established the modern law of negligence.",
+          "Rule: One must take reasonable care to avoid acts or omissions reasonably foreseeable as likely to injure one's 'neighbour' (persons closely and directly affected).",
+          "Application: Trace facts (decomposed snail in opaque ginger beer bottle), removal of the privity barrier, and evolution into Caparo's three-stage test.",
+          "Conclusion: Donoghue v Stevenson remains the bedrock of Kenyan and common-law negligence."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2024-aug-q2",
+      "title": "CLS 104 (Aug 2024) Q2: Caparo test & breach of duty",
+      "institution": "CUEA (CLS 104)",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Discuss the Caparo test in determination of a duty in torts. (10 Marks) (b) Using decided cases explain breach of duty. (10 Marks)",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "caparo",
+            "terms": [
+              "caparo",
+              "foreseeability",
+              "proximity",
+              "fair, just and reasonable"
+            ]
+          },
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "donoghue",
+              "reasonable"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Establishing duty of care under Caparo and breach of duty under the objective reasonable-person standard.",
+          "Rule: Caparo v Dickman (1990) requires foreseeability, proximity, and that imposing a duty is fair, just, and reasonable; breach is measured objectively (magnitude of risk, likelihood of harm, cost of precautions, social utility).",
+          "Application: Apply the three Caparo limbs to novel duty situations and illustrate breach with objective standard-of-care factors.",
+          "Conclusion: Duty and breach together filter actionable negligence claims."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls104-2025-aug-q1a",
+      "title": "CLS 104 (Aug 2025) Q1(A): Studio tower collapse & statutory duty / rescue",
+      "institution": "CUEA (CLS 104)",
+      "year": 2025,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Manya, a worker at Obbina Films Ltd, moved a tower structure without dismantling it contrary to Film Sets Regulations 2024. The tower collapsed, trapping freelance stuntman Kama (who fainted uninjured), while Polo watched from a safe distance and Alaine phoned Kama's granddaughter causing shock. Advise the parties in tort.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "duty of care",
+              "foreseeability",
+              "negligence"
+            ]
+          },
+          {
+            "sourceId": "caparo",
+            "terms": [
+              "caparo",
+              "proximity",
+              "psychiatric"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Liability in negligence, nervous shock (secondary victims), and vicarious liability of Obbina Films.",
+          "Rule: Primary vs secondary victims for psychiatric harm (proximity of relationship, proximity in time/space, direct perception); employer's vicarious liability for employee torts in the course of employment.",
+          "Application: Kama suffered no physical injury beyond fainting; Polo and Sele/mother were not in physical danger and must satisfy secondary-victim control mechanisms.",
+          "Conclusion: Obbina Films is vicariously liable only where actionable harm and duty are established."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls102-2021-aug-q1c",
+      "title": "CLS 102 (Aug 2021) Q1(c): Basic structure doctrine & constituent power (BBI)",
+      "institution": "CUEA (CLS 102)",
+      "year": 2021,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Use the case of David Ndii & Others v Attorney General & Others (Petition No. E282 of 2020) to reconcile the doctrine of the basic structure of the constitution with the constituent power of the people to make, unmake or amend the constitution.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "david-ndii",
+            "terms": [
+              "david ndii",
+              "bbi",
+              "basic structure",
+              "constituent power"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "sovereign power",
+              "people"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How the basic structure doctrine interacts with the people's constituent power under Article 1 and Chapter 16 (Articles 255–257).",
+          "Rule: Article 1 vests sovereign power in the people; in David Ndii (BBI), the High Court/Court of Appeal held primary constituent power requires four sequential steps, while the Supreme Court held Chapter 16's tiered amendment rules and referendum already protect constitutional identity.",
+          "Application: Reconcile limits on constituted organs (Parliament/President) with the people's direct democratic participation.",
+          "Conclusion: Constitutional amendments must respect Articles 255–257 and meaningful public participation."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls102-2021-aug-q4a",
+      "title": "CLS 102 (Aug 2021) Q4(a): Separation of powers & Marbury v Madison",
+      "institution": "CUEA (CLS 102)",
+      "year": 2021,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Discuss the concept of separation of powers using the case of Marbury v Madison 1803 1 Cranch and judicial review under the Constitution of Kenya 2010.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "marbury",
+            "terms": [
+              "marbury",
+              "madison",
+              "judicial review"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 2",
+              "supremacy"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "judicial authority"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How Marbury v Madison justifies judicial review within separation of powers.",
+          "Rule: Marbury v Madison established that courts must declare legislation repugnant to a supreme written constitution void; in Kenya, Article 2(4) and Articles 165/159 expressly vest constitutional review in the Judiciary.",
+          "Application: Explain checks and balances — judicial review checks legislative/executive excess rather than usurping policy-making.",
+          "Conclusion: Judicial review is essential to constitutional supremacy in Kenya."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls102-2022-aug-q1a",
+      "title": "CLS 102 (Aug 2022) Q1(a): Transformative Constitution of Kenya 2010",
+      "institution": "CUEA (CLS 102)",
+      "year": 2022,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 10,
+      "question": "The Constitution of Kenya 2010 has been characterised as a transformative constitution. (i) What features support this characterisation? (ii) What are the implications on constitutional interpretation?",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "national values",
+              "social justice"
+            ]
+          },
+          {
+            "sourceId": "muruatetu",
+            "terms": [
+              "muruatetu",
+              "purposive",
+              "bill of rights"
+            ]
+          },
+          {
+            "sourceId": "art174",
+            "terms": [
+              "devolution",
+              "article 174"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Features making the CoK 2010 transformative and how courts must interpret it.",
+          "Rule: Transformative features include the expansive Bill of Rights (socio-economic rights), Article 10 values, Chapter 6 integrity, public participation, and devolution (Art. 174); Article 259 mandates purposive, value-driven interpretation.",
+          "Application: Courts reject narrow literalism in favour of advancing human dignity, equity, and constitutionalism.",
+          "Conclusion: Transformative constitutionalism requires purposive, holistic interpretation."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls102-2023-aug-q3",
+      "title": "CLS 102 (Aug 2023) Q3: Supremacy of the Constitution (CoK 2010)",
+      "institution": "CUEA (CLS 102)",
+      "year": 2023,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Explain the concept of constitutional supremacy and analyse the provisions within the Constitution of Kenya 2010 that establish its primacy over other laws, including international law, using two court cases.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 2",
+              "supremacy",
+              "void"
+            ]
+          },
+          {
+            "sourceId": "muruatetu",
+            "terms": [
+              "muruatetu",
+              "unconstitutional"
+            ]
+          },
+          {
+            "sourceId": "david-ndii",
+            "terms": [
+              "david ndii",
+              "bbi"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Legal basis and practical operation of constitutional supremacy in Kenya.",
+          "Rule: Article 2(1)–(4) declares the Constitution supreme and any inconsistent law void; Article 2(5)–(6) incorporates international law and treaties subject to constitutional supremacy.",
+          "Application: Illustrate with Kenyan decisions such as Muruatetu (invalidating mandatory death sentence) and BBI / David Ndii (enforcing Chapter 16 supremacy).",
+          "Conclusion: All statutes, executive actions, and treaties must conform to the Constitution."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls102-2024-aug-q1a",
+      "title": "CLS 102 (Aug 2024) Q1(a): Natural law, positivism & parliamentary power",
+      "institution": "CUEA (CLS 102)",
+      "year": 2024,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 10,
+      "question": "The issue of medical euthanasia raises ethical and constitutional questions regarding the right to life and personal autonomy. Use legal theories (natural law, positivism, utilitarianism) to discuss limitations on the power of Kenya's Parliament to prohibit euthanasia.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 2",
+              "supremacy"
+            ]
+          },
+          {
+            "sourceId": "art50",
+            "terms": [
+              "bill of rights",
+              "rights"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Theoretical and constitutional limits on parliamentary law-making regarding euthanasia.",
+          "Rule: Natural law holds unjust laws violating moral/human dignity lack validity; legal positivism focuses on valid enactment within constitutional authority; Kenyan Parliament is bounded by the Bill of Rights (right to life, dignity, privacy) and Article 24 limitation clause.",
+          "Application: Contrast positivist parliamentary competence with natural-law moral limits and Kenya's Article 24 proportionality test.",
+          "Conclusion: Parliament's power is constrained by the Constitution's Bill of Rights."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls102-2025-aug-q1b",
+      "title": "CLS 102 (Aug 2025) Q1(b): Constitution without constitutionalism",
+      "institution": "CUEA (CLS 102)",
+      "year": 2025,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Explain how it is possible to end up with a 'constitution without constitutionalism' and suggest five specific provisions to include in a draft constitution to prevent this.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 2",
+              "supremacy"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "rule of law",
+              "accountability"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "judicial",
+              "independence"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Difference between having a written constitution and practising constitutionalism (limited, accountable government).",
+          "Rule: Constitutionalism requires substantive limits on state power, separation of powers, an independent judiciary, entrenched Bill of Rights, and enforceable rule of law.",
+          "Application: Propose five concrete safeguards: (1) Supremacy clause (Art. 2), (2) Entrenched Bill of Rights, (3) Independent Judiciary with judicial review, (4) Separation of powers & term limits, (5) Independent commissions and public participation (Art. 10).",
+          "Conclusion: Without enforceable checks, a constitution becomes mere paper."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls101-2021-aug-q1a",
+      "title": "CLS 101 (Aug 2021) Q1(a): Alternative Dispute Resolution (ADR) in Kenya",
+      "institution": "CUEA (CLS 101)",
+      "year": 2021,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Moses and Anthony run a cross-border auto-parts business. Tax changes have hurt profits and Anthony suspects Moses is not accountable. Advise them on the available modes of dispute resolution under the Kenyan legal system, highlighting advantages and disadvantages of each.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "adr",
+              "mediation",
+              "arbitration"
+            ]
+          },
+          {
+            "sourceId": "cok-art162-169",
+            "terms": [
+              "court",
+              "litigation",
+              "high court"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Suitable dispute-resolution mechanisms in Kenya for a commercial partnership accounting dispute.",
+          "Rule: Article 159(2)(c) of the Constitution mandates promotion of ADR (negotiation, mediation, arbitration, conciliation) alongside formal court litigation.",
+          "Application: Compare Negotiation, Mediation (fast, preserves business relationship, non-binding until agreement), Arbitration (binding award, private, costs), and Litigation (precedent, enforceable orders, slower/public).",
+          "Conclusion: Recommend negotiation followed by mediation or arbitration before resorting to the Commercial/High Court."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls101-2021-aug-q2",
+      "title": "CLS 101 (Aug 2021) Q2: Court structure & hierarchy in Kenya",
+      "institution": "CUEA (CLS 101)",
+      "year": 2021,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the court structure in Kenya, highlighting the establishment, composition and jurisdiction at the various levels under the Constitution of Kenya.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art162-169",
+            "terms": [
+              "article 162",
+              "163",
+              "164",
+              "165",
+              "169",
+              "supreme court",
+              "high court"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "tribunals"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Constitutional establishment, composition, and jurisdiction of Kenya's courts.",
+          "Rule: Chapter 10 (Arts. 162–169) divides courts into Superior Courts (Supreme Court Art. 163, Court of Appeal Art. 164, High Court Art. 165, and ELRC/ELC Art. 162(2)) and Subordinate Courts (Magistrates', Kadhis', Courts Martial, Tribunals Art. 169).",
+          "Application: Detail original, appellate, advisory, and supervisory jurisdiction at each level.",
+          "Conclusion: Clear hierarchy ensures orderly appeals and binding precedent."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls101-2022-dec-q1a",
+      "title": "CLS 101 (Dec 2022) Q1(a): Sources of Kenyan law (Judicature Act Cap. 8)",
+      "institution": "CUEA (CLS 101)",
+      "year": 2022,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 25,
+      "question": "You have been invited to speak to community paralegals on the Kenyan legal system. Discuss the various sources of law in Kenya including the relevant statutory and constitutional provisions.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "cap. 8",
+              "section 3",
+              "customary law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 2",
+              "constitution",
+              "international law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: What are the authoritative sources of law in Kenya and their order of priority?",
+          "Rule: Article 2 of the Constitution and Section 3 of the Judicature Act (Cap. 8) establish the Constitution, Acts of Parliament, delegated legislation, international law/treaties (Art. 2(5)–(6)), received English common law, equity, and statutes of general application (12 Aug 1897), African customary law (subject to repugnancy test), and Islamic/Kadhi law.",
+          "Application: Explain the hierarchy and when subordinate or customary sources yield to written law and the Constitution.",
+          "Conclusion: Kenya operates a pluralist legal system anchored by constitutional supremacy."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls101-2023-dec-q4a",
+      "title": "CLS 101 (Dec 2023) Q4(a): Stare decisis, ratio decidendi & obiter dictum",
+      "institution": "CUEA (CLS 101)",
+      "year": 2023,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 10,
+      "question": "The doctrine of stare decisis involves upholding decisions made in previous similar cases. Explain: (i) Obiter dictum and Ratio decidendi; (ii) Advantages and disadvantages of precedent.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art162-169",
+            "terms": [
+              "163(7)",
+              "supreme court",
+              "binding"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "common law",
+              "precedent"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Distinguish ratio decidendi from obiter dictum and evaluate stare decisis.",
+          "Rule: Ratio decidendi is the binding legal principle necessary for the decision; obiter dicta are persuasive remarks made by the way. Under Art. 163(7), Supreme Court decisions bind all lower courts.",
+          "Application: Pros (certainty, consistency, efficiency, equality) vs Cons (rigidity, perpetuation of bad law until overruled/distinguished, complexity).",
+          "Conclusion: Precedent balances legal certainty with judicial flexibility through distinguishing and overruling."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls101-2024-aug-q1a",
+      "title": "CLS 101 (Aug 2024) Q1(a): Identifying the appropriate court & appellate forum",
+      "institution": "CUEA (CLS 101)",
+      "year": 2024,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Identify the appropriate Kenyan court of first instance and appellate forum for: (1) Evelyn's constitutional freedom-of-religion petition; (2) Peter's presidential election petition; (3) Sarah's child custody dispute; (4) Ahmed's Muslim marital property/divorce dispute; (5) John's juvenile murder charge.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art162-169",
+            "terms": [
+              "high court",
+              "supreme court",
+              "kadhi",
+              "magistrate",
+              "court of appeal"
+            ]
+          },
+          {
+            "sourceId": "art50",
+            "terms": [
+              "article 50",
+              "fair"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Matching specialized subject-matter disputes to the correct Kenyan court and appeal path.",
+          "Rule & Application: (1) Constitutional Bill of Rights -> High Court (Art. 165(3)(b)), appeal to Court of Appeal then Supreme Court; (2) Presidential election -> Supreme Court exclusive original jurisdiction (Art. 163(3)(a)); (3) Custody -> Children's/Magistrates' Court, appeal to High Court; (4) Muslim divorce -> Kadhis' Court (Art. 170), appeal to High Court; (5) Murder -> High Court (with Children Act safeguards for a juvenile), appeal to Court of Appeal.",
+          "Conclusion: Correct forum selection prevents jurisdictional dismissal."
+        ]
+      }
+    },
+    {
+      "id": "cuea-cls101-2025-aug-q4",
+      "title": "CLS 101 (Aug 2025) Q4: Statutory interpretation & the Mischief Rule",
+      "institution": "CUEA (CLS 101)",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "'The Mischief Rule approach to statutory interpretation allows Judges to apply their opinions and prejudices in the interpretation of Statutes.' Discuss the veracity of the above statement.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "interpretation-cap2",
+            "terms": [
+              "mischief",
+              "literal",
+              "golden",
+              "cap. 2"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 259",
+              "purposive",
+              "159"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether the Mischief Rule (Heydon's Case) invites unchecked judicial subjectivity or disciplined purposive interpretation.",
+          "Rule: Compare Literal Rule, Golden Rule, and Mischief Rule (identifying the defect in prior law and Parliament's intended remedy), alongside Cap. 2 and CoK Art. 259 purposive interpretation.",
+          "Application: Evaluate both sides — risk of judicial law-making vs preventing absurd/unjust outcomes when statutory text is ambiguous.",
+          "Conclusion: Properly constrained to legislative purpose and constitutional values, the Mischief/purposive approach guards against literal absurdity."
         ]
       }
     }
