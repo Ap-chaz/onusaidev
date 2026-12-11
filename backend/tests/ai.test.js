@@ -280,6 +280,90 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
     }
   });
 
+  it("renders theory sources cleanly in grounded case_brief mode and sends full brief/ratio context to external providers", async () => {
+    const grounded = createAiProvider({ config, logger: silentLogger() });
+    const theoryOut = await grounded.generateTutorAnswer({
+      question: "Explain Natural Law vs Positivism",
+      unitId: "social-foundations",
+      mode: "case_brief",
+      language: "en",
+      sources: [
+        {
+          id: "sfl-natural-positivism",
+          title: "Natural Law vs Legal Positivism (Jurisprudence)",
+          type: "theory",
+          citation: "CoK 2010, Arts. 2 & 10; Jurisprudence",
+          excerpt: "Natural law holds that valid law must conform to universal moral principles.",
+          ratio: "Article 10 national values embed substantive moral standards into supreme positive law.",
+          sourceUrl: "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+        },
+      ],
+    });
+    expect(theoryOut.contentMarkdown).toContain("## Jurisprudential Theory / Doctrine");
+    expect(theoryOut.contentMarkdown).toContain("Natural law holds that valid law must conform");
+    expect(theoryOut.contentMarkdown).toContain("Article 10 national values embed substantive moral standards");
+
+    const originalFetch = globalThis.fetch;
+    const bodies = [];
+    globalThis.fetch = async (_url, init) => {
+      bodies.push(JSON.parse(init?.body ?? "{}"));
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: "Detailed explanation." } }] }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    };
+
+    try {
+      const provider = createAiProvider({
+        config: {
+          ...config,
+          aiProvider: "openai",
+          aiApiKey: "test-key-never-logged",
+          aiModel: "gpt-4o-mini",
+          aiBaseUrl: "https://api.openai.com/v1",
+        },
+        logger: silentLogger(),
+      });
+      await provider.generateTutorAnswer({
+        question: "Explain Carlill",
+        unitId: "contract",
+        mode: "explain_simply",
+        language: "en",
+        sources: [
+          {
+            id: "carlill",
+            title: "Carlill v Carbolic Smoke Ball Co",
+            type: "case",
+            citation: "[1893] 1 QB 256",
+            principle: "General offers may be accepted by conduct.",
+            excerpt: "Detailed Carlill facts and £1,000 bank deposit.",
+            ratio: "Full ratio decidendi explaining serious contractual intent.",
+            sourceUrl: "https://www.bailii.org/",
+          },
+        ],
+        brief: {
+          caseName: "Carlill v Carbolic Smoke Ball Co",
+          citation: "[1893] 1 QB 256",
+          court: "Court of Appeal (England)",
+          year: 1893,
+          facts: "Full brief facts including company and Mrs. Carlill arguments.",
+          proceduralHistory: "Dismissed appeal.",
+          issues: ["Can an advertisement be a unilateral offer?"],
+          holding: "Mrs. Carlill succeeded.",
+          ratioDecidendi: "Complete ratio with all principles.",
+        },
+      });
+      const userPrompt = bodies[0]?.messages?.[1]?.content ?? "";
+      expect(userPrompt).toContain("[Case] Carlill v Carbolic Smoke Ball Co");
+      expect(userPrompt).toContain("Detailed Carlill facts and £1,000 bank deposit.");
+      expect(userPrompt).toContain("Full ratio decidendi explaining serious contractual intent.");
+      expect(userPrompt).toContain("Full brief facts including company and Mrs. Carlill arguments.");
+      expect(bodies[0]?.messages?.[0]?.content ?? "").toContain("do not over-summarize");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("runs solo moot court rounds, tracks authorities, and produces scorecard", async () => {
     const { app, repos, studentA } = await build();
     const cookiesA = seedSession(repos, studentA);

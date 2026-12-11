@@ -169,6 +169,7 @@ function Admin() {
                   <option value="statute">Statute</option>
                   <option value="case">Case</option>
                   <option value="constitution">Constitution</option>
+                  <option value="theory">Theory / Doctrine</option>
                 </select>
               </label>
               <label>

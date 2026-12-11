@@ -66,6 +66,8 @@ function buildGroundedMarkdown(input) {
       `## Holding\n${brief.holding}`,
       `## Ratio Decidendi\n${brief.ratioDecidendi}`,
     ].join("\n");
+  } else if (input.mode === "case_brief" && primary.type === "theory") {
+    md = `## Jurisprudential Theory / Doctrine\nThis topic is grounded in **${primary.title}** (${primary.citation}).\n## Key Doctrine & Principles\n${primary.excerpt}${primary.ratio && primary.ratio !== primary.excerpt ? `\n\n${primary.ratio}` : ""}`;
   } else if (input.mode === "case_brief") {
     md = `## Statutory / Constitutional Authority\nThis topic is grounded in **${primary.title}** (${primary.citation}). Statutory provisions are summarised by section rather than as a case brief.\n## Verified Provision\n${primary.ratio ?? primary.excerpt}`;
   } else if (input.mode === "exam_answer") {
@@ -144,16 +146,66 @@ export function createAiProvider({ config, logger }) {
       }
 
       if (isExternal && config.aiApiKey) {
-        const sourceContext = input.sources
-          .map(
-            (s, i) =>
-              `[${i + 1}] ${s.title} (${s.citation}) — ${s.ratio ?? s.excerpt} [URL: ${s.sourceUrl}]`,
-          )
-          .join("\n");
+        const typeLabel = (t) =>
+          t === "theory"
+            ? "[Theory / Doctrine]"
+            : t === "case"
+              ? "[Case]"
+              : t === "constitution"
+                ? "[Constitution]"
+                : "[Statute]";
+
+        const sourceBlocks = input.sources.map((s, i) => {
+          const parts = [
+            `[${i + 1}] ${typeLabel(s.type)} ${s.title} (${s.citation})`,
+            s.principle ? `Principle: ${s.principle}` : null,
+            `Content: ${s.excerpt}`,
+            s.ratio && s.ratio !== s.excerpt ? `Ratio / Core Doctrine: ${s.ratio}` : null,
+            `[URL: ${s.sourceUrl}]`,
+          ].filter(Boolean);
+          return parts.join("\n");
+        });
+
+        if (input.brief) {
+          const b = input.brief;
+          const issuesText = Array.isArray(b.issues) ? b.issues.join(" ") : (b.issues ?? "");
+          sourceBlocks.push(
+            [
+              "Primary Case Brief Details:",
+              `Case: ${b.caseName} (${b.citation})`,
+              `Court & Year: ${b.court} · ${b.year}`,
+              `Facts: ${b.facts}`,
+              b.proceduralHistory ? `Procedural History: ${b.proceduralHistory}` : null,
+              issuesText ? `Issues: ${issuesText}` : null,
+              `Holding: ${b.holding}`,
+              `Ratio Decidendi: ${b.ratioDecidendi}`,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          );
+        }
+
+        if (input.topic) {
+          const t = input.topic;
+          sourceBlocks.push(
+            [
+              "Syllabus Topic Context:",
+              `Topic: ${t.title}`,
+              t.issue ? `Issue: ${t.issue}` : null,
+              t.rule ? `Rule: ${t.rule}` : null,
+              t.application ? `Application: ${t.application}` : null,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          );
+        }
+
+        const sourceContext = sourceBlocks.join("\n\n");
 
         const systemPrompt = [
           "You are Onus AI, a Kenyan legal education study assistant.",
-          "Cite ONLY the verified Kenyan authorities provided below. Never fabricate cases, statutes, or citations.",
+          "Cite ONLY the verified Kenyan authorities (statutes, case law, constitutional provisions) AND jurisprudential theories/doctrines provided below.",
+          "Give a thorough, well-structured, exam-ready explanation using all relevant facts, arguments, reasoning, principles, and nuances from the provided sources — do not over-summarize. Never fabricate cases, statutes, or citations.",
           "Clearly separate verified source material from explanatory study commentary.",
           `Respond in ${input.language === "sw" ? "Kiswahili" : "English"} using mode "${input.mode}".`,
           "End with: Educational legal study aid only — not a substitute for professional legal advice.",

@@ -38,7 +38,7 @@ export function CorpusPanel() {
       </div>
       <div className="admin-filters" role="search">
         <input aria-label="Search the corpus" placeholder="Search title, citation or court" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}><option value="all">All types</option><option value="case">Cases</option><option value="statute">Statutes</option><option value="constitution">Constitution</option></select>
+        <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}><option value="all">All types</option><option value="case">Cases</option><option value="statute">Statutes</option><option value="constitution">Constitution</option><option value="theory">Theory / Doctrine</option></select>
         <select aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)}><option value="all">All units</option>{UNITS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select>
         <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">All statuses</option><option value="indexed">Indexed</option><option value="pending_review">Pending review</option><option value="retired">Retired</option></select>
       </div>
@@ -55,7 +55,7 @@ export function CorpusPanel() {
               </div>
               <p className="mono">{doc.citation} · {doc.courtOrBody} · {doc.year}</p>
               <div className="document-metadata">
-                <span>{doc.type === "case" ? "Case" : doc.type === "statute" ? "Statute" : "Constitution"}</span>
+                <span>{doc.type === "case" ? "Case" : doc.type === "statute" ? "Statute" : doc.type === "theory" ? "Theory / Doctrine" : "Constitution"}</span>
                 <span>{UNITS.find(([id]) => id === doc.unitId)?.[1] ?? doc.unitId}</span>
                 <span>{doc.chunkCount} indexed passages</span>
               </div>

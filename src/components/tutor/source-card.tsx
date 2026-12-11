@@ -57,20 +57,28 @@ export function SourceCard({
         <ChevronDown size={16} />
       </button>
       <div className="source-badges">
-        <TreatmentPill status={source.treatmentStatus} note={source.treatmentNote} />
+        {source.type === "theory" ? (
+          <span className="treatment">Theory / Doctrine</span>
+        ) : (
+          <TreatmentPill status={source.treatmentStatus} note={source.treatmentNote} />
+        )}
         <ReviewedBadge by={source.reviewedBy} />
       </div>
       {source.treatmentNote && <p className="micro treatment-note">{source.treatmentNote}</p>}
       <p className="source-meta mono">
-        {source.citation} · {source.court ?? "Parliament of Kenya"} · {source.year}
+        {source.citation} · {source.court ?? (source.type === "theory" ? "Legal Theory & Jurisprudence" : "Parliament of Kenya")} · {source.year}
         <br />
         {source.paragraphRef} · Last checked: {source.lastCheckedAt}
       </p>
       <p className="micro source-kind">
-        Corpus summary, not a verbatim extract. Verify against the official source.
+        {source.type === "theory"
+          ? "Jurisprudential theory & doctrine notes."
+          : "Corpus summary, not a verbatim extract. Verify against the official source."}
       </p>
       <p className="source-excerpt">
-        {open ? source.excerpt : source.excerpt.slice(0, 155) + (source.excerpt.length > 155 ? "…" : "")}
+        {open
+          ? `${source.excerpt}${source.ratio && !source.excerpt.includes(source.ratio) ? `\n\n${source.ratio}` : ""}`
+          : source.excerpt.slice(0, 220) + (source.excerpt.length > 220 ? "…" : "")}
       </p>
       <div className="source-actions">
         <button className={`chip-button ${offline ? "on" : ""}`} aria-pressed={offline} disabled={keep.isPending} onClick={() => keep.mutate()}>

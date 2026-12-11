@@ -57,7 +57,7 @@ export interface SourceCitation {
   title: string;
   shortLabel?: string;
   unitId?: string;
-  type: "case" | "statute" | "constitution";
+  type: "case" | "statute" | "constitution" | "theory";
   citation: string;
   court?: string;
   year?: number;
@@ -151,7 +151,7 @@ export interface CitationGraphNode {
   id: string;
   label: string;
   citation: string;
-  kind: "case" | "statute" | "constitution";
+  kind: "case" | "statute" | "constitution" | "theory";
   court?: string;
   year?: number;
   treatmentStatus?: TreatmentStatus;
@@ -430,7 +430,7 @@ export interface MpesaPaymentStatus {
 export interface CorpusDocument {
   id: string;
   title: string;
-  type: "case" | "statute" | "constitution";
+  type: "case" | "statute" | "constitution" | "theory";
   unitId: string;
   citation: string;
   courtOrBody: string;

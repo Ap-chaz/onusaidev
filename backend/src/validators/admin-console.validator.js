@@ -19,7 +19,7 @@ export const documentIdParamSchema = z.object({
 
 export const createDocumentSchema = z.object({
   title: nonEmptyTrimmed("Title").max(240),
-  type: z.enum(["case", "statute", "constitution", "regulation", "other"]),
+  type: z.enum(["case", "statute", "constitution", "theory", "regulation", "other"]),
   unitId: nonEmptyTrimmed("Unit").max(64),
   citation: nonEmptyTrimmed("Citation").max(200),
   courtOrBody: nonEmptyTrimmed("Court or body").max(160),

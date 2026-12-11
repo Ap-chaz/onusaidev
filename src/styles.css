@@ -1562,6 +1562,7 @@ select:focus-visible {
   color: var(--muted-foreground);
   font-size: 12px;
   line-height: 1.8;
+  white-space: pre-line;
 }
 .source-card .source-link {
   margin-top: 8px;

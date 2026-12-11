@@ -209,7 +209,9 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       );
 
       const brief =
-        input.mode === "case_brief" && sources[0]
+        sources[0] &&
+        (input.mode === "case_brief" || sources[0].type === "case") &&
+        typeof studyRepo.findBriefById === "function"
           ? await studyRepo.findBriefById(sources[0].id)
           : null;
 
