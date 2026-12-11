@@ -1,3 +1,6 @@
+import { hasOfflinePackAccess } from "../config/plans.js";
+import { forbidden } from "../utils/app-error.js";
+
 /**
  * HTTP handlers for Student Study Modules (briefs, citation graph, bookmarks,
  * notes, offline packs, quizzes, past papers, deterministic IRAC, flashcards,
@@ -70,6 +73,9 @@ export function createStudyController({ studyService }) {
 
     /** @type {import("express").RequestHandler} */
     async downloadOfflinePack(req, res) {
+      if (!hasOfflinePackAccess(req.user)) {
+        throw forbidden("Offline study packs require a Student or Exam Pass plan.");
+      }
       res.json({ data: await studyService.downloadOfflinePack(req.user.id, req.params.unitId) });
     },
 

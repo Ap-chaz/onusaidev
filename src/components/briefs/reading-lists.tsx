@@ -1,10 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { CloudDownload, Trash2 } from "lucide-react";
+import { CloudDownload, Lock, Trash2 } from "lucide-react";
 import { api } from "@/services/api";
+import { useAuth } from "@/components/auth";
 import { briefQuery, savedQuery, unitQuery } from "@/lib/onus";
 
 export function ReadingLists({ unit, openBrief }: { unit: string; openBrief: (id: string) => void }) {
+  const { user } = useAuth();
+  const canDownloadOffline =
+    user?.role === "admin" ||
+    user?.role === "lecturer" ||
+    (Boolean(user?.subscriptionTier) && user?.subscriptionTier !== "free");
   const { data: units } = useSuspenseQuery(unitQuery);
   const { data: briefs } = useSuspenseQuery(briefQuery);
   const saved = useQuery(savedQuery);
@@ -37,11 +43,15 @@ export function ReadingLists({ unit, openBrief }: { unit: string; openBrief: (id
                         <Trash2 size={14} /> Remove pack
                       </button>
                     </>
-                  ) : (
+                  ) : canDownloadOffline ? (
                     <button className="ghost" disabled={download.isPending} onClick={() => download.mutate(u.id)}>
                       <CloudDownload size={15} />
                       {download.isPending && download.variables === u.id ? "Saving…" : "Download Offline Pack"}
                     </button>
+                  ) : (
+                    <Link className="ghost" to="/app/pricing">
+                      <Lock size={14} /> Student / Exam Pass
+                    </Link>
                   )}
                 </div>
               </header>

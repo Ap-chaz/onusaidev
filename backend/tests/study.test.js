@@ -236,6 +236,14 @@ describe("Phase 5B Student Study API", () => {
       .set(ORIGIN_HEADERS)
       .expect(200);
 
+    await request(app)
+      .post("/api/units/contract/offline-pack")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(403);
+
+    studentA.subscriptionTier = "SEMESTER_SCHOLAR";
+
     const pack = await request(app)
       .post("/api/units/contract/offline-pack")
       .set("Cookie", cookiesA)

@@ -102,6 +102,24 @@ export function resolveDailyTutorLimit(user, settings) {
 }
 
 /**
+ * Whether a user can download offline study packs.
+ *
+ * @param {{ role?: string, subscriptionTier?: string }} user
+ * @returns {boolean}
+ */
+export function hasOfflinePackAccess(user) {
+  if (!user) return false;
+  if (user.role === "ADMIN" || user.role === "LECTURER") return true;
+  const tier = String(user.subscriptionTier ?? "FREE").toUpperCase();
+  return (
+    tier === "EXAM_CRUNCH" ||
+    tier === "SEMESTER_SCHOLAR" ||
+    tier === "INSTITUTIONAL" ||
+    tier === "PREMIUM"
+  );
+}
+
+/**
  * Look up a paid plan amount in KES.
  *
  * @param {string} planId
