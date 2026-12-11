@@ -62,7 +62,11 @@ async function main() {
           (id, title, short_label, unit_id, source_type, citation, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, last_checked_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
-           title = VALUES(title), paragraph_ref = VALUES(paragraph_ref), excerpt = VALUES(excerpt), treatment_status = VALUES(treatment_status)`,
+           title = VALUES(title), short_label = VALUES(short_label), citation = VALUES(citation),
+           doc_year = VALUES(doc_year), paragraph_ref = VALUES(paragraph_ref), excerpt = VALUES(excerpt),
+           source_url = VALUES(source_url), treatment_status = VALUES(treatment_status),
+           treatment_note = VALUES(treatment_note), principle = VALUES(principle),
+           ratio = VALUES(ratio), section_ref = VALUES(section_ref), last_checked_at = VALUES(last_checked_at)`,
         [
           s.id,
           s.title,
@@ -91,7 +95,12 @@ async function main() {
           (id, case_name, citation, court, doc_year, unit_id, facts, procedural_history, issues_json, holding, ratio_decidendi, statutes_cited_json, source_url, treatment_status, treatment_note, last_checked_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
-           case_name = VALUES(case_name), holding = VALUES(holding), ratio_decidendi = VALUES(ratio_decidendi)`,
+           case_name = VALUES(case_name), citation = VALUES(citation), court = VALUES(court),
+           doc_year = VALUES(doc_year), facts = VALUES(facts), procedural_history = VALUES(procedural_history),
+           issues_json = VALUES(issues_json), holding = VALUES(holding), ratio_decidendi = VALUES(ratio_decidendi),
+           statutes_cited_json = VALUES(statutes_cited_json), source_url = VALUES(source_url),
+           treatment_status = VALUES(treatment_status), treatment_note = VALUES(treatment_note),
+           last_checked_at = VALUES(last_checked_at)`,
         [
           b.id,
           b.caseName,
@@ -150,7 +159,10 @@ async function main() {
       await pool.execute(
         `INSERT INTO study_topics (id, title, unit_id, source_ids_json, issue, rule_text, application_text, bench_json, counter_json)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE title = VALUES(title), rule_text = VALUES(rule_text)`,
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title), source_ids_json = VALUES(source_ids_json), issue = VALUES(issue),
+           rule_text = VALUES(rule_text), application_text = VALUES(application_text),
+           bench_json = VALUES(bench_json), counter_json = VALUES(counter_json)`,
         [
           t.id,
           t.title,
