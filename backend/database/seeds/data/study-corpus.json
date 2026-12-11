@@ -1984,6 +1984,46 @@
       "principle": "Statutory interpretation and controls on delegated legislation in Kenya",
       "ratio": "Read alongside common-law canons (Literal, Golden, and Mischief rules) and Article 259 of the Constitution.",
       "section": "Interpretation and General Provisions Act, Cap. 2"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-natural-positivism",
+      "title": "Natural Law vs Legal Positivism (Jurisprudence)",
+      "shortLabel": "Natural Law & Positivism",
+      "unitId": "social-foundations",
+      "type": "statute",
+      "citation": "CoK 2010, Arts. 2 & 10; Jurisprudence",
+      "court": "Constitutional & Legal Theory",
+      "year": 2010,
+      "paragraphRef": "Morality, law & governance",
+      "excerpt": "Natural law holds that valid law must conform to universal moral principles and human dignity (lex iniusta non est lex), whereas legal positivism (Austin, Hart, Kelsen) separates the validity of enacted law from its moral merit.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Interaction between morality, religion, enacted positive law, and constitutional values",
+      "ratio": "In Kenya, Article 10 national values and the Bill of Rights embed substantive moral standards into supreme positive law.",
+      "section": "Social Foundations of Law"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-nyali",
+      "title": "Nyali Ltd v Attorney-General",
+      "shortLabel": "Nyali v AG, 1955",
+      "unitId": "social-foundations",
+      "type": "case",
+      "citation": "[1955] 1 All ER 646",
+      "court": "Court of Appeal (England)",
+      "year": 1955,
+      "paragraphRef": "p. 653 (Denning LJ)",
+      "excerpt": "The common law cannot be transplanted to Africa like an English oak without careful tending; it must be adapted to local circumstances and custom.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Nyali_Ltd_v_Attorney-General",
+      "treatmentStatus": "good_law",
+      "principle": "Adaptation of received English common law to Kenyan local circumstances and customary law",
+      "ratio": "Lord Denning emphasized that received English law must yield to or be tailored around local African realities.",
+      "section": "Judicature Act, Cap. 8, s. 3(1)–(2)"
     }
   ],
   "briefs": [
@@ -6594,6 +6634,676 @@
           "Rule: Compare Literal Rule, Golden Rule, and Mischief Rule (identifying the defect in prior law and Parliament's intended remedy), alongside Cap. 2 and CoK Art. 259 purposive interpretation.",
           "Application: Evaluate both sides — risk of judicial law-making vs preventing absurd/unjust outcomes when statutory text is ambiguous.",
           "Conclusion: Properly constrained to legislative purpose and constitutional values, the Mischief/purposive approach guards against literal absurdity."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2022-dec-q1a",
+      "title": "JKUAT LSC 2104 (Dec 2022) Q1(a): Revocation of offer vs email/postal acceptance",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2022,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 8,
+      "question": "On 1 Oct 2022, Van Tienhoven posted from Kisumu an offer to sell his Honda Fit to Byrne Banana in Nairobi for Kshs. 600,000. On 8 Oct he posted a revocation and sold the car to Mary Tomato. On 11 Oct Byrne accepted by email (confirmed by post on 15 Oct). Byrne received the revocation on 20 Oct and news of the sale on 26 Oct. Advise Byrne and Mary.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "byrne",
+            "terms": [
+              "byrne",
+              "tienhoven",
+              "revocation",
+              "received"
+            ]
+          },
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "adams",
+              "lindsell",
+              "postal"
+            ]
+          },
+          {
+            "sourceId": "dickinson",
+            "terms": [
+              "dickinson",
+              "dodds"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether Van Tienhoven's revocation of 8 Oct took effect before Byrne's acceptance of 11 Oct.",
+          "Rule: Under Byrne v Van Tienhoven, revocation is effective only when received by the offeree (20 Oct), not when posted (8 Oct); instantaneous email acceptance takes effect when received on 11 Oct.",
+          "Application: Byrne's acceptance on 11 Oct formed a binding contract before the revocation arrived on 20 Oct, putting Van Tienhoven in breach as against Byrne even though Mary Tomato may have acquired title.",
+          "Conclusion: Byrne has a valid contract and can sue Van Tienhoven for breach (damages)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2022-dec-q2a",
+      "title": "JKUAT LSC 2104 (Dec 2022) Q2(a): Past consideration (Sally Orange & Alison Pawpaw)",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2022,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 6,
+      "question": "While Sally Orange was on holiday abroad, her neighbour Alison noticed Sally's flowers dying and watered them daily without being asked. When Sally returned, she promised to pay Alison Ksh 8,000 for her trouble, but later avoided paying. Advise Alison.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "roscorla",
+            "terms": [
+              "roscorla",
+              "past consideration"
+            ]
+          },
+          {
+            "sourceId": "currie-misa",
+            "terms": [
+              "currie",
+              "misa",
+              "consideration"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether Sally's subsequent promise to pay Ksh 8,000 is supported by valid consideration.",
+          "Rule: Past consideration is not good consideration (Roscorla v Thomas); an act done voluntarily without prior request cannot support a later promise unless Lampleigh v Braithwait applies.",
+          "Application: Alison watered the flowers voluntarily before Sally promised anything and without Sally's request.",
+          "Conclusion: There is no enforceable contract; Alison cannot recover the Ksh 8,000."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2022-dec-q3a",
+      "title": "JKUAT LSC 2104 (Dec 2022) Q3(a): Facebook perfume advert & M-Pesa order",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2022,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Jackie advertised perfumes on Facebook with prices and instructions: 'Send the amount indicated to M-Pesa number 09A023AA10BB and text the perfume code and your location for dispatch within 48 hours.' Florence sent Ksh 5,000 and texted her order, but received nothing a week later. Advise Florence.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "carlill",
+              "unilateral",
+              "offer"
+            ]
+          },
+          {
+            "sourceId": "fisher-bell",
+            "terms": [
+              "fisher",
+              "bell",
+              "invitation to treat"
+            ]
+          },
+          {
+            "sourceId": "currie-misa",
+            "terms": [
+              "consideration",
+              "5,000"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Was Jackie's Facebook post an invitation to treat or a binding offer accepted when Florence paid via M-Pesa?",
+          "Rule: While price displays are normally invitations to treat (Fisher v Bell), an advertisement with clear, definite terms showing readiness to be bound upon performance/payment can be a binding offer (Carlill v Carbolic Smoke Ball Co).",
+          "Application: Jackie's post specified exact prices, payment account, and 48-hour dispatch commitment; Florence's M-Pesa payment and text constituted acceptance and executed consideration.",
+          "Conclusion: A valid contract was formed; Florence can claim a refund or damages for breach."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2023-dec-q1a",
+      "title": "JKUAT LSC 2104 (Dec 2023) Q1(a): Subaru Legacy advert, emails & misaddressed post",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2023,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Julius advertised his 2015 Subaru Legacy for 'Kshs. 2 million, or nearest offer.' On 2 April John emailed 'I will buy at Kshs. 1.5M.' Julius replied 'I will take Kshs. 1.7M, let me know by 5pm today.' John emailed asking about cheque payment, then at 4:30pm emailed accepting Kshs. 1.7M (Julius's internet was down until 5 April). On 3 April Moses offered Kshs. 1.3M, Julius insisted on Kshs. 1.7M, and Moses posted a misaddressed letter accepting Kshs. 1.7M. On 4 April Julius sold to Amos for Kshs. 2M. Advise Julius, John, Moses and Amos.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "fisher-bell",
+            "terms": [
+              "invitation to treat",
+              "advert"
+            ]
+          },
+          {
+            "sourceId": "hyde",
+            "terms": [
+              "hyde",
+              "wrench",
+              "counter-offer"
+            ]
+          },
+          {
+            "sourceId": "stevenson",
+            "terms": [
+              "stevenson",
+              "mclean",
+              "inquiry"
+            ]
+          },
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "adams",
+              "lindsell",
+              "misaddressed",
+              "postal"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Legal position of Julius, John, Moses, and Amos across the advert, counter-offers, email inquiry, and misaddressed letter.",
+          "Rule: Newspaper adverts are invitations to treat; counter-offers destroy prior offers (Hyde v Wrench), whereas mere inquiries do not (Stevenson v McLean); postal rule fails where a letter is misaddressed (Adams v Lindsell).",
+          "Application: Julius's Kshs. 1.7M reply to John was a counter-offer; John's cheque question was a mere inquiry; John's 4:30pm acceptance arrived before 5pm (or raised instantaneous communication timing); Moses's misaddressed letter never took effect.",
+          "Conclusion: Amos holds title; Moses has no claim; John may claim breach if his 4:30pm email was within business hours before revocation."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2023-dec-q3a",
+      "title": "JKUAT LSC 2104 (Dec 2023) Q3(a): Akinyi & Kimani rent reduction (High Trees / D.C. Builders)",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2023,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Akinyi leased a Karen quarter to Kimani (a JKUAT law student) for 4 years at Kshs. 30,000/month. When Kimani faced financial difficulty in 2023, Akinyi agreed in writing to accept half rent 'until his financial situation improved.' On 20 June 2023 Kimani won a Kshs. 5M jackpot but hid it and kept paying half rent. In September 2023 Akinyi found out and demanded full rent going forward plus all arrears. Advise Akinyi and Kimani.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "high-trees",
+            "terms": [
+              "high trees",
+              "estoppel",
+              "full rent"
+            ]
+          },
+          {
+            "sourceId": "dc-builders",
+            "terms": [
+              "d.c. builders",
+              "rees",
+              "inequitable",
+              "equity"
+            ]
+          },
+          {
+            "sourceId": "pinnel",
+            "terms": [
+              "pinnel",
+              "part-payment"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Can Akinyi recover full rent going forward and the arrears accumulated before and after 20 June 2023?",
+          "Rule: Under High Trees, promissory estoppel suspends strict rights while the agreed condition lasts, but resumes on notice; under D.C. Builders v Rees, he who comes to equity must come with clean hands.",
+          "Application: Arrears from before 20 June 2023 (while Kimani was genuinely broke) are estopped, but once Kimani won Kshs. 5M and dishonestly concealed it, the condition ended and equity will not shield him from arrears after 20 June 2023 or full future rent.",
+          "Conclusion: Akinyi can claim full rent from June 2023 onward (and future rent), but not the pre-jackpot arrears."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-aug-q1a",
+      "title": "JKUAT LSC 2104 (Aug 2024) Q1(a): Trendy Styles advert, half-price promotion & Akinyi's bonus",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Trendy Styles posted 'extremely low prices'; Kim bought shoes and later saw them cheaper elsewhere and demanded a refund. Trendy Styles also advertised half-price shoes for the first 10 customers on Friday; Molly was customer #9, picked sandals, and was charged full price. On Saturday, sales assistant Akinyi stayed until 8pm after her 5pm shift and her manager promised a Kshs. 5,000 bonus 'for being ever so helpful', which was never paid. Advise Kim, Molly and Akinyi.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "fisher-bell",
+            "terms": [
+              "fisher",
+              "bell",
+              "invitation to treat"
+            ]
+          },
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "carlill",
+              "unilateral",
+              "first 10"
+            ]
+          },
+          {
+            "sourceId": "roscorla",
+            "terms": [
+              "roscorla",
+              "past consideration"
+            ]
+          },
+          {
+            "sourceId": "collins-godefroy",
+            "terms": [
+              "existing",
+              "duty"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Enforceability of Kim's refund claim, Molly's half-price claim, and Akinyi's Kshs. 5,000 bonus.",
+          "Rule: General price adverts are invitations to treat (Fisher v Bell); specific unilateral offers to the 'first 10 customers' bind once performed (Carlill); promises made after work is already finished are past consideration (Roscorla v Thomas).",
+          "Application: Kim has no claim (valid sale, no misrepresentation); Molly accepted a clear unilateral offer as #9 and can claim the 50% discount; Akinyi's bonus was promised after she had already worked until 8pm (past consideration).",
+          "Conclusion: Molly succeeds; Kim and Akinyi fail (unless Akinyi proves an implied promise of extra pay beforehand)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-aug-q3a",
+      "title": "JKUAT LSC 2104 (Aug 2024) Q3(a): Kioko & Omondi iPhone offer, counter-offer & silence",
+      "institution": "JKUAT Karen Campus (LSC 2104)",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Kioko told Omondi he wanted 'about Kshs. 50,000' for his iPhone 11 Pro Max. Omondi emailed accepting at Kshs. 50,000. On 23 May Kioko emailed 'I want Kshs. 80,000; do not email again unless you do not want it at this price.' Omondi did not reply. Three weeks later Kioko demanded Kshs. 80,000. Advise Omondi.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "scammel",
+            "terms": [
+              "scammel",
+              "certain",
+              "about"
+            ]
+          },
+          {
+            "sourceId": "hyde",
+            "terms": [
+              "hyde",
+              "wrench",
+              "counter-offer"
+            ]
+          },
+          {
+            "sourceId": "felthouse",
+            "terms": [
+              "felthouse",
+              "bindley",
+              "silence"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Did Kioko and Omondi form a contract at Kshs. 50,000 or Kshs. 80,000?",
+          "Rule: An offer must be certain (Scammel v Ouston); silence cannot amount to acceptance (Felthouse v Bindley).",
+          "Application: 'About Kshs. 50,000' was too uncertain (or an invitation to treat); Kioko's Kshs. 80,000 email tried to impose acceptance by silence, which is legally ineffective.",
+          "Conclusion: No binding contract exists; Omondi does not owe Kshs. 80,000."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-cat1-2026",
+      "title": "JKUAT Karen Campus CAT 1 (2026): Philip & Jim house sale + third-party revocation",
+      "institution": "JKUAT Karen Campus (CAT 1)",
+      "year": 2026,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 15,
+      "question": "Philip advertised his house for Kshs. 3,700,000. Jim offered Kshs. 3,670,000. On Monday Philip wrote offering it for Kshs. 3,680,500, open until Friday noon. On Wednesday evening Jim's brother Garrett told him Philip's son-in-law had bought the house earlier that day. Jim immediately posted a letter accepting Kshs. 3,680,500. Philip replied 'You are too late.' Advise Jim.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "dickinson",
+            "terms": [
+              "dickinson",
+              "dodds",
+              "third party",
+              "revocation"
+            ]
+          },
+          {
+            "sourceId": "routledge",
+            "terms": [
+              "routledge",
+              "grant",
+              "friday"
+            ]
+          },
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "adams",
+              "lindsell",
+              "postal"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Could Jim validly accept by post after learning from his brother Garrett that Philip had sold the house?",
+          "Rule: Under Routledge v Grant, a promise to keep an offer open until Friday noon is not binding without option consideration; under Dickinson v Dodds, revocation may be communicated indirectly through a reliable third party before acceptance.",
+          "Application: Once Garrett reliably informed Jim of the sale on Wednesday evening, Philip's offer ended before Jim posted his acceptance letter.",
+          "Conclusion: No contract exists; Jim's claim fails."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-q1a-q1b",
+      "title": "JKUAT LSC 2103 Q1(a)–(b): Nyayo Stadium ball injury & illegal street race (Volenti / Ex turpi)",
+      "institution": "JKUAT Karen Campus (LSC 2103)",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Vitale watches a football match at Nyayo Stadium and is struck on the head by a kicked ball, suffering a concussion. Advise Vitale. (10 Marks) (b) Osundwa and Mambo agree to an illegal Ksh 20,000 car race; Amaj rides with Osundwa to watch and is injured in a crash. Advise Amaj. (10 Marks)",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "duty of care",
+              "foreseeable",
+              "negligence"
+            ]
+          },
+          {
+            "sourceId": "caparo",
+            "terms": [
+              "caparo",
+              "volenti",
+              "risk",
+              "ex turpi"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: (a) Liability for ordinary sporting risks to spectators; (b) Defences of volenti non fit injuria and illegality (ex turpi causa) in an illegal road race.",
+          "Rule: Spectators consent to ordinary incidental risks of a sport absent reckless/deliberate disregard; volenti non fit injuria and illegality bar or reduce claims where a passenger willingly joins an unlawful dangerous race.",
+          "Application: (a) A stray football in a stadium is an ordinary risk unless negligence in stadium safety is shown; (b) Amaj voluntarily rode with Osundwa knowing of the illegal race.",
+          "Conclusion: Vitale is unlikely to succeed absent special negligence; Amaj's claim faces strong volenti / contributory negligence / illegality defences."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-q5",
+      "title": "JKUAT LSC 2103 Q5: Tort vs Contract, Intention vs Negligence, Malice & Egg-shell skull",
+      "institution": "JKUAT Karen Campus (LSC 2103)",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Write short notes on: (a) Distinction between tort and contract (5 Marks); (b) Differentiate between intention and negligence (5 Marks); (c) Malice in law of torts (5 Marks); (d) Egg shell skull theory (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "donoghue",
+              "duty",
+              "negligence"
+            ]
+          },
+          {
+            "sourceId": "cap23",
+            "terms": [
+              "contract",
+              "privity"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Core foundational distinctions and remoteness principles in tort law.",
+          "Rule & Application: (a) Tort duties are imposed by law toward persons generally vs contractual duties voluntarily assumed between parties; (b) Intention requires desire/foresight of consequences vs negligence (breach of objective care); (c) Malice is generally irrelevant in tort (Bradford v Pickles) except in malicious prosecution/nuisance; (d) Egg-shell skull rule: tortfeasor takes the victim as found regarding extent of physical harm.",
+          "Conclusion: Clear mastery of these four principles underpins tortious liability and damages."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2105-2024-dec-q2",
+      "title": "JKUAT LSC 2105 (Dec 2024) Q2: Separation of powers & checks and balances in Kenya",
+      "institution": "JKUAT Karen Campus (LSC 2105)",
+      "year": 2024,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 20,
+      "question": "'The Constitution of Kenya fundamentally adheres to the truism that it is the legislature that makes law; it is the executive that implements the law; and it is the judiciary that applies or interprets the law. This position, though essentially correct, is simplistic. The reality is somewhat different.' Discuss in the context of separation of powers and checks and balances.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "constitution"
+            ]
+          },
+          {
+            "sourceId": "marbury",
+            "terms": [
+              "judicial review",
+              "checks and balances"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "judiciary"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Pure separation of powers vs the Kenyan Constitution's model of checks, balances, and overlapping functions.",
+          "Rule: CoK 2010 establishes three arms plus independent commissions (Ch. 15) and devolution (Ch. 11), with deliberate overlaps (delegated legislation by Executive, presidential assent/veto, parliamentary vetting/impeachment, judicial review).",
+          "Application: Show why strict watertight separation is impossible and how checks and balances prevent tyranny.",
+          "Conclusion: Kenya practises a checked-and-balanced separation of powers rather than rigid isolation."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2105-2024-dec-q4b",
+      "title": "JKUAT LSC 2105 (Dec 2024) Q4(b): Basic structure, constitutionalism & Supreme Court",
+      "institution": "JKUAT Karen Campus (LSC 2105)",
+      "year": 2024,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 8,
+      "question": "Write explanatory notes on any two of the following: (i) The basic structure doctrine; (ii) Constitutionalism; (iii) Jurisdiction of the Supreme Court of Kenya; (iv) Democracy.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "david-ndii",
+            "terms": [
+              "basic structure",
+              "david ndii",
+              "bbi"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "constitutionalism",
+              "democracy",
+              "article 10"
+            ]
+          },
+          {
+            "sourceId": "cok-art162-169",
+            "terms": [
+              "supreme court",
+              "163"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Concise doctrinal definitions and Kenyan constitutional anchors.",
+          "Rule & Application: (i) Basic structure doctrine (Kesavananda Bharati / BBI David Ndii); (ii) Constitutionalism (limited government under supreme law); (iii) Supreme Court jurisdiction under Art. 163 (exclusive presidential election, appeals as of right/certification, advisory opinions); (iv) Representative and participatory democracy (Arts. 1, 10).",
+          "Conclusion: Relate each concept directly to CoK 2010."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsm-q3",
+      "title": "JKUAT Legal Systems Q3: Primary rules of statutory interpretation & extrinsic aids",
+      "institution": "JKUAT Karen Campus (Legal Systems)",
+      "year": 2024,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Leleti was arrested on a building balcony whistling to attract men on a busy street below and charged under the Sexual Offences Act for soliciting 'in a street or public place.' She argues a balcony is not a street. (a) Examine the primary rules of statutory interpretation (8 Marks). (b) Identify four extrinsic aids and explain how they help determine the meaning of 'public' (12 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "interpretation-cap2",
+            "terms": [
+              "literal",
+              "golden",
+              "mischief",
+              "extrinsic",
+              "cap. 2"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 259",
+              "purposive"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether 'in a street or public place' covers soliciting from a private balcony directed at a public street.",
+          "Rule: Literal Rule, Golden Rule, and Mischief Rule (Heydon's Case — Parliament's aim to curb public nuisance/soliciting, akin to Smith v Hughes), plus Art. 259 purposive interpretation.",
+          "Application: Contrast literal meaning of 'balcony' with Mischief Rule; list four extrinsic aids (Hansard/parliamentary debates, dictionaries, Law Reform/committee reports, international instruments/previous statutes).",
+          "Conclusion: Under the Mischief Rule, the balcony falls within the mischief targeted by the Act."
+        ]
+      }
+    },
+    {
+      "id": "uon-gpr3109-2026-jan-q2",
+      "title": "UoN GPR 3109 (Jan 2026) Q2: Customary law under Judicature Act Cap. 8 s.3(2)",
+      "institution": "University of Nairobi (GPR 3109)",
+      "year": 2026,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "'The Supreme Court, Court of Appeal, High Court, ELRC, ELC and all subordinate courts shall be guided by African customary law in civil cases... so far as it is applicable and is not repugnant to justice and morality or inconsistent with any written law' (s. 3(2) Judicature Act Cap. 8). Critically discuss the place of customary law in the Kenyan legal system.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "3(2)",
+              "repugnant",
+              "customary"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 2(4)",
+              "constitution"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "traditional dispute"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Constitutional and statutory status, scope, and limitations of African customary law in Kenya.",
+          "Rule: Judicature Act s.3(2) limits customary law to civil cases where one/both parties are subject to it, subject to the repugnancy clause and written law; CoK Art. 2(4) voids customary law inconsistent with the Constitution, while Art. 159(2)(c) promotes traditional dispute resolution.",
+          "Application: Critically evaluate colonial 'guided by' phrasing vs post-2010 constitutional recognition and human-rights scrutiny.",
+          "Conclusion: Customary law remains a living source of Kenyan law subordinate to the Constitution and written statutes."
+        ]
+      }
+    },
+    {
+      "id": "ku-lpr101-2021-q1",
+      "title": "KU LPR 101 (2021/2022) Q1: Natural law vs legal positivism in governance",
+      "institution": "Kenyatta University (LPR 101)",
+      "year": 2022,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 30,
+      "question": "After gaining independence, the State of Kaly experienced civil unrest over natural resources. The government is divided over whether to enact secular laws or proceed with religion as the backbone of governance. Provide a detailed evaluation of natural law and legal positivism.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "morality"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "values",
+              "justice"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Evaluate natural law vs legal positivism as competing foundations for law and governance in a pluralist state.",
+          "Rule: Natural law (Aquinas, Finnis, Fuller) grounds legal validity in reason, morality, and justice; legal positivism (Austin, Hart, Kelsen) treats law as social rules/commands validly enacted regardless of moral or religious content.",
+          "Application: Weigh religious/natural-law legitimacy against positivist certainty and secular pluralism in resource governance, showing how modern constitutionalism (like CoK 2010 Art. 10) bridges both.",
+          "Conclusion: Recommend constitutionalized positive law anchored in shared human-rights values rather than exclusive religious rule."
+        ]
+      }
+    },
+    {
+      "id": "ku-lpr101-2021-q3",
+      "title": "KU LPR 101 (2021/2022) Q3: Sources of law in Kenya (Zippy Sandiwa employment dispute)",
+      "institution": "Kenyatta University (LPR 101)",
+      "year": 2022,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Zippy Sandiwa seeks representation for unfair dismissal after 4 years at Kupawa Company Ltd and hands over a list of laws she believes apply. Prepare a detailed legal opinion on the sources of law in Kenya to guide her case.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "cap. 8",
+              "sources"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "constitution",
+              "article 2"
+            ]
+          },
+          {
+            "sourceId": "sfl-nyali",
+            "terms": [
+              "common law",
+              "nyali"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Identify and rank the sources of Kenyan law applicable to an employment/unfair-dismissal dispute.",
+          "Rule: Under Art. 2 CoK and s.3 Judicature Act Cap. 8: (1) Constitution (Art. 41 fair labour practices), (2) Acts of Parliament (Employment Act 2007), (3) Subsidiary legislation, (4) International labour treaties (Art. 2(6)), (5) Received common law and equity (subject to local adaptation per Nyali v AG), (6) Case law/precedent.",
+          "Application: Explain why written Kenyan statutes (Employment Act) and Art. 41 take precedence over general English common law.",
+          "Conclusion: Zippy's unfair-dismissal claim is governed primarily by the Constitution (Art. 41) and the Employment Act."
         ]
       }
     }
