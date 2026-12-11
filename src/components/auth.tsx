@@ -185,24 +185,12 @@ export function AuthScreen({
           )}
           {kind === "signup" && (
             <>
-              {!AUTH_API_LIVE && (
-                <label>
-                  University / campus
-                  <select name="institution" defaultValue="University of Nairobi">
-                    {[
-                      "University of Nairobi",
-                      "Kenyatta University",
-                      "Strathmore Law School",
-                      "Moi University",
-                      "Kabarak University",
-                      "Kenya School of Law",
-                      "Other",
-                    ].map((u) => (
-                      <option key={u}>{u}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              <label>
+                School
+                <select name="institution" defaultValue="JKUAT Karen Campus">
+                  <option value="JKUAT Karen Campus">JKUAT Karen Campus</option>
+                </select>
+              </label>
               <label>
                 Study level
                 <select name="level" defaultValue="LLB_1">

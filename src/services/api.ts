@@ -240,6 +240,7 @@ export const api = {
       fullName: data.fullName,
       email: data.email,
       password: data.password,
+      institution: data.institution,
       studyLevel: data.studyLevel,
     });
     // /register creates the account without setting a session cookie; log in immediately so

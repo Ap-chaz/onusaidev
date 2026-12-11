@@ -140,12 +140,23 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         throw conflict("An account with this email already exists.");
       }
 
+      let resolvedInstitutionId = input.institutionId ?? null;
+      if (!resolvedInstitutionId && input.institution && repos.academic?.listInstitutions) {
+        const needle = input.institution.trim().toLowerCase();
+        const institutions = await repos.academic.listInstitutions();
+        const match = institutions.find(
+          (inst) =>
+            inst.name.toLowerCase() === needle || inst.slug.toLowerCase() === needle,
+        );
+        if (match) resolvedInstitutionId = match.id;
+      }
+
       const user = await repos.users.create({
         email,
         fullName: input.fullName.trim(),
         passwordHash: await hashPassword(input.password),
         status: "PENDING",
-        institutionId: input.institutionId ?? null,
+        institutionId: resolvedInstitutionId,
         studyLevel: input.studyLevel ?? null,
         language: input.language ?? "EN",
       });
