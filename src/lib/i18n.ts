@@ -28,7 +28,7 @@ const dict = {
   "mode.socratic": { en: "Socratic Mode", sw: "Kisokratiki" },
   "mode.moot": { en: "Moot / Opposing Counsel", sw: "Mahakama ya Mfano" },
   "briefs.heading": { en: "Reading Lists, Briefs & Citation Graph", sw: "Orodha za Kusoma, Muhtasari na Mtandao wa Manukuu" },
-  "practice.heading": { en: "Practice Lab", sw: "Maabara ya Mazoezi" },
+  "practice.heading": { en: "Exam Practice & IRAC", sw: "Mazoezi ya Mtihani na IRAC" },
   "revision.heading": { en: "Revision & Progress", sw: "Marudio na Maendeleo" },
   "groups.heading": { en: "Study Groups", sw: "Vikundi vya Kusoma" },
   "saved.heading": { en: "Saved Library", sw: "Maktaba Iliyohifadhiwa" },
