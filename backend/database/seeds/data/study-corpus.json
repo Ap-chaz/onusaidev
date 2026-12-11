@@ -5055,6 +5055,76 @@
       "counter": [
         "The other side may argue the principle you rely on has not been received into Kenyan law."
       ]
+    },
+    {
+      "id": "sfl-social-control",
+      "title": "Law as social control",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-natural-positivism",
+        "cok-art10"
+      ],
+      "issue": "Informal and formal controls; ethics and morality.",
+      "rule": "Informal and formal controls; ethics and morality.",
+      "application": "Apply to the facts using the linked sources.",
+      "bench": [],
+      "counter": []
+    },
+    {
+      "id": "sfl-law-morality",
+      "title": "Law and morality",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-natural-positivism",
+        "pearce-brooks"
+      ],
+      "issue": "Natural law, positivism and the Hart-Devlin debate.",
+      "rule": "Natural law, positivism and the Hart-Devlin debate.",
+      "application": "Apply to the facts using the linked sources.",
+      "bench": [],
+      "counter": []
+    },
+    {
+      "id": "sfl-transformation",
+      "title": "Law and social transformation",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "cok-art10",
+        "cok-art1-2"
+      ],
+      "issue": "Law as an agent of change under the 2010 Constitution.",
+      "rule": "Law as an agent of change under the 2010 Constitution.",
+      "application": "Apply to the facts using the linked sources.",
+      "bench": [],
+      "counter": []
+    },
+    {
+      "id": "sfl-obedience",
+      "title": "Duty of obedience to the law",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-natural-positivism",
+        "cok-art1-2"
+      ],
+      "issue": "Legitimacy, unjust law and civil disobedience.",
+      "rule": "Legitimacy, unjust law and civil disobedience.",
+      "application": "Apply to the facts using the linked sources.",
+      "bench": [],
+      "counter": []
+    },
+    {
+      "id": "sfl-diversity",
+      "title": "Law and diversity",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-nyali",
+        "judicature-cap8"
+      ],
+      "issue": "Legal pluralism, custom and constitutional limits.",
+      "rule": "Legal pluralism, custom and constitutional limits.",
+      "application": "Apply to the facts using the linked sources.",
+      "bench": [],
+      "counter": []
     }
   ],
   "quizQuestions": [
@@ -7304,6 +7374,1079 @@
           "Rule: Under Art. 2 CoK and s.3 Judicature Act Cap. 8: (1) Constitution (Art. 41 fair labour practices), (2) Acts of Parliament (Employment Act 2007), (3) Subsidiary legislation, (4) International labour treaties (Art. 2(6)), (5) Received common law and equity (subject to local adaptation per Nyali v AG), (6) Case law/precedent.",
           "Application: Explain why written Kenyan statutes (Employment Act) and Art. 41 take precedence over general English common law.",
           "Conclusion: Zippy's unfair-dismissal claim is governed primarily by the Constitution (Art. 41) and the Employment Act."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a1",
+      "title": "Social Foundations of Law Revision Q A1",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the nature, sources, and functions of law in society, illustrating your answer with examples.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "cap. 8",
+              "customary law",
+              "repugnant",
+              "substance of common law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: What law is, where it comes from, and what it does in society.",
+          "Rule: Law as a system of enforceable rules; theories (natural law, positivism). Kenyan sources: the Constitution, legislation, the Judicature Act (statutes, common law, doctrines of equity, customary law) and case law. Functions: order, dispute settlement, protection of rights, social engineering.",
+          "Application: Illustrate with Kenyan examples, e.g. supremacy of the Constitution (Art. 2) and the hierarchy of sources in the Judicature Act.",
+          "Conclusion: Law is both a product of society and a shaper of it."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a2",
+      "title": "Social Foundations of Law Revision Q A2",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Examine the evolution and diversification of law in society and how social change has influenced modern legal systems.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-nyali",
+            "terms": [
+              "nyali",
+              "denning",
+              "english oak",
+              "received law",
+              "local circumstances"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "cap. 8",
+              "customary law",
+              "repugnant",
+              "substance of common law"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How legal systems evolved and diversified, and the influence of social change.",
+          "Rule: From customary and religious norms to codified and state law; reception of English law in Kenya (Judicature Act; Nyali v AG on adapting received law to local circumstances); the 2010 Constitution as a response to social change.",
+          "Application: Show plural legal sources (statute, common law, custom, Islamic law in personal matters) and how social change (human rights, technology, devolution) reshaped them.",
+          "Conclusion: Law is dynamic and diversifies as society changes."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a3",
+      "title": "Social Foundations of Law Revision Q A3",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically analyse the limitations and dysfunctions of law in society.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Where law fails to achieve its purposes.",
+          "Rule: Limits include inability to regulate private morality and beliefs, enforcement costs, delay, inaccessibility, rigidity, unequal impact and lag behind social change.",
+          "Application: Kenyan illustrations: case backlog and access to justice, ineffective enforcement of some offences, laws passed without public participation (Art. 10).",
+          "Conclusion: Law is a necessary but imperfect tool and must be complemented by social, economic and educational measures."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a4",
+      "title": "Social Foundations of Law Revision Q A4",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "\"Law is both a tool for social control and an agent of social transformation.\" Discuss.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether law merely preserves order or also drives change.",
+          "Rule: Control: criminal law, regulation, sanctions. Transformation: constitutional rights, equality and affirmative-action provisions, the 2010 Constitution's national values (Art. 10).",
+          "Application: Contrast conservative and transformative views of law; use Kenyan examples such as devolution and the Bill of Rights.",
+          "Conclusion: The two roles coexist; law reflects social values while also pushing society towards new ones."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a5",
+      "title": "Social Foundations of Law Revision Q A5",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the relationship between law and morality. Should immoral conduct always be criminalised?",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "pearce-brooks",
+            "terms": [
+              "pearce",
+              "brooks",
+              "immoral",
+              "illegal",
+              "unlawful purpose"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether and when law should enforce morality.",
+          "Rule: Natural law (Aquinas, Fuller): unjust law is not true law. Positivism (Austin, Hart): law and morality are separate. Hart-Devlin debate and the Wolfenden Report: law should punish harm, not mere immorality; Mill's harm principle. Dworkin: law embodies moral principle.",
+          "Application: Kenyan law embeds moral values (Art. 10; contracts with immoral purposes are unenforceable, see Pearce v Brooks), yet not all immoral conduct (e.g. lying, adultery) is criminal.",
+          "Conclusion: Immoral conduct should not always be criminalised; criminal law is justified mainly where there is harm to others or public order."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a6",
+      "title": "Social Foundations of Law Revision Q A6",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Examine the role of law in social control with reference to ethics and morality.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How law, ethics and morality jointly control behaviour.",
+          "Rule: Informal controls (religion, custom, ethics) versus formal control (law and sanctions). Law reinforces core moral norms, while professional ethics bind groups such as advocates.",
+          "Application: Show overlap (homicide, theft) and divergence (moral duties with no legal sanction).",
+          "Conclusion: Law is the most formal of several overlapping control systems."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a7",
+      "title": "Social Foundations of Law Revision Q A7",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Analyse the duty and obligation of obedience to the law and circumstances under which civil disobedience may be justified.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether citizens must always obey the law and when disobedience is justified.",
+          "Rule: Social contract and consent theory, positivist duty to obey valid law, natural-law view that radically unjust law does not bind. Civil disobedience: public, non-violent, conscientious, accepting punishment (Thoreau, Gandhi, King, Rawls).",
+          "Application: Constitutional supremacy (Art. 2) and the people's right to challenge laws in court offer lawful alternatives; disobedience is defensible only against grave injustice after lawful means fail.",
+          "Conclusion: There is a prima facie duty to obey, defeasible in cases of grave injustice."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a8",
+      "title": "Social Foundations of Law Revision Q A8",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Explain jurisprudence as the science of law and its importance to a law student.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Meaning and value of jurisprudence.",
+          "Rule: Jurisprudence is the philosophy or science of law. Schools: natural law, positivism, sociological, realist, historical, critical.",
+          "Application: It sharpens critical reasoning, helps interpret statutes and the Constitution, explains the sources and purpose of law, and informs law reform.",
+          "Conclusion: Jurisprudence gives the law student the theoretical base for all other legal subjects."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a9",
+      "title": "Social Foundations of Law Revision Q A9",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss contemporary and contentious legal issues such as the right to die, same-sex relationships, abortion, and gender identity.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How law handles morally contested questions.",
+          "Rule: Kenyan law: Art. 26 (right to life; abortion is permitted only in limited circumstances such as an emergency or danger to the life or health of the mother in the opinion of a trained health professional), Art. 45 (marriage is between adult persons of opposite sex), Penal Code provisions on assisted suicide and same-sex conduct, and the Bill of Rights (dignity, equality). Comparative positions may be noted.",
+          "Application: Balance individual autonomy and dignity against community morality and constitutional text; refer to court decisions only if you can cite them accurately.",
+          "Conclusion: Such issues show the tension between morality, human rights and democratic will; reform is for Parliament and the courts within the Constitution."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a10",
+      "title": "Social Foundations of Law Revision Q A10",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the legal and social challenges arising from marriage, adoption, and surrogacy.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Gaps and tensions in family-related law.",
+          "Rule: Marriage Act, 2014 (recognised systems of marriage), Art. 45 of the Constitution, Children Act (adoption and the best-interests principle, Art. 53). Surrogacy lacks comprehensive legislation in Kenya.",
+          "Application: Challenges include parentage, consent, commercialisation, the best interests of the child, inheritance, and social and religious attitudes.",
+          "Conclusion: Law should protect the child and the parties and a clear surrogacy framework is needed."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a11",
+      "title": "Social Foundations of Law Revision Q A11",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically examine laws relating to narcotic and psychotropic substances such as marijuana and opium.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether prohibition of narcotics is justified and effective.",
+          "Rule: Narcotic Drugs and Psychotropic Substances (Control) Act, 1994 and the international drug conventions criminalise possession, trafficking and cultivation.",
+          "Application: Arguments for: public health, harm prevention. Against: limited deterrence, over-incarceration, autonomy, medical use, and the harm principle. Compare approaches (decriminalisation, treatment).",
+          "Conclusion: A health-based approach may complement enforcement."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a12",
+      "title": "Social Foundations of Law Revision Q A12",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Analyse the role of law in managing diversity in society.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "customary",
+              "repugnant",
+              "justice and morality"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "cap. 8",
+              "customary law",
+              "repugnant",
+              "substance of common law"
+            ]
+          },
+          {
+            "sourceId": "sfl-nyali",
+            "terms": [
+              "nyali",
+              "denning",
+              "english oak",
+              "received law",
+              "local circumstances"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: How law accommodates ethnic, religious, cultural and gender diversity.",
+          "Rule: Art. 10 (national values: inclusiveness, equity, non-discrimination, protection of the marginalised), Art. 27 (equality), Art. 11 (culture), Art. 159(3) (customary law is applied only if not repugnant to justice and morality or inconsistent with the Constitution), Judicature Act on customary law.",
+          "Application: Legal pluralism: customary and Islamic law within constitutional limits; devolution and affirmative action.",
+          "Conclusion: Law manages diversity by recognising difference while upholding constitutional limits."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-a13",
+      "title": "Social Foundations of Law Revision Q A13",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the legal profession in the modern era and challenges facing it.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: The role of the profession and the pressures on it.",
+          "Rule: Advocates Act (admission, discipline, professional conduct), the ethical duties to the court, client and public, and the Law Society of Kenya's role.",
+          "Application: Challenges: technology and AI, access to justice and cost, oversupply of graduates, ethics and discipline, commercial pressure, and public perception.",
+          "Conclusion: The profession must adapt through technology, ethics and pro bono service while keeping its core duties."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b1",
+      "title": "Social Foundations of Law Revision Q B1",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A community believes immoral acts should not be punished by law. Using jurisprudential theories, advise whether law should enforce morality.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "pearce-brooks",
+            "terms": [
+              "pearce",
+              "brooks",
+              "immoral",
+              "illegal",
+              "unlawful purpose"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether law should enforce morality.",
+          "Rule: Devlin (shared morality is needed for social cohesion) versus Hart and Mill (harm principle); natural law versus positivism.",
+          "Application: Apply each theory to the community's claim: punish acts that harm others or threaten public order, not private immorality alone; note that Kenyan law still embeds some moral standards.",
+          "Conclusion: Advise that law should enforce morality only to the extent needed to prevent harm and protect constitutional values."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b2",
+      "title": "Social Foundations of Law Revision Q B2",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Parliament enacts a law viewed as unjust and discriminatory. Discuss whether citizens have a duty to obey it.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether an unjust, discriminatory statute binds.",
+          "Rule: Positivism: valid law binds regardless of content. Natural law: grossly unjust law lacks moral authority. Art. 2: law inconsistent with the Constitution is void to that extent. Art. 27 prohibits discrimination.",
+          "Application: A discriminatory law may be challenged in court as unconstitutional; until it is struck down, citizens should use lawful means to challenge it.",
+          "Conclusion: A prima facie duty to obey exists, but an unconstitutional law is invalid and may be challenged."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b3",
+      "title": "Social Foundations of Law Revision Q B3",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A terminally ill patient demands assisted death but the law prohibits euthanasia. Analyse the conflict between law, morality, and human rights.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Conflict between a right to die with dignity and the prohibition of assisted death.",
+          "Rule: Art. 26 (right to life) and Art. 28 (dignity); Penal Code criminalises assisting suicide and killing; positivist, natural-law and rights-based views.",
+          "Application: Weigh autonomy and dignity against sanctity of life, risk of abuse and medical ethics; courts apply the Constitution but change in the law is largely for Parliament.",
+          "Conclusion: The current law prohibits euthanasia; debate continues on safeguards and palliative-care alternatives."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b4",
+      "title": "Social Foundations of Law Revision Q B4",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A country legalises same-sex marriage despite cultural opposition. Discuss this as an example of law as a tool of social transformation.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether law may lead social attitudes.",
+          "Rule: Law as social engineering (Pound) versus law as a reflection of social values; the equality and dignity guarantees.",
+          "Application: Compare the transformative role (law changes attitudes over time) with the legitimacy concern (democratic consent and cultural values). Note Kenya's Art. 45 defines marriage as between persons of opposite sex.",
+          "Conclusion: The example shows both the power and the limits of law as an agent of change."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b5",
+      "title": "Social Foundations of Law Revision Q B5",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Strict enforcement of narcotics laws has not reduced drug abuse. Analyse this in terms of limitations of law.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Why strict enforcement fails to curb drug abuse.",
+          "Rule: Limits of criminal law: weak deterrence, demand-driven markets, enforcement cost, corruption, and the health nature of addiction.",
+          "Application: Apply to the Narcotic Drugs and Psychotropic Substances (Control) Act; point to treatment, education and harm-reduction as complements.",
+          "Conclusion: Law alone cannot solve social problems rooted in health and economic factors."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b6",
+      "title": "Social Foundations of Law Revision Q B6",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A lawyer refuses to represent a morally repugnant client. Discuss this with reference to legal ethics.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether an advocate may refuse a repugnant client.",
+          "Rule: The 'cab-rank' principle and the right to legal representation (fair trial, Art. 50); Advocates Act and the professional conduct rules allow refusal for proper reasons such as conflict of interest or lack of competence.",
+          "Application: Distinguish personal distaste from a legitimate ground to decline; an advocate who accepts must act without endorsing the client's views.",
+          "Conclusion: Advocates should generally not refuse solely on moral distaste, but may decline on ethical or professional grounds."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b7",
+      "title": "Social Foundations of Law Revision Q B7",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A traditional practice conflicts with constitutional values. Advise on how the law should respond to diversity.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art159",
+            "terms": [
+              "article 159",
+              "customary",
+              "repugnant",
+              "justice and morality"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "judicature act",
+              "cap. 8",
+              "customary law",
+              "repugnant",
+              "substance of common law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether a customary practice can survive constitutional scrutiny.",
+          "Rule: Art. 2 (supremacy), Art. 11 (culture), Art. 159(3) (custom applies only if not repugnant to justice and morality or inconsistent with the Constitution), Judicature Act.",
+          "Application: Test the practice against human dignity, equality and the Bill of Rights; harmful practices must give way, others may be accommodated.",
+          "Conclusion: Respect for diversity is limited by constitutional rights."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b8",
+      "title": "Social Foundations of Law Revision Q B8",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "An activist deliberately breaks the law to protest injustice. Discuss whether civil disobedience is justified.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether deliberate lawbreaking in protest is justified.",
+          "Rule: Civil disobedience (Thoreau, Gandhi, King, Rawls): non-violent, public, conscientious and accepting punishment. Positivist view: law remains law. The Constitution protects the right to peaceful assembly and demonstration (Art. 37).",
+          "Application: Ask whether lawful channels (courts, petitions, demonstrations) were exhausted and whether the injustice is grave and the act proportionate.",
+          "Conclusion: Justified only in limited cases; the activist remains liable to the legal consequences."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b9",
+      "title": "Social Foundations of Law Revision Q B9",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A child is born through surrogacy and the parents abandon responsibility. Analyse the legal and social issues involved.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Who bears legal responsibility for a child born through surrogacy.",
+          "Rule: Children Act and Art. 53 (best interests of the child, parental responsibility); no comprehensive surrogacy statute in Kenya.",
+          "Application: Questions of parentage, enforceability of surrogacy agreements, welfare, nationality and the surrogate's rights; courts decide primarily on the child's best interests.",
+          "Conclusion: The child's welfare is paramount and legislative reform is needed."
+        ]
+      }
+    },
+    {
+      "id": "sfl-revision-b10",
+      "title": "Social Foundations of Law Revision Q B10",
+      "institution": "Revision Set (Social Foundations of Law)",
+      "year": 2026,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "A law passed without public participation leads to unrest. Examine law, legitimacy, and obedience.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "article 10",
+              "art. 10",
+              "national values",
+              "public participation",
+              "human dignity",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "article 1",
+              "article 2",
+              "supremacy",
+              "sovereign",
+              "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-positivism",
+            "terms": [
+              "natural law",
+              "positivism",
+              "hart",
+              "austin",
+              "kelsen",
+              "morality",
+              "fuller",
+              "dworkin"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue: Whether a law made without public participation is legitimate and binding.",
+          "Rule: Art. 10 (participation of the people), Art. 118 (public involvement in Parliament's business), Art. 1 (sovereignty of the people); courts have invalidated laws passed without adequate participation.",
+          "Application: Legitimacy rests on consent and process; the lack of participation may render the law unconstitutional and reduce voluntary compliance.",
+          "Conclusion: Legitimate law needs participation; remedy is judicial review and re-enactment with proper consultation."
         ]
       }
     }
