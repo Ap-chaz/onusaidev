@@ -88,6 +88,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Source-grounded Kenyan law study for LLB and KSL students.",
       },
       { name: "author", content: "Onus AI" },
+      { name: "application-name", content: "Onus AI" },
+      { name: "apple-mobile-web-app-title", content: "Onus AI" },
+      { name: "theme-color", content: "#faf8f5" },
       { property: "og:title", content: "Onus AI" },
       {
         property: "og:description",
@@ -102,6 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

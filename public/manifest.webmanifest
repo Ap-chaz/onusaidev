@@ -1,0 +1,14 @@
+{
+  "name": "Onus AI",
+  "short_name": "Onus AI",
+  "description": "Source-grounded Kenyan law study for LLB and KSL students.",
+  "id": "/",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#faf8f5",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
