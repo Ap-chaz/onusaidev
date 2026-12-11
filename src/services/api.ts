@@ -1,4 +1,15 @@
 import { API_BASE_URL, API_CONFIGURED, liveJson, readApiError } from "@/services/http";
+import {
+  cacheBriefs,
+  cacheSavedLibrary,
+  cacheUnits,
+  getOfflineBrief,
+  getOfflineBriefs,
+  getOfflineSavedLibrary,
+  getOfflineUnits,
+  removeOfflineUnitPack,
+  saveOfflineUnitPack,
+} from "@/lib/offline-store";
 import type {
   AskTutorRequest,
   AskTutorResponse,
@@ -323,10 +334,18 @@ export const api = {
     await liveJson<{ delivered: boolean }>("/api/auth/forgot-password", "POST", { email });
     return { message: "If an account exists for that email, a reset link has been sent." };
   },
-  getUnits: async (): Promise<LegalUnit[]> =>
-    STUDY_API_LIVE
-      ? (await liveJson<{ data: LegalUnit[] }>("/api/units")).data
-      : run<LegalUnit[]>(({ mockApi }) => mockApi.getUnits(), "/api/units"),
+  getUnits: async (): Promise<LegalUnit[]> => {
+    if (!STUDY_API_LIVE) return run<LegalUnit[]>(({ mockApi }) => mockApi.getUnits(), "/api/units");
+    try {
+      const units = (await liveJson<{ data: LegalUnit[] }>("/api/units")).data;
+      void cacheUnits(units);
+      return units;
+    } catch (err) {
+      const cached = await getOfflineUnits();
+      if (cached) return cached;
+      throw err;
+    }
+  },
   getChats: async (): Promise<ChatSession[]> =>
     AI_API_LIVE
       ? (await liveJson<{ data: ChatSession[] }>("/api/chats")).data
@@ -358,14 +377,30 @@ export const api = {
           "POST",
           data,
         ),
-  getBriefs: async (): Promise<CaseBrief[]> =>
-    STUDY_API_LIVE
-      ? (await liveJson<{ data: CaseBrief[] }>("/api/briefs")).data
-      : run<CaseBrief[]>(({ mockApi }) => mockApi.getBriefs(), "/api/briefs"),
-  getBrief: async (id: string): Promise<CaseBrief> =>
-    STUDY_API_LIVE
-      ? (await liveJson<{ data: CaseBrief }>(`/api/briefs/${encodeURIComponent(id)}`)).data
-      : run<CaseBrief>(({ mockApi }) => mockApi.getBrief(id), `/api/briefs/${encodeURIComponent(id)}`),
+  getBriefs: async (): Promise<CaseBrief[]> => {
+    if (!STUDY_API_LIVE) return run<CaseBrief[]>(({ mockApi }) => mockApi.getBriefs(), "/api/briefs");
+    try {
+      const briefs = (await liveJson<{ data: CaseBrief[] }>("/api/briefs")).data;
+      void cacheBriefs(briefs);
+      return briefs;
+    } catch (err) {
+      const cached = await getOfflineBriefs();
+      if (cached) return cached;
+      throw err;
+    }
+  },
+  getBrief: async (id: string): Promise<CaseBrief> => {
+    if (!STUDY_API_LIVE) return run<CaseBrief>(({ mockApi }) => mockApi.getBrief(id), `/api/briefs/${encodeURIComponent(id)}`);
+    try {
+      const brief = (await liveJson<{ data: CaseBrief }>(`/api/briefs/${encodeURIComponent(id)}`)).data;
+      void cacheBriefs([brief]);
+      return brief;
+    } catch (err) {
+      const cached = await getOfflineBrief(id);
+      if (cached) return cached;
+      throw err;
+    }
+  },
   getDocuments: async (): Promise<CorpusDocument[]> =>
     ADMIN_API_LIVE
       ? (await liveJson<{ data: CorpusDocument[] }>("/api/admin/documents")).data
@@ -452,10 +487,18 @@ export const api = {
     }
     return run<void>(({ study }) => study.markStudied(id), `/api/briefs/${encodeURIComponent(id)}/studied`, "POST");
   },
-  getSavedLibrary: async (): Promise<SavedLibrary> =>
-    STUDY_API_LIVE
-      ? (await liveJson<{ data: SavedLibrary }>("/api/library")).data
-      : run<SavedLibrary>(({ study }) => study.getSavedLibrary(), "/api/library"),
+  getSavedLibrary: async (): Promise<SavedLibrary> => {
+    if (!STUDY_API_LIVE) return run<SavedLibrary>(({ study }) => study.getSavedLibrary(), "/api/library");
+    try {
+      const library = (await liveJson<{ data: SavedLibrary }>("/api/library")).data;
+      void cacheSavedLibrary(library);
+      return library;
+    } catch (err) {
+      const cached = await getOfflineSavedLibrary();
+      if (cached) return cached;
+      throw err;
+    }
+  },
   toggleBookmark: async (sourceId: string): Promise<string[]> =>
     STUDY_API_LIVE
       ? (
@@ -498,27 +541,48 @@ export const api = {
     STUDY_API_LIVE
       ? liveJson<void>(`/api/library/notes/${encodeURIComponent(id)}`, "DELETE")
       : run<void>(({ study }) => study.deleteNote(id), `/api/library/notes/${encodeURIComponent(id)}`, "DELETE"),
-  downloadOfflinePack: async (unitId: string): Promise<OfflinePack> =>
-    STUDY_API_LIVE
-      ? (
-          await liveJson<{ data: OfflinePack }>(
-            `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
-            "POST",
-          )
-        ).data
-      : run<OfflinePack>(
-          ({ study }) => study.downloadOfflinePack(unitId),
-          `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
-          "POST",
-        ),
-  removeOfflinePack: async (unitId: string): Promise<void> =>
-    STUDY_API_LIVE
-      ? liveJson<void>(`/api/units/${encodeURIComponent(unitId)}/offline-pack`, "DELETE")
-      : run<void>(
-          ({ study }) => study.removeOfflinePack(unitId),
-          `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
-          "DELETE",
-        ),
+  downloadOfflinePack: async (unitId: string): Promise<OfflinePack> => {
+    if (!STUDY_API_LIVE) {
+      return run<OfflinePack>(
+        ({ study }) => study.downloadOfflinePack(unitId),
+        `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
+        "POST",
+      );
+    }
+    const pack = (
+      await liveJson<{ data: OfflinePack }>(
+        `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
+        "POST",
+      )
+    ).data;
+    try {
+      const [units, allBriefs] = await Promise.all([api.getUnits(), api.getBriefs()]);
+      const unit = units.find((u) => u.id === unitId);
+      if (unit) {
+        await saveOfflineUnitPack({
+          unitId,
+          unit,
+          briefs: allBriefs.filter((b) => b.unitId === unitId),
+          savedAt: pack.savedAt,
+          sizeKb: pack.sizeKb,
+        });
+      }
+    } catch {
+      // Metadata is still saved on the server even if browser IndexedDB is unavailable.
+    }
+    return pack;
+  },
+  removeOfflinePack: async (unitId: string): Promise<void> => {
+    if (!STUDY_API_LIVE) {
+      return run<void>(
+        ({ study }) => study.removeOfflinePack(unitId),
+        `/api/units/${encodeURIComponent(unitId)}/offline-pack`,
+        "DELETE",
+      );
+    }
+    await liveJson<void>(`/api/units/${encodeURIComponent(unitId)}/offline-pack`, "DELETE");
+    await removeOfflineUnitPack(unitId);
+  },
   // Practice lab
   getQuiz: async (unitId: string): Promise<QuizQuestion[]> =>
     STUDY_API_LIVE
