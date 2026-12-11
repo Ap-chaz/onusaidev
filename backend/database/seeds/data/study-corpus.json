@@ -3967,14 +3967,14 @@
       "description": "From the first offer to the final obligation. Understand the principles that make a promise enforceable.",
       "topics": [
         {
-          "id": "c-offer",
+          "id": "c-nature",
           "unitId": "contract",
-          "title": "Offer and acceptance",
-          "summary": "When an agreement is formed.",
+          "title": "Nature of contracts",
+          "summary": "Enforceable agreements vs domestic and social promises.",
           "readings": [
             {
-              "id": "carlill",
-              "label": "Carlill, 1893"
+              "id": "balfour",
+              "label": "Balfour v Balfour"
             },
             {
               "id": "cap23",
@@ -3983,10 +3983,134 @@
           ]
         },
         {
+          "id": "c-offer",
+          "unitId": "contract",
+          "title": "Offer & invitations to treat",
+          "summary": "Certainty, supply of information, revocation, general offers, cross & counter-offers, standing offers.",
+          "readings": [
+            {
+              "id": "scammel",
+              "label": "Scammel v Ouston"
+            },
+            {
+              "id": "harvey",
+              "label": "Harvey v Facey"
+            },
+            {
+              "id": "dickinson",
+              "label": "Dickinson v Dodds"
+            },
+            {
+              "id": "routledge",
+              "label": "Routledge v Grant"
+            },
+            {
+              "id": "byrne",
+              "label": "Byrne v Van Tienhoven"
+            },
+            {
+              "id": "carlill",
+              "label": "Carlill, 1893"
+            },
+            {
+              "id": "harris",
+              "label": "Harris v Nickerson"
+            },
+            {
+              "id": "fisher-bell",
+              "label": "Fisher v Bell"
+            },
+            {
+              "id": "boots",
+              "label": "Boots Cash Chemists"
+            },
+            {
+              "id": "tinn",
+              "label": "Tinn v Hoffmann"
+            },
+            {
+              "id": "hyde",
+              "label": "Hyde v Wrench"
+            },
+            {
+              "id": "stevenson",
+              "label": "Stevenson v McLean"
+            },
+            {
+              "id": "witham",
+              "label": "GNR v Witham"
+            },
+            {
+              "id": "stimson",
+              "label": "Financings v Stimson"
+            }
+          ]
+        },
+        {
+          "id": "c-acceptance",
+          "unitId": "contract",
+          "title": "Acceptance",
+          "summary": "Conduct, knowledge of offer, mirror-image rule, communication, reasonable time, silence & waiver.",
+          "readings": [
+            {
+              "id": "carlill",
+              "label": "Carlill, 1893"
+            },
+            {
+              "id": "clarke",
+              "label": "R v Clarke"
+            },
+            {
+              "id": "hyde",
+              "label": "Hyde v Wrench"
+            },
+            {
+              "id": "powell",
+              "label": "Powell v Lee"
+            },
+            {
+              "id": "ramsgate",
+              "label": "Ramsgate Hotel v Montefiore"
+            },
+            {
+              "id": "virji-khimji",
+              "label": "Virji Khimji v Chatterbuck"
+            },
+            {
+              "id": "felthouse",
+              "label": "Felthouse v Bindley"
+            }
+          ]
+        },
+        {
+          "id": "c-postal",
+          "unitId": "contract",
+          "title": "Postal rule of acceptance",
+          "summary": "Express and implied authorization, posting vs receipt of revocation.",
+          "readings": [
+            {
+              "id": "adams-lindsell",
+              "label": "Adams v Lindsell"
+            },
+            {
+              "id": "household-fire",
+              "label": "Household Fire v Grant"
+            },
+            {
+              "id": "henthorn",
+              "label": "Henthorn v Fraser"
+            },
+            {
+              "id": "byrne",
+              "label": "Byrne v Van Tienhoven"
+            }
+          ]
+        },
+        {
           "id": "c-consid",
           "unitId": "contract",
-          "title": "Consideration",
-          "summary": "What a promisor is entitled to in exchange.",
+          "title": "Consideration & Pinnel's Rule",
+          "summary": "Benefit/detriment, past consideration, adequacy, part-payment of debt & existing legal duty.",
           "readings": [
             {
               "id": "currie-misa",
@@ -3995,6 +4119,50 @@
             {
               "id": "roscorla",
               "label": "Roscorla v Thomas"
+            },
+            {
+              "id": "thomas",
+              "label": "Thomas v Thomas"
+            },
+            {
+              "id": "pinnel",
+              "label": "Pinnel's Case"
+            },
+            {
+              "id": "foakes",
+              "label": "Foakes v Beer"
+            },
+            {
+              "id": "dc-builders",
+              "label": "D.C. Builders v Rees"
+            },
+            {
+              "id": "welby-drake",
+              "label": "Welby v Drake"
+            },
+            {
+              "id": "collins-godefroy",
+              "label": "Collins v Godefroy"
+            }
+          ]
+        },
+        {
+          "id": "c-estoppel",
+          "unitId": "contract",
+          "title": "Promissory estoppel",
+          "summary": "Equitable relief where a promise is relied upon (shield, not sword).",
+          "readings": [
+            {
+              "id": "high-trees",
+              "label": "High Trees, 1947"
+            },
+            {
+              "id": "combe",
+              "label": "Combe v Combe"
+            },
+            {
+              "id": "century-auto",
+              "label": "Century Auto v Hutchings Biemer"
             }
           ]
         },
@@ -4002,8 +4170,16 @@
           "id": "c-privity",
           "unitId": "contract",
           "title": "Privity of contract",
-          "summary": "Who may sue on a contract.",
+          "summary": "Only parties to a contract may sue; consideration must move from the promisee.",
           "readings": [
+            {
+              "id": "tweddle",
+              "label": "Tweddle v Atkinson"
+            },
+            {
+              "id": "price-easton",
+              "label": "Price v Easton"
+            },
             {
               "id": "dunlop",
               "label": "Dunlop v Selfridge"
@@ -4015,10 +4191,162 @@
           ]
         },
         {
+          "id": "c-intention",
+          "unitId": "contract",
+          "title": "Intention to create legal relations",
+          "summary": "Domestic vs commercial presumptions and how they are rebutted.",
+          "readings": [
+            {
+              "id": "balfour",
+              "label": "Balfour v Balfour"
+            },
+            {
+              "id": "merritt",
+              "label": "Merritt v Merritt"
+            },
+            {
+              "id": "padavatton",
+              "label": "Jones v Padavatton"
+            },
+            {
+              "id": "parker-clark",
+              "label": "Parker v Clark"
+            },
+            {
+              "id": "simpkins",
+              "label": "Simpkins v Pays"
+            },
+            {
+              "id": "carlill",
+              "label": "Carlill, 1893"
+            },
+            {
+              "id": "bowerman",
+              "label": "Bowerman v ABTA"
+            },
+            {
+              "id": "rose-frank",
+              "label": "Rose & Frank v Crompton"
+            }
+          ]
+        },
+        {
+          "id": "c-capacity",
+          "unitId": "contract",
+          "title": "Capacity",
+          "summary": "Minors (necessaries, beneficial service, voidable & void contracts), intoxication, unsound mind & corporations.",
+          "readings": [
+            {
+              "id": "peters-fleming",
+              "label": "Peters v Fleming"
+            },
+            {
+              "id": "nash-inman",
+              "label": "Nash v Inman"
+            },
+            {
+              "id": "doyle",
+              "label": "Doyle v White City Stadium"
+            },
+            {
+              "id": "chaplin",
+              "label": "Chaplin v Leslie Fremin"
+            },
+            {
+              "id": "clements",
+              "label": "Clements v LNWR"
+            },
+            {
+              "id": "de-francesco",
+              "label": "De Francesco v Barnum"
+            },
+            {
+              "id": "mercantile-union",
+              "label": "Mercantile Union v Ball"
+            },
+            {
+              "id": "davies-benyon",
+              "label": "Davies v Benyon-Harris"
+            },
+            {
+              "id": "valentini",
+              "label": "Valentini v Canali"
+            },
+            {
+              "id": "goode-harrison",
+              "label": "Goode v Harrison"
+            },
+            {
+              "id": "leslie-sheill",
+              "label": "Leslie v Sheill"
+            },
+            {
+              "id": "coutts",
+              "label": "Coutts v Browne-Lecky"
+            },
+            {
+              "id": "re-national-permanent",
+              "label": "Re National Permanent"
+            },
+            {
+              "id": "gore-gibson",
+              "label": "Gore v Gibson"
+            },
+            {
+              "id": "mathews-baxter",
+              "label": "Mathews v Baxter"
+            },
+            {
+              "id": "imperial-loan",
+              "label": "Imperial Loan v Stone"
+            },
+            {
+              "id": "ashbury-railway",
+              "label": "Ashbury Railway v Riche"
+            },
+            {
+              "id": "re-jon-beauforte",
+              "label": "Re Jon Beauforte"
+            }
+          ]
+        },
+        {
+          "id": "c-legality",
+          "unitId": "contract",
+          "title": "Legality of contract",
+          "summary": "Public policy, immorality, marriage restraint, tax fraud, corruption & restraint of trade.",
+          "readings": [
+            {
+              "id": "pearce-brooks",
+              "label": "Pearce v Brooks"
+            },
+            {
+              "id": "wilson-carnley",
+              "label": "Wilson v Carnley"
+            },
+            {
+              "id": "lowe-peers",
+              "label": "Lowe v Peers"
+            },
+            {
+              "id": "miller-karlinski",
+              "label": "Miller v Karlinski"
+            },
+            {
+              "id": "parkinson",
+              "label": "Parkinson v College of Ambulance"
+            },
+            {
+              "id": "esso-harpers",
+              "label": "Esso v Harper's Garage"
+            }
+          ]
+        },
+        {
           "id": "c-duress",
           "unitId": "contract",
-          "title": "Duress and undue influence",
-          "summary": "Pressure that undermines consent.",
+          "title": "Duress, undue influence & land formalities",
+          "summary": "Pressure undermining consent and statutory writing requirements.",
           "readings": [
             {
               "id": "paoon",
@@ -4031,15 +4359,7 @@
             {
               "id": "pipeplastic",
               "label": "Pipeplastic, 2001"
-            }
-          ]
-        },
-        {
-          "id": "c-land",
-          "unitId": "contract",
-          "title": "Contracts for land",
-          "summary": "Statutory formalities.",
-          "readings": [
+            },
             {
               "id": "cap23-s3-3",
               "label": "Cap. 23 s.3(3)"
@@ -4047,7 +4367,7 @@
           ]
         }
       ],
-      "documentCount": 9
+      "documentCount": 72
     },
     {
       "id": "constitutional",
@@ -4170,76 +4490,6 @@
       "description": "Sources of Kenyan law (Judicature Act), court hierarchy, statutory interpretation, and judicial precedent.",
       "topics": [],
       "documentCount": 0
-    },
-    {
-      "id": "criminal",
-      "slug": "criminal-law",
-      "name": "Criminal Law",
-      "code": "Cap. 63",
-      "level": "LLB",
-      "description": "Offences, defences and proof, built from the Penal Code and Evidence Act.",
-      "topics": [
-        {
-          "id": "cr-murder",
-          "unitId": "criminal",
-          "title": "Murder and malice aforethought",
-          "summary": "Elements of murder.",
-          "readings": [
-            {
-              "id": "penal203",
-              "label": "Penal Code ss.203, 206"
-            },
-            {
-              "id": "penal204",
-              "label": "Penal Code s.204"
-            }
-          ]
-        },
-        {
-          "id": "cr-burden",
-          "unitId": "criminal",
-          "title": "Burden and standard of proof",
-          "summary": "Who must prove what.",
-          "readings": [
-            {
-              "id": "evidence-s107",
-              "label": "Evidence Act s.107"
-            }
-          ]
-        }
-      ],
-      "documentCount": 3
-    },
-    {
-      "id": "civil-litigation",
-      "slug": "civil-litigation",
-      "name": "Civil Litigation [KSL]",
-      "code": "CPA / CPR 2010",
-      "level": "KSL",
-      "description": "Kenya School of Law ATP: pleadings, interlocutory applications and injunctions.",
-      "topics": [
-        {
-          "id": "cl-inj",
-          "unitId": "civil-litigation",
-          "title": "Injunctions",
-          "summary": "Order 40 and the Giella principles.",
-          "readings": [
-            {
-              "id": "giella",
-              "label": "Giella, 1973"
-            },
-            {
-              "id": "mrao",
-              "label": "Mrao, 2003"
-            },
-            {
-              "id": "cpr-o40",
-              "label": "CPR Order 40"
-            }
-          ]
-        }
-      ],
-      "documentCount": 3
     }
   ],
   "topics": [

@@ -50,6 +50,12 @@ async function main() {
       );
     }
 
+    if (raw.units.length > 0) {
+      const keepIds = raw.units.map((u) => u.id);
+      const placeholders = keepIds.map(() => "?").join(", ");
+      await pool.execute(`DELETE FROM study_units WHERE id NOT IN (${placeholders})`, keepIds);
+    }
+
     for (const s of raw.sources) {
       await pool.execute(
         `INSERT INTO legal_sources
