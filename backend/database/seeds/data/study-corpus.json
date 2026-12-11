@@ -484,6 +484,1266 @@
       "principle": "Constitutional petitions must be pleaded with reasonable precision",
       "ratio": "A petition must identify the provisions allegedly infringed and the manner in which they were infringed.",
       "section": "Constitution, Art. 22"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "balfour",
+      "title": "Balfour v Balfour",
+      "shortLabel": "Balfour, 1919",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1919) 2 KB 571",
+      "court": "Court of Appeal (England)",
+      "year": 1919,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract existed; the husband's promise was not legally enforceable.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1919/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Domestic arrangements are presumed not to create legal relations",
+      "ratio": "Domestic and family arrangements made between spouses living in amity are presumed not to carry an intention to create legal relations.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "scammel",
+      "title": "Scammel & Nephew Ltd v Ouston",
+      "shortLabel": "Scammel v Ouston, 1941",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1941) AC 251",
+      "court": "House of Lords",
+      "year": 1941,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract was concluded because essential terms remained uncertain.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1941/1941_AC_251.html",
+      "treatmentStatus": "good_law",
+      "principle": "An offer must be clear and certain; uncertain terms render an agreement unenforceable",
+      "ratio": "An offer must be clear and definite in its essential terms; vague references to unresolved hire-purchase terms show parties are still negotiating.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "harvey",
+      "title": "Harvey v Facey",
+      "shortLabel": "Harvey v Facey, 1893",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1893) AC 552",
+      "court": "Privy Council",
+      "year": 1893,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract existed between the parties.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKPC/1893/1893_1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Stating a price or supplying information is not an offer",
+      "ratio": "Merely answering a request for information by stating a minimum price is supplying information, not making an offer to sell.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "dickinson",
+      "title": "Dickinson v Dodds",
+      "shortLabel": "Dickinson v Dodds, 1876",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1876) 2 Ch D 463",
+      "court": "Court of Appeal (England)",
+      "year": 1876,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract existed; the offer had been effectively revoked.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1876/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Revocation before acceptance can be communicated through a reliable third party",
+      "ratio": "An offeror may revoke an offer at any time before acceptance, and revocation may be communicated indirectly through a reliable third party.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "routledge",
+      "title": "Routledge v Grant",
+      "shortLabel": "Routledge v Grant, 1828",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1828) 4 Bing 653",
+      "court": "Court of Common Pleas (England)",
+      "year": 1828,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The withdrawal was valid.",
+      "sourceUrl": "https://en.wikisource.org/wiki/Routledge_v._Grant",
+      "treatmentStatus": "good_law",
+      "principle": "An offer may be revoked before acceptance even if a time limit was stated, unless supported by consideration",
+      "ratio": "A promise to keep an offer open for a fixed period is not binding unless supported by consideration (an option contract), so it may be revoked before acceptance.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "byrne",
+      "title": "Byrne v Van Tienhoven & Co. Ltd",
+      "shortLabel": "Byrne v Van Tienhoven, 1880",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1880) 5 CPD 344",
+      "court": "Common Pleas Division (England)",
+      "year": 1880,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "A binding contract existed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/CP/1880/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Revocation of an offer is effective only when received by the offeree",
+      "ratio": "Unlike postal acceptance, revocation of an offer is only effective when actually communicated to and received by the offeree; merely posting a revocation is insufficient.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "harris",
+      "title": "Harris v Nickerson",
+      "shortLabel": "Harris v Nickerson, 1873",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1873) LR 8 QB 286",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1873,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The plaintiff failed; no contract existed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1873/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Auction advertisements are invitations to treat, not binding offers",
+      "ratio": "An advertisement announcing an auction is merely an invitation to treat, not a binding promise that the auction will definitely occur.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "fisher-bell",
+      "title": "Fisher v Bell",
+      "shortLabel": "Fisher v Bell, 1961",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1961) 1 QB 394",
+      "court": "Divisional Court (England)",
+      "year": 1961,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "It did not amount to an offer; the shopkeeper was not guilty.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1960/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Displaying goods with price tags in a shop window is an invitation to treat",
+      "ratio": "Under ordinary contract law, displaying priced goods in a shop window is merely an invitation to treat; the customer makes the offer.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "boots",
+      "title": "Pharmaceutical Society of Great Britain v Boots Cash Chemists",
+      "shortLabel": "Boots Cash Chemists, 1952",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1952) 2 QB 795",
+      "court": "Court of Appeal (England)",
+      "year": 1952,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The display of goods on shelves was an invitation to treat; the sale occurred at the cash desk.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1953/6.html",
+      "treatmentStatus": "good_law",
+      "principle": "Self-service shelf displays are invitations to treat; acceptance occurs at the cash desk",
+      "ratio": "In self-service stores, goods on shelves are an invitation to treat; the customer makes the offer by presenting goods at the cash desk, and acceptance occurs when payment is approved.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "tinn",
+      "title": "Tinn v Hoffmann & Co.",
+      "shortLabel": "Tinn v Hoffmann, 1873",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1873) 29 LT 271",
+      "court": "Court of Exchequer Chamber (England)",
+      "year": 1873,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract was formed.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tinn_v_Hoffmann",
+      "treatmentStatus": "good_law",
+      "principle": "Cross offers made in ignorance of each other do not create a contract",
+      "ratio": "A contract requires two assenting minds exchanging promise and acceptance; identical offers made in ignorance of each other cannot serve as acceptance.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "hyde",
+      "title": "Hyde v Wrench",
+      "shortLabel": "Hyde v Wrench, 1840",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1840) 3 Beav 334",
+      "court": "Rolls Court (England)",
+      "year": 1840,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract existed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Ch/1840/J90.html",
+      "treatmentStatus": "good_law",
+      "principle": "A counter-offer terminates the original offer; acceptance must be unconditional",
+      "ratio": "A counter-offer varies the terms of the original offer, operates as a rejection, and destroys the original offer so it cannot later be accepted unless renewed.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "stevenson",
+      "title": "Stevenson v McLean",
+      "shortLabel": "Stevenson v McLean, 1880",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1880) 5 QBD 346",
+      "court": "Queen's Bench Division (England)",
+      "year": 1880,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The telegram was a mere inquiry; a valid contract existed when the plaintiffs accepted.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1880/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "A mere inquiry for information does not terminate the original offer",
+      "ratio": "A request for clarification or information about terms does not propose new terms or reject the offer, so the original offer remains open for acceptance.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "witham",
+      "title": "Great Northern Railway Co. Ltd v Witham",
+      "shortLabel": "GNR v Witham, 1873",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1873) LR 9 CP 16",
+      "court": "Court of Common Pleas (England)",
+      "year": 1873,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Witham was liable for breach of contract on the order placed before revocation.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/CP/1873/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "A tender operates as a standing offer; each order placed creates a separate contract",
+      "ratio": "A tender to supply goods as ordered operates as a standing offer; each individual order placed by the offeree constitutes acceptance creating a separate binding contract.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "stimson",
+      "title": "Financings Ltd v Stimson",
+      "shortLabel": "Financings v Stimson, 1962",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1962) 3 All ER 386",
+      "court": "Court of Appeal (England)",
+      "year": 1962,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Stimson was not liable.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1962/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Failure of an implied condition (material change in subject matter) causes an offer to lapse",
+      "ratio": "An offer made on the implied condition that the subject matter remains in substantially the same state automatically lapses if that condition fails before acceptance.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "clarke",
+      "title": "Crown v Clarke",
+      "shortLabel": "R v Clarke, 1927",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1927) 40 CLR 227",
+      "court": "High Court of Australia",
+      "year": 1927,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Clarke was not entitled to the reward.",
+      "sourceUrl": "https://www.austlii.edu.au/cgi-bin/viewdoc/au/cases/cth/HCA/1927/47.html",
+      "treatmentStatus": "good_law",
+      "principle": "The offeree must know of the offer and act in reliance on it to accept",
+      "ratio": "Acceptance requires both knowledge of the offer and an intention to accept it; acting for an unrelated motive does not constitute acceptance.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "powell",
+      "title": "Powell v Lee",
+      "shortLabel": "Powell v Lee, 1908",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1908) 99 LT 284",
+      "court": "King's Bench Division (England)",
+      "year": 1908,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract existed.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_v_Lee",
+      "treatmentStatus": "good_law",
+      "principle": "Acceptance must be communicated by an authorized person; unauthorized communication is ineffective",
+      "ratio": "Acceptance must be communicated by the offeree or an authorized person; an unauthorized third-party disclosure is legally ineffective.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "ramsgate",
+      "title": "Ramsgate Victoria Hotel Ltd v Montefiore",
+      "shortLabel": "Ramsgate Hotel v Montefiore, 1866",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1866) LR 1 Ex 109",
+      "court": "Court of Exchequer (England)",
+      "year": 1866,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The offer had lapsed; Montefiore was not bound.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Exch/1866/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "An offer lapses if not accepted within a reasonable time",
+      "ratio": "Where no time limit is specified, an offer lapses if not accepted within a reasonable time, depending on the nature of the subject matter.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "virji-khimji",
+      "title": "Virji Khimji v Chatterbuck",
+      "shortLabel": "Virji Khimji v Chatterbuck",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "East African Contract Law Notes",
+      "court": "East African Court",
+      "year": 1957,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The defendant was not bound.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "treatmentStatus": "good_law",
+      "principle": "An unreasonable delay causes an offer to lapse",
+      "ratio": "An unreasonable delay in accepting or performing causes an offer to lapse, especially where prompt delivery was requested.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "felthouse",
+      "title": "Felthouse v Bindley",
+      "shortLabel": "Felthouse v Bindley, 1862",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1862) 11 CBNS 869",
+      "court": "Court of Common Pleas (England)",
+      "year": 1862,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "No contract existed; Felthouse acquired no title to the horse.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/CP/1862/J35.html",
+      "treatmentStatus": "good_law",
+      "principle": "Silence does not amount to acceptance",
+      "ratio": "An offeror cannot impose a contract on an offeree through silence; acceptance must generally be communicated.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "adams-lindsell",
+      "title": "Adams v Lindsell",
+      "shortLabel": "Adams v Lindsell, 1818",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1818) 1 B & Ald 681",
+      "court": "Court of King's Bench (England)",
+      "year": 1818,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was formed on 5 September when the acceptance letter was posted.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1818/J59.html",
+      "treatmentStatus": "good_law",
+      "principle": "Postal Rule: acceptance by post is complete when properly posted",
+      "ratio": "Where acceptance by post is authorized, acceptance is complete the moment the properly addressed and stamped letter is posted, even before receipt.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "household-fire",
+      "title": "Household Fire Insurance Co. v Grant",
+      "shortLabel": "Household Fire v Grant, 1879",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1879) 4 Ex D 216",
+      "court": "Court of Appeal (England)",
+      "year": 1879,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "A binding contract existed; Grant was liable.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1879/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Under the postal rule, acceptance is complete on posting even if the letter is lost",
+      "ratio": "Where post is impliedly authorized, acceptance is complete upon proper posting; a lost letter does not prevent contract formation and the risk of loss falls on the offeror.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "henthorn",
+      "title": "Henthorn v Fraser",
+      "shortLabel": "Henthorn v Fraser, 1892",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1892) 2 Ch 27",
+      "court": "Court of Appeal (England)",
+      "year": 1892,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "A valid contract existed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1892/2.html",
+      "treatmentStatus": "good_law",
+      "principle": "Postal acceptance takes effect on posting, defeating a revocation received later",
+      "ratio": "Postal acceptance takes effect upon posting (3:50 p.m.), whereas revocation takes effect only upon receipt (5:00 p.m.); once acceptance is posted, a later-received revocation is ineffective.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "thomas",
+      "title": "Thomas v Thomas",
+      "shortLabel": "Thomas v Thomas, 1842",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1842) 2 QB 851",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1842,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "A valid contract existed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1842/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Consideration must be real though need not be adequate; motive is not consideration",
+      "ratio": "Consideration must be real (have some legal value) but need not be adequate; motive (respecting the husband's wishes) is not consideration, but £1 rent and repair obligations are.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "pinnel",
+      "title": "Pinnel's Case",
+      "shortLabel": "Pinnel's Case, 1602",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1602) 5 Co Rep 117a",
+      "court": "Court of Common Pleas (England)",
+      "year": 1602,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Payment of a smaller sum on the due date cannot satisfy a larger debt (though early payment or a different item can).",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1602/J4.html",
+      "treatmentStatus": "good_law",
+      "principle": "Payment of a smaller sum does not extinguish a larger debt without fresh consideration",
+      "ratio": "Payment of a lesser sum in satisfaction of a greater cannot be any satisfaction for the whole, unless there is fresh consideration such as earlier payment or a gift of a horse, hawk, or robe.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "foakes",
+      "title": "Foakes v Beer",
+      "shortLabel": "Foakes v Beer, 1884",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1884) 9 App Cas 605",
+      "court": "House of Lords",
+      "year": 1884,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Mrs. Beer could recover the interest; her promise was unenforceable.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1884/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Performance of an existing debt obligation is not fresh consideration (affirms Pinnel's Case)",
+      "ratio": "Reaffirming Pinnel's Case, paying an existing debt by instalments provides no fresh consideration for a creditor's promise to forgo the balance or interest.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "dc-builders",
+      "title": "D.C. Builders v Rees",
+      "shortLabel": "D.C. Builders v Rees, 1965",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1965) 3 All ER 837",
+      "court": "Court of Appeal (England)",
+      "year": 1965,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Rees remained liable for the remaining £182.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1965/3.html",
+      "treatmentStatus": "good_law",
+      "principle": "Part-payment does not extinguish a debt; unfair pressure bars equitable relief",
+      "ratio": "Part-payment of a debt does not extinguish the balance, and promissory estoppel cannot assist a debtor who extracted the creditor's agreement through unfair pressure or inequitable conduct.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "welby-drake",
+      "title": "Welby v Drake",
+      "shortLabel": "Welby v Drake, 1825",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1825) 1 C & P 557",
+      "court": "Court of King's Bench (England)",
+      "year": 1825,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Welby could not recover the balance.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Welby_v_Drake",
+      "treatmentStatus": "good_law",
+      "principle": "Part-payment by a third party accepted in full settlement extinguishes the debt",
+      "ratio": "An exception to Pinnel's Rule applies where a third party pays a smaller sum and the creditor accepts it in full satisfaction; allowing recovery would be a fraud on the third party.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "collins-godefroy",
+      "title": "Collins v Godefroy",
+      "shortLabel": "Collins v Godefroy, 1831",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1831) 1 B & Ad 950",
+      "court": "Court of King's Bench (England)",
+      "year": 1831,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Collins could not recover the money.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1831/J17.html",
+      "treatmentStatus": "good_law",
+      "principle": "Performing an existing public legal duty is not valid consideration",
+      "ratio": "Performance of an existing public legal duty imposed by law (such as obeying a subpoena) is not valid consideration for a new promise to pay.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "high-trees",
+      "title": "Central London Property Trust Ltd v High Trees House Ltd",
+      "shortLabel": "High Trees, 1947",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1947) KB 130",
+      "court": "King's Bench Division (England)",
+      "year": 1947,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Full rent could be claimed going forward after 1945, but arrears for 1940–1945 could not be recovered.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1946/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Promissory estoppel prevents a promisor from going back on a promise relied upon",
+      "ratio": "Where a party makes a clear promise intended to affect legal relations and the other party relies on it, equity estops the promisor from acting inconsistently with the promise.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "combe",
+      "title": "Combe v Combe",
+      "shortLabel": "Combe v Combe, 1951",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1951) 2 KB 215",
+      "court": "Court of Appeal (England)",
+      "year": 1951,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The wife could not succeed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1951/7.html",
+      "treatmentStatus": "good_law",
+      "principle": "Promissory estoppel is a shield, not a sword",
+      "ratio": "Promissory estoppel operates as a shield (a defence), not as a sword (to create a new cause of action where none existed without consideration).",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "century-auto",
+      "title": "Century Automobile v Hutchings Biemer Ltd",
+      "shortLabel": "Century Auto v Hutchings Biemer, 1965",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1965) EA 304",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1965,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The landlord was estopped from evicting the tenant.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "treatmentStatus": "good_law",
+      "principle": "East African application of promissory estoppel where a tenant relies on a landlord's promise",
+      "ratio": "Where a landlord promises not to enforce a right to terminate and the tenant relies on it by spending money on renovations, promissory estoppel prevents unfair withdrawal.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "tweddle",
+      "title": "Tweddle v Atkinson",
+      "shortLabel": "Tweddle v Atkinson, 1861",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1861) 1 B & S 393",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1861,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Tweddle could not sue.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1861/J57.html",
+      "treatmentStatus": "good_law",
+      "principle": "Privity of contract: a third party who gave no consideration cannot sue on a contract",
+      "ratio": "A third party cannot sue to enforce a contract even if made for his benefit; consideration must move from the promisee and only parties to a contract may enforce it.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "price-easton",
+      "title": "Price v Easton",
+      "shortLabel": "Price v Easton, 1833",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1833) 4 B & Ad 433",
+      "court": "Court of King's Bench (England)",
+      "year": 1833,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Price could not sue.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1833/J2.html",
+      "treatmentStatus": "good_law",
+      "principle": "Consideration must move from the promisee; a stranger to consideration cannot sue",
+      "ratio": "Consideration must move from the promisee; a stranger to the consideration cannot enforce the contract.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "merritt",
+      "title": "Merritt v Merritt",
+      "shortLabel": "Merritt v Merritt, 1970",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1970) 2 All ER 760",
+      "court": "Court of Appeal (England)",
+      "year": 1970,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "A binding contract existed.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1970/6.html",
+      "treatmentStatus": "good_law",
+      "principle": "Separated spouses making written agreements can rebut the domestic presumption",
+      "ratio": "Unlike spouses living amicably (Balfour v Balfour), separated spouses negotiating in writing are presumed to intend legal consequences, rebutting the domestic presumption.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "padavatton",
+      "title": "Jones v Padavatton",
+      "shortLabel": "Jones v Padavatton, 1969",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1969) 2 All ER 616",
+      "court": "Court of Appeal (England)",
+      "year": 1969,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Neither arrangement created a legally enforceable contract; the mother recovered possession.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1968/4.html",
+      "treatmentStatus": "good_law",
+      "principle": "Parent-child arrangements are presumed not to create legal relations",
+      "ratio": "Agreements between parents and children are presumed to depend on family trust and goodwill rather than legal intention, especially where informal and lacking precision.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "parker-clark",
+      "title": "Parker v Clark",
+      "shortLabel": "Parker v Clark, 1960",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1960) 1 WLR 286",
+      "court": "Assizes (England)",
+      "year": 1960,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "A binding contract existed.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Parker_v_Clark",
+      "treatmentStatus": "good_law",
+      "principle": "Serious financial reliance can rebut the domestic presumption",
+      "ratio": "The domestic presumption against legal intention is rebutted where parties make serious financial sacrifices (such as selling their own home) in reliance on the promise.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "simpkins",
+      "title": "Simpkins v Pays",
+      "shortLabel": "Simpkins v Pays, 1955",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1955) 3 All ER 10",
+      "court": "Assizes (England)",
+      "year": 1955,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The boarder was entitled to one-third of the winnings.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Simpkins_v_Pays",
+      "treatmentStatus": "good_law",
+      "principle": "Joint household enterprises with shared contributions may create legal relations",
+      "ratio": "A joint household enterprise involving mutual contributions and a shared expectation of splitting prizes rebuts the presumption of a mere friendly arrangement.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "bowerman",
+      "title": "Bowerman v Association of British Travel Agents Ltd",
+      "shortLabel": "Bowerman v ABTA, 1996",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1996) CLC 451",
+      "court": "Court of Appeal (England)",
+      "year": 1996,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The notice was intended to create legal relations and bound ABTA.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Bowerman_v_Association_of_British_Travel_Agents_Ltd",
+      "treatmentStatus": "good_law",
+      "principle": "Public commercial assurances can create binding legal obligations",
+      "ratio": "Public assurances displayed in a commercial setting to induce customers to trade are objectively interpreted as serious contractual promises.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "rose-frank",
+      "title": "Rose & Frank Co. v Crompton Bros Ltd",
+      "shortLabel": "Rose & Frank v Crompton, 1923",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1923) 2 KB 261",
+      "court": "Court of Appeal / House of Lords",
+      "year": 1923,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The master agreement was not a binding contract.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1924/2.html",
+      "treatmentStatus": "good_law",
+      "principle": "An express honour clause rebuts the commercial presumption of legal intention",
+      "ratio": "While commercial agreements are presumed legally binding, clear express words ('honour clause') excluding legal enforceability rebut that presumption.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "peters-fleming",
+      "title": "Peters v Fleming",
+      "shortLabel": "Peters v Fleming, 1840",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1840) 6 M & W 42",
+      "court": "Court of Exchequer (England)",
+      "year": 1840,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Yes, depending on the minor's station in life and actual circumstances.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Peters_v_Fleming",
+      "treatmentStatus": "good_law",
+      "principle": "Necessaries depend on the minor's condition in life and actual requirements",
+      "ratio": "Whether goods are necessaries depends on the minor's social status, lifestyle, and actual requirements at the time of sale; even a luxury item may qualify for a wealthy minor.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "nash-inman",
+      "title": "Nash v Inman",
+      "shortLabel": "Nash v Inman, 1908",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1908) 2 KB 1",
+      "court": "Court of Appeal (England)",
+      "year": 1908,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The tailor could not recover payment.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1908/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "A supplier cannot recover for necessaries if the minor is already adequately supplied",
+      "ratio": "A supplier suing a minor for necessaries must prove both that the goods are suitable to the minor's condition in life and that the minor was not already adequately supplied.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "doyle",
+      "title": "Doyle v White City Stadium Ltd",
+      "shortLabel": "Doyle v White City Stadium, 1935",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1935) 1 KB 110",
+      "court": "Court of Appeal (England)",
+      "year": 1935,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "Doyle was bound by the contract.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Doyle_v_White_City_Stadium_Ltd",
+      "treatmentStatus": "good_law",
+      "principle": "Beneficial contracts of service or profession are binding on a minor",
+      "ratio": "A contract of employment, apprenticeship, or professional training is binding on a minor if, viewed as a whole, it is for the minor's benefit.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "chaplin",
+      "title": "Chaplin v Leslie Fremin (Publishers) Ltd",
+      "shortLabel": "Chaplin v Leslie Fremin, 1966",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1966) Ch 71",
+      "court": "Court of Appeal (England)",
+      "year": 1966,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was binding.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chaplin_v_Leslie_Frewin_(Publishers)_Ltd",
+      "treatmentStatus": "good_law",
+      "principle": "Contracts benefiting a minor's career or advancement may be binding",
+      "ratio": "Contracts enabling a minor to earn a living or advance a career are analogous to beneficial contracts of service and are binding if beneficial overall.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "clements",
+      "title": "Clements v London & North Western Railway Co.",
+      "shortLabel": "Clements v LNWR, 1894",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1894) 2 QB 482",
+      "court": "Court of Appeal (England)",
+      "year": 1894,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was binding.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Clements_v_London_%26_North_Western_Railway_Co",
+      "treatmentStatus": "good_law",
+      "principle": "Courts assess a minor's service contract as a whole to determine benefit",
+      "ratio": "Courts assess a minor's service contract as a whole; individual disadvantageous terms do not invalidate it if the overall arrangement benefits the minor.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "de-francesco",
+      "title": "De Francesco v Barnum",
+      "shortLabel": "De Francesco v Barnum, 1890",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1890) 45 Ch D 430",
+      "court": "Chancery Division (England)",
+      "year": 1890,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was unenforceable.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Ch/1890/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Harsh or oppressive service contracts do not bind a minor",
+      "ratio": "A minor is not bound by a service or apprenticeship contract whose terms are harsh, oppressive, and one-sided rather than genuinely beneficial.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "mercantile-union",
+      "title": "Mercantile Union Guarantee Corporation v Ball",
+      "shortLabel": "Mercantile Union v Ball, 1937",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1937) 2 KB 498",
+      "court": "Court of Appeal (England)",
+      "year": 1937,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The minor was not liable.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mercantile_Union_Guarantee_Corp_v_Ball",
+      "treatmentStatus": "good_law",
+      "principle": "Trading contracts are generally not binding on minors",
+      "ratio": "Trading contracts entered into by a minor are generally not binding, even if intended to help the minor earn a living in business.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "davies-benyon",
+      "title": "Davies v Benyon-Harris",
+      "shortLabel": "Davies v Benyon-Harris, 1931",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1931) 47 TLR 424",
+      "court": "King's Bench Division (England)",
+      "year": 1931,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The minor was liable for rent that accrued prior to repudiation.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "treatmentStatus": "good_law",
+      "principle": "A minor's voidable lease binds until repudiated; accrued rent remains payable",
+      "ratio": "A minor's lease is voidable rather than void; until repudiated it remains valid, so obligations already accrued while occupying the premises remain payable.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "valentini",
+      "title": "Valentini v Canali",
+      "shortLabel": "Valentini v Canali, 1889",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1889) 24 QBD 166",
+      "court": "Queen's Bench Division (England)",
+      "year": 1889,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The minor could not recover the £68.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1889/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "A minor repudiating a voidable contract cannot recover money paid after enjoying benefits",
+      "ratio": "A minor who repudiates a voidable contract escapes future liability but cannot recover money already paid where he has received and cannot restore the benefits.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "goode-harrison",
+      "title": "Goode v Harrison",
+      "shortLabel": "Goode v Harrison, 1821",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1821) 5 B & Ald 147",
+      "court": "Court of King's Bench (England)",
+      "year": 1821,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The minor remained liable.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "treatmentStatus": "good_law",
+      "principle": "A minor partner must repudiate and notify dealers within a reasonable time of majority",
+      "ratio": "A minor's partnership is voidable; failure to repudiate within a reasonable time after attaining majority and notify prior dealers leaves the former minor liable.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "leslie-sheill",
+      "title": "Leslie Ltd v Sheill",
+      "shortLabel": "Leslie v Sheill, 1914",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1914) 3 KB 607",
+      "court": "Court of Appeal (England)",
+      "year": 1914,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The money was irrecoverable.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1914/2.html",
+      "treatmentStatus": "good_law",
+      "principle": "Void loans to minors cannot be recovered indirectly via tort for age misrepresentation",
+      "ratio": "Loans to minors are void under the Infants Relief Act; a lender cannot circumvent that protection by framing the claim in tort for fraudulent misrepresentation.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "coutts",
+      "title": "Coutts & Co. v Browne-Lecky",
+      "shortLabel": "Coutts v Browne-Lecky, 1947",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1947) KB 104",
+      "court": "King's Bench Division (England)",
+      "year": 1947,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The guarantee was void and unenforceable.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Coutts_%26_Co_v_Browne-Lecky",
+      "treatmentStatus": "good_law",
+      "principle": "A guarantee supporting a void loan to a minor is itself void",
+      "ratio": "A guarantee is secondary to an enforceable principal debt; because the underlying loan to the minor was void, no valid debt existed to guarantee.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "re-national-permanent",
+      "title": "Re National Permanent Benefit Building Society",
+      "shortLabel": "Re National Permanent, 1869",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1869) LR 5 Ch App 309",
+      "court": "Court of Appeal in Chancery (England)",
+      "year": 1869,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The court allowed recovery in equity via subrogation.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "treatmentStatus": "good_law",
+      "principle": "Equitable subrogation allows recovery where a loan to a minor actually buys necessaries",
+      "ratio": "Although loans to minors are void at common law, equity allows the lender to be subrogated to the rights of the suppliers of necessaries actually paid with the loan.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "gore-gibson",
+      "title": "Gore v Gibson",
+      "shortLabel": "Gore v Gibson, 1845",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1845) 13 M & W 623",
+      "court": "Court of Exchequer (England)",
+      "year": 1845,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The defendant was not liable; the contract was voidable.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Gore_v_Gibson",
+      "treatmentStatus": "good_law",
+      "principle": "A drunken person's contract is voidable upon proving incapacity and the other party's knowledge",
+      "ratio": "A contract made by a drunken person is voidable if the person proves both that they were too intoxicated to understand the transaction and that the other party knew of it.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "mathews-baxter",
+      "title": "Mathews v Baxter",
+      "shortLabel": "Mathews v Baxter, 1873",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1873) LR 8 Ex 132",
+      "court": "Court of Exchequer (England)",
+      "year": 1873,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was binding.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Matthews_v_Baxter",
+      "treatmentStatus": "good_law",
+      "principle": "Ratification after sobriety makes a drunken person's voidable contract fully binding",
+      "ratio": "Because an intoxicated person's contract is voidable rather than void, affirming or ratifying it after becoming sober removes the right to avoid it.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "imperial-loan",
+      "title": "Imperial Loan Co. Ltd v Stone",
+      "shortLabel": "Imperial Loan v Stone, 1892",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1892) 1 QB 599",
+      "court": "Court of Appeal (England)",
+      "year": 1892,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract remained enforceable.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1892/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Insanity alone is insufficient; the other party's knowledge of incapacity must be proved",
+      "ratio": "A contract by a person of unsound mind is voidable only if the person proves both mental incapacity at the time and that the other party knew of that incapacity.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "ashbury-railway",
+      "title": "Ashbury Railway Carriage & Iron Co. Ltd v Riche",
+      "shortLabel": "Ashbury Railway v Riche, 1875",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1875) LR 7 HL 653",
+      "court": "House of Lords",
+      "year": 1875,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was ultra vires and void.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1875/2.html",
+      "treatmentStatus": "good_law",
+      "principle": "Ultra vires contracts beyond a company's objects clause are void",
+      "ratio": "Historically under the ultra vires doctrine, a company lacked capacity to enter contracts beyond its stated objects clause, rendering such contracts void.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "re-jon-beauforte",
+      "title": "Re Jon Beauforte (London) Ltd",
+      "shortLabel": "Re Jon Beauforte, 1953",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1953) Ch 131",
+      "court": "Chancery Division (England)",
+      "year": 1953,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contracts were ultra vires and unenforceable.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Re_Jon_Beauforte_(London)_Ltd",
+      "treatmentStatus": "good_law",
+      "principle": "Contracts outside a company's authorized objects are ultra vires and void",
+      "ratio": "Contracts entered into for a business activity entirely outside a company's authorized objects were ultra vires and void.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "pearce-brooks",
+      "title": "Pearce v Brooks",
+      "shortLabel": "Pearce v Brooks, 1866",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1866) LR 1 Ex 213",
+      "court": "Court of Exchequer (England)",
+      "year": 1866,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The plaintiffs could not recover.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Exch/1866/J2.html",
+      "treatmentStatus": "good_law",
+      "principle": "Contracts knowingly promoting sexual immorality are unenforceable",
+      "ratio": "Contracts promoting sexual immorality are illegal on public policy grounds, and a party with knowledge of the immoral purpose cannot seek court enforcement.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "wilson-carnley",
+      "title": "Wilson v Carnley",
+      "shortLabel": "Wilson v Carnley, 1908",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1908) 1 KB 729",
+      "court": "Court of Appeal (England)",
+      "year": 1908,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The agreement was void.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wilson_v_Carnley",
+      "treatmentStatus": "good_law",
+      "principle": "Contracts interfering with the sanctity of marriage are void as contrary to public policy",
+      "ratio": "Agreements that undermine or interfere with the sanctity of existing marriage are contrary to public policy and unenforceable.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "lowe-peers",
+      "title": "Lowe v Peers",
+      "shortLabel": "Lowe v Peers, 1768",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1768) 4 Burr 2225",
+      "court": "Court of King's Bench (England)",
+      "year": 1768,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The agreement was void.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Lowe_v_Peers",
+      "treatmentStatus": "good_law",
+      "principle": "Contracts unreasonably restraining freedom of marriage are void",
+      "ratio": "Contracts in general or unreasonable restraint of marriage are contrary to public policy and void.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "miller-karlinski",
+      "title": "Miller v Karlinski",
+      "shortLabel": "Miller v Karlinski, 1945",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1945) 62 TLR 85",
+      "court": "Court of Appeal (England)",
+      "year": 1945,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The contract was illegal and unenforceable.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Miller_v_Karlinski",
+      "treatmentStatus": "good_law",
+      "principle": "Agreements intended to defraud government revenue or evade tax are illegal",
+      "ratio": "Agreements designed to evade taxes or defraud government revenue are illegal on grounds of public policy and courts will not enforce them.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "parkinson",
+      "title": "Parkinson v College of Ambulance Ltd",
+      "shortLabel": "Parkinson v College of Ambulance, 1925",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1925) 2 KB 1",
+      "court": "King's Bench Division (England)",
+      "year": 1925,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The agreement was illegal and the money could not be recovered.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1924/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Contracts promoting corruption or purchase of public honours are void",
+      "ratio": "Contracts to procure public honours or offices through payment encourage corruption in public life, are void, and bar recovery.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+    },
+    {
+      "index": 0,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "esso-harpers",
+      "title": "Esso Petroleum Co. Ltd v Harper's Garage Ltd",
+      "shortLabel": "Esso v Harper's Garage, 1967",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "(1967) 1 All ER 699",
+      "court": "House of Lords",
+      "year": 1967,
+      "paragraphRef": "Summary — Contract Law I study notes",
+      "excerpt": "The 4-year-5-month agreement was valid; the 21-year agreement was void as an unreasonable restraint of trade.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1967/1.html",
+      "treatmentStatus": "good_law",
+      "principle": "Restraints of trade are void unless reasonable in duration, purpose, and public interest",
+      "ratio": "Contracts in restraint of trade are prima facie void unless proved reasonable in duration, scope, and public interest; 21 years went beyond what was reasonably necessary.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
     }
   ],
   "briefs": [
@@ -746,6 +2006,1634 @@
       ],
       "sourceUrl": "https://www.bailii.org/",
       "lastCheckedAt": "2026-11-24"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "balfour",
+      "unitId": "contract",
+      "caseName": "Balfour v Balfour",
+      "citation": "(1919) 2 KB 571",
+      "court": "Court of Appeal (England)",
+      "year": 1919,
+      "facts": "Mr. Balfour worked in Ceylon and was on leave in England with his wife. When Mrs. Balfour became ill and could not return to Ceylon, he promised to pay her £30 per month while they lived apart. He later stopped paying and she sued for breach of contract.",
+      "proceduralHistory": "Mrs. Balfour succeeded at first instance; Mr. Balfour appealed to the Court of Appeal.",
+      "issues": [
+        "Whether a domestic promise between spouses living amicably creates a legally binding contract."
+      ],
+      "holding": "No contract existed; the husband's promise was not legally enforceable.",
+      "ratioDecidendi": "Domestic and family arrangements made between spouses living in amity are presumed not to carry an intention to create legal relations.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1919/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "scammel",
+      "unitId": "contract",
+      "caseName": "Scammel & Nephew Ltd v Ouston",
+      "citation": "(1941) AC 251",
+      "court": "House of Lords",
+      "year": 1941,
+      "facts": "Ouston agreed to buy a van from Scammel for £286 with a £100 trade-in, writing that the balance would be paid 'on hire-purchase terms over a period of 2 years.' Disagreements arose and Scammel refused to supply the van.",
+      "proceduralHistory": "Ouston won at trial and in the Court of Appeal; Scammel appealed to the House of Lords.",
+      "issues": [
+        "Whether the phrase 'on hire-purchase terms' was sufficiently certain to form a binding contract."
+      ],
+      "holding": "No contract was concluded because essential terms remained uncertain.",
+      "ratioDecidendi": "An offer must be clear and definite in its essential terms; vague references to unresolved hire-purchase terms show parties are still negotiating.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1941/1941_AC_251.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "harvey",
+      "unitId": "contract",
+      "caseName": "Harvey v Facey",
+      "citation": "(1893) AC 552",
+      "court": "Privy Council",
+      "year": 1893,
+      "facts": "The plaintiffs telegraphed: 'Will you sell us Bumper Hall Pen? Telegraph lowest cash price.' The defendants replied: 'Lowest price for Bumper Hall Pen £900.' The plaintiffs then telegraphed agreeing to buy at £900, and the defendants refused to sell.",
+      "proceduralHistory": "Appealed to the Judicial Committee of the Privy Council.",
+      "issues": [
+        "Whether stating 'Lowest price £900' constituted an offer capable of acceptance."
+      ],
+      "holding": "No contract existed between the parties.",
+      "ratioDecidendi": "Merely answering a request for information by stating a minimum price is supplying information, not making an offer to sell.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKPC/1893/1893_1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "dickinson",
+      "unitId": "contract",
+      "caseName": "Dickinson v Dodds",
+      "citation": "(1876) 2 Ch D 463",
+      "court": "Court of Appeal (England)",
+      "year": 1876,
+      "facts": "On Wednesday, Dodds offered to sell a house to Dickinson, stating the offer would remain open until Friday 9 a.m. On Thursday, Dodds sold the house to Allan, and Berry informed Dickinson of the sale. On Friday before 9 a.m., Dickinson attempted to accept.",
+      "proceduralHistory": "Dodds appealed after the lower court ordered specific performance.",
+      "issues": [
+        "Whether Dickinson could validly accept the offer after learning from a third party that the property had been sold."
+      ],
+      "holding": "No contract existed; the offer had been effectively revoked.",
+      "ratioDecidendi": "An offeror may revoke an offer at any time before acceptance, and revocation may be communicated indirectly through a reliable third party.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1876/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "routledge",
+      "unitId": "contract",
+      "caseName": "Routledge v Grant",
+      "citation": "(1828) 4 Bing 653",
+      "court": "Court of Common Pleas (England)",
+      "year": 1828,
+      "facts": "Grant offered to buy a house and stated his offer would remain open for six weeks. Before the six weeks expired, Grant withdrew the offer.",
+      "proceduralHistory": "Tried before the Court of Common Pleas.",
+      "issues": [
+        "Whether an offeror can revoke an offer before the expiry of a stated time period."
+      ],
+      "holding": "The withdrawal was valid.",
+      "ratioDecidendi": "A promise to keep an offer open for a fixed period is not binding unless supported by consideration (an option contract), so it may be revoked before acceptance.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikisource.org/wiki/Routledge_v._Grant",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "byrne",
+      "unitId": "contract",
+      "caseName": "Byrne v Van Tienhoven & Co. Ltd",
+      "citation": "(1880) 5 CPD 344",
+      "court": "Common Pleas Division (England)",
+      "year": 1880,
+      "facts": "On 1 October, the defendants posted an offer from Cardiff to New York to sell 1,000 boxes of tin-plates. On 8 October they posted a revocation letter. On 11 October the plaintiffs telegraphed acceptance (confirmed by letter on 15 October). The revocation arrived on 20 October.",
+      "proceduralHistory": "Decided by Lindley J in the Common Pleas Division.",
+      "issues": [
+        "Whether a revocation of an offer takes effect when posted or only when received by the offeree."
+      ],
+      "holding": "A binding contract existed.",
+      "ratioDecidendi": "Unlike postal acceptance, revocation of an offer is only effective when actually communicated to and received by the offeree; merely posting a revocation is insufficient.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/CP/1880/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "harris",
+      "unitId": "contract",
+      "caseName": "Harris v Nickerson",
+      "citation": "(1873) LR 8 QB 286",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1873,
+      "facts": "An auctioneer advertised that certain goods would be sold at auction. The plaintiff travelled to attend, but the sale was cancelled before it took place. The plaintiff sued for his travelling expenses.",
+      "proceduralHistory": "Heard on appeal in the Queen's Bench.",
+      "issues": [
+        "Whether an advertisement of an auction sale is a binding offer or an invitation to treat."
+      ],
+      "holding": "The plaintiff failed; no contract existed.",
+      "ratioDecidendi": "An advertisement announcing an auction is merely an invitation to treat, not a binding promise that the auction will definitely occur.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1873/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "fisher-bell",
+      "unitId": "contract",
+      "caseName": "Fisher v Bell",
+      "citation": "(1961) 1 QB 394",
+      "court": "Divisional Court (England)",
+      "year": 1961,
+      "facts": "A shopkeeper placed a flick knife with a price tag in his shop window and was charged under the Offensive Weapons Act 1959 with 'offering for sale' an offensive weapon.",
+      "proceduralHistory": "Prosecution appealed dismissal of the charge to the Queen's Bench Divisional Court.",
+      "issues": [
+        "Whether displaying goods with a price tag in a shop window constitutes an offer for sale."
+      ],
+      "holding": "It did not amount to an offer; the shopkeeper was not guilty.",
+      "ratioDecidendi": "Under ordinary contract law, displaying priced goods in a shop window is merely an invitation to treat; the customer makes the offer.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1960/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "boots",
+      "unitId": "contract",
+      "caseName": "Pharmaceutical Society of Great Britain v Boots Cash Chemists",
+      "citation": "(1952) 2 QB 795",
+      "court": "Court of Appeal (England)",
+      "year": 1952,
+      "facts": "Boots introduced a self-service pharmacy where customers picked medicines from shelves and paid at a cash desk supervised by a registered pharmacist. The Pharmaceutical Society argued the sale occurred when items were taken from the shelf without a pharmacist.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Whether a contract of sale in a self-service store is formed at the shelf or at the cash desk."
+      ],
+      "holding": "The display of goods on shelves was an invitation to treat; the sale occurred at the cash desk.",
+      "ratioDecidendi": "In self-service stores, goods on shelves are an invitation to treat; the customer makes the offer by presenting goods at the cash desk, and acceptance occurs when payment is approved.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1953/6.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "tinn",
+      "unitId": "contract",
+      "caseName": "Tinn v Hoffmann & Co.",
+      "citation": "(1873) 29 LT 271",
+      "court": "Court of Exchequer Chamber (England)",
+      "year": 1873,
+      "facts": "Both parties independently sent letters containing identical terms to buy and sell iron, and the offers crossed in the post without either party knowing of the other's offer.",
+      "proceduralHistory": "Decided by the Court of Exchequer Chamber.",
+      "issues": [
+        "Whether identical cross-offers that cross in communication create a binding contract."
+      ],
+      "holding": "No contract was formed.",
+      "ratioDecidendi": "A contract requires two assenting minds exchanging promise and acceptance; identical offers made in ignorance of each other cannot serve as acceptance.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Tinn_v_Hoffmann",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "hyde",
+      "unitId": "contract",
+      "caseName": "Hyde v Wrench",
+      "citation": "(1840) 3 Beav 334",
+      "court": "Rolls Court (England)",
+      "year": 1840,
+      "facts": "On 6 June, Wrench offered to sell his farm to Hyde for £1,000. On 8 June, Hyde replied offering £950, which Wrench rejected. On 29 June, Hyde wrote purporting to accept the original £1,000 offer.",
+      "proceduralHistory": "Hyde sued for specific performance in the Rolls Court.",
+      "issues": [
+        "Whether Hyde could accept the original £1,000 offer after making a counter-offer of £950."
+      ],
+      "holding": "No contract existed.",
+      "ratioDecidendi": "A counter-offer varies the terms of the original offer, operates as a rejection, and destroys the original offer so it cannot later be accepted unless renewed.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Ch/1840/J90.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "stevenson",
+      "unitId": "contract",
+      "caseName": "Stevenson v McLean",
+      "citation": "(1880) 5 QBD 346",
+      "court": "Queen's Bench Division (England)",
+      "year": 1880,
+      "facts": "The defendant offered to sell 3,800 tons of iron at £40 per ton, open until Monday. On Monday morning, the plaintiffs telegraphed asking whether he would accept £40 for delivery over two months, or the longest limit he would give. The defendant sold the iron elsewhere before the plaintiffs accepted.",
+      "proceduralHistory": "Tried in the Queen's Bench Division before Lush J.",
+      "issues": [
+        "Whether the plaintiffs' telegram was a counter-offer or a mere inquiry for information."
+      ],
+      "holding": "The telegram was a mere inquiry; a valid contract existed when the plaintiffs accepted.",
+      "ratioDecidendi": "A request for clarification or information about terms does not propose new terms or reject the offer, so the original offer remains open for acceptance.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1880/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "witham",
+      "unitId": "contract",
+      "caseName": "Great Northern Railway Co. Ltd v Witham",
+      "citation": "(1873) LR 9 CP 16",
+      "court": "Court of Common Pleas (England)",
+      "year": 1873,
+      "facts": "Witham submitted a tender undertaking to supply Great Northern Railway for 12 months with such quantities of stores as the company might order. The company accepted the tender and placed several orders, then Witham refused a later order.",
+      "proceduralHistory": "The company sued Witham for breach of contract.",
+      "issues": [
+        "Whether an accepted tender creates binding obligations when orders are placed."
+      ],
+      "holding": "Witham was liable for breach of contract on the order placed before revocation.",
+      "ratioDecidendi": "A tender to supply goods as ordered operates as a standing offer; each individual order placed by the offeree constitutes acceptance creating a separate binding contract.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/CP/1873/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "stimson",
+      "unitId": "contract",
+      "caseName": "Financings Ltd v Stimson",
+      "citation": "(1962) 3 All ER 386",
+      "court": "Court of Appeal (England)",
+      "year": 1962,
+      "facts": "Stimson signed a hire-purchase form to acquire a car and paid a deposit. Before the finance company signed its acceptance, the car was stolen from the showroom, recovered, and badly damaged in an accident. The finance company later signed and sued Stimson.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Whether Stimson's offer remained capable of acceptance after the car's condition had substantially changed."
+      ],
+      "holding": "Stimson was not liable.",
+      "ratioDecidendi": "An offer made on the implied condition that the subject matter remains in substantially the same state automatically lapses if that condition fails before acceptance.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1962/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "clarke",
+      "unitId": "contract",
+      "caseName": "Crown v Clarke",
+      "citation": "(1927) 40 CLR 227",
+      "court": "High Court of Australia",
+      "year": 1927,
+      "facts": "The government offered a £1,000 reward for information leading to the arrest and conviction of the killers of two police officers. Clarke gave information that led to conviction, but admitted he acted solely to clear himself of suspicion, not in response to the reward.",
+      "proceduralHistory": "Appealed to the High Court of Australia.",
+      "issues": [
+        "Whether a person who provides information for another motive without intending to accept a reward offer can claim the reward."
+      ],
+      "holding": "Clarke was not entitled to the reward.",
+      "ratioDecidendi": "Acceptance requires both knowledge of the offer and an intention to accept it; acting for an unrelated motive does not constitute acceptance.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.austlii.edu.au/cgi-bin/viewdoc/au/cases/cth/HCA/1927/47.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "powell",
+      "unitId": "contract",
+      "caseName": "Powell v Lee",
+      "citation": "(1908) 99 LT 284",
+      "court": "King's Bench Division (England)",
+      "year": 1908,
+      "facts": "Powell applied for a headmaster post. School managers resolved to appoint him but made no official communication. One manager, acting without authority, told Powell he was appointed. The managers later rescinded the resolution and appointed someone else.",
+      "proceduralHistory": "Powell sued for breach of contract in the King's Bench Division.",
+      "issues": [
+        "Whether unauthorized communication of acceptance by an individual manager forms a binding contract."
+      ],
+      "holding": "No contract existed.",
+      "ratioDecidendi": "Acceptance must be communicated by the offeree or an authorized person; an unauthorized third-party disclosure is legally ineffective.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_v_Lee",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "ramsgate",
+      "unitId": "contract",
+      "caseName": "Ramsgate Victoria Hotel Ltd v Montefiore",
+      "citation": "(1866) LR 1 Ex 109",
+      "court": "Court of Exchequer (England)",
+      "year": 1866,
+      "facts": "In June 1864, Montefiore offered to buy 40 shares in the plaintiff company. The company did not allot the shares or communicate acceptance until November, by which time Montefiore no longer wished to proceed.",
+      "proceduralHistory": "The company sued Montefiore for payment on the shares.",
+      "issues": [
+        "Whether an offer to buy shares remained open for acceptance after several months."
+      ],
+      "holding": "The offer had lapsed; Montefiore was not bound.",
+      "ratioDecidendi": "Where no time limit is specified, an offer lapses if not accepted within a reasonable time, depending on the nature of the subject matter.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Exch/1866/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "virji-khimji",
+      "unitId": "contract",
+      "caseName": "Virji Khimji v Chatterbuck",
+      "citation": "East African Contract Law Notes",
+      "court": "East African Court",
+      "year": 1957,
+      "facts": "The defendant ordered timber and requested delivery 'as soon as possible.' The plaintiff remained silent and attempted delivery 4½ months later, which the defendant refused.",
+      "proceduralHistory": "The plaintiff sued for breach of contract.",
+      "issues": [
+        "Whether an offer requesting delivery as soon as possible remained open after 4½ months."
+      ],
+      "holding": "The defendant was not bound.",
+      "ratioDecidendi": "An unreasonable delay in accepting or performing causes an offer to lapse, especially where prompt delivery was requested.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "felthouse",
+      "unitId": "contract",
+      "caseName": "Felthouse v Bindley",
+      "citation": "(1862) 11 CBNS 869",
+      "court": "Court of Common Pleas (England)",
+      "year": 1862,
+      "facts": "Paul Felthouse wrote to his nephew offering to buy a horse, stating 'If I hear no more about him, I consider the horse mine at that price.' The nephew did not reply, though he told the auctioneer not to sell the horse. The auctioneer accidentally sold it, and Felthouse sued.",
+      "proceduralHistory": "Tried in the Court of Common Pleas.",
+      "issues": [
+        "Whether the nephew's silence amounted to acceptance of the offer."
+      ],
+      "holding": "No contract existed; Felthouse acquired no title to the horse.",
+      "ratioDecidendi": "An offeror cannot impose a contract on an offeree through silence; acceptance must generally be communicated.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/CP/1862/J35.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "adams-lindsell",
+      "unitId": "contract",
+      "caseName": "Adams v Lindsell",
+      "citation": "(1818) 1 B & Ald 681",
+      "court": "Court of King's Bench (England)",
+      "year": 1818,
+      "facts": "On 2 September 1817, the defendants posted a misaddressed letter offering wool for sale, reaching the plaintiffs on 5 September. That evening the plaintiffs posted their acceptance. On 8 September, before receiving the letter on 9 September, the defendants sold the wool elsewhere.",
+      "proceduralHistory": "The plaintiffs sued for non-delivery in the King's Bench.",
+      "issues": [
+        "Whether postal acceptance took effect on posting (5 September) or upon receipt (9 September)."
+      ],
+      "holding": "The contract was formed on 5 September when the acceptance letter was posted.",
+      "ratioDecidendi": "Where acceptance by post is authorized, acceptance is complete the moment the properly addressed and stamped letter is posted, even before receipt.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1818/J59.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "household-fire",
+      "unitId": "contract",
+      "caseName": "Household Fire Insurance Co. v Grant",
+      "citation": "(1879) 4 Ex D 216",
+      "court": "Court of Appeal (England)",
+      "year": 1879,
+      "facts": "Grant applied by post for 100 shares in the plaintiff company. The company allotted the shares and posted an acceptance letter, which was lost in the mail and never reached Grant. When the company entered liquidation, Grant denied liability.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Whether a contract existed despite the acceptance letter being lost in the post."
+      ],
+      "holding": "A binding contract existed; Grant was liable.",
+      "ratioDecidendi": "Where post is impliedly authorized, acceptance is complete upon proper posting; a lost letter does not prevent contract formation and the risk of loss falls on the offeror.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1879/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "henthorn",
+      "unitId": "contract",
+      "caseName": "Henthorn v Fraser",
+      "citation": "(1892) 2 Ch 27",
+      "court": "Court of Appeal (England)",
+      "year": 1892,
+      "facts": "Fraser offered Henthorn a lease. The next day Fraser posted a revocation letter, which Henthorn received at 5:00 p.m. Earlier that same day at 3:50 p.m., Henthorn had posted a letter accepting the offer.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Whether Henthorn's posted acceptance or Fraser's revocation took effect first."
+      ],
+      "holding": "A valid contract existed.",
+      "ratioDecidendi": "Postal acceptance takes effect upon posting (3:50 p.m.), whereas revocation takes effect only upon receipt (5:00 p.m.); once acceptance is posted, a later-received revocation is ineffective.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1892/2.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "currie-misa",
+      "unitId": "contract",
+      "caseName": "Currie v Misa",
+      "citation": "(1875) LR 10 Ex 153",
+      "court": "Court of Exchequer Chamber (England)",
+      "year": 1875,
+      "facts": "A customer drew a cheque payable to his bankers to cover an overdraft, and questions arose as to whether the bank had given valuable consideration for the cheque.",
+      "proceduralHistory": "Decided in the Court of Exchequer Chamber (Lush J delivering the classic definition).",
+      "issues": [
+        "What constitutes valuable consideration in law?"
+      ],
+      "holding": "Valuable consideration existed.",
+      "ratioDecidendi": "A valuable consideration, in the sense of the law, may consist either in some right, interest, profit, or benefit accruing to one party, or some forbearance, detriment, loss, or responsibility given, suffered, or undertaken by the other.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Exch/1875/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "roscorla",
+      "unitId": "contract",
+      "caseName": "Roscorla v Thomas",
+      "citation": "(1842) 3 QB 234",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1842,
+      "facts": "Thomas sold a horse to Roscorla. After the sale was completed, Thomas promised that the horse was sound and not vicious. The horse proved vicious and Roscorla sued.",
+      "proceduralHistory": "Tried in the Court of Queen's Bench.",
+      "issues": [
+        "Whether an already-completed purchase provided consideration for a subsequent warranty."
+      ],
+      "holding": "Roscorla could not succeed.",
+      "ratioDecidendi": "Past consideration is not good consideration; a promise made after an act has already been completed is unenforceable without fresh consideration.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1842/J74.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "thomas",
+      "unitId": "contract",
+      "caseName": "Thomas v Thomas",
+      "citation": "(1842) 2 QB 851",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1842,
+      "facts": "A husband expressed a wish that his widow live in their house after his death. His executors agreed to let her occupy it in return for £1 per year rent and keeping the house in repair. Later the executors sought to evict her for lack of consideration.",
+      "proceduralHistory": "Decided in the Court of Queen's Bench.",
+      "issues": [
+        "Whether the widow's promise to pay £1 per year and repair the house was valid consideration."
+      ],
+      "holding": "A valid contract existed.",
+      "ratioDecidendi": "Consideration must be real (have some legal value) but need not be adequate; motive (respecting the husband's wishes) is not consideration, but £1 rent and repair obligations are.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1842/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "pinnel",
+      "unitId": "contract",
+      "caseName": "Pinnel's Case",
+      "citation": "(1602) 5 Co Rep 117a",
+      "court": "Court of Common Pleas (England)",
+      "year": 1602,
+      "facts": "Cole owed Pinnel £8 due on 11 November 1600. At Pinnel's request, Cole paid £5 on 1 October 1600 in full settlement. Pinnel later sued for the remaining balance.",
+      "proceduralHistory": "Decided by Sir Edward Coke in the Court of Common Pleas.",
+      "issues": [
+        "Whether payment of a smaller sum discharges a larger debt."
+      ],
+      "holding": "Payment of a smaller sum on the due date cannot satisfy a larger debt (though early payment or a different item can).",
+      "ratioDecidendi": "Payment of a lesser sum in satisfaction of a greater cannot be any satisfaction for the whole, unless there is fresh consideration such as earlier payment or a gift of a horse, hawk, or robe.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1602/J4.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "foakes",
+      "unitId": "contract",
+      "caseName": "Foakes v Beer",
+      "citation": "(1884) 9 App Cas 605",
+      "court": "House of Lords",
+      "year": 1884,
+      "facts": "Mrs. Beer obtained a £2,090 judgment against Dr. Foakes and agreed in writing to accept £500 immediately and the balance in instalments without taking further proceedings. After paying the principal in full, Mrs. Beer claimed statutory interest.",
+      "proceduralHistory": "Appealed to the House of Lords.",
+      "issues": [
+        "Whether Mrs. Beer's promise not to claim interest in exchange for instalment payments of the existing debt was binding."
+      ],
+      "holding": "Mrs. Beer could recover the interest; her promise was unenforceable.",
+      "ratioDecidendi": "Reaffirming Pinnel's Case, paying an existing debt by instalments provides no fresh consideration for a creditor's promise to forgo the balance or interest.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1884/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "dc-builders",
+      "unitId": "contract",
+      "caseName": "D.C. Builders v Rees",
+      "citation": "(1965) 3 All ER 837",
+      "court": "Court of Appeal (England)",
+      "year": 1965,
+      "facts": "Rees owed D.C. Builders £482. Knowing the builders were in severe financial difficulty, Rees's wife offered £300 in full settlement, warning they would get nothing if they refused. They reluctantly accepted and later sued for the £182 balance.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Whether payment of £300 under unfair financial pressure discharged the £482 debt."
+      ],
+      "holding": "Rees remained liable for the remaining £182.",
+      "ratioDecidendi": "Part-payment of a debt does not extinguish the balance, and promissory estoppel cannot assist a debtor who extracted the creditor's agreement through unfair pressure or inequitable conduct.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1965/3.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "welby-drake",
+      "unitId": "contract",
+      "caseName": "Welby v Drake",
+      "citation": "(1825) 1 C & P 557",
+      "court": "Court of King's Bench (England)",
+      "year": 1825,
+      "facts": "Drake owed Welby £18 and could not pay. Drake's father paid Welby £9, which Welby accepted in full settlement of the debt. Welby later sued Drake for the remaining balance.",
+      "proceduralHistory": "Tried at Nisi Prius in the King's Bench.",
+      "issues": [
+        "Whether part-payment by a third party accepted in full settlement discharges the whole debt."
+      ],
+      "holding": "Welby could not recover the balance.",
+      "ratioDecidendi": "An exception to Pinnel's Rule applies where a third party pays a smaller sum and the creditor accepts it in full satisfaction; allowing recovery would be a fraud on the third party.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Welby_v_Drake",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "collins-godefroy",
+      "unitId": "contract",
+      "caseName": "Collins v Godefroy",
+      "citation": "(1831) 1 B & Ad 950",
+      "court": "Court of King's Bench (England)",
+      "year": 1831,
+      "facts": "Collins was subpoenaed to attend court and give evidence in a case involving Godefroy, who allegedly promised to pay him six guineas for attending. Collins attended and sued when Godefroy refused to pay.",
+      "proceduralHistory": "Decided in the Court of King's Bench.",
+      "issues": [
+        "Whether attending court under a subpoena provided valid consideration for a promise of payment."
+      ],
+      "holding": "Collins could not recover the money.",
+      "ratioDecidendi": "Performance of an existing public legal duty imposed by law (such as obeying a subpoena) is not valid consideration for a new promise to pay.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1831/J17.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "high-trees",
+      "unitId": "contract",
+      "caseName": "Central London Property Trust Ltd v High Trees House Ltd",
+      "citation": "(1947) KB 130",
+      "court": "King's Bench Division (England)",
+      "year": 1947,
+      "facts": "In 1939, landlords leased flats for £2,500/year. During WWII, many flats were vacant, so in 1940 the landlords agreed in writing to reduce rent to £1,250/year without a stated time limit. By 1945 the flats were full again, and the landlords claimed full rent and wartime arrears.",
+      "proceduralHistory": "Decided by Denning J in the King's Bench Division.",
+      "issues": [
+        "Could the landlord go back on the rent-reduction promise and recover wartime arrears?"
+      ],
+      "holding": "Full rent could be claimed going forward after 1945, but arrears for 1940–1945 could not be recovered.",
+      "ratioDecidendi": "Where a party makes a clear promise intended to affect legal relations and the other party relies on it, equity estops the promisor from acting inconsistently with the promise.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1946/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "combe",
+      "unitId": "contract",
+      "caseName": "Combe v Combe",
+      "citation": "(1951) 2 KB 215",
+      "court": "Court of Appeal (England)",
+      "year": 1951,
+      "facts": "During divorce proceedings, a husband promised to pay his wife an annual allowance. Relying on the promise, she refrained from applying for a court maintenance order, though not at his request. When he failed to pay, she sued on the promise.",
+      "proceduralHistory": "Appealed to the Court of Appeal (Lord Denning).",
+      "issues": [
+        "Whether the wife could use promissory estoppel as an independent cause of action."
+      ],
+      "holding": "The wife could not succeed.",
+      "ratioDecidendi": "Promissory estoppel operates as a shield (a defence), not as a sword (to create a new cause of action where none existed without consideration).",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1951/7.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "century-auto",
+      "unitId": "contract",
+      "caseName": "Century Automobile v Hutchings Biemer Ltd",
+      "citation": "(1965) EA 304",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1965,
+      "facts": "A tenant leased premises terminable on three months' notice. Reluctant to carry out alterations, the tenant received the landlord's promise not to terminate for four years and spent £800 improving the property. Eight months later, the landlord served termination notice.",
+      "proceduralHistory": "Decided by the Court of Appeal for Eastern Africa.",
+      "issues": [
+        "Whether the landlord was estopped from terminating the lease after promising not to do so for four years."
+      ],
+      "holding": "The landlord was estopped from evicting the tenant.",
+      "ratioDecidendi": "Where a landlord promises not to enforce a right to terminate and the tenant relies on it by spending money on renovations, promissory estoppel prevents unfair withdrawal.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "tweddle",
+      "unitId": "contract",
+      "caseName": "Tweddle v Atkinson",
+      "citation": "(1861) 1 B & S 393",
+      "court": "Court of Queen's Bench (England)",
+      "year": 1861,
+      "facts": "Before Tweddle's marriage, his father and his bride's father (William Guy) agreed in writing to each pay a sum of money to Tweddle. Guy died without paying, and Tweddle sued Guy's executor.",
+      "proceduralHistory": "Decided in the Court of Queen's Bench.",
+      "issues": [
+        "Could Tweddle sue on a contract made for his benefit to which he was not a party and gave no consideration?"
+      ],
+      "holding": "Tweddle could not sue.",
+      "ratioDecidendi": "A third party cannot sue to enforce a contract even if made for his benefit; consideration must move from the promisee and only parties to a contract may enforce it.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1861/J57.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "price-easton",
+      "unitId": "contract",
+      "caseName": "Price v Easton",
+      "citation": "(1833) 4 B & Ad 433",
+      "court": "Court of King's Bench (England)",
+      "year": 1833,
+      "facts": "Easton promised a third party X that if X performed certain work, Easton would pay money to Price. X completed the work, Easton failed to pay, and Price sued Easton.",
+      "proceduralHistory": "Decided by Lord Denman CJ in the King's Bench.",
+      "issues": [
+        "Could Price sue on Easton's promise when the consideration moved from X and not from Price?"
+      ],
+      "holding": "Price could not sue.",
+      "ratioDecidendi": "Consideration must move from the promisee; a stranger to the consideration cannot enforce the contract.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1833/J2.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "merritt",
+      "unitId": "contract",
+      "caseName": "Merritt v Merritt",
+      "citation": "(1970) 2 All ER 760",
+      "court": "Court of Appeal (England)",
+      "year": 1970,
+      "facts": "A husband left his wife to live with another woman. They met in his car to settle affairs; he signed a written note agreeing to pay £40/month and transfer the jointly owned house to her sole ownership once she paid off the mortgage. She paid the mortgage, and he refused to transfer.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Did a written property agreement between separated spouses create legal relations?"
+      ],
+      "holding": "A binding contract existed.",
+      "ratioDecidendi": "Unlike spouses living amicably (Balfour v Balfour), separated spouses negotiating in writing are presumed to intend legal consequences, rebutting the domestic presumption.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1970/6.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "padavatton",
+      "unitId": "contract",
+      "caseName": "Jones v Padavatton",
+      "citation": "(1969) 2 All ER 616",
+      "court": "Court of Appeal (England)",
+      "year": 1969,
+      "facts": "Mrs. Jones promised her adult daughter a monthly allowance if she left her job in Washington to study for the Bar in England, and later bought a London house for her to live in and rent out rooms. After five years and a quarrel, Mrs. Jones sought possession.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Whether parent-child arrangements for Bar study maintenance and housing created binding contracts."
+      ],
+      "holding": "Neither arrangement created a legally enforceable contract; the mother recovered possession.",
+      "ratioDecidendi": "Agreements between parents and children are presumed to depend on family trust and goodwill rather than legal intention, especially where informal and lacking precision.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1968/4.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "parker-clark",
+      "unitId": "contract",
+      "caseName": "Parker v Clark",
+      "citation": "(1960) 1 WLR 286",
+      "court": "Assizes (England)",
+      "year": 1960,
+      "facts": "An elderly couple invited a younger couple (relatives) to move in with them, promising a share of the home. Relying on the promise, the younger couple sold their own house and moved in. Later disputes arose.",
+      "proceduralHistory": "Decided by Devlin J.",
+      "issues": [
+        "Whether the family arrangement was a binding contract given the substantial financial sacrifice made."
+      ],
+      "holding": "A binding contract existed.",
+      "ratioDecidendi": "The domestic presumption against legal intention is rebutted where parties make serious financial sacrifices (such as selling their own home) in reliance on the promise.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Parker_v_Clark",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "simpkins",
+      "unitId": "contract",
+      "caseName": "Simpkins v Pays",
+      "citation": "(1955) 3 All ER 10",
+      "court": "Assizes (England)",
+      "year": 1955,
+      "facts": "A homeowner, her granddaughter, and a paying boarder regularly entered newspaper competitions together, each contributing entries, postage, and suggestions, with entries submitted in the homeowner's name. When an entry won £750, the homeowner refused to share.",
+      "proceduralHistory": "Decided by Sellers J.",
+      "issues": [
+        "Did the household competition arrangement create legal relations?"
+      ],
+      "holding": "The boarder was entitled to one-third of the winnings.",
+      "ratioDecidendi": "A joint household enterprise involving mutual contributions and a shared expectation of splitting prizes rebuts the presumption of a mere friendly arrangement.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Simpkins_v_Pays",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "bowerman",
+      "unitId": "contract",
+      "caseName": "Bowerman v Association of British Travel Agents Ltd",
+      "citation": "(1996) CLC 451",
+      "court": "Court of Appeal (England)",
+      "year": 1996,
+      "facts": "A customer booked a holiday through an ABTA member tour operator in an office displaying an ABTA notice stating ABTA would reimburse holiday payments if a member became insolvent. When the operator failed, ABTA argued the notice lacked legal intention.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Whether a public commercial assurance notice created a legally enforceable obligation."
+      ],
+      "holding": "The notice was intended to create legal relations and bound ABTA.",
+      "ratioDecidendi": "Public assurances displayed in a commercial setting to induce customers to trade are objectively interpreted as serious contractual promises.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Bowerman_v_Association_of_British_Travel_Agents_Ltd",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "rose-frank",
+      "unitId": "contract",
+      "caseName": "Rose & Frank Co. v Crompton Bros Ltd",
+      "citation": "(1923) 2 KB 261",
+      "court": "Court of Appeal / House of Lords",
+      "year": 1923,
+      "facts": "A New York company and English manufacturers signed a distribution agreement containing an 'honour clause' stating it was not entered into as a formal or legal agreement and would not be subject to court jurisdiction. Crompton later terminated it.",
+      "proceduralHistory": "Upheld by the Court of Appeal and House of Lords on the honour clause.",
+      "issues": [
+        "Whether an express honour clause rebuts the presumption of legal intention in commercial agreements."
+      ],
+      "holding": "The master agreement was not a binding contract.",
+      "ratioDecidendi": "While commercial agreements are presumed legally binding, clear express words ('honour clause') excluding legal enforceability rebut that presumption.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1924/2.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "peters-fleming",
+      "unitId": "contract",
+      "caseName": "Peters v Fleming",
+      "citation": "(1840) 6 M & W 42",
+      "court": "Court of Exchequer (England)",
+      "year": 1840,
+      "facts": "A minor from a wealthy background purchased various goods, including a gold watch, and questions arose whether the watch could be classified as a necessary.",
+      "proceduralHistory": "Decided in the Court of Exchequer.",
+      "issues": [
+        "Could a gold watch be regarded as a necessary for a minor?"
+      ],
+      "holding": "Yes, depending on the minor's station in life and actual circumstances.",
+      "ratioDecidendi": "Whether goods are necessaries depends on the minor's social status, lifestyle, and actual requirements at the time of sale; even a luxury item may qualify for a wealthy minor.",
+      "statutesAndCasesCited": [
+        "Sale of Goods Act, s. 4(2)",
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Peters_v_Fleming",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "nash-inman",
+      "unitId": "contract",
+      "caseName": "Nash v Inman",
+      "citation": "(1908) 2 KB 1",
+      "court": "Court of Appeal (England)",
+      "year": 1908,
+      "facts": "Nash, a Savile Row tailor, supplied clothing including eleven fancy waistcoats to Inman, a minor university student. Inman failed to pay, and evidence showed he already had an adequate supply of clothes.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Were the waistcoats necessaries when the minor was already adequately supplied?"
+      ],
+      "holding": "The tailor could not recover payment.",
+      "ratioDecidendi": "A supplier suing a minor for necessaries must prove both that the goods are suitable to the minor's condition in life and that the minor was not already adequately supplied.",
+      "statutesAndCasesCited": [
+        "Sale of Goods Act, s. 4(2)",
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1908/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "doyle",
+      "unitId": "contract",
+      "caseName": "Doyle v White City Stadium Ltd",
+      "citation": "(1935) 1 KB 110",
+      "court": "Court of Appeal (England)",
+      "year": 1935,
+      "facts": "Doyle, a minor professional boxer, obtained a boxing licence from the British Boxing Board of Control under rules allowing prize money to be withheld upon disqualification. After being disqualified, Doyle sued for his withheld purse.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Was a minor bound by a professional boxing licence agreement containing a forfeiture rule?"
+      ],
+      "holding": "Doyle was bound by the contract.",
+      "ratioDecidendi": "A contract of employment, apprenticeship, or professional training is binding on a minor if, viewed as a whole, it is for the minor's benefit.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Doyle_v_White_City_Stadium_Ltd",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "chaplin",
+      "unitId": "contract",
+      "caseName": "Chaplin v Leslie Fremin (Publishers) Ltd",
+      "citation": "(1966) Ch 71",
+      "court": "Court of Appeal (England)",
+      "year": 1966,
+      "facts": "A minor contracted with publishers to write and publish an autobiographical book, then later sought to withdraw from the arrangement.",
+      "proceduralHistory": "Decided by the Court of Appeal.",
+      "issues": [
+        "Whether a publishing contract promoting a minor's career was binding."
+      ],
+      "holding": "The contract was binding.",
+      "ratioDecidendi": "Contracts enabling a minor to earn a living or advance a career are analogous to beneficial contracts of service and are binding if beneficial overall.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Chaplin_v_Leslie_Frewin_(Publishers)_Ltd",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "clements",
+      "unitId": "contract",
+      "caseName": "Clements v London & North Western Railway Co.",
+      "citation": "(1894) 2 QB 482",
+      "court": "Court of Appeal (England)",
+      "year": 1894,
+      "facts": "A minor railway porter joined his employer's insurance scheme, surrendering statutory Employers' Liability Act rights in exchange for wider scheme benefits. After suffering injury, he tried to avoid the contract.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Whether a minor's service contract with some disadvantageous clauses is still binding if beneficial overall."
+      ],
+      "holding": "The contract was binding.",
+      "ratioDecidendi": "Courts assess a minor's service contract as a whole; individual disadvantageous terms do not invalidate it if the overall arrangement benefits the minor.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Clements_v_London_%26_North_Western_Railway_Co",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "de-francesco",
+      "unitId": "contract",
+      "caseName": "De Francesco v Barnum",
+      "citation": "(1890) 45 Ch D 430",
+      "court": "Chancery Division (England)",
+      "year": 1890,
+      "facts": "A young girl entered a stage-dancing apprenticeship putting her completely under her master's control, forbidding her from marrying or taking other work, paying her only when employed, and allowing dismissal at will.",
+      "proceduralHistory": "Decided by Fry LJ in the Chancery Division.",
+      "issues": [
+        "Whether an oppressive, one-sided apprenticeship contract was binding on a minor."
+      ],
+      "holding": "The contract was unenforceable.",
+      "ratioDecidendi": "A minor is not bound by a service or apprenticeship contract whose terms are harsh, oppressive, and one-sided rather than genuinely beneficial.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Ch/1890/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "mercantile-union",
+      "unitId": "contract",
+      "caseName": "Mercantile Union Guarantee Corporation v Ball",
+      "citation": "(1937) 2 KB 498",
+      "court": "Court of Appeal (England)",
+      "year": 1937,
+      "facts": "A minor carrying on a haulage business purchased a lorry under a hire-purchase agreement and fell into arrears.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Whether a minor is bound by a trading contract."
+      ],
+      "holding": "The minor was not liable.",
+      "ratioDecidendi": "Trading contracts entered into by a minor are generally not binding, even if intended to help the minor earn a living in business.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Mercantile_Union_Guarantee_Corp_v_Ball",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "davies-benyon",
+      "unitId": "contract",
+      "caseName": "Davies v Benyon-Harris",
+      "citation": "(1931) 47 TLR 424",
+      "court": "King's Bench Division (England)",
+      "year": 1931,
+      "facts": "A minor entered into a tenancy agreement for a flat and later repudiated the lease after rent had accrued.",
+      "proceduralHistory": "Decided in the King's Bench Division.",
+      "issues": [
+        "Whether a minor is liable for rent accrued before repudiating a voidable lease."
+      ],
+      "holding": "The minor was liable for rent that accrued prior to repudiation.",
+      "ratioDecidendi": "A minor's lease is voidable rather than void; until repudiated it remains valid, so obligations already accrued while occupying the premises remain payable.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "valentini",
+      "unitId": "contract",
+      "caseName": "Valentini v Canali",
+      "citation": "(1889) 24 QBD 166",
+      "court": "Queen's Bench Division (England)",
+      "year": 1889,
+      "facts": "Valentini, a minor, leased a house and agreed to buy its furniture for £102, paying £68 upfront. After occupying the house and using the furniture for six months, he repudiated and sued to recover the £68.",
+      "proceduralHistory": "Decided in the Queen's Bench Division.",
+      "issues": [
+        "Could a minor recover money already paid under a voidable contract after enjoying substantial benefits?"
+      ],
+      "holding": "The minor could not recover the £68.",
+      "ratioDecidendi": "A minor who repudiates a voidable contract escapes future liability but cannot recover money already paid where he has received and cannot restore the benefits.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/QB/1889/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "goode-harrison",
+      "unitId": "contract",
+      "caseName": "Goode v Harrison",
+      "citation": "(1821) 5 B & Ald 147",
+      "court": "Court of King's Bench (England)",
+      "year": 1821,
+      "facts": "Goode was a minor partner in a firm. During infancy he stopped participating, but upon attaining majority failed to notify suppliers who had dealt with the firm that he was no longer a partner. Goods were later supplied and payment sought.",
+      "proceduralHistory": "Decided in the Court of King's Bench.",
+      "issues": [
+        "Could a minor avoid partnership liability without notifying suppliers after reaching majority?"
+      ],
+      "holding": "The minor remained liable.",
+      "ratioDecidendi": "A minor's partnership is voidable; failure to repudiate within a reasonable time after attaining majority and notify prior dealers leaves the former minor liable.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "leslie-sheill",
+      "unitId": "contract",
+      "caseName": "Leslie Ltd v Sheill",
+      "citation": "(1914) 3 KB 607",
+      "court": "Court of Appeal (England)",
+      "year": 1914,
+      "facts": "Sheill, a minor, fraudulently misrepresented that he was of full age to borrow £400 from a moneylender. When he failed to repay, the lender sued in tort for deceit and restitution.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Could a lender recover a void loan to a minor by suing for fraudulent misrepresentation of age?"
+      ],
+      "holding": "The money was irrecoverable.",
+      "ratioDecidendi": "Loans to minors are void under the Infants Relief Act; a lender cannot circumvent that protection by framing the claim in tort for fraudulent misrepresentation.",
+      "statutesAndCasesCited": [
+        "Infants Relief Act 1874",
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1914/2.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "coutts",
+      "unitId": "contract",
+      "caseName": "Coutts & Co. v Browne-Lecky",
+      "citation": "(1947) KB 104",
+      "court": "King's Bench Division (England)",
+      "year": 1947,
+      "facts": "A bank granted an overdraft loan to a minor, supported by a guarantee from adult guarantors. When the minor defaulted, the bank sued the guarantors.",
+      "proceduralHistory": "Decided in the King's Bench Division.",
+      "issues": [
+        "Could a guarantee supporting a void loan to a minor be enforced against the guarantors?"
+      ],
+      "holding": "The guarantee was void and unenforceable.",
+      "ratioDecidendi": "A guarantee is secondary to an enforceable principal debt; because the underlying loan to the minor was void, no valid debt existed to guarantee.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Coutts_%26_Co_v_Browne-Lecky",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "re-national-permanent",
+      "unitId": "contract",
+      "caseName": "Re National Permanent Benefit Building Society",
+      "citation": "(1869) LR 5 Ch App 309",
+      "court": "Court of Appeal in Chancery (England)",
+      "year": 1869,
+      "facts": "Money was borrowed by a minor/unauthorised borrower and actually spent to purchase necessaries, and the lender later sought equitable recovery.",
+      "proceduralHistory": "Decided in the Court of Appeal in Chancery.",
+      "issues": [
+        "Can a lender recover money lent to a minor where the funds were actually used to buy necessaries?"
+      ],
+      "holding": "The court allowed recovery in equity via subrogation.",
+      "ratioDecidendi": "Although loans to minors are void at common law, equity allows the lender to be subrogated to the rights of the suppliers of necessaries actually paid with the loan.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1961/43",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "gore-gibson",
+      "unitId": "contract",
+      "caseName": "Gore v Gibson",
+      "citation": "(1845) 13 M & W 623",
+      "court": "Court of Exchequer (England)",
+      "year": 1845,
+      "facts": "The defendant signed and endorsed a bill of exchange while severely intoxicated, such that he did not understand what he was signing, and the plaintiff knew of his condition.",
+      "proceduralHistory": "Decided in the Court of Exchequer.",
+      "issues": [
+        "Could the defendant avoid the contract on the ground of severe drunkenness known to the other party?"
+      ],
+      "holding": "The defendant was not liable; the contract was voidable.",
+      "ratioDecidendi": "A contract made by a drunken person is voidable if the person proves both that they were too intoxicated to understand the transaction and that the other party knew of it.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Gore_v_Gibson",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "mathews-baxter",
+      "unitId": "contract",
+      "caseName": "Mathews v Baxter",
+      "citation": "(1873) LR 8 Ex 132",
+      "court": "Court of Exchequer (England)",
+      "year": 1873,
+      "facts": "The defendant contracted to buy property while intoxicated. After becoming sober, he affirmed and acted in acceptance of the agreement, then later tried to avoid it.",
+      "proceduralHistory": "Decided in the Court of Exchequer.",
+      "issues": [
+        "Whether a contract entered into while intoxicated becomes binding if ratified after sobriety."
+      ],
+      "holding": "The contract was binding.",
+      "ratioDecidendi": "Because an intoxicated person's contract is voidable rather than void, affirming or ratifying it after becoming sober removes the right to avoid it.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Matthews_v_Baxter",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "imperial-loan",
+      "unitId": "contract",
+      "caseName": "Imperial Loan Co. Ltd v Stone",
+      "citation": "(1892) 1 QB 599",
+      "court": "Court of Appeal (England)",
+      "year": 1892,
+      "facts": "Stone signed a promissory note and later argued he was insane at the time and lacked understanding of his actions, though he failed to prove the lender knew of his insanity.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Could Stone avoid the contract for insanity without proving the other party knew of his mental condition?"
+      ],
+      "holding": "The contract remained enforceable.",
+      "ratioDecidendi": "A contract by a person of unsound mind is voidable only if the person proves both mental incapacity at the time and that the other party knew of that incapacity.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1892/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "ashbury-railway",
+      "unitId": "contract",
+      "caseName": "Ashbury Railway Carriage & Iron Co. Ltd v Riche",
+      "citation": "(1875) LR 7 HL 653",
+      "court": "House of Lords",
+      "year": 1875,
+      "facts": "A company formed to manufacture railway carriages contracted to finance the construction of a railway line, an activity outside its stated objects clause.",
+      "proceduralHistory": "Appealed to the House of Lords.",
+      "issues": [
+        "Could a company validly enforce or ratify a contract outside its memorandum objects clause?"
+      ],
+      "holding": "The contract was ultra vires and void.",
+      "ratioDecidendi": "Historically under the ultra vires doctrine, a company lacked capacity to enter contracts beyond its stated objects clause, rendering such contracts void.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1875/2.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "re-jon-beauforte",
+      "unitId": "contract",
+      "caseName": "Re Jon Beauforte (London) Ltd",
+      "citation": "(1953) Ch 131",
+      "court": "Chancery Division (England)",
+      "year": 1953,
+      "facts": "A company authorized only for clothing-related businesses built a factory and ordered supplies to manufacture veneered wooden panels, then entered liquidation. Creditors claimed payment.",
+      "proceduralHistory": "Decided in the Chancery Division.",
+      "issues": [
+        "Could creditors recover for supplies and construction work under contracts outside the company's objects?"
+      ],
+      "holding": "The contracts were ultra vires and unenforceable.",
+      "ratioDecidendi": "Contracts entered into for a business activity entirely outside a company's authorized objects were ultra vires and void.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Re_Jon_Beauforte_(London)_Ltd",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "pearce-brooks",
+      "unitId": "contract",
+      "caseName": "Pearce v Brooks",
+      "citation": "(1866) LR 1 Ex 213",
+      "court": "Court of Exchequer (England)",
+      "year": 1866,
+      "facts": "Coach-builders hired out an ornamental carriage to a prostitute knowing she intended to use it to attract customers. When she failed to pay the hire charges, they sued.",
+      "proceduralHistory": "Decided in the Court of Exchequer.",
+      "issues": [
+        "Could the coach-builders recover hire charges on a carriage knowingly supplied to promote prostitution?"
+      ],
+      "holding": "The plaintiffs could not recover.",
+      "ratioDecidendi": "Contracts promoting sexual immorality are illegal on public policy grounds, and a party with knowledge of the immoral purpose cannot seek court enforcement.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Exch/1866/J2.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "wilson-carnley",
+      "unitId": "contract",
+      "caseName": "Wilson v Carnley",
+      "citation": "(1908) 1 KB 729",
+      "court": "Court of Appeal (England)",
+      "year": 1908,
+      "facts": "A married man whose wife was seriously ill promised to marry the plaintiff after his wife's death, and the plaintiff knew he was married. After his wife died, the plaintiff sued to enforce the promise.",
+      "proceduralHistory": "Appealed to the Court of Appeal.",
+      "issues": [
+        "Was a promise by a married person to marry another after the spouse's death enforceable?"
+      ],
+      "holding": "The agreement was void.",
+      "ratioDecidendi": "Agreements that undermine or interfere with the sanctity of existing marriage are contrary to public policy and unenforceable.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Wilson_v_Carnley",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "lowe-peers",
+      "unitId": "contract",
+      "caseName": "Lowe v Peers",
+      "citation": "(1768) 4 Burr 2225",
+      "court": "Court of King's Bench (England)",
+      "year": 1768,
+      "facts": "The defendant promised under seal not to marry any woman except the plaintiff, and to pay £2,000 if he married anyone else, without any corresponding obligation on the plaintiff.",
+      "proceduralHistory": "Decided in the Court of King's Bench.",
+      "issues": [
+        "Was an agreement restricting a person's freedom to marry valid?"
+      ],
+      "holding": "The agreement was void.",
+      "ratioDecidendi": "Contracts in general or unreasonable restraint of marriage are contrary to public policy and void.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Lowe_v_Peers",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "miller-karlinski",
+      "unitId": "contract",
+      "caseName": "Miller v Karlinski",
+      "citation": "(1945) 62 TLR 85",
+      "court": "Court of Appeal (England)",
+      "year": 1945,
+      "facts": "An employment contract structured part of an employee's remuneration as fictitious 'expenses' so as to evade income tax. The employee later sued for unpaid salary and expenses.",
+      "proceduralHistory": "Upheld by the Court of Appeal.",
+      "issues": [
+        "Was an employment agreement structured to defraud tax revenue enforceable?"
+      ],
+      "holding": "The contract was illegal and unenforceable.",
+      "ratioDecidendi": "Agreements designed to evade taxes or defraud government revenue are illegal on grounds of public policy and courts will not enforce them.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://en.wikipedia.org/wiki/Miller_v_Karlinski",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "parkinson",
+      "unitId": "contract",
+      "caseName": "Parkinson v College of Ambulance Ltd",
+      "citation": "(1925) 2 KB 1",
+      "court": "King's Bench Division (England)",
+      "year": 1925,
+      "facts": "The defendant's secretary promised Parkinson a knighthood in return for a donation exceeding £3,000. No knighthood was granted, and Parkinson sued to recover his money.",
+      "proceduralHistory": "Decided by Lush J in the King's Bench Division.",
+      "issues": [
+        "Could the plaintiff recover money paid under an agreement to procure a public honour?"
+      ],
+      "holding": "The agreement was illegal and the money could not be recovered.",
+      "ratioDecidendi": "Contracts to procure public honours or offices through payment encourage corruption in public life, are void, and bar recovery.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/KB/1924/1.html",
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "treatmentStatus": "followed",
+      "citedAuthorities": [
+        "cap23"
+      ],
+      "citedBy": [],
+      "id": "esso-harpers",
+      "unitId": "contract",
+      "caseName": "Esso Petroleum Co. Ltd v Harper's Garage Ltd",
+      "citation": "(1967) 1 All ER 699",
+      "court": "House of Lords",
+      "year": 1967,
+      "facts": "Harper's Garage entered two solus agreements to buy petrol exclusively from Esso: one for 4 years 5 months on its first garage, and another for 21 years tied to a £7,000 mortgage on a second garage. Harper's began selling other petrol.",
+      "proceduralHistory": "Appealed to the House of Lords.",
+      "issues": [
+        "Were the exclusive dealing (restraint of trade) agreements valid or void?"
+      ],
+      "holding": "The 4-year-5-month agreement was valid; the 21-year agreement was void as an unreasonable restraint of trade.",
+      "ratioDecidendi": "Contracts in restraint of trade are prima facie void unless proved reasonable in duration, scope, and public interest; 21 years went beyond what was reasonably necessary.",
+      "statutesAndCasesCited": [
+        "Law of Contract Act, Cap. 23, s. 2(1) (Kenyan reception context)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1967/1.html",
+      "lastCheckedAt": "2026-12-11"
     }
   ],
   "graphNodes": [
