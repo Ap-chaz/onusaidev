@@ -21,7 +21,8 @@ function Practice() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { t } = usePrefs();
-  const set = (patch: Partial<typeof search>) => navigate({ search: (p) => ({ ...p, ...patch }) });
+  const set = (patch: Partial<typeof search>) =>
+    navigate({ search: (p) => ({ ...p, ...patch }), resetScroll: false });
   return (
     <div className="page-content wide">
       <PageHead eyebrow="PRACTISE LIKE THE EXAM" title={t("practice.heading")} desc="Mark your IRAC answers, test yourself by unit, and work through past-paper style questions." />

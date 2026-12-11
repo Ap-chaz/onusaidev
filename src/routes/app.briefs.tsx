@@ -38,7 +38,8 @@ function Briefs() {
   const navigate = Route.useNavigate();
   const { t } = usePrefs();
   const selected = briefs.find((b) => b.id === search.case);
-  const set = (patch: Partial<typeof search>) => navigate({ search: (prev) => ({ ...prev, ...patch }) });
+  const set = (patch: Partial<typeof search>) =>
+    navigate({ search: (prev) => ({ ...prev, ...patch }), resetScroll: false });
   const filtered = briefs.filter(
     (b) =>
       (search.unit === "all" || b.unitId === search.unit) &&

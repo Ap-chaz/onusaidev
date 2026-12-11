@@ -18,7 +18,7 @@ function LibraryIndex() {
   return (
     <VaultHome
       search={search}
-      onSearch={(patch) => navigate({ search: (prev) => ({ ...prev, ...patch }) })}
+      onSearch={(patch) => navigate({ search: (prev) => ({ ...prev, ...patch }), resetScroll: false })}
     />
   );
 }
