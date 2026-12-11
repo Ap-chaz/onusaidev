@@ -5298,85 +5298,6 @@
         "expected": "Take reasonable care to avoid acts you can reasonably foresee would injure your neighbour",
         "explanation": "You must take reasonable care to avoid acts or omissions you can reasonably foresee would injure those so closely affected that they ought to be in contemplation."
       }
-    },
-    {
-      "id": "q11",
-      "unitId": "criminal",
-      "topic": "Burden of proof",
-      "type": "mcq",
-      "sourceId": "evidence-s107",
-      "prompt": "Under section 107 of the Evidence Act, who bears the burden of proving a fact?",
-      "options": [
-        {
-          "id": "a",
-          "text": "The judge"
-        },
-        {
-          "id": "b",
-          "text": "The party who asserts the fact and wants judgment dependent on it"
-        },
-        {
-          "id": "c",
-          "text": "Always the defendant"
-        },
-        {
-          "id": "d",
-          "text": "Always the State"
-        }
-      ],
-      "key": {
-        "correct": "b",
-        "expected": "The party asserting the fact",
-        "explanation": "Whoever desires judgment on a legal right or liability dependent on facts they assert must prove those facts exist."
-      }
-    },
-    {
-      "id": "q12",
-      "unitId": "civil-litigation",
-      "topic": "Injunctions",
-      "type": "mcq",
-      "sourceId": "giella",
-      "prompt": "Which is the correct order of the Giella principles?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Balance of convenience, then prima facie case, then irreparable injury"
-        },
-        {
-          "id": "b",
-          "text": "Irreparable injury, then balance of convenience, then prima facie case"
-        },
-        {
-          "id": "c",
-          "text": "Prima facie case, then irreparable injury, then balance of convenience if in doubt"
-        },
-        {
-          "id": "d",
-          "text": "Prima facie case only"
-        }
-      ],
-      "key": {
-        "correct": "c",
-        "expected": "Prima facie case, irreparable injury, balance of convenience if in doubt",
-        "explanation": "Giella sets the three-step test, with balance of convenience considered where the court is in doubt."
-      }
-    },
-    {
-      "id": "q13",
-      "unitId": "civil-litigation",
-      "topic": "Injunctions",
-      "type": "short",
-      "sourceId": "mrao",
-      "prompt": "What does Mrao say a 'prima facie case' is, in one or two sentences?",
-      "key": {
-        "keyPoints": [
-          "right",
-          "infring",
-          "explanation"
-        ],
-        "expected": "A case showing an apparent infringement of a right that calls for an explanation from the other side",
-        "explanation": "On the material before it, the court sees an apparent infringement of a right calling for an explanation or rebuttal; a mere arguable case is not enough."
-      }
     }
   ],
   "pastPapers": [
@@ -5419,46 +5340,6 @@
           "Rule: consideration is a benefit/detriment given in exchange (Currie v Misa); past consideration is not good consideration (Roscorla v Thomas); English law received via Cap. 23 s.2(1)",
           "Application: repair preceded the promise and was not requested",
           "Conclusion: promise likely unenforceable, subject to any recognised exception you can support"
-        ]
-      }
-    },
-    {
-      "id": "p2",
-      "title": "Interlocutory injunction against a sale",
-      "institution": "Kenya School of Law (ATP)",
-      "year": 2025,
-      "unitId": "civil-litigation",
-      "level": "KSL",
-      "marks": 25,
-      "question": "Your client's charged property is advertised for auction next week. The client says the chargee's statutory notices were defective. Advise on whether to seek an interlocutory injunction and on what principles it would be granted.",
-      "key": {
-        "authorities": [
-          {
-            "sourceId": "giella",
-            "terms": [
-              "giella"
-            ]
-          },
-          {
-            "sourceId": "mrao",
-            "terms": [
-              "mrao",
-              "prima facie"
-            ]
-          },
-          {
-            "sourceId": "cpr-o40",
-            "terms": [
-              "order 40",
-              "temporary injunction"
-            ]
-          }
-        ],
-        "outline": [
-          "Issue: entitlement to an interlocutory injunction",
-          "Rule: Order 40 CPR; Giella three limbs; Mrao on prima facie case",
-          "Application: defective notices as the apparent infringement; damages and the auction",
-          "Conclusion: apply by notice of motion with supporting affidavit"
         ]
       }
     },
@@ -5542,47 +5423,6 @@
       }
     },
     {
-      "id": "p5",
-      "title": "Murder and sentencing",
-      "institution": "Moi University",
-      "year": 2023,
-      "unitId": "criminal",
-      "level": "LLB",
-      "marks": 25,
-      "question": "Achieng stabs Brian during a quarrel, intending to injure him seriously. Brian dies. Discuss her liability and the sentence the court may impose.",
-      "key": {
-        "authorities": [
-          {
-            "sourceId": "penal203",
-            "terms": [
-              "203",
-              "malice aforethought",
-              "206"
-            ]
-          },
-          {
-            "sourceId": "penal204",
-            "terms": [
-              "204"
-            ]
-          },
-          {
-            "sourceId": "muruatetu",
-            "terms": [
-              "muruatetu",
-              "mitigation"
-            ]
-          }
-        ],
-        "outline": [
-          "Issue: is Achieng liable for murder, and what sentence follows?",
-          "Rule: Penal Code ss.203 and 206; s.204 and Muruatetu on sentencing",
-          "Application: intent to cause grievous harm supports malice aforethought",
-          "Conclusion: murder likely; court may hear mitigation before sentencing"
-        ]
-      }
-    },
-    {
       "id": "p6",
       "title": "Benefit to a third party",
       "institution": "University of Nairobi",
@@ -5647,40 +5487,6 @@
           "Rule: Art. 186 and the Fourth Schedule; objects in Art. 174",
           "Application: locate county health services in the Fourth Schedule",
           "Conclusion: depends on the schedule allocation; the county law stands only if within its function"
-        ]
-      }
-    },
-    {
-      "id": "p8",
-      "title": "Pleading a constitutional petition",
-      "institution": "Kenya School of Law (ATP)",
-      "year": 2024,
-      "unitId": "civil-litigation",
-      "level": "KSL",
-      "marks": 20,
-      "question": "Your client wants to file a petition stating only that 'her constitutional rights were violated during her arrest'. Advise on the drafting of the petition.",
-      "key": {
-        "authorities": [
-          {
-            "sourceId": "anarita",
-            "terms": [
-              "anarita",
-              "reasonable precision"
-            ]
-          },
-          {
-            "sourceId": "art50-2",
-            "terms": [
-              "article 50",
-              "50(2)"
-            ]
-          }
-        ],
-        "outline": [
-          "Issue: sufficiency of the petition",
-          "Rule: Anarita Karimi Njeru, reasonable precision",
-          "Application: name each Article and plead how it was infringed",
-          "Conclusion: redraft before filing to avoid being struck out"
         ]
       }
     },

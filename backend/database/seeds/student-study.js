@@ -210,6 +210,13 @@ async function main() {
       );
     }
 
+    if (raw.units.length > 0) {
+      const keepIds = raw.units.map((u) => u.id);
+      const placeholders = keepIds.map(() => "?").join(", ");
+      await pool.execute(`DELETE FROM quiz_questions WHERE unit_id NOT IN (${placeholders})`, keepIds);
+      await pool.execute(`DELETE FROM past_papers WHERE unit_id NOT IN (${placeholders})`, keepIds);
+    }
+
     const joinableGroupId = "33333333-3333-4333-8333-333333333301";
     await pool.execute(
       `INSERT IGNORE INTO study_groups (id, name, unit_id, invite_code, owner_id)
