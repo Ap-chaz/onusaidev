@@ -2024,6 +2024,294 @@
       "principle": "Adaptation of received English common law to Kenyan local circumstances and customary law",
       "ratio": "Lord Denning emphasized that received English law must yield to or be tailored around local African realities.",
       "section": "Judicature Act, Cap. 8, s. 3(1)–(2)"
+    },
+    {
+      "index": 1,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-core-concepts-stratification",
+      "title": "Core Sociological Concepts, Community, Society & Social Stratification",
+      "shortLabel": "Core Terms & Stratification",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 1–5",
+      "year": 2008,
+      "paragraphRef": "Definition of Core Terms & Social Stratification",
+      "excerpt": "1. Social: Pertaining to human society, or to the life, welfare, and relations of human beings in society.\n\n2. Social Order: Refers to (a) accepted rules of social arrangements (such as patterns of distribution of honour), (b) the condition of human relations in the community, (c) issues of ordinary life and welfare, and (d) the manner in which social honour is distributed between typical groups.\n\n3. Classes & Marxist Stages of Class Formation: Classes are large groups distinguished by their position in social production, relationship to the means of production, role in social organisation of labour, and share of social wealth. Marxist scholars trace four stages: (a) primitive tribal society (classless, basic life based on tribal unity and blood relations); (b) slave-owning society (divided into slave owners and slaves); (c) feudalism (organised around land ownership between feudal Lords and serfs); (d) capitalist system (market for goods/services; purchasing power decides access; two broad classes — owners and workers). Modern industrial society typically has upper, upper-middle, lower-middle, and lower classes, with political voting power concentrated in the middle classes.\n\n4. Community vs Society: A community is a spontaneous grouping sharing feelings, sentiments, and relations (e.g., clan, religion), comprising primary units (individuals, families, extended families, clans, ethnic/religious groups) and deliberately organised secondary units (youth groups, women's organisations, co-operatives, trade unions). Society is larger, non-spontaneous, and organised on regional/geographical principles; it is a complex network of structures (law, political parties, parliament, economic/commercial bodies, religious, teaching, cultural media) interacting with patterns of behaviour, relationships, and beliefs.\n\n5. Social Stratification, Differentiation & Inequality: Social differentiation arises from distinct individual qualities and biological or occupational roles (sex, strength, work tasks) without ranking. Social inequality is unequal access to valued resources, services, and positions. Social stratification is institutionalised, hardened structural inequality creating a layered hierarchy ('ladder of influence') of power, prestige, and wealth determining who gets what and why, shaping life chances, health, and policy. Placement is by ascription (hereditary qualities beyond one's control: race, sex, birth class) or achievement (qualities controlled by the individual).",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Social+Foundations+of+Law",
+      "treatmentStatus": "good_law",
+      "principle": "Distinguishes social order, Marxist class stages, community vs society, social differentiation, inequality, and institutionalised stratification (ascription vs achievement).",
+      "ratio": "Social stratification differs from mere biological/occupational differentiation and fluid inequality because rules institutionalise a layered hierarchy of power, prestige, and wealth. Under Marxist class analysis, progression from classless primitive society through slave, feudal, and capitalist systems shapes how law allocates resources and political influence.",
+      "section": "Part I–II: Core Terms & Social Stratification (GPR 103)"
+    },
+    {
+      "index": 2,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-conceptions-of-society",
+      "title": "Conceptions of Society (Integration-Consensus vs Conflict-Coercion) & Social Relationships",
+      "shortLabel": "Consensus vs Conflict Views",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 5–9",
+      "year": 2008,
+      "paragraphRef": "Conceptions of Society & Social Relationships",
+      "excerpt": "Two Ideal Conceptions of Society and the Role of Law:\n\n(a) Integration-Consensus Conception (Roscoe Pound; Talcott Parsons): Views society as a functionally integrated, relatively stable system held together by consensus of values, where individuals achieve interests through cooperation and conflict reflects unrecognised interdependence. Law operates as a neutral framework for social integration. Roscoe Pound (American sociological jurist) described law as 'social engineering' directed towards social harmony by controlling, reconciling, and mediating diverse conflicting interests rather than imposing one group's will. Talcott Parsons supported this, holding that the primary function of a legal system is integrity — mitigating potential conflict and oiling social interaction. This view assumes a pluralistic political system of roughly equal interest groups where law represents compromise and consensus.\n\n(b) Conflict-Coercion Conception: Views society as characterised by conflict and dissension and held together by coercion, with temporal and unstable social order as groups compete over scarce resources. Law is a weapon in the hands of the dominant class — not a neutral compromise device, but the State's coercive weapon formalising and protecting dominant interests at the expense of others, even the majority. Criticism: Not all laws operate solely for the powerful; laws against murder, robbery, arson, and assault protect all members irrespective of economic position, making the conflict thesis too broad and overstated. Both conceptions capture valid aspects of every society.\n\nThree Core Forms of Social Relationships: (1) Economic relationships — (i) with nature (direct consumption or production) and (ii) property/relations of production (ownership and control of means of production and distribution); (2) Political relationships — distribution of social power to control social processes, where law is one form of expressing political power alongside naked violence; (3) Cultural relationships — totality of socially-learned behaviour, habits, beliefs, morality, and aesthetics transmitted in a social unit, which inevitably enters law.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Social+Foundations+of+Law",
+      "treatmentStatus": "good_law",
+      "principle": "Contrasts integration-consensus (Pound's social engineering, Parsons's integrity) with conflict-coercion (law as dominant-class weapon), plus economic, political, and cultural relationships.",
+      "ratio": "Every society exhibits both consensus-building mechanisms (mediating competing interests under pluralist law) and conflict-coercion dynamics (entrenching economic/political power). Because law interacts directly with economic relations of production, political power, and cultural beliefs, neither conception alone explains all legal rules.",
+      "section": "Part III: Conceptions of Society & Social Relationships"
+    },
+    {
+      "index": 3,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-origins-nature-of-law",
+      "title": "Origins of Law (Idealist vs Materialist) & Consensus Elements of Law",
+      "shortLabel": "Origins & Nature of Law",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 9–12",
+      "year": 2008,
+      "paragraphRef": "Part IV: Origins & Nature of Law",
+      "excerpt": "Origins of Law as a Social Phenomenon:\n\n(a) Idealist Arguments (Natural Law): Hold that law originates from a supernatural being, or is embedded in nature as immutable principles from which human rules are drawn, or arises from an ideal sense of universal justice. Plato argued law exists as a natural and ideal phenomenon known and applied through reason. Cicero ('Cecero') viewed ultimate law as 'heavenly law' expressing God's mind, requiring human law to conform to it for validity.\n\n(b) Materialist Arguments (Utilitarian & Marxist-Leninist): Hold that law has a purely social origin arising out of specific human activities and social relationships. John Locke argued that before politically organised society, humanity lived in a state of nature with absolute freedom subject only to natural vagaries; once political power emerged, law arose as an expression of that power rather than an innate cosmic order. Marxist-Leninist theory posits that law is not natural: it emerged after the breakdown of primitive communal society produced antagonistic class divisions that threatened to tear society apart, requiring law to negotiate and regulate class conflict.\n\nSeven Consensus Elements on the Nature of Law: (1) Law is a body of rules governing social behaviour; (2) Law imposes sanctions to secure compliance; (3) Law is generally in imperative form, leaving subjects no discretion except structured alternatives; (4) Law is largely (not always) written, and even oral traditions rest on formalised recorded pronouncements; (5) Law is made directly or indirectly by a specialised body with authority; (6) Law combines prohibitive rules (theft, murder), conditional rules (licensing), and power-conferring rules backed by legal protection (law of contract); (7) Law has a normative character — rules state what ought to happen ('ought' statements guiding conduct), in contrast to factual ('is') statements describing what actually occurs.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Covers idealist (Plato, Cicero) vs materialist (Locke, Marxist-Leninist) accounts of law's origin, plus all 7 structural elements of law and its normative 'ought' vs factual 'is' character.",
+      "ratio": "While scholars disagree on whether law originates in divine/rational ideals or material socio-political relations, legal rules are universally identified by specialised authority, imperative/normative 'ought' standards, sanctions, written or formalised form, and mixed prohibitive, regulatory, and power-conferring functions (reflected in Kenya under Art. 2 CoK 2010 and the Judicature Act).",
+      "section": "Part IV: The Nature of Law (GPR 103)"
+    },
+    {
+      "index": 4,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-natural-law-theory",
+      "title": "Natural Law Theory: Classical, Christian, Natural Rights & Modern Procedural Natural Law",
+      "shortLabel": "Natural Law (Aquinas to Fuller)",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 12–18",
+      "year": 2008,
+      "paragraphRef": "Meaning of Law: Natural Law Theory",
+      "excerpt": "Definition & Meaning of 'Natural': Natural law is the 'unwritten law' common to all humankind and discoverable by human reason alone, serving as a higher moral standard to which positive man-made law must conform ('higher law' interpreted literally as divine revelation by believers or metaphorically by secular/atheist theorists). 'Natural' means human beings, as part of nature, incline toward ends such as family protection and survival.\n\nTraditional / Substantive Natural Law Development: (A) Ancient Greece — Plato's Doctrine of Forms treated justice, law, and truth as eternal, immutable transcendental archetypes to be reproduced via knowledge; Aristotle (marine zoologist) observed perpetual natural progress toward an immanent end ('becoming'), aided by law. (B) Stoics — Founded by Zeno (3rd c. BC – 4th c. AD, Roman Empire): law is universal, unchanging 'right reason in agreement with nature', with God as author, promulgator, and enforcing judge. (C) Christianity & St. Thomas Aquinas (1224–1274, Summa Theologica) — synthesised classic natural law: natural law is the part of God's eternal law knowable by human reason; human/positive law applies it to social circumstances; any positive law violating natural law is not true law ('lex iniusta non est lex'). (D) Medieval & Renaissance — Francisco Suárez emphasised God's will (whereas Aquinas emphasised reason) as lawmaker; Hugo Grotius (17th c. Dutch jurist) argued humans are both reasonable and social, developing comprehensive theories of human rights and international law limiting state power.\n\nNatural Rights (John Locke): In the state of nature, humans are free and equal yet insecure; by entering society they surrender only powers needed for security and the common good, retaining inalienable natural rights to person and property. This inspired the US Declaration of Independence (1776), French Revolution, and Kenya's Bill of Rights (Chapter Four, Constitution of Kenya 2010).\n\nModern / Procedural Natural Law (1958 Hart–Fuller Debate; Finnis; Fuller; Kramer): Sparked by H.L.A. Hart ('Positivism and the Separation of Law and Morals', 1958 Harvard Law Review) and Lon Fuller ('Positivism and Fidelity to Law'). John Finnis argued a morally neutral legal theory is neither possible nor valuable and positive law adds moral obligation only when consistent with moral principles. Lon Fuller's 'internal morality of law' posits procedural natural law via 8 Principles of Legality required before rules count fully as law: (1) generality; (2) promulgation; (3) minimal retroactivity; (4) understandability/clarity; (5) non-contradictoriness; (6) not demanding conduct beyond capacity; (7) constancy through time; (8) congruence between announced rules and official application. Matthew Kramer argues these procedural ideals, though lacking intrinsic moral weight, still form part of justice because breaching procedure denies justice.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Traces natural law from Plato, Aristotle, Stoics (Zeno), Aquinas (lex iniusta non est lex), Suárez, Grotius, and Locke's natural rights to Finnis, the 1958 Hart-Fuller debate, and Fuller's 8 Principles of Legality.",
+      "ratio": "Traditional natural law tests positive law against substantive moral truth ('lex iniusta non est lex' and Locke's inalienable rights embodied in Kenya's Chapter Four Bill of Rights and Art. 10 national values), while Fuller's modern procedural natural law requires adherence to 8 internal principles of legality for law to command fidelity.",
+      "section": "1. The Natural Law Theory (GPR 103)"
+    },
+    {
+      "index": 5,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-legal-positivism",
+      "title": "Legal Positivism: Classical (Hobbes & Austin) and Analytical (Hart & Kelsen)",
+      "shortLabel": "Positivism (Austin, Hart, Kelsen)",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 18–24",
+      "year": 2008,
+      "paragraphRef": "2. Legal Positivism",
+      "excerpt": "Three Central Claims of Legal Positivism: (1) Law is separate and distinct from morality — legal validity depends strictly on recognised social sources (statute or precedent), whether good or bad, just or unjust; (2) What law IS must be kept strictly separate from what law OUGHT to be; (3) Law is a creation of man (government/sovereign) to achieve rational, coherent governance.\n\nClassical Positivism: (a) Thomas Hobbes (17th c.) — father of classical positivism; in the state of nature there is a 'war of every man against every man' where life is 'solitary, poor, nasty, brutish and short'. Citizens sign away natural rights via social contract to a sovereign whose commands define right and wrong (man-made, not divine). (b) John Austin — Command / Imperative Theory: law is the command (order backed by threats) of a determinate common superior (sovereign) to whom the bulk of society is in the habit of obedience, and who is not habitually obedient to any human superior, enforced by sanction. Three Major Criticisms of Austin: (i) not all laws are threat-backed commands — contract, tort, constitutional, administrative, and procedural laws are power-conferring rules; (ii) 'habit of obedience' fails to explain legal continuity during succession of rulers (a new ruler's laws bind before habits form, and old laws survive); (iii) unlimited sovereignty does not exist where courts invalidate ultra vires legislation or in failed states (e.g., Iraq, Somalia).\n\nAnalytical Positivism: Emphasises conceptual analysis of 'law', 'legal right', 'legal duty', and 'legal validity'. (i) H.L.A. Hart (1907–1992): Set out 5 positivist contentions (commands; no necessary law–morals link; conceptual analysis separate from history/sociology; closed logical deduction; moral judgements cannot be defended rationally). Yet critics view Hart as a 'Natural Law sympathiser' because he conceded a 'minimum content of natural law' derived from 5 self-evident human truisms necessary for survival: (1) human vulnerability (requiring prohibitions on killing/maiming); (2) limited resources (requiring property); (3) approximate equality (requiring mutual forbearance/compromise); (4) limited altruism (neither devils nor angels); (5) limited understanding and strength of will (requiring sanctions). Criticised as merely prohibitive and addressing only primary rules without explaining exceptions for lawful taking of life/property.\n\n(ii) Hans Kelsen's Pure Theory of Law: Aimed to 'purify' legal science by excluding foreign elements (morality, politics, sociology) and rejected natural law for confusing law with morality. Law is a normative order of 'ought' propositions (norms) deriving validity from higher norms up a legal pyramid terminating at the foundational presupposed norm — the Grundnorm (Basic Norm), typically the Constitution in modern states (e.g., Constitution of Kenya, 2010, Art. 2).",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Covers positivism's 3 claims, Hobbes & Austin's command theory (with 3 criticisms), Hart's 5 positions & 5 truisms ('minimum content of natural law'), and Kelsen's Pure Theory & Grundnorm.",
+      "ratio": "Legal positivism separates legal validity ('law as it is') from moral merit ('law as it ought to be'). While Austin's sovereign-command model struggles with power-conferring rules, succession, and constitutional limits, Hart grounded law in social rules plus a 5-truism survival minimum, and Kelsen structured validity as a hierarchy of norms anchored by a constitutional Grundnorm.",
+      "section": "2. Legal Positivism (GPR 103)"
+    },
+    {
+      "index": 6,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-realism-utilitarianism-historical",
+      "title": "Legal Realism (Holmes & Olivecrona), Utilitarianism (Bentham) & Historical School (Savigny & Maine)",
+      "shortLabel": "Realism, Utilitarianism & History",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 24–28",
+      "year": 2008,
+      "paragraphRef": "3–5. Legal Realism, Utilitarianism & Historical School",
+      "excerpt": "Legal Realism (1920s–1940s): Cynical of both naturalist abstractions and positivist formalism.\n\n(a) American Realism — Oliver Wendell Holmes: Law must be viewed from the 'bad man' standpoint (an accused or civil litigant wanting a practical prediction of court outcomes). Law is 'the prophecy of what the courts will do in fact, and nothing more pretentious', enabling lawyers to predict outcomes 8 times out of 10. Two Criticisms: (i) ignores non-litigious public/administrative rules (e.g., voting age 18); (ii) prediction is only one legal function — standpoints of legislators, advocates, and judges also matter.\n\n(b) Scandinavian Realism (Karl Olivecrona, Vienna 1920s–30s): Identified law with psychological occurrences — sensations of compulsion and restraint triggered in minds by formal law-making steps (voting, signing, promulgation). Rejected force-backed commands once rules become internalised subconsciously as an 'ought not' symbol (though force remains needed initially and to reinforce internalisation). Two Criticisms: (i) falsifiable, because published, enforced laws do not produce automatic psychological reactions of right/wrong; (ii) ignores intellectual legal interpretation (e.g., computing tax under the Finance Act).\n\nUtilitarianism (Jeremy Bentham & John Locke): Foundational maxim is 'the greatest happiness of the greatest number', coupled with 'enlightened self-interest'. Morality and law must maximise net pleasure and minimise net pain across society because everyone equally values pleasure and avoids pain. Criticism: Practical impossibility of measuring and summing subjective pleasure and pain across people.\n\nHistorical School (19th Century): Argues judges find law in a people's history, culture, and customs rather than sovereign commands. (A) German School — Friedrich Karl von Savigny & Hegel: Law resides in the 'spirit of the people' (Volksgeist / national character), overtly manifested in custom before recorded history. The sovereign is merely the organ of the people; law is neither universal nor suited to rigid codification. Its major achievement was providing a principled rationale for revering customary law. (B) Sir Henry Maine: Emphasised how history illuminates the content of law, which retains deposits of earlier ages so that rules originally serving one purpose (e.g., vagrancy laws) later serve very different functions.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1967/16/eng@2022-12-31",
+      "treatmentStatus": "good_law",
+      "principle": "Synthesises Holmes's prediction theory, Olivecrona's psychological realism, Bentham/Locke's utility maximisation, Savigny's Volksgeist (customary law), and Henry Maine's historical deposits.",
+      "ratio": "Realism shifts focus from paper rules to court behaviour (Holmes) and internalised psychological compliance (Olivecrona); utilitarianism judges law by aggregate net happiness; and the Historical School grounds customary law in a community's evolving Volksgeist (Savigny) and institutional history (Maine).",
+      "section": "3–5. Realism, Utilitarianism & Historical School"
+    },
+    {
+      "index": 7,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-sociological-marxism-durkheim",
+      "title": "Sociological Jurisprudence (Pound), Marxism (Historical Materialism) & Durkheim",
+      "shortLabel": "Pound, Marx & Durkheim",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 28–32",
+      "year": 2008,
+      "paragraphRef": "4.1.3–Part V. Sociological School, Marxism & Durkheim",
+      "excerpt": "Sociological School (20th Century): Links law directly to sociology in four inquiries: (1) social origins of law and legal systems; (2) impact of law on society; (3) functions law ought to perform and its effectiveness; (4) social criteria of legal validity. Thinkers include Auguste Comte, Herbert Spencer, Jhering, Max Weber, and Roscoe Pound. Roscoe Pound (most influential sociological jurist) responded to industrial material wealth by framing law's task as 'social engineering' — building an efficient legal structure that satisfies social needs by reconciling conflicting interests.\n\nMarxism & Historical Materialism (Karl Marx & Friedrich Engels): A sociology, philosophy, and political doctrine arguing that primitive society had communal production and therefore needed neither state nor law. Division of labour led to private ownership of the means of production, creating private property, legal rights, and antagonistic classes (a ruling class and oppressed classes). Law and the state emerged to enforce private property and impose the will of the dominant economic class over the weaker class through coercive state machinery. Law cannot be studied in isolation from the prevailing socio-economic structure ('historical materialism').\n\nÉmile Durkheim (Social Cohesion): Examined what holds society together by contrasting two ideal types: (1) Simple, technologically undeveloped society — collective action and shared moral/legal consciousness ('collective conscience') create 'mechanical solidarity', enforced by repressive/penal laws expressing collective anger against deviants; (2) Advanced society — division of labour and occupational specialisation create economic interdependence ('organic solidarity'), shifting emphasis toward compensatory/restitutive laws restoring aggrieved parties to their prior position. Criticism: Modern industrial societies still rely extensively on penal laws alongside compensatory law. Yet Durkheim demonstrated law's central role in defining social solidarity.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Social+Foundations+of+Law",
+      "treatmentStatus": "good_law",
+      "principle": "Covers Sociological jurisprudence (Pound's social engineering), Marxist historical materialism (law as ruling-class tool protecting private property), and Durkheim's mechanical vs organic solidarity.",
+      "ratio": "Unlike abstract legal theories, 19th- and 20th-century socio-legal thinkers treat law as inseparable from social structure — whether as Pound's interest-balancing social engineering, Marx's coercive class superstructure rooted in property relations, or Durkheim's shift from repressive solidarity to restitutive interdependence.",
+      "section": "Part IV–V: Sociological School, Marxism & Durkheim"
+    },
+    {
+      "index": 8,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-functions-dysfunctions-of-law",
+      "title": "Functions & Dysfunctions of Law in Society (Instrument vs Discipline)",
+      "shortLabel": "Functions & Dysfunctions of Law",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 32–38",
+      "year": 2008,
+      "paragraphRef": "Functions & Dysfunctions of Law in Society",
+      "excerpt": "Two Senses of Law: (a) Law as an instrument — state compulsion clothed with legitimacy and legality enforcing punitive obedience and directing society; (b) Law as a discipline — procedural frameworks (e.g., Civil and Criminal Procedure Rules) governing how tasks are performed. Law as an instrument supplies the legal material studied within law as a discipline.\n\nSeven Recurrent Major Functions of Law: (1) Social control — whereas small homogenous societies rely on self-sanctioning and informal gossip, ridicule, or humiliation, complex diverse societies require formal social control featuring explicit rules, planned sanctions, and designated officials (via repressive/penal or compensatory rules); (2) Attaining social order — foundational bedrock enabling daily life, economic activity, politics, and shared identity, though 'order' and 'disorder' are relative and observer-dependent; (3) Dispute resolution — resolves only disputes translated into formal legal actions, without necessarily ending underlying tension; simple societies favour compromise ('give-a-little, get-a-little') to preserve permanent ties while complex societies favour 'winner-takes-all' (except continuing business relationships); (4) Facilitating interpersonal & commercial relationships — regulating family (marriage, divorce, bigamy) and business (companies, partnerships, trade unions, contracts); (5) Authorising and recognising legitimate authority — public law vesting legislative power in Parliament, adjudication in courts, and executive powers in police/public service; (6) Social engineering (Roscoe Pound) — purposive, planned socio-economic change via state intervention (e.g., Kenya's Health Insurance Bill debate between Ngilu and Mwiraria, UK privatisation, US affirmative action); (7) Other functions — educating, punishing, distributing scarce resources, structuring public power, and facilitating private choice.\n\nThree Dysfunctions of Law: (a) Conservatism — doctrine of precedent (common law) freezes status quo for certainty, causing social change to outpace law and render rules irrelevant; (b) Rigidity — general, abstract, universal rules ignore unique circumstances (e.g., theft law treats survival-driven hunger identically to greed); (c) Restrictiveness — over-regulation crosses into state repression.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Details law as instrument vs discipline, all 7 social functions (social control, social order, dispute settlement, interpersonal relations, public authority, social engineering, resource allocation), and 3 dysfunctions.",
+      "ratio": "Law sustains society through formal social control, order, dispute settlement, relationship regulation, legitimate authority, and planned social engineering; yet lawmakers must guard against common-law conservatism, abstract rigidity that ignores equity/hardship, and over-restrictive regulation.",
+      "section": "Functions & Dysfunctions of Law (GPR 103)"
+    },
+    {
+      "index": 9,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-law-social-change",
+      "title": "Law and Social Change: Lead vs Follow Debate, Reciprocity & Trade-offs",
+      "shortLabel": "Law & Social Change",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 38–42",
+      "year": 2008,
+      "paragraphRef": "4. Law and Social Change",
+      "excerpt": "Concept of Social Change & Legal Lag: Society is constantly restructuring basic political, economic, educational, religious, and family relationships. While law is dynamic, disparity often develops between enacted law and lived social reality ('lack of fit'), making systematic law reform essential to monitor operating laws and integrate legitimate social change.\n\nDoes Law Lead or Follow Social Change? (Savigny vs Bentham): (a) Dependent Variable View (Friedrich Karl von Savigny) — law must cautiously follow social change because valid law codifies fully developed popular customs, habits, and moral sentiments. Criticism: Historically, law has often preceded social change and directed its pace (e.g., colonial independence legislation; post-Soviet legal transition from communism to capitalism). (b) Independent Variable View (Jeremy Bentham) — law should both respond to and stimulate social need, acting as a deliberate vehicle for programmed social evolution and social engineering. (c) Reciprocal Continuum — in reality law both leads and follows social change (both cause and effect). The better inquiry asks under what circumstances, at what level, and to what extent law shapes society and vice versa.\n\nLaw Compared to Other Catalysts of Change (revolutions, coups d'état, riots, protests, education, media, technology): Advantages of Law — (1) Focused and specific (deliberate, rational effort with defined implementation and enforcement mechanisms); (2) Legitimate authority (carries binding moral force and coercive sanctions even among critics). Disadvantages of Law — (1) Prevailing conflict of interests may skew reforms to favour dominant economic/political classes over minorities and the weak; (2) Divergent views on using law as policy engineering limit acceptability; (3) Contradicting prevailing morality, positive culture, habits, or vested interests breeds resistance (e.g., public smoking bans).",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Contrasts Savigny (law follows custom) vs Bentham (law leads reform), resolving into a reciprocal continuum, plus 2 advantages and 3 disadvantages of using law for social transformation.",
+      "ratio": "Law and social change stand in a reciprocal relationship: while rigid systems suffer legal lag requiring law reform, purposive legislation (anchored in Kenya by Art. 10 national values) can drive transformation more deliberately and legitimately than violent upheaval, provided it avoids elite capture and respects legitimate cultural realities.",
+      "section": "4. Law and Social Change (GPR 103)"
+    },
+    {
+      "index": 10,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-law-and-development",
+      "title": "Law and Development: Economic Growth, Basic Needs, Sustainable Development & Crisis",
+      "shortLabel": "Law and Development",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 42–50",
+      "year": 2008,
+      "paragraphRef": "Law and Selected Social Themes: Law and Development",
+      "excerpt": "Evolution of 'Development': (1) Early Western Economic Growth Model — equated development with per capita output and industrialisation, subordinating human rights even as poverty grew; (2) 1970s Basic Needs Approach (BNA) (ILO, UNDP, World Bank) — adopted a people-centred focus rejecting 'trickle-down' assumptions and requiring both real money-economy expansion and measurable improvement in people's overall well-being and poverty elimination; (3) Late 1980s Sustainable Development — managing natural, human, financial, and physical assets for long-term wealth and well-being without leaving future generations poorer or at greater risk.\n\nOrigins, Conceptions & Three US Export Phases (1960s): Emerged from post-WWII US foreign aid guided by American legal pragmatism/realism ('prophecy of what courts do'; Pound's social engineering). Understood as a field of study, implementation programme, modernisation movement, and funding device, resting on assumptions (a)–(h) that the modern state was objective, competent, and able to secure compliance through bureaucratic rules.\n\nThree US Assistance Phases: (1) Export of legal education (lawyers trained as social engineers); (2) Modernisation (failed because tradition absorbed modernity and modernity preserved tradition); (3) State-centred development (creating government agencies and rules aimed at concrete economic goals).\n\nCrisis in Law & Development Theory: Programmes failed and plunged into crisis because (i) they were conceptualised exclusively in Western economic-growth terms, and (ii) they addressed the state rather than citizens — problematic in developing states where political and economic power holders overlapped, unlike Western separation of spheres.\n\nModern Refocused Perspectives: Law is de-centred as part of broader social relations rather than the sole driver, while still vital for conferring formal validity via statutes/regulations, creating institutions, and defining roles. Two valid modern approaches exist: broad conceptual/philosophical generalisations vs intensive empirical evaluation of specific economic laws. The modern state acts under the rule of law to foster citizen dignity and creativity, while recognising citizens are active agents who resist or manipulate state power.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Traces development from Western GDP growth to Basic Needs (ILO/World Bank) and Sustainable Development, the 3 US Law & Development phases, why top-down models hit crisis, and modern rule-of-law approaches.",
+      "ratio": "Top-down Western 'law and development' models failed because they overlooked concentrated politico-economic power and citizen agency. Modern development law centres human dignity, sustainable asset management (mirrored in Kenya's Art. 10 sustainable development and public-participation values), and empirical institutional accountability.",
+      "section": "Law and Selected Social Themes: A. Development"
+    },
+    {
+      "index": 11,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-gender-feminist-legal-theory",
+      "title": "Gender, Feminist Legal Theory & Women's Rights in the Kenyan Legal System",
+      "shortLabel": "Gender & Feminist Legal Theory",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 50–57 (with CoK 2010 updates)",
+      "year": 2010,
+      "paragraphRef": "B. Gender and the Law",
+      "excerpt": "Gender vs Sex & Simone de Beauvoir: Sex is biological, whereas gender refers to socially constructed roles ascribed on the basis of sex. In The Second Sex (1949), Simone de Beauvoir argued man defines himself as subject/absolute while woman is defined relative to man as the inessential 'Other'.\n\nFeminist Legal Theory — Two Critical Themes & Three Schools: Themes: (a) exposing how law reflects a male reference point under patriarchy (e.g., defining 'work' solely as waged labour outside the home); (b) debating how women's differences from men should be reflected in law and legal education. Three Schools: (1) Liberal/Traditional Feminism — focuses on public sphere equality, equal opportunity, and erasing formal gender distinctions; (2) Radical Feminism — focuses on private sphere domination, arguing men as a class oppress women as a class; (3) Cultural Feminism — celebrates women's distinct qualities and experiences as sources of strength.\n\nFormal vs Substantive Equality & Affirmative Action: Formal juridical equality can reinforce actual inequality when unequal historical conditions are treated identically; operational norms and affirmative action (e.g., 30% legislative reservation / now the two-thirds gender principle under Arts. 27(6)–(8) & 81(b), CoK 2010) are needed for equality of opportunity.\n\nThree Avenues for Women's Issues in Kenya: (1) Legislative Process — Historical critique in 2008 notes: Independence Constitution s. 70 prohibited sex discrimination, but s. 82(4) exempted personal law (adoption, marriage, divorce, burial, devolution on death) and s. 89 denied Kenyan women equal transmission of citizenship to foreign spouses/children. Update under Constitution of Kenya, 2010: Art. 27 abolished s. 82(4) exemptions, Art. 2(4) invalidates discriminatory customary laws, and Art. 14 guarantees equal citizenship rights for women and men. Statutory gains include written criminal law (old s. 77(b), now Art. 50(2)(n)), prosecuting wife-beating as assault (Penal Code ss. 250, 231), the Sexual Offences Act (s. 3 replacing Penal Code s. 139, making lack of consent central to rape and immaterial in defilement), and the Law of Succession Act (Cap. 160). (2) Judicial Process — adversarial/reactive system (invoked via sensitive judges, advocates, and public interest litigation, expanded under Arts. 22 & 258 CoK 2010). (3) Administrative Process — democratising colonial law-and-order administration through gender-sensitive implementation and delegated legislation.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
+      "treatmentStatus": "good_law",
+      "principle": "Covers Simone de Beauvoir ('Other'), liberal/radical/cultural feminism, formal vs substantive equality, Sexual Offences Act, Law of Succession Act Cap. 160, and CoK 2010 reforms (Arts. 14 & 27).",
+      "ratio": "Law is not gender-neutral; treating historically disadvantaged women identically to men preserves structural inequality. Under Kenya's 2010 Constitution (Arts. 14, 22, 27, 81(b)), formal exemptions from non-discrimination (such as former ss. 82(4) & 89) were swept away in favour of substantive equality and affirmative action.",
+      "section": "B. Gender and the Law (GPR 103 + CoK 2010)"
+    },
+    {
+      "index": 12,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sfl-law-and-custom-kenya",
+      "title": "Law and Custom in Kenya: Definition, Juridical Status, S.M. Otieno, Repugnancy & Future",
+      "shortLabel": "Law & Custom in Kenya",
+      "unitId": "social-foundations",
+      "type": "theory",
+      "citation": "JKUAT GPR 103 Notes (P. Muchangi), pp. 57–64 (CoK 2010 & Cap. 8 s. 3)",
+      "year": 2010,
+      "paragraphRef": "C. Law and Custom",
+      "excerpt": "Definition & Scholarly Perspective: Unlike Tanzania (Interpretation & General Clauses Act, Cap. 1) or Uganda (Magistrates Courts Act 1964, Cap. 36), Kenya has no statutory definition of customary law. Prof. H.W.O. Okoth-Ogendo ('Customary Law in the Kenyan Legal System', in Ojwang & Mugambi eds., The S.M. Otieno Case) argues no special definition is needed because law's hallmark is authoritative articulation of social values, whether enacted, judged, or customary.\n\nJuridical Status & Hierarchy (Judicature Act Cap. 8 s. 3 & Constitution): Colonial Anglo-European law relegated custom to the bottom, expecting it to disappear as Africans 'crossed over' to English law. Under former s. 82(4)(c), custom survived mainly as an exception in personal law (adoption, marriage, divorce, burial, devolution). Today under the Constitution of Kenya 2010, Art. 2(4) renders any customary law inconsistent with the Constitution void, while Art. 159(3) permits traditional dispute resolution unless inconsistent with the Bill of Rights, repugnant to justice and morality, or inconsistent with written law. Judicature Act s. 3(2) requires courts to 'be guided by' (meaning take as their principal guiding light in personal-law civil disputes) African customary law so far as applicable, not repugnant to justice and morality, and not inconsistent with written law.\n\nFour Questions from S.M. Otieno (Civil Appeal No. 31 of 1987): (1) Rank — Court of Appeal rejected colonial obsolescence, holding customary personal law is complementary to written law; (2) General applicability — court held patrilineal tribe association binds indigenous Africans, criticised as dogmatic (lacking anthropological proof) with proposals for proof of complete severance or socio-legal opt-in/opt-out tests; (3) Repugnancy Clause — 'not repugnant to justice and morality' invited British colonial moral standards (Gwao bin Kilimo v Kisunda bin Ifuti [1938] TLR 5; R v Amkeyo [1917] calling customary marriage 'wife purchase'), dismissed as cultural imperialism and abolished in Tanzania and Ghana but retained in Kenya; (4) Internal conflicts — solved via private international law favouring husband's personal law, criticised as producing absurdities.\n\nFuture of Customary Law: Scholars advocate transforming ethnic customs into a 'common law of Kenya' through consolidation of shared customary values (preserving diversity rather than forced unification/eradication) and amending Judicature Act s. 3 to remove the repugnancy clause so the judiciary can flexibly mature Kenyan common law.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/1967/16/eng@2022-12-31",
+      "treatmentStatus": "good_law",
+      "principle": "Covers Okoth-Ogendo on customary law, Judicature Act Cap. 8 s. 3(2), the 4 S.M. Otieno questions, the repugnancy clause (Gwao bin Kilimo, R v Amkeyo), CoK 2010 Arts. 2(4) & 159(3), and consolidation into a Kenyan common law.",
+      "ratio": "Customary law operates as a complementary source of personal law in Kenya rather than a dying relic, subject to constitutional supremacy (Art. 2(4)), statutory consistency, and the repugnancy test (Cap. 8 s. 3(2); Art. 159(3)). Reform proposals favour consolidating shared customs into a unified Kenyan common law while removing colonial repugnancy subjectivity.",
+      "section": "C. Law and Custom (GPR 103 + CoK 2010)"
+    },
+    {
+      "index": 13,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "sm-otieno",
+      "title": "Virginia Edith Wambui Otieno v Joash Ochieng Ougo & Omolo Siranga (The S.M. Otieno Case)",
+      "shortLabel": "S.M. Otieno, 1987",
+      "unitId": "social-foundations",
+      "type": "case",
+      "citation": "Civil Appeal No. 31 of 1987",
+      "court": "Court of Appeal of Kenya",
+      "year": 1987,
+      "paragraphRef": "Customary law rank, applicability & internal conflict (GPR 103 pp. 60–64)",
+      "excerpt": "Widow Wambui Otieno (Kikuyu) sought to bury her late husband S.M. Otieno (Luo, a prominent Nairobi lawyer with a modern urban lifestyle) at his Ngong farm, while his clan elders (Omolo Siranga) and brother (Joash Ochieng Ougo) claimed Luo customary burial rights at Nyalgunga, Kisumu. The Court of Appeal awarded burial rights to the clan under Luo customary law.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Wambui+Otieno+Ochieng+Ougo+1987",
+      "treatmentStatus": "followed",
+      "principle": "Customary law is complementary to written law under s. 3(2) Judicature Act; 'guided by' means treated as principal law in personal-law matters lacking written statute.",
+      "ratio": "Held that in the absence of relevant written statute on burial, African customary law applies as the complementary personal law governing indigenous Kenyans; a person cannot unilaterally divest patrilineal tribal custom merely by adopting an urban lifestyle, and internal customary conflicts were resolved in favour of the deceased husband's personal law.",
+      "section": "Judicature Act Cap. 8 s. 3(2); CoK 2010 Arts. 2(4) & 159(3)"
+    },
+    {
+      "index": 14,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "gwao-bin-kilimo",
+      "title": "Gwao bin Kilimo v Kisunda bin Ifuti",
+      "shortLabel": "Gwao bin Kilimo, 1938",
+      "unitId": "social-foundations",
+      "type": "case",
+      "citation": "(1938) 1 TLR (R) 5 (or (1938) TLR (R) 403)",
+      "court": "High Court of Tanganyika",
+      "year": 1938,
+      "paragraphRef": "Repugnancy clause & colonial British standard (GPR 103 pp. 62–63)",
+      "excerpt": "In a Tanganyika dispute where a father's cattle were attached to satisfy a tax-embezzlement decree against his son under asserted local custom, the colonial judge had to decide whose standard of 'justice and morality' governed the repugnancy clause in East African reception statutes.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Gwao+bin+Kilimo",
+      "treatmentStatus": "distinguished",
+      "principle": "Colonial decision holding that 'justice and morality' under the repugnancy clause meant the British court's own standard rather than indigenous African standards.",
+      "ratio": "A colonial judge declared that while morality and justice are abstract conceptions differing across communities, 'the only standard of justice and morality which a British Court in Africa can apply is its own British Standard' — cited today in SFL as illustrating cultural imperialism in the repugnancy clause.",
+      "section": "Judicature Act Cap. 8 s. 3(2) Repugnancy Clause critique"
+    },
+    {
+      "index": 15,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "r-v-amkeyo",
+      "title": "R v Amkeyo",
+      "shortLabel": "R v Amkeyo, 1917",
+      "unitId": "social-foundations",
+      "type": "case",
+      "citation": "(1917) 7 EALR 14",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1917,
+      "paragraphRef": "Customary marriage & repugnancy critique (GPR 103 p. 63)",
+      "excerpt": "During a criminal trial for possession of stolen property, the accused's wife married under African customary law was called to testify against him. Under common law rules of evidence, a legal 'wife' was generally non-compellable, raising whether a customary marriage qualified as 'marriage'.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Amkeyo+1917",
+      "treatmentStatus": "overruled",
+      "principle": "Historical colonial decision refusing to recognise African customary marriage ('wife purchase') for spousal privilege; superseded in independent Kenya by statutory & constitutional recognition of customary marriage.",
+      "ratio": "Hamilton CJ infamously characterised African customary marriage as 'wife purchase' rather than a 'civilised' marriage, compelling the wife to testify. Today the decision is condemned as colonial cultural imperialism and is superseded in Kenya by the Marriage Act, 2014 and Constitution of Kenya, 2010.",
+      "section": "Marriage Act, 2014; Evidence Act; CoK 2010 Art. 2(4)"
     }
   ],
   "briefs": [
@@ -3921,6 +4209,94 @@
       ],
       "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1967/1.html",
       "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "sm-otieno",
+      "unitId": "social-foundations",
+      "caseName": "Virginia Edith Wambui Otieno v Joash Ochieng Ougo & Omolo Siranga",
+      "citation": "Civil Appeal No. 31 of 1987",
+      "court": "Court of Appeal of Kenya",
+      "year": 1987,
+      "facts": "S.M. Otieno, an eminent Nairobi criminal lawyer of Luo heritage who lived a cosmopolitan urban life in Nairobi/Ngong and married Virginia Edith Wambui (of Kikuyu heritage), died intestate without a written will specifying his burial place.\nWambui Otieno sought to bury him on their jointly acquired farm in Ngong on the outskirts of Nairobi.\nHis brother Joash Ochieng Ougo and clan representative Omolo Siranga (Umira Kager clan) contended that under Luo customary law an adult Luo male must be buried at his ancestral home in Nyalgunga, Kisumu District.",
+      "proceduralHistory": "The High Court ruled in favour of the clan elders; Wambui Otieno appealed to the Court of Appeal of Kenya (Civil Appeal No. 31 of 1987).",
+      "issues": [
+        "1. The Question of Rank: Where in the hierarchy of laws under s. 3 of the Judicature Act does African customary law lie?",
+        "2. General Applicability: When and to whom does customary law apply, and can an African divest himself of patrilineal custom through an urban lifestyle?",
+        "3. Extent of Applicability: Whether Luo burial custom satisfies s. 3(2) Judicature Act (not repugnant to justice and morality or inconsistent with written law).",
+        "4. Internal Conflicts: How should a conflict between the customary laws of two different ethnic communities (Luo and Kikuyu) be resolved?"
+      ],
+      "holding": "The Court of Appeal dismissed the appeal and awarded burial rights to the clan elders, holding that Luo customary law governed the burial of S.M. Otieno.",
+      "ratioDecidendi": "1. Customary law is not an obsolete bottom-rung relic destined to disappear as Kenyans adopt English law; rather, under s. 3(2) of the Judicature Act, African customary law is complementary to written law, and 'shall be guided by' means courts must treat it as the principal guiding law in personal-law civil matters not covered by statute.\n\n2. The Court held that 'at present, there is no way in which an African citizen can divest himself of the association with the tribe of his father if those customs are patrilineal' — an aspect heavily criticised in GPR 103 notes as dogmatic for lacking anthropological evidence and ignoring opting-out / severance of customary ties.\n\n3. On internal conflicts between two communities' customs, the Court borrowed private international law techniques to apply the husband's personal law — also criticised as capable of producing absurd or unjust results (especially regarding widows' rights under today's Constitution of Kenya, 2010, Arts. 2(4) & 27).",
+      "statutesAndCasesCited": [
+        "Judicature Act, Cap. 8, s. 3(2)",
+        "Constitution of Kenya (former s. 82(4)(c); now Constitution of Kenya 2010 Arts. 2(4) & 159(3))",
+        "Prof. H.W.O. Okoth-Ogendo, 'Customary Law in the Kenyan Legal System' (academic commentary)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Wambui+Otieno+Ochieng+Ougo+1987",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Followed on customary law's complementary status under s. 3(2) Judicature Act; patrilineal/gender aspects are now read subject to Constitution 2010 Arts. 2(4), 27 & 159(3).",
+      "citedAuthorities": [
+        "judicature-cap8",
+        "cok-art159"
+      ],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "gwao-bin-kilimo",
+      "unitId": "social-foundations",
+      "caseName": "Gwao bin Kilimo v Kisunda bin Ifuti",
+      "citation": "(1938) 1 TLR (R) 5",
+      "court": "High Court of Tanganyika",
+      "year": 1938,
+      "facts": "The respondent's son misappropriated government tax money. Under a local decree, property belonging to the father (Gwao bin Kilimo) was seized/attached on the argument that local custom held a father responsible for his son's debts/wrongs.\nThe High Court of Tanganyika considered whether such a custom could be enforced under the statutory 'repugnancy to justice and morality' proviso.",
+      "proceduralHistory": "Decided by Wilson J in the High Court of Tanganyika in 1938.",
+      "issues": [
+        "By whose moral and legal standard — the indigenous African standard or the British colonial standard — should a court determine whether a customary rule is 'repugnant to justice and morality'?"
+      ],
+      "holding": "The court refused to enforce the asserted custom, applying the British standard of justice and morality.",
+      "ratioDecidendi": "Wilson J acknowledged that 'morality and justice are abstract conceptions and every community probably has an absolute standard of its own by which to decide what is justice and what is morality.'\n\nHowever, he ruled: 'To what standard then does the law refer — the African standard or the British standard? I have no doubt whatever that the only standard of justice and morality which a British Court in Africa can apply is its own British Standard.'\n\nAcademic Critique (GPR 103): Cited alongside R v Amkeyo as demonstrating that the repugnancy clause operated historically as an instrument of cultural imperialism passing external moral judgment over indigenous norms (leading countries like Tanzania and Ghana to abolish it after independence, while Kenya retained it in Cap. 8 s. 3(2) and Art. 159(3)).",
+      "statutesAndCasesCited": [
+        "Judicature Act, Cap. 8, s. 3(2) (Kenya reception parallel)",
+        "Constitution of Kenya 2010, Art. 159(3)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Gwao+bin+Kilimo",
+      "treatmentStatus": "distinguished",
+      "treatmentNote": "Colonial precedent; modern Kenyan courts interpret 'justice and morality' in light of Constitution of Kenya 2010 values (Arts. 10, 27 & 159(3)), not British colonial norms.",
+      "citedAuthorities": [
+        "judicature-cap8",
+        "cok-art159"
+      ],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "r-v-amkeyo",
+      "unitId": "social-foundations",
+      "caseName": "R v Amkeyo",
+      "citation": "(1917) 7 EALR 14",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1917,
+      "facts": "The accused (Amkeyo) was charged with possession of stolen property. The prosecution called a woman married to the accused under African customary law to give evidence against him.\nThe defence objected that under common law rules of evidence a spouse could not be compelled to testify against her husband regarding communications during marriage.",
+      "proceduralHistory": "Heard on appeal by the Court of Appeal for Eastern Africa (Hamilton CJ).",
+      "issues": [
+        "Whether a marriage contracted under African customary law counted as a valid 'marriage' so as to confer spousal competence/compellability protections."
+      ],
+      "holding": "The court held that an African customary marriage did not qualify as a valid marriage in the sense understood by English law, and compelled the woman to testify.",
+      "ratioDecidendi": "Hamilton CJ characterised African customary marriage accompanied by dowry (bridewealth) as mere 'wife purchase' rather than a 'civilised' union, calling children of polygamous unions issues of 'concubinage or adulterous connection'.\n\nModern Kenyan Position: Overruled in substance by post-independence Kenyan family law, the Evidence Act, the Marriage Act 2014 (which fully recognises customary marriages alongside civil, Christian, Hindu, and Islamic marriages), and the Constitution of Kenya 2010 (Arts. 2(4), 11, 27 & 45). Cited in GPR 103 to illustrate colonial bias and cultural imperialism under the repugnancy clause.",
+      "statutesAndCasesCited": [
+        "Marriage Act, 2014 (Kenya)",
+        "Evidence Act, Cap. 80",
+        "Judicature Act, Cap. 8, s. 3(2)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Amkeyo+1917",
+      "treatmentStatus": "overruled",
+      "treatmentNote": "Discredited colonial holding; customary marriages are legally recognised under the Marriage Act, 2014 and Constitution of Kenya 2010.",
+      "citedAuthorities": [
+        "judicature-cap8"
+      ],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
     }
   ],
   "graphNodes": [
@@ -4762,11 +5138,180 @@
       "id": "social-foundations",
       "slug": "social-foundations-of-law",
       "name": "Social Foundations of Law",
-      "code": "LLB104",
+      "code": "GPR 103 / LLB104",
       "level": "LLB",
       "description": "Law in Kenyan society: jurisprudence, custom, morality, social change, and access to justice.",
-      "topics": [],
-      "documentCount": 0
+      "topics": [
+        {
+          "id": "sfl-u-core",
+          "unitId": "social-foundations",
+          "title": "Core concepts, stratification & conceptions of society",
+          "summary": "Social order, Marxist class stages, community vs society, stratification vs inequality, Consensus vs Conflict models (Pound, Parsons).",
+          "readings": [
+            {
+              "id": "sfl-core-concepts-stratification",
+              "label": "Core Terms & Stratification"
+            },
+            {
+              "id": "sfl-conceptions-of-society",
+              "label": "Consensus vs Conflict Society"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-origins",
+          "unitId": "social-foundations",
+          "title": "Origins & nature of law",
+          "summary": "Idealist vs materialist origins (Plato, Cicero, Locke, Marxism-Leninism), 7 elements of law, and normative ('ought') vs factual ('is') rules.",
+          "readings": [
+            {
+              "id": "sfl-origins-nature-of-law",
+              "label": "Origins & Nature of Law"
+            },
+            {
+              "id": "cok-art1-2",
+              "label": "CoK 2010 Arts. 1–2"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-natural",
+          "unitId": "social-foundations",
+          "title": "Natural law theory (classical to modern procedural)",
+          "summary": "Plato, Aristotle, Stoics, Aquinas ('lex iniusta non est lex'), Suárez, Grotius, Locke's natural rights, Finnis & Fuller's 8 principles.",
+          "readings": [
+            {
+              "id": "sfl-natural-law-theory",
+              "label": "Natural Law Theory"
+            },
+            {
+              "id": "sfl-natural-positivism",
+              "label": "Natural Law vs Positivism"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-positivism",
+          "unitId": "social-foundations",
+          "title": "Legal positivism (Hobbes, Austin, Hart & Kelsen)",
+          "summary": "Is/ought separation, command theory & 3 criticisms, Hart's 5 truisms ('minimum content'), and Kelsen's Pure Theory & Grundnorm.",
+          "readings": [
+            {
+              "id": "sfl-legal-positivism",
+              "label": "Legal Positivism"
+            },
+            {
+              "id": "cok-art10",
+              "label": "CoK 2010 Art. 10"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-schools",
+          "unitId": "social-foundations",
+          "title": "Realism, Utilitarianism, Historical, Sociological, Marxism & Durkheim",
+          "summary": "Holmes ('bad man'), Olivecrona, Bentham, Savigny ('Volksgeist'), Maine, Pound ('social engineering'), Marx & Durkheim's solidarity.",
+          "readings": [
+            {
+              "id": "sfl-realism-utilitarianism-historical",
+              "label": "Realism, Utilitarianism & History"
+            },
+            {
+              "id": "sfl-sociological-marxism-durkheim",
+              "label": "Pound, Marx & Durkheim"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-functions",
+          "unitId": "social-foundations",
+          "title": "Functions & dysfunctions of law in society",
+          "summary": "Law as instrument vs discipline, 7 social functions (social control, order, dispute settlement, social engineering), and 3 dysfunctions.",
+          "readings": [
+            {
+              "id": "sfl-functions-dysfunctions-of-law",
+              "label": "Functions & Dysfunctions"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-change",
+          "unitId": "social-foundations",
+          "title": "Law and social change (social transformation)",
+          "summary": "Legal lag & law reform, Savigny vs Bentham lead/follow debate, reciprocity continuum, and trade-offs vs non-legal change.",
+          "readings": [
+            {
+              "id": "sfl-law-social-change",
+              "label": "Law & Social Change"
+            },
+            {
+              "id": "cok-art10",
+              "label": "CoK 2010 Art. 10"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-development",
+          "unitId": "social-foundations",
+          "title": "Law and development",
+          "summary": "Economic growth vs Basic Needs & Sustainable Development, 1960s US aid phases & crisis, and modern rule-of-law perspectives.",
+          "readings": [
+            {
+              "id": "sfl-law-and-development",
+              "label": "Law & Development"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-gender",
+          "unitId": "social-foundations",
+          "title": "Gender, feminist legal theory & women's rights",
+          "summary": "Beauvoir ('Other'), liberal/radical/cultural feminism, substantive equality, Sexual Offences Act, Succession Act & CoK 2010 reforms.",
+          "readings": [
+            {
+              "id": "sfl-gender-feminist-legal-theory",
+              "label": "Gender & Feminist Legal Theory"
+            }
+          ]
+        },
+        {
+          "id": "sfl-u-custom",
+          "unitId": "social-foundations",
+          "title": "Law, custom & legal pluralism in Kenya",
+          "summary": "Okoth-Ogendo, Judicature Act s. 3(2), S.M. Otieno (4 issues), repugnancy clause (Gwao bin Kilimo, R v Amkeyo) & Kenyan common law.",
+          "readings": [
+            {
+              "id": "sfl-law-and-custom-kenya",
+              "label": "Law & Custom in Kenya"
+            },
+            {
+              "id": "sm-otieno",
+              "label": "S.M. Otieno, 1987"
+            },
+            {
+              "id": "gwao-bin-kilimo",
+              "label": "Gwao bin Kilimo, 1938"
+            },
+            {
+              "id": "r-v-amkeyo",
+              "label": "R v Amkeyo, 1917"
+            },
+            {
+              "id": "sfl-nyali",
+              "label": "Nyali v AG, 1955"
+            },
+            {
+              "id": "judicature-cap8",
+              "label": "Judicature Act Cap. 8"
+            },
+            {
+              "id": "cok-art159",
+              "label": "CoK 2010 Art. 159"
+            }
+          ]
+        }
+      ],
+      "documentCount": 17
     },
     {
       "id": "legal-systems",
@@ -5065,73 +5610,212 @@
     },
     {
       "id": "sfl-social-control",
-      "title": "Law as social control",
+      "title": "Law as social control, functions & dysfunctions of law",
       "unitId": "social-foundations",
       "sourceIds": [
-        "sfl-natural-positivism",
-        "cok-art10"
+        "sfl-functions-dysfunctions-of-law",
+        "cok-art10",
+        "sfl-origins-nature-of-law"
       ],
-      "issue": "Informal and formal controls; ethics and morality.",
-      "rule": "Informal and formal controls; ethics and morality.",
-      "application": "Apply to the facts using the linked sources.",
-      "bench": [],
-      "counter": []
+      "issue": "How law operates as both an instrument and a discipline to regulate behaviour, maintain order, and balance its major functions against systemic dysfunctions.",
+      "rule": "Law serves 7 major functions: formal social control (explicit rules, planned sanctions, designated officials, contrasting with informal gossip/ridicule), attaining social order (observer-relative bedrock for social life), dispute resolution (compromise in simple societies vs winner-takes-all in complex ones), facilitating family/commercial relations, authorising legitimate public power, Roscoe Pound's social engineering, and educating/distributing resources. Its 3 dysfunctions are conservatism (precedent freezing status quo), rigidity (abstract rules ignoring need), and restrictiveness (over-regulation into repression).",
+      "application": "Contrast informal and formal controls, explain why judicial resolution of a legal suit does not always resolve underlying social tension, and evaluate Kenyan examples (e.g., Health Insurance Bill debates, privatisation, affirmative action) alongside the three dysfunctions.",
+      "bench": [
+        "How does law as an 'instrument' differ from law as a 'discipline'?",
+        "Why can the common law doctrine of precedent turn into a social dysfunction?"
+      ],
+      "counter": [
+        "Predictability and certainty from precedent and general rules are also strengths; only when unadapted do they become conservative or rigid dysfunctions."
+      ]
     },
     {
       "id": "sfl-law-morality",
       "title": "Law and morality",
       "unitId": "social-foundations",
       "sourceIds": [
+        "sfl-natural-law-theory",
+        "sfl-legal-positivism",
         "sfl-natural-positivism",
-        "pearce-brooks"
+        "pearce-brooks",
+        "cok-art10"
       ],
-      "issue": "Natural law, positivism and the Hart-Devlin debate.",
-      "rule": "Natural law, positivism and the Hart-Devlin debate.",
-      "application": "Apply to the facts using the linked sources.",
-      "bench": [],
-      "counter": []
+      "issue": "What relationship exists between law and morality, and whether immoral conduct should be criminalised.",
+      "rule": "Natural lawyers (Plato, Cicero, Aquinas, Finnis, Fuller) hold morality is integral to legal validity or fidelity, whereas positivists (Hobbes, Austin, Hart, Kelsen) conceptually separate law as it is from morality as it ought to be — though Hart acknowledged a 5-truism 'minimum content of natural law' and Kenyan courts refuse to enforce immoral contracts (Pearce v Brooks). In the Hart–Devlin debate, Devlin defended criminalising shared moral breaches to preserve social cohesion while Hart (building on Mill's harm principle) limited criminal coercion to preventing harm.",
+      "application": "Apply both natural law/positivism and Hart/Devlin to contested conduct (private immorality, narcotics, euthanasia, family/public order), checking whether harm to others or Kenya's constitutional values (Arts. 10 & 26–28) justify legal prohibition.",
+      "bench": [
+        "Distinguish Hart's separation thesis from his minimum content of natural law.",
+        "Under what constitutional provision do moral values become supreme positive law in Kenya?"
+      ],
+      "counter": [
+        "Over-criminalising private morality creates enforcement failure, corruption, and over-regulation (restrictive dysfunction of law)."
+      ]
     },
     {
       "id": "sfl-transformation",
-      "title": "Law and social transformation",
+      "title": "Law and social transformation (Lead vs Follow debate)",
       "unitId": "social-foundations",
       "sourceIds": [
+        "sfl-law-social-change",
         "cok-art10",
         "cok-art1-2"
       ],
-      "issue": "Law as an agent of change under the 2010 Constitution.",
-      "rule": "Law as an agent of change under the 2010 Constitution.",
-      "application": "Apply to the facts using the linked sources.",
-      "bench": [],
-      "counter": []
+      "issue": "Whether law merely follows social change or actively initiates social transformation.",
+      "rule": "Society constantly restructures social, political, and economic relations, causing legal lag resolved by law reform. Savigny argued law must follow developed customs (criticised using colonial independence laws and post-Soviet transition), while Bentham argued law should lead as an instrument of programmed social evolution. In practice law and social change stand in a reciprocal continuum. Law offers focused design and legitimate authority over violent upheaval, but faces conflict-of-interest capture, contested legitimacy, and cultural resistance (e.g., public smoking bans).",
+      "application": "Analyse whether a reform requires cultural groundwork before legislation, evaluate the risks of elite capture or resistance when law contradicts prevailing morality, and tie to Kenya's transformative 2010 Constitution (Art. 10 national values, devolution, Bill of Rights).",
+      "bench": [
+        "Why does Savigny's 'dependent variable' view fail to explain independence constitutions or post-communist reforms?",
+        "What are the two advantages and three disadvantages of using law rather than protest or revolution for social change?"
+      ],
+      "counter": [
+        "Enacting ahead of social readiness without public participation (Art. 10 CoK) triggers non-compliance and unrest."
+      ]
     },
     {
       "id": "sfl-obedience",
-      "title": "Duty of obedience to the law",
+      "title": "Duty of obedience to law, legitimacy & civil disobedience",
       "unitId": "social-foundations",
       "sourceIds": [
-        "sfl-natural-positivism",
-        "cok-art1-2"
+        "sfl-origins-nature-of-law",
+        "sfl-natural-law-theory",
+        "sfl-legal-positivism",
+        "cok-art1-2",
+        "cok-art10"
       ],
-      "issue": "Legitimacy, unjust law and civil disobedience.",
-      "rule": "Legitimacy, unjust law and civil disobedience.",
-      "application": "Apply to the facts using the linked sources.",
-      "bench": [],
-      "counter": []
+      "issue": "Why citizens owe obedience to valid law and when unjust laws or lack of public participation undermine legitimacy or justify civil disobedience.",
+      "rule": "Positivism (Hobbes's social contract; Austin's habit of obedience/sanctions; Kelsen's norm validity) treats enacted rules as legally binding regardless of justice, whereas natural law (Aquinas: lex iniusta non est lex; Locke's retained natural rights; Fuller's 8 procedural criteria) denies moral fidelity to tyrannical or procedurally broken enactments. Under Kenya's Constitution (2010), sovereignty belongs to the people (Art. 1), inconsistent law is void (Art. 2), public participation is mandatory (Arts. 10 & 118), and peaceful assembly is protected (Art. 37).",
+      "application": "Evaluate whether an unjust statute or one enacted without public participation is constitutionally invalid under Arts. 2 & 10, distinguish lawful judicial review/protest from conscientious civil disobedience, and weigh Olivecrona's point about internalised legitimacy vs state force.",
+      "bench": [
+        "Compare Austin's sanction-based obedience with Olivecrona's internalised 'ought not' psychology.",
+        "Where in Kenya's 2010 Constitution is public participation elevated into a binding requirement of legal legitimacy?"
+      ],
+      "counter": [
+        "Until a court declares an enactment unconstitutional, unilateral disobedience risks undermining the social order that law protects."
+      ]
     },
     {
       "id": "sfl-diversity",
-      "title": "Law and diversity",
+      "title": "Law, custom, diversity & internal conflicts in Kenya",
       "unitId": "social-foundations",
       "sourceIds": [
+        "sfl-law-and-custom-kenya",
+        "sm-otieno",
+        "gwao-bin-kilimo",
+        "r-v-amkeyo",
         "sfl-nyali",
-        "judicature-cap8"
+        "judicature-cap8",
+        "cok-art159"
       ],
-      "issue": "Legal pluralism, custom and constitutional limits.",
-      "rule": "Legal pluralism, custom and constitutional limits.",
-      "application": "Apply to the facts using the linked sources.",
-      "bench": [],
-      "counter": []
+      "issue": "How Kenyan law balances cultural/customary pluralism against constitutional values and the repugnancy clause.",
+      "rule": "Kenya lacks a statutory definition of customary law (contrast Tanzania Cap. 1 & Uganda Cap. 36), which Okoth-Ogendo views as unnecessary because law is authoritative articulation of social values. Under Judicature Act Cap. 8 s. 3(2) and S.M. Otieno (1987), customary law is complementary personal law in civil disputes if applicable, not repugnant to justice and morality (critiqued via Gwao bin Kilimo [1938] and R v Amkeyo [1917] as historical British cultural imperialism), and not inconsistent with written law. Under Constitution 2010 Arts. 2(4), 11, 27 & 159(3), inconsistent or repugnant customs are void, while Nyali v AG requires tailoring received English law to local Kenyan circumstances. Scholars propose consolidating shared customs into a common law of Kenya and repealing the repugnancy clause.",
+      "application": "Address all 4 S.M. Otieno issues (rank, general applicability/severance critique, repugnancy/imperialism critique, internal conflict via husband's personal law), apply CoK 2010 Arts. 2(4) & 159(3), and discuss consolidating customs rather than erasing diversity.",
+      "bench": [
+        "What did the Court of Appeal hold in S.M. Otieno regarding the phrase 'shall be guided by' in s. 3(2) Judicature Act?",
+        "Why do SFL scholars favour 'consolidation' over 'unification' for the future of Kenyan customary law?"
+      ],
+      "counter": [
+        "Removing the repugnancy clause altogether risks insulating harmful practices unless constitutional human-rights review under Art. 2(4) and Art. 159(3) fills the protective role."
+      ]
+    },
+    {
+      "id": "sfl-society-stratification",
+      "title": "Core concepts, social stratification & conceptions of society",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-core-concepts-stratification",
+        "sfl-conceptions-of-society",
+        "sfl-sociological-marxism-durkheim"
+      ],
+      "issue": "How sociology defines society, class stratification, and competing consensus vs conflict models of law.",
+      "rule": "Social differentiation (biological/role differences) becomes social inequality (unequal access) and social stratification when hardened by institutional rules determining who gets what (via ascription or achievement). Society is analysed through Integration-Consensus (Roscoe Pound's social engineering; Talcott Parsons's integrity/mitigating conflict) vs Conflict-Coercion (law as the dominant class's coercive weapon, though laws on murder, robbery, and assault protect all).",
+      "application": "Distinguish community (spontaneous primary/secondary units) from regional society, identify Marxist stages of class formation (primitive tribal, slave-owning, feudal, capitalist), and evaluate whether a given legal rule reconciles plural interests or enforces economic/political/cultural power.",
+      "bench": [
+        "How does social stratification differ from social differentiation and social inequality?",
+        "What weakness do critics identify in the Conflict-Coercion conception of criminal law?"
+      ],
+      "counter": [
+        "Both integration-consensus and conflict-coercion describe real features of every legal system rather than mutually exclusive truths."
+      ]
+    },
+    {
+      "id": "sfl-natural-law-positivism",
+      "title": "Origins of law, Natural Law & Legal Positivism",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-origins-nature-of-law",
+        "sfl-natural-law-theory",
+        "sfl-legal-positivism",
+        "sfl-natural-positivism",
+        "cok-art1-2",
+        "cok-art10"
+      ],
+      "issue": "Whether legal validity requires conformity with higher moral or procedural standards (Natural Law) or turns strictly on social sources and norms (Positivism).",
+      "rule": "Idealist theories (Plato, Cicero, Aquinas — lex iniusta non est lex, Suárez, Grotius, Locke's natural rights) and modern procedural natural law (1958 Hart–Fuller debate; Finnis; Fuller's 8 Principles of Legality) contrast with Positivism's 3 claims: Hobbes & Austin's sovereign-command theory (and its 3 criticisms), Hart's analytical positivism & 5-truism 'minimum content of natural law', and Kelsen's Pure Theory & constitutional Grundnorm.",
+      "application": "State the 7 consensus elements of law (including normative 'ought' vs factual 'is' rules), contrast substantive and procedural natural law against Austin/Hart/Kelsen, and anchor in Kenya via the Constitution 2010 (Art. 2 Grundnorm supremacy; Art. 10 national values; Chapter 4 Bill of Rights).",
+      "bench": [
+        "How do Fuller's 8 principles of legality differ from Aquinas's 'lex iniusta non est lex'?",
+        "Why do critics call H.L.A. Hart a 'Natural Law sympathiser' despite his separation thesis?"
+      ],
+      "counter": [
+        "Positivists warn that conflating legality with morality creates anarchy, while naturalists reply that wicked enactments fail the moral threshold of true law."
+      ]
+    },
+    {
+      "id": "sfl-jurisprudence-schools",
+      "title": "Realism, Utilitarianism, Historical School, Marxism & Durkheim",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-realism-utilitarianism-historical",
+        "sfl-sociological-marxism-durkheim"
+      ],
+      "issue": "How realist, utilitarian, historical, sociological, Marxist, and Durkheimian theorists explain what law is and how it works in society.",
+      "rule": "American Realism (Holmes: law as prophecy from the 'bad man' standpoint) and Scandinavian Realism (Olivecrona: psychological 'ought not' sensations from legislative formalities) are challenged for ignoring non-litigious and intellectual legal work. Utilitarianism (Bentham/Locke: greatest happiness of greatest number) faces utility-measurement problems. Historical School (Savigny's Volksgeist; Maine's historical deposits), Sociological School (Pound's social engineering), Marxism (historical materialism: law protecting private property & ruling-class interests), and Durkheim (mechanical/repressive vs organic/compensatory solidarity) situate law within evolving socio-economic conditions.",
+      "application": "Match each jurisprudential question to the specific thinker, define their core mechanism (e.g., prediction, internalisation, Volksgeist, social engineering, class domination, solidarity), and state the standard academic criticism.",
+      "bench": [
+        "Why does Savigny oppose premature codification of customary law?",
+        "How has Durkheim's division between simple (repressive) and advanced (compensatory) law been criticised?"
+      ],
+      "counter": [
+        "Modern industrial states retain extensive penal statutes alongside compensatory civil law, contradicting any strict replacement thesis."
+      ]
+    },
+    {
+      "id": "sfl-development",
+      "title": "Law and development",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-law-and-development",
+        "cok-art10"
+      ],
+      "issue": "How legal theories of development evolved from Western economic growth to Basic Needs, Sustainable Development, and modern rule-of-law approaches.",
+      "rule": "Early Western models equated development with GDP per capita; in the 1970s ILO/UNDP/World Bank adopted the Basic Needs Approach (BNA) prioritising poverty elimination and overall well-being, followed in the late 1980s by Sustainable Development preserving assets for future generations. The 1960s US Law & Development movement exported legal education, modernisation, and state-centred development rooted in pragmatism, but hit crisis because it relied solely on Western assumptions and addressed the state rather than people where political and economic elites merged. Modern perspectives de-centre law while using it for formal validity, institution building, empirical policy analysis, and protecting citizen agency under the rule of law.",
+      "application": "Contrast GDP growth with BNA and Sustainable Development, trace why modernisation failed when tradition and modernity intertwined, and evaluate how Kenya's Constitution (Art. 10 sustainable development & public participation) addresses citizen agency.",
+      "bench": [
+        "Why did the 1960s American Law & Development movement plunge into crisis in developing countries?",
+        "Distinguish the two modern study approaches in Law and Development."
+      ],
+      "counter": [
+        "While law alone cannot generate economic development, institutional rules, property rights, and accountability remain indispensable."
+      ]
+    },
+    {
+      "id": "sfl-gender-law",
+      "title": "Gender, feminist legal theory & women's rights in Kenya",
+      "unitId": "social-foundations",
+      "sourceIds": [
+        "sfl-gender-feminist-legal-theory",
+        "cok-art1-2",
+        "cok-art10"
+      ],
+      "issue": "How law constructs gender hierarchy and how feminist legal theory and Kenyan reforms advance substantive equality.",
+      "rule": "Gender (socially constructed roles) differs from biological sex; Simone de Beauvoir (The Second Sex, 1949) showed woman constructed as 'Other'. Feminist legal theory exposes patriarchal male reference points through Liberal, Radical, and Cultural schools, demanding substantive equality and affirmative action (Art. 27(6)–(8) & 81(b), CoK 2010) rather than formal equality alone. In Kenya, the 2010 Constitution repealed former s. 82(4) personal-law discrimination exemptions and s. 89 citizenship inequality (replaced by Art. 14 & Art. 27), reinforcing statutory reforms under the Sexual Offences Act s. 3, Penal Code ss. 231/250, and Law of Succession Act Cap. 160 alongside judicial PIL (Arts. 22 & 258) and democratised administration.",
+      "application": "Identify which feminist school applies (public equal opportunity, private patriarchy, or valuing women's difference), contrast Kenya's pre-2010 constitutional gaps with 2010 protections, and apply the Sexual Offences Act, Succession Act, and Art. 27 affirmative action.",
+      "bench": [
+        "Why did former s. 82(4) and s. 89 of the Independence Constitution draw feminist critique, and how did the 2010 Constitution resolve them?",
+        "Distinguish liberal, radical, and cultural feminism."
+      ],
+      "counter": [
+        "Formal statutory and constitutional equality can still lag behind lived economic and cultural reality without enforcement and administrative re-orientation."
+      ]
     }
   ],
   "quizQuestions": [
@@ -7332,6 +8016,24 @@
               "values",
               "justice"
             ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural law",
+              "aquinas",
+              "fuller",
+              "locke"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "positivism",
+              "austin",
+              "hart",
+              "kelsen"
+            ]
           }
         ],
         "outline": [
@@ -7373,6 +8075,27 @@
             "terms": [
               "common law",
               "nyali"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "customary",
+              "repugnancy",
+              "judicature act"
+            ]
+          },
+          {
+            "sourceId": "sm-otieno",
+            "terms": [
+              "otieno"
+            ]
+          },
+          {
+            "sourceId": "gwao-bin-kilimo",
+            "terms": [
+              "gwao",
+              "kilimo"
             ]
           }
         ],
@@ -7427,6 +8150,25 @@
               "repugnant",
               "substance of common law"
             ]
+          },
+          {
+            "sourceId": "sfl-origins-nature-of-law",
+            "terms": [
+              "idealist",
+              "materialist",
+              "normative",
+              "ought",
+              "elements"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "social control",
+              "social order",
+              "dispute",
+              "social engineering"
+            ]
           }
         ],
         "outline": [
@@ -7478,6 +8220,24 @@
               "human dignity",
               "rule of law"
             ]
+          },
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "social change",
+              "savigny",
+              "bentham",
+              "law reform"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "customary",
+              "pluralism",
+              "s.m. otieno",
+              "judicature act"
+            ]
           }
         ],
         "outline": [
@@ -7518,6 +8278,16 @@
               "supremacy",
               "sovereign",
               "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "conservative",
+              "rigid",
+              "restrictive",
+              "dysfunction",
+              "precedent"
             ]
           }
         ],
@@ -7573,6 +8343,24 @@
               "fuller",
               "dworkin"
             ]
+          },
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "social control",
+              "social transformation",
+              "social engineering",
+              "savigny",
+              "bentham"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "formal mechanisms",
+              "social control",
+              "pound"
+            ]
           }
         ],
         "outline": [
@@ -7627,6 +8415,26 @@
               "human dignity",
               "rule of law"
             ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "aquinas",
+              "lex iniusta",
+              "fuller",
+              "finnis",
+              "natural law"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "hart",
+              "austin",
+              "kelsen",
+              "positivism",
+              "minimum content"
+            ]
           }
         ],
         "outline": [
@@ -7670,6 +8478,16 @@
               "public participation",
               "human dignity",
               "rule of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "informal",
+              "gossip",
+              "formal",
+              "sanctions",
+              "social control"
             ]
           }
         ],
@@ -7725,6 +8543,25 @@
               "human dignity",
               "rule of law"
             ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "lex iniusta",
+              "aquinas",
+              "locke",
+              "fuller"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "hobbes",
+              "austin",
+              "kelsen",
+              "grundnorm",
+              "habit of obedience"
+            ]
           }
         ],
         "outline": [
@@ -7757,6 +8594,41 @@
               "morality",
               "fuller",
               "dworkin"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural law",
+              "aquinas",
+              "fuller"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "positivism",
+              "austin",
+              "hart",
+              "kelsen"
+            ]
+          },
+          {
+            "sourceId": "sfl-realism-utilitarianism-historical",
+            "terms": [
+              "realism",
+              "holmes",
+              "savigny",
+              "bentham"
+            ]
+          },
+          {
+            "sourceId": "sfl-sociological-marxism-durkheim",
+            "terms": [
+              "pound",
+              "marx",
+              "durkheim",
+              "sociological"
             ]
           }
         ],
@@ -7812,6 +8684,22 @@
               "sovereign",
               "popular sovereignty"
             ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural rights",
+              "morality",
+              "finnis"
+            ]
+          },
+          {
+            "sourceId": "sfl-gender-feminist-legal-theory",
+            "terms": [
+              "gender",
+              "feminist",
+              "equality"
+            ]
           }
         ],
         "outline": [
@@ -7852,6 +8740,21 @@
               "supremacy",
               "sovereign",
               "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "sfl-gender-feminist-legal-theory",
+            "terms": [
+              "succession",
+              "equality",
+              "patriarchy"
+            ]
+          },
+          {
+            "sourceId": "r-v-amkeyo",
+            "terms": [
+              "amkeyo",
+              "customary marriage"
             ]
           }
         ],
@@ -7896,6 +8799,15 @@
               "public participation",
               "human dignity",
               "rule of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "restrictive",
+              "rigid",
+              "social control",
+              "limitations"
             ]
           }
         ],
@@ -7956,6 +8868,31 @@
               "english oak",
               "received law",
               "local circumstances"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "customary law",
+              "repugnancy",
+              "consolidation",
+              "okoth-ogendo"
+            ]
+          },
+          {
+            "sourceId": "sm-otieno",
+            "terms": [
+              "otieno",
+              "complementary",
+              "personal law"
+            ]
+          },
+          {
+            "sourceId": "gwao-bin-kilimo",
+            "terms": [
+              "gwao",
+              "kilimo",
+              "repugnant"
             ]
           }
         ],
@@ -8042,6 +8979,24 @@
               "human dignity",
               "rule of law"
             ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural law",
+              "aquinas",
+              "fuller",
+              "finnis"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "hart",
+              "devlin",
+              "positivism",
+              "minimum content"
+            ]
           }
         ],
         "outline": [
@@ -8095,6 +9050,23 @@
               "public participation",
               "human dignity",
               "rule of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "positivism",
+              "austin",
+              "kelsen",
+              "valid"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "lex iniusta",
+              "aquinas",
+              "fuller"
             ]
           }
         ],
@@ -8184,6 +9156,15 @@
               "fuller",
               "dworkin"
             ]
+          },
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "bentham",
+              "savigny",
+              "social engineering",
+              "lead"
+            ]
           }
         ],
         "outline": [
@@ -8216,6 +9197,15 @@
               "morality",
               "fuller",
               "dworkin"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "rigid",
+              "restrictive",
+              "dysfunction",
+              "deterrence"
             ]
           }
         ],
@@ -8308,6 +9298,29 @@
               "sovereign",
               "popular sovereignty"
             ]
+          },
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "repugnancy",
+              "judicature act",
+              "customary"
+            ]
+          },
+          {
+            "sourceId": "sm-otieno",
+            "terms": [
+              "otieno",
+              "customary law"
+            ]
+          },
+          {
+            "sourceId": "gwao-bin-kilimo",
+            "terms": [
+              "gwao",
+              "kilimo",
+              "british standard"
+            ]
           }
         ],
         "outline": [
@@ -8361,6 +9374,21 @@
               "supremacy",
               "sovereign",
               "popular sovereignty"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "unjust",
+              "lex iniusta",
+              "locke"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "positivism",
+              "obedience"
             ]
           }
         ],
@@ -8446,6 +9474,14 @@
               "morality",
               "fuller",
               "dworkin"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "legitimacy",
+              "resistance",
+              "consent"
             ]
           }
         ],
