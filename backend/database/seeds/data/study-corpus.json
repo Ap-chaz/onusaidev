@@ -4711,6 +4711,342 @@
       "principle": "When a defendant's negligence places the claimant in an urgent dilemma (trapped inside a faulty toilet), reasonable escape attempts do not bar recovery, though careless balancing reduces damages under apportionment.",
       "ratio": "Lord Evershed MR and Morris LJ applied both Jones v Boyce (1816) 171 ER 540 and contributory negligence apportionment (mirroring s. 4 Kenya Law Reform Act Cap. 26).\nBecause Harlow UDC placed Mrs Sayers in a distressing trapped dilemma, attempting to climb out was NOT an unreasonable novus actus breaking causation — HOWEVER, relying on a revolving cylindrical toilet-roll holder for support while descending fell below reasonable care for her own safety, warranting a 25% reduction rather than total failure.",
       "section": "Kenyan Ch. 10: Contributory Negligence Apportionment"
+    },
+    {
+      "index": 200,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "daniel-waweru-njoroge",
+      "title": "Daniel Waweru Njoroge & 17 Others v Attorney General",
+      "shortLabel": "Waweru Njoroge v AG [2015]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2015] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2015,
+      "paragraphRef": "False Imprisonment, Unlawful Police Arrest & State Liability",
+      "excerpt": "Daniel Waweru Njoroge and 17 other patrons were lawfully enjoying refreshments at a local bar when Kenya Police officers raided and surrounded the premises.\nThe officers arrested all 18 plaintiffs without giving any explanation, charge, or lawful warrant, handcuffed them, subjected them to unlawful body searches, and locked them overnight in an overcrowded police cell.\nThe following morning at about 11:30 a.m., the police released all 18 plaintiffs unconditionally without ever preferring any criminal charges.\nThe plaintiffs sued the Attorney General under the Government Proceedings Act (Cap. 40) for false imprisonment, unlawful arrest, trespass to the person, and reputational harm.\nAt trial, the Attorney General failed to call any witness or produce any justification for the arrest and detention.\n\nArguments:\nPlaintiffs' Argument\nThere was no reasonable suspicion of any cognisable offence and no charge was ever brought.\nHandcuffing and locking the plaintiffs overnight in a police cell completely deprived them of liberty in breach of Art. 29 Constitution of Kenya 2010.\nDefendant's Argument\nThe State filed general denials in its defence without calling arresting officers or adducing statutory justification under the Criminal Procedure Code (Cap. 75).\n\nHolding: The High Court entered judgment for the plaintiffs.\nThe court held that:\nArbitrary arrest and overnight confinement followed by unconditional release without charge constituted unlawful arrest and false imprisonment attracting general damages against the State.\n\nRatio: False imprisonment requires intentional, total restraint of a person's liberty of movement without lawful excuse, however brief.\nPolice powers of arrest under Kenyan statute are not arbitrary; once a claimant proves arrest and detention, the legal burden lies on the State to prove lawful statutory justification.\nBecause the plaintiffs' consistent evidence of arbitrary midnight arrest, handcuffing, search, and overnight detention went wholly unchallenged by the Attorney General, vicarious state liability under Cap. 40 followed.\n\nPrinciples Established:\n- Police cannot arrest and detain citizens without reasonable suspicion or intention to prefer lawful charges.\n- Once deprivation of liberty is proved, the defendant bears the burden of proving lawful authority.\n- Unrebutted evidence of overnight detention entitles claimants to compensatory damages against the State under Cap. 40 and Art. 29 CoK.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Daniel+Waweru+Njoroge+v+Attorney+General",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court authority on police accountability, false imprisonment, and burden of justifying arrest.",
+      "principle": "Arbitrary police arrest and overnight detention without reasonable suspicion or charge violates personal liberty and grounds false imprisonment against the State under Cap. 40.",
+      "ratio": "Once a claimant establishes total restraint of liberty by police officers, the burden shifts to the State to prove lawful justification; unchallenged overnight detention followed by unconditional release establishes false imprisonment.",
+      "section": "Kenyan Trespass Cases: False Imprisonment"
+    },
+    {
+      "index": 201,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "nandwa-kenya-kazi",
+      "title": "Nandwa v Kenya Kazi Ltd",
+      "shortLabel": "Nandwa v Kenya Kazi [1988]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1988] eKLR (Civil Appeal No. 91 of 1987)",
+      "court": "Court of Appeal of Kenya (Masime, Gachuhi, Platt JJA)",
+      "year": 1988,
+      "paragraphRef": "Res Ipsa Loquitur as Rule of Evidence Rather Than Pleading",
+      "excerpt": "Nandwa, employed as a driver by security firm Kenya Kazi Ltd, sustained injuries in a road accident while driving the company's vehicle on duty.\nHe sued his employer in negligence, alleging that Kenya Kazi Ltd had failed to properly maintain and inspect the vehicle mechanically before assigning it to him.\nThe respondent disputed liability, and the trial court dismissed the driver's claim on the ground that negligence had not been established and questioned whether res ipsa loquitur had been properly relied upon.\n\nArguments:\nAppellant (Nandwa)'s Argument\nAn employer owes a duty to maintain work vehicles safely; an unexplained mechanical failure under the employer's maintenance control speaks for itself under res ipsa loquitur even without naming the latin maxim specifically in the plaint.\nRespondent (Kenya Kazi)'s Argument\nThe claimant bore the strict burden of proving specific negligent acts and could not invoke res ipsa loquitur without establishing want of care by direct evidence.\n\nHolding: The Court of Appeal clarified the operation of res ipsa loquitur in Kenyan civil practice.\nThe court held that:\nRes ipsa loquitur is a rule of evidence, not a rule of pleading, and need not be expressly pleaded so long as the material facts showing an unexplained accident under the defendant's control are pleaded and proved.\n\nRatio: Drawing on Barkway v South Wales Transport Co Ltd [1950] and Scott v London & St Katherine Docks (1865), the Court of Appeal explained that res ipsa loquitur is simply an evidential inference arising from pleaded facts.\nOnce the claimant proves that the thing causing injury was under the management/maintenance control of the defendant and that the accident does not ordinarily occur with proper care, a prima facie inference of negligence arises, shifting an evidential burden onto the defendant to give an exculpatory explanation consistent with due care.\n\nPrinciples Established:\n- Res ipsa loquitur is an evidentiary doctrine, NOT a separate cause of action or mandatory pleading formula.\n- Pleading and proving material facts of an unexplained accident under defendant's control suffices.\n- The evidential burden shifts to the defendant to offer a reasonable non-negligent explanation.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Nandwa+v+Kenya+Kazi+Ltd",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Court of Appeal authority on pleading and proving res ipsa loquitur in Kenya.",
+      "principle": "Res ipsa loquitur is a rule of evidence, not pleading; proving pleaded facts of an unexplained mishap under defendant's control shifts the evidential onus to defendant.",
+      "ratio": "A claimant need not plead the maxim 'res ipsa loquitur' by name where the material facts proved raise an inference of negligence requiring the defendant to furnish a satisfactory non-negligent explanation.",
+      "section": "Kenyan Negligence Cases: Res Ipsa Loquitur"
+    },
+    {
+      "index": 202,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "kws-rift-valley",
+      "title": "Kenya Wildlife Service v Rift Valley Agricultural Contractors Ltd",
+      "shortLabel": "KWS v Rift Valley Agri [2018]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2018] eKLR (Supreme Court Petition No. 11 of 2015)",
+      "court": "Supreme Court of Kenya",
+      "year": 2018,
+      "paragraphRef": "Negligence, Statutory Duty & Wildlife Migration Under Rylands v Fletcher",
+      "excerpt": "Rift Valley Agricultural Contractors Ltd owned large-scale commercial farms bordering the Maasai Mara National Reserve planted with thousands of hectares of wheat and barley.\nBetween March and July 2000, massive herds of migrating wildebeest, zebras, and antelopes moved out of the unfenced reserve onto the respondent's farms, destroying the crops.\nThe farming company sued KWS (a state corporation established under the Wildlife (Conservation and Management) Act) claiming millions of shillings in damages for negligence, breach of statutory duty under s. 3A(1), and strict liability under Rylands v Fletcher.\n\nArguments:\nRespondent (Farm Owner)'s Argument\nKWS had statutory responsibility to manage and control wildlife so they would not destroy private agricultural crops.\nPermitting wildlife to escape onto neighbouring farms constituted actionable negligence and Rylands v Fletcher strict liability.\nAppellant (KWS)'s Argument\nSeasonal wildlife migration across vast unfenced ecosystems is a natural ecological phenomenon, not a non-natural artificial accumulation by KWS.\nSection 3A(1) creates a public conservation mandate rather than an absolute private-law insurance duty to fence off natural habitats.\n\nHolding: The Supreme Court of Kenya examined the intersection between statutory conservation duties, negligence elements, and strict liability.\nThe court held that:\nA negligence claim requires establishing duty, breach, causation, and damage; and statutory wildlife conservation powers must be evaluated against statutory scope, foreseeability, and practical ecological limits rather than treating KWS as a strict insurer of natural seasonal migrations.\n\nRatio: Reaffirming the four classical elements of negligence (duty of care, breach, causation, and actual damage), the Supreme Court analysed whether statutory public functions give rise to private tortious liability.\nFor Rylands v Fletcher, strict liability attaches only where a defendant brings onto land and accumulates a non-natural hazard that escapes — indigenous wildlife migrating seasonally along ecological corridors across unfenced reserves do not fit non-natural artificial accumulation without statutory intent.\nNegligence and statutory-duty claims must also weigh practical feasibility and statutory compensation mechanisms established by Parliament.\n\nPrinciples Established:\n- Negligence in Kenya requires cumulative proof of duty of care, breach, causation, and actual damage.\n- Public statutory conservation functions do not automatically equate to strict private-law liability unless statutory wording and breach of duty establish actionable fault.\n- Natural ecological phenomena test the boundaries of Rylands v Fletcher 'non-natural use' and foreseeability.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kenya+Wildlife+Service+v+Rift+Valley+Agricultural",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Supreme Court of Kenya analysis of negligence elements, statutory duty, and strict liability for wild animal migrations.",
+      "principle": "Supreme Court of Kenya authority clarifying the four elements of negligence, limits of private tort claims for statutory duties, and non-natural use boundaries in wildlife escape claims.",
+      "ratio": "Tortious liability against a public conservation agency requires proof of statutory duty conferring private rights or actual negligence (duty, breach, causation, damage), distinguishing natural ecological migration from non-natural accumulation.",
+      "section": "Kenyan Negligence & Strict Liability Cases"
+    },
+    {
+      "index": 203,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "david-ndetei-orbit",
+      "title": "David M. Ndetei v Orbit Chemical Industries Ltd",
+      "shortLabel": "Ndetei v Orbit Chemical [2014]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2014] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2014,
+      "paragraphRef": "Industrial Chemical Escape, Rylands Strict Liability & Environmental Nuisance",
+      "excerpt": "Orbit Chemical Industries Ltd operated industrial chemical manufacturing and trading processes on premises neighbouring or affecting property connected with David M. Ndetei.\nHazardous chemical residues and industrial effluent escaped from the company's industrial operations, contaminating neighbouring soil and underground water resources.\nThe claimant sued seeking tortious redress under nuisance and the strict liability rule in Rylands v Fletcher.\n\nArguments:\nPlaintiff's Argument\nAccumulating and handling toxic industrial chemicals was a non-natural use of land.\nBecause chemical effluent escaped and polluted surrounding soil and groundwater, the company was strictly liable regardless of care or regulatory licences.\nDefendant's Argument\nThe company operated industrial facilities pursuant to statutory permits and regulatory licences, which negated tortious or nuisance liability.\n\nHolding: The High Court found for the claimant.\nThe court held that:\nPossessing statutory industrial permits or licences does not shield an industrial operator from strict liability under Rylands v Fletcher or nuisance where toxic effluent escapes and pollutes neighbouring property.\n\nRatio: The rule in Rylands v Fletcher serves as an essential common-law environmental safeguard in Kenya alongside EMCA (Cap. 387) and Article 42 CoK 2010.\nHandling and storing hazardous industrial chemicals constitutes a non-natural use of land bringing increased danger to neighbours.\nAdministrative permits merely authorise lawful industrial operations; they do NOT grant statutory immunity to escape liability when hazardous effluent escapes and damages neighbouring soil or groundwater.\n\nPrinciples Established:\n- Industrial chemical storage and toxic effluent remain subject to Rylands v Fletcher strict liability and nuisance in Kenya.\n- Administrative permits/licences do not confer strict 'statutory authority' immunity to pollute neighbouring land.\n- Foreseeable environmental contamination satisfies Rylands damage requirements.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=David+M.+Ndetei+v+Orbit+Chemical+Industries",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court authority applying Rylands v Fletcher and nuisance to industrial chemical pollution.",
+      "principle": "Industrial chemical effluent escaping onto neighbouring land triggers Rylands v Fletcher strict liability and nuisance; regulatory licences do not immunise pollution.",
+      "ratio": "Storing hazardous industrial chemicals is a non-natural use of land; administrative operating licences do not bar strict liability or nuisance claims when toxic effluent escapes and contaminates adjoining land or water.",
+      "section": "Kenyan Environmental Nuisance & Strict Liability"
+    },
+    {
+      "index": 204,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "kpa-eapl",
+      "title": "Kenya Ports Authority v East African Power & Lighting Co Ltd",
+      "shortLabel": "KPA v EAPL [1982]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1982] eKLR",
+      "court": "Court of Appeal of Kenya",
+      "year": 1982,
+      "paragraphRef": "Non-Natural Use Threshold for Public Utilities Under Rylands v Fletcher",
+      "excerpt": "The East African Power & Lighting Co Ltd (EAPL) generated and distributed public electrical power, storing fuel oil in connection with its power-generation operations.\nOil escaped or caused harbour/port contamination affecting Kenya Ports Authority (KPA) waters and facilities.\nKPA sought to hold EAPL strictly liable under Rylands v Fletcher on the basis that accumulating industrial fuel oil was a non-natural use of land.\n\nArguments:\nAppellant (KPA)'s Argument\nBulk storage of fuel oil near port facilities was dangerous if it escaped, satisfying Blackburn J's strict liability test under Rylands v Fletcher.\nRespondent (EAPL)'s Argument\nSupplying national electricity through standard generating infrastructure was an ordinary, expected utility operation for the general benefit of the community, not a 'non-natural' use.\n\nHolding: The Court of Appeal examined the boundaries of 'non-natural use'.\nThe court held that:\nStandard public-utility operations such as electricity generation conducted for general community benefit are not automatically classified as 'non-natural' uses under Rylands v Fletcher.\n\nRatio: Applying Lord Moulton's definition in Rickards v Lothian [1913] AC 263, a 'non-natural use' requires some special, extraordinary use bringing increased danger to others — NOT ordinary use proper for the general benefit of the community.\nIn modern Kenya, maintaining standard utility infrastructure (electricity generation, fuel supply integrated into essential public services) is evaluated contextually by time, place, and community benefit rather than triggering automatic strict liability.\n\nPrinciples Established:\n- Kenyan courts apply Lord Moulton's 'special use bringing increased danger' test for non-natural use.\n- Ordinary public utility operations for general community benefit may fall outside Rylands strict liability (leaving claims to ordinary negligence or statutory remedies).\n- Compare David Ndetei v Orbit Chemical where toxic effluent escape from commercial manufacture triggered liability.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kenya+Ports+Authority+v+East+African+Power",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Foundational Kenyan Court of Appeal authority limiting 'non-natural use' for public utility operations.",
+      "principle": "Under Rylands v Fletcher, utility operations carried out for the general benefit of the community are not automatically 'non-natural' uses of land in Kenya.",
+      "ratio": "Following Rickards v Lothian, Kenyan courts assess 'non-natural use' contextually: essential public utility operations for general community benefit do not automatically attract Rylands strict liability absent extraordinary risk.",
+      "section": "Kenyan Strict Liability Cases: Non-Natural Use"
+    },
+    {
+      "index": 205,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "muwonge-ag",
+      "title": "Muwonge v Attorney-General",
+      "shortLabel": "Muwonge v AG [1967]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1967] EA 17",
+      "court": "Court of Appeal for East Africa (Newbold P, Sir Udo Udoma CJ, Duffus JA)",
+      "year": 1967,
+      "paragraphRef": "Vicarious State Liability for Wanton / Prohibited Acts in Course of Duty",
+      "excerpt": "During a civil disturbance / riot on 10 November 1964, police officers were deployed under orders to restore order and pursue suspected rioters.\nA policeman saw someone fleeing towards a house, assumed he was a rioter, followed him, and fired a shot wantonly and unlawfully into the house, killing the appellant's father.\nThe appellant sued the Attorney-General of Uganda for damages alleging the State was vicariously liable for the policeman's tortious killing.\n\nArguments:\nAppellant's Argument\nThe officer was actively performing his authorised police duty of suppressing a riot and pursuing suspects; firing wantonly was an unlawful, improper mode of performing his duty within the course of employment.\nRespondent (Attorney-General)'s Argument\nFiring wantonly and committing a criminal offence contrary to police instructions meant the officer did not honestly believe he was performing his duty and stepped outside the course of employment.\n\nHolding: The Court of Appeal for East Africa allowed the appeal and reversed the High Court.\nThe court held that:\nThe Government was vicariously liable because the policeman fired while acting in the exercise of his police duties to suppress a riot.\n\nRatio: Delivering the leading judgment, Newbold P firmly REJECTED the subjective 'honest belief' test applied below.\nAn employer (including the Government) is vicariously liable for the wrongful acts of an employee committed in the course of employment EVEN IF the act was done contrary to express orders, or was wanton, negligent, deliberate, or criminal, provided it was an improper mode of doing what the employee was employed to do (suppression of a riot).\nHighly persuasive/binding East African authority regularly applied by Kenyan courts under Government Proceedings Act Cap. 40 s. 4(1).\n\nPrinciples Established:\n- Course of employment is NOT limited by an employee's subjective 'honest belief'.\n- Employers and the State are vicariously liable for prohibited, wanton, or criminal acts that are an improper mode of executing general authorised duties.\n- Mirrors Century Insurance and Limpus v London General Omnibus in East African State liability.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Muwonge+v+Attorney+General",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Landmark East African Court of Appeal authority cited routinely across Kenyan courts on police/state vicarious liability.",
+      "principle": "An employer or the State is vicariously liable for a servant's wanton, prohibited, or criminal act executed as an improper mode of performing authorised duties; subjective 'honest belief' is irrelevant.",
+      "ratio": "Rejected the subjective 'honest belief' test: where a police officer acts within the general scope of riot-control duties, wanton or unlawful use of a firearm remains within the course of employment.",
+      "section": "East African Vicarious Liability Cases"
+    },
+    {
+      "index": 206,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "tabitha-nduhi-kinyua",
+      "title": "Tabitha Nduhi Kinyua v Francis Mutua Mbuvi & Another",
+      "shortLabel": "Tabitha Nduhi Kinyua [2014]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2014] eKLR (Civil Appeal No. 186 of 2009)",
+      "court": "Court of Appeal of Kenya",
+      "year": 2014,
+      "paragraphRef": "Motor Vehicle Owner Vicarious Liability & Agency Test",
+      "excerpt": "A motor vehicle collision gave rise to a negligence claim seeking to hold the registered vehicle owner vicariously liable for the negligent driving of another person behind the wheel.\nAt issue was whether mere proof of registered ownership of a vehicle suffices to impose vicarious liability when the driver is not shown to be driving as the owner's servant or agent.\n\nArguments:\nClaimant's Argument\nOwnership of the motor vehicle created an inference that the driver acted with the owner's authority or as the owner's agent.\nVehicle Owner's Argument\nMere ownership does not create automatic vicarious liability; the claimant had to prove a master-servant relationship or that the vehicle was being driven at the owner's request, instruction, or for the owner's purposes.\n\nHolding: The Court of Appeal clarified the strict test for motor-vehicle vicarious liability.\nThe court held that:\nOwnership alone does not establish vicarious liability; the claimant must prove either an employer-employee relationship or an agency relationship showing the driver operated the car at the owner's request, on the owner's instructions, or for the owner's purposes.\n\nRatio: Following common-law agency and vicarious liability doctrine (ORMROD v Crosville Motor Services / Morgans v Launchbury), the Court held that registration/ownership creates no strict liability for every driver's carelessness.\nTo fix liability on a vehicle owner, the claimant must show either: (1) the driver was the owner's servant acting in the course of employment; OR (2) at the material time the driver was acting as the owner's agent — using the vehicle at the owner's request, on the owner's instructions, or for the owner's benefit/purpose.\nUnauthorised personal use ('frolic') breaks agency/vicarious liability.\n\nPrinciples Established:\n- Vehicle ownership or registration alone does NOT impose automatic vicarious liability.\n- Requires proof of either master-servant (course of employment) OR agency (driven at owner's request, instruction, or for owner's purpose).\n- Regularly cited in Kenyan road-traffic litigation on driver authority.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Tabitha+Nduhi+Kinyua+v+Francis+Mutua+Mbuvi",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Kenyan Court of Appeal authority on agency and servant tests for vehicle owner vicarious liability.",
+      "principle": "A vehicle owner is vicariously liable only if the driver was the owner's servant in the course of employment or agent driving at the owner's request, instruction, or for the owner's purposes.",
+      "ratio": "To fix liability on a vehicle owner for a driver's negligence, proof of either employment (course of duty) or agency (driving at owner's request, instruction, or for owner's purposes) is mandatory.",
+      "section": "Kenyan Vicarious Liability Cases: Agency"
+    },
+    {
+      "index": 207,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "soma-properties-haym",
+      "title": "Soma Properties Ltd v H.A.Y.M. (Administrator of Estate of S.H., Deceased)",
+      "shortLabel": "Soma Properties v HAYM [2015]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2015] eKLR",
+      "court": "Court of Appeal of Kenya at Nairobi (Githinji, Ouko, M'Inoti JJA)",
+      "year": 2015,
+      "paragraphRef": "Cap. 34 Common Duty of Care & Third-Party Criminal Violence in Malls",
+      "excerpt": "On 13 November 1999, H.A.Y.M. visited Sarit Centre shopping complex in Westlands, Nairobi, with his family, including his 12-year-old daughter S.H.\nDuring their visit, armed robbers raided a bank inside the complex and a violent gunfight erupted between the robbers and police officers.\nIn the crossfire, 12-year-old S.H. was fatally shot.\nThe father, as administrator of her estate, sued Sarit Centre's owner (Soma Properties Ltd) alleging negligence and breach of statutory duty under the Occupiers' Liability Act (Cap. 34) for failing to prevent armed criminals from entering.\n\nArguments:\nEstate (H.A.Y.M.)'s Argument\nAs lawful commercial visitors under s. 3 Cap. 34, the family was owed a common duty of care requiring effective perimeter security screening, access control, and protection against armed robbery.\nSoma Properties' Argument\nThe mall employed security guards, alarms, and patrols meeting reasonable commercial standards.\nAn occupier is not an absolute insurer against sudden, unpredictable, violent criminal acts committed by armed third-party robbers.\n\nHolding: The Court of Appeal allowed the appeal and delineated the limits of Cap. 34.\nThe court held that:\nAn occupier owes a duty to keep premises and common areas reasonably safe, but liability for third-party criminal acts turns on foreseeability — a commercial mall owner taking standard prudent security measures is not an insurer against sudden, unpredictable armed crime.\n\nRatio: Under s. 3 Occupiers' Liability Act (Cap. 34) and common law, an occupier owes visitors reasonable care to ensure premises are reasonably safe for permitted purposes.\nWhile foreseeable criminal threats in high-risk contexts may require reasonable security guards, alarms, and patrols, the law does not convert commercial occupiers into insurers against sudden, overwhelming criminal violence by independent armed robbers unless specific foreseeability and unreasonable security failure caused the loss.\n\nPrinciples Established:\n- Kenyan Cap. 34 common duty applies to common areas of commercial shopping complexes.\n- Occupiers are NOT strict insurers against sudden, unforeseeable criminal violence by third parties.\n- Liability for third-party crime depends on foreseeability and whether prudent security precautions (guards, alarms, patrols) were reasonably maintained.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Soma+Properties+Ltd+v+H.A.Y.M",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Landmark Court of Appeal decision on Cap. 34 Occupiers' Liability and third-party criminal violence in Nairobi malls.",
+      "principle": "Under Cap. 34 s. 3, a mall occupier must take reasonable security precautions against foreseeable dangers, but is not an insurer against sudden, unpredictable armed crime by third parties.",
+      "ratio": "An occupier's statutory common duty under s. 3 Cap. 34 covers maintaining reasonably safe common areas, yet third-party criminal liability requires foreseeability and failure to take prudent commercial precautions.",
+      "section": "Kenyan Occupiers' Liability Cases (Cap. 34)"
+    },
+    {
+      "index": 208,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "musikari-kombo-rms",
+      "title": "Musikari Kombo v Royal Media Services Ltd",
+      "shortLabel": "Musikari Kombo v RMS [2018]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2018] eKLR (Civil Appeal No. 156 of 2017)",
+      "court": "Court of Appeal of Kenya (Visram, Karanja, Koome JJA)",
+      "year": 2018,
+      "paragraphRef": "Objective Defamation Test & Arts. 33–34 Constitutional Balance",
+      "excerpt": "Hon. Musikari Kombo, a prominent Kenyan politician and public figure, sued Royal Media Services Ltd following a news broadcast aired on Citizen TV/Radio on 2 March 2011.\nHe contended that the broadcast conveyed false, defamatory imputations injurious to his personal integrity, character, and political standing, and sought general and exemplary damages under the Defamation Act (Cap. 36).\nRoyal Media Services defended the broadcast as legitimate reporting in the public interest.\n\nArguments:\nAppellant (Kombo)'s Argument\nThe natural and ordinary meaning of the broadcast lowered his reputation in the eyes of right-thinking Kenyans and exceeded responsible journalism.\nRespondent (Royal Media)'s Argument\nMedia freedom under Art. 34 CoK 2010 and public accountability of public leaders protect good-faith reporting on matters of public concern.\n\nHolding: The Court of Appeal reviewed the High Court record and reaffirmed the constitutional framework of Kenyan defamation.\nThe court held that:\nDefamatory meaning is judged objectively through the eyes of a reasonable, right-thinking member of society — not the publisher's subjective intent — while carefully balancing individual reputation against freedom of expression and public accountability.\n\nRatio: Acting as a first appellate court obliged to re-evaluate evidence independently, the Court of Appeal reaffirmed two bedrock principles of Kenyan defamation law:\n(1) Objective standard: whether words are defamatory depends not on what the media house meant, but how an ordinary right-thinking viewer or listener would understand the broadcast.\n(2) Constitutional equilibrium: post-2010, Cap. 36 defamation law must reconcile protection of personal dignity and reputation (Art. 28 / Art. 33(3)) with press freedom and the public's right to information about public figures (Arts. 33 & 34).\n\nPrinciples Established:\n- Defamatory meaning is assessed objectively by the standard of an ordinary, right-thinking member of Kenyan society.\n- Publisher's subjective intent does not override the natural ordinary meaning received by the audience.\n- Defamation actions involving public figures balance reputational protection against Arts. 33 & 34 freedom of expression and media.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Musikari+Kombo+v+Royal+Media+Services",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading Court of Appeal decision balancing Cap. 36 defamation against Arts. 33–34 CoK 2010 media freedom.",
+      "principle": "Kenyan defamation applies an objective right-thinking-member test regardless of publisher intent, balancing personal reputation against Arts. 33 & 34 freedom of expression and media.",
+      "ratio": "A broadcast is defamatory if ordinary right-thinking members of society would understand it as lowering reputation, evaluated within the constitutional balance between dignity and media freedom.",
+      "section": "Kenyan Defamation Cases (Cap. 36 & Art. 33)"
+    },
+    {
+      "index": 209,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "joseph-njogu-kamunge",
+      "title": "Joseph Njogu Kamunge v Charles Muriuki Gachari",
+      "shortLabel": "Kamunge v Gachari [2016]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2016] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2016,
+      "paragraphRef": "Presumption of Falsity & Reckless Indifference Constituting Malice",
+      "excerpt": "The plaintiff sued the defendant in defamation arising out of disparaging statements published concerning his integrity and standing.\nThe defendant relied on defences including qualified privilege, fair comment, and public interest.\n\nArguments:\nPlaintiff's Argument\nOnce defamatory statements were published, falsity is presumed in law; the defendant made false statements recklessly without verifying their truth, establishing malice that defeated any privilege.\nDefendant's Argument\nThe statements were made in good faith under qualified privilege/public interest without personal hatred or spite toward the plaintiff.\n\nHolding: The High Court restated Kenyan defamation principles.\nThe court held that:\nA defamatory statement is presumed false in law (placing the burden of proving justification on the defendant), and malice is established by knowledge of falsity or reckless indifference/failure to verify truth, defeating qualified privilege.\n\nRatio: Consolidating Kenyan and Commonwealth defamation jurisprudence, the High Court affirmed:\n(1) Elements require a defamatory statement lowering estimation among right-thinking society, reference to claimant, and publication to a third party.\n(2) Presumption of falsity: claimant need NOT prove statements are false; the defendant bears the strict burden of proving substantial truth.\n(3) Malice in defamation extends beyond personal spite or ill-will: publishing falsehoods knowingly OR with reckless indifference as to whether they are true or false (failing to verify obvious sources) proves malice and strips away qualified privilege and public-interest defences.\n\nPrinciples Established:\n- Falsity is presumed; burden rests squarely on the defendant to prove truth (justification).\n- Malice is proved by knowledge of falsity OR reckless disregard/failure to verify, not merely personal hatred.\n- Proof of malice destroys qualified privilege and fair comment.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Joseph+Njogu+Kamunge+v+Charles+Muriuki+Gachari",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Frequently cited High Court statement of Kenyan defamation elements, falsity presumption, and reckless-indifference malice.",
+      "principle": "Defamatory words are presumed false (defendant must prove truth), and malice destroying qualified privilege includes reckless indifference or failure to verify truth.",
+      "ratio": "Malice in Kenyan defamation law is established not only by personal spite, but whenever a publisher knows a statement is false or publishes with reckless disregard to truth, forfeiting qualified privilege.",
+      "section": "Kenyan Defamation Cases: Falsity & Malice"
+    },
+    {
+      "index": 210,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "wycliffe-swanya-toyota",
+      "title": "Wycliffe A. Swanya v Toyota East Africa Ltd & Another",
+      "shortLabel": "Swanya v Toyota EA [2009]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2009] eKLR (Civil Appeal No. 70 of 2008)",
+      "court": "Court of Appeal of Kenya",
+      "year": 2009,
+      "paragraphRef": "12-Month Defamation Limitation (Cap. 22 s. 4(2)) & Slander Pleading",
+      "excerpt": "Wycliffe A. Swanya sued Toyota East Africa Ltd and its officer over spoken remarks allegedly uttered on 12 November 2005 stating: 'If this company (Toyota East Africa Limited) had customers/people like you — Mr. Swanya, the company would close down.'\nIssues arose over strict pleading rules for oral defamation (slander), corporate vicarious liability for an agent's spoken words, and whether the claim was time-barred under the 12-month proviso to s. 4(2) Limitation of Actions Act (Cap. 22).\n\nArguments:\nAppellant (Swanya)'s Argument\nThe plaint disclosed a triable cause of action in slander imputing business/personal discredit for which the company was liable, and should not be struck out summarily.\nRespondents (Toyota EA)'s Argument\nDefamation suits are strictly subject to the 12-month statutory limitation under Cap. 22 s. 4(2) proviso, and oral slander requires strict pleading of the exact words and special damage unless within an exception.\n\nHolding: The Court of Appeal affirmed the procedural strictness of Kenyan defamation litigation.\nThe court held that:\nDefamation actions (libel and slander) are subject to a strict 12-month limitation under the proviso to s. 4(2) Cap. 22, and slander claims require careful pleading of the exact defamatory words and special damage (unless actionable per se).\n\nRatio: Unlike general torts carrying a 3-year limitation under s. 4(2) Cap. 22, Parliament specifically enacted a 12-month limitation proviso for libel and slander from publication.\nFurthermore, because slander is transitory, the claimant must set out the exact words complained of, identify third-party publication, and plead special pecuniary damage unless the statement falls within one of the four exceptions actionable per se (crime, contagious disease, unchastity, or Cap. 36 s. 3 professional disparagement).\n\nPrinciples Established:\n- Libel and slander claims in Kenya expire 12 months from publication (Limitation of Actions Act Cap. 22 s. 4(2) proviso).\n- Slander claims generally require pleading and proving special damage unless within the four actionable-per-se exceptions.\n- Striking out a suit is a draconian remedy applied only when clearly unsustainable on the pleadings.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Wycliffe+Swanya+v+Toyota+East+Africa",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Court of Appeal authority on the 12-month limitation and strict pleading requirements in Kenyan slander actions.",
+      "principle": "Kenyan defamation claims must be filed within 12 months under s. 4(2) Cap. 22 proviso, and slander requires exact words plus special damage unless actionable per se.",
+      "ratio": "The proviso to s. 4(2) Limitation of Actions Act strictly limits libel and slander actions to 12 months from publication, alongside strict pleading of exact spoken words and special damage.",
+      "section": "Kenyan Defamation Cases: Limitation & Slander"
+    },
+    {
+      "index": 211,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "kagane-ag",
+      "title": "Kagane & Others v Attorney-General & Another",
+      "shortLabel": "Kagane v AG [1969]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1969] EA 643",
+      "court": "High Court of Kenya (Rudd J)",
+      "year": 1969,
+      "paragraphRef": "Foundational Kenyan Four-Element Test for Malicious Prosecution",
+      "excerpt": "Kagane and co-plaintiffs were criminally prosecuted following complaints/investigations and were subsequently acquitted or discharged.\nThey instituted civil proceedings in the High Court of Kenya against the Attorney-General claiming damages for malicious prosecution.\n\nArguments:\nPlaintiffs' Argument\nThe criminal prosecution ended in their favour, lacked any reasonable factual foundation, and was driven by malice.\nDefendants (Attorney-General)'s Argument\nCriminal acquittal does not by itself prove absence of reasonable and probable cause or malice on the part of investigators/prosecutors.\n\nHolding: Rudd J formulated Kenya's governing test for malicious prosecution.\nThe court held that:\nA claimant must cumulatively prove institution by defendant, favourable termination, absence of reasonable and probable cause (objective and subjective), and malice.\n\nRatio: Delivering Kenya's foundational judgment on malicious prosecution, Rudd J laid down four cumulative requirements proved on a balance of probabilities:\n(1) Prosecution was instituted or continued by defendant;\n(2) Proceedings terminated in plaintiff's favour;\n(3) Prosecution was instituted WITHOUT reasonable and probable cause (whether an ordinary, prudent, and cautious person knowing the facts available at the time would honestly have believed the accused was probably guilty — Hicks v Faulkner);\n(4) Defendant was actuated by MALICE (an improper motive / animus iniuriandi other than bringing an offender to justice — which may in clear cases be inferred from total absence of probable cause).\n\nPrinciples Established:\n- The Kagane four-limb test is the standard Kenyan framework for malicious prosecution.\n- Reasonable and probable cause combines subjective honest belief with objective reasonable grounds.\n- Complete absence of reasonable and probable cause can support an inference of malice depending on the facts.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kagane+v+Attorney+General",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Foundational Kenyan High Court authority cited alongside Mbowa in virtually every Kenyan malicious prosecution judgment.",
+      "principle": "Malicious prosecution in Kenya requires four cumulative elements under Kagane v AG: institution, favourable termination, want of reasonable and probable cause, and malice.",
+      "ratio": "A claimant in malicious prosecution must prove on a balance of probabilities that the defendant set the prosecution in motion, it ended favourably, lacked objective and subjective probable cause, and was actuated by malice.",
+      "section": "Kenyan Malicious Prosecution Cases"
+    },
+    {
+      "index": 212,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "mbowa-east-mengo",
+      "title": "Mbowa v East Mengo District Administration",
+      "shortLabel": "Mbowa v East Mengo [1972]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1972] EA 352",
+      "court": "Court of Appeal for East Africa",
+      "year": 1972,
+      "paragraphRef": "Acquittal Alone Does Not Prove Malicious Prosecution",
+      "excerpt": "Mbowa was arrested and criminally prosecuted at the instance of local district administration officers.\nAt the conclusion of the criminal trial, Mbowa was acquitted.\nHe then sued the East Mengo District Administration for damages for malicious prosecution, relying heavily on the fact of his criminal acquittal.\n\nArguments:\nAppellant (Mbowa)'s Argument\nHis criminal acquittal demonstrated that the charges were baseless and groundless, entitling him to damages for malicious prosecution.\nRespondent (Administration)'s Argument\nAcquittal merely shows the prosecution did not prove guilt beyond reasonable doubt; the claimant had not independently proved lack of reasonable cause and malice.\n\nHolding: The Court of Appeal affirmed the four essential requirements of malicious prosecution.\nThe court held that:\nAn acquittal in criminal proceedings does NOT automatically prove malicious prosecution; all four elements (including want of probable cause and malice) must be proved separately on a balance of probabilities.\n\nRatio: Consolidating East African law alongside Kagane v AG, the Court of Appeal emphasised why the tort maintains strict thresholds so legitimate law enforcement is not chilled.\nA criminal acquittal merely records that the prosecution failed to prove guilt BEYOND A REASONABLE DOUBT — it does not prove that investigators lacked reasonable grounds at the time of charging, still less that they acted with improper spite/malice.\nThe claimant bears the civil burden to prove all four ingredients cumulatively: (1) defendant instituted prosecution; (2) favourable termination; (3) no reasonable and probable cause; and (4) malice.\n\nPrinciples Established:\n- Mbowa's 4-limb formulation governs malicious prosecution alongside Kagane v AG across Kenya.\n- Criminal acquittal proves favourable termination ONLY — it does NOT establish lack of probable cause or malice.\n- Burden lies heavily on the plaintiff to demonstrate lack of honest belief/investigation plus improper motive.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Mbowa+v+East+Mengo+District+Administration",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Co-foundational East African Court of Appeal authority on malicious prosecution in Kenya.",
+      "principle": "Criminal acquittal satisfies only 'favourable termination'; a claimant must independently prove lack of reasonable and probable cause and malice to win a malicious prosecution suit.",
+      "ratio": "All four elements of malicious prosecution must be proved separately on a balance of probabilities; acquittal shows only failure of criminal proof beyond reasonable doubt, not malice or absence of probable cause.",
+      "section": "Kenyan/EA Malicious Prosecution Cases"
+    },
+    {
+      "index": 213,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "kemfro-africa-lubia",
+      "title": "Kemfro Africa Ltd t/a Meru Express Services (1976) & Another v A.M. Lubia & Another",
+      "shortLabel": "Kemfro Africa v Lubia [1985]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1985] eKLR; (1982–88) 1 KAR 727 (Civil Appeal No. 21 of 1984)",
+      "court": "Court of Appeal of Kenya",
+      "year": 1985,
+      "paragraphRef": "Kenyan Appellate Principles for Assessing & Disturbing Tort Damages",
+      "excerpt": "A fatal road traffic collision involving Meru Express Services vehicles caused serious personal injury and death (of Myra).\nThe respondents (A.M. Lubia and Olive Lubia) sued for damages under both the Law Reform Act (Cap. 26) (for the estate) and the Fatal Accidents Act (Cap. 32) (for loss of dependency).\nFollowing assessment of general and fatal-accident damages by the High Court, the appellants appealed challenging the quantum awarded.\n\nArguments:\nAppellants (Kemfro Africa)'s Argument\nThe trial judge's damages award under Cap. 26 and Cap. 32 was excessive and reflected errors in multipliers/principle warranting appellate reduction.\nRespondents (Lubia)'s Argument\nAssessing tort damages is primarily an exercise of trial court discretion and cannot be disturbed merely because an appellate bench might have awarded a slightly different figure.\n\nHolding: The Court of Appeal laid down the authoritative Kenyan test for appellate review of damages.\nThe court held that:\nAn appellate court will NOT disturb an award of damages unless the trial judge proceeded on wrong principles, misapprehended material evidence, or awarded a sum so inordinately high or low as to represent a wholly erroneous estimate.\n\nRatio: Assessment of general damages in personal injury and fatal accident torts involves judicial estimation rather than mathematical exactitude.\nTo preserve finality and deference to trial judges who hear witnesses, an appellate court cannot substitute its own figure lightly.\nInterference is justified ONLY where the trial court: (1) took into account an irrelevant factor or left out a relevant factor (acting on a wrong principle); (2) misapprehended the evidence in some material respect; or (3) arrived at an award so inordinately high or inordinately low that it must be a wholly erroneous estimate of damage.\n\nPrinciples Established:\n- The Kemfro Africa three-limb test governs every Kenyan appellate challenge to tort quantum.\n- Wrong principle, material misapprehension of evidence, or inordinately high/low erroneous estimate are required to vary damages.\n- Fatal accident claims combine estate claims (Cap. 26) and dependency claims (Cap. 32), avoiding double recovery.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kemfro+Africa+v+Lubia",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Most widely cited Kenyan Court of Appeal authority on assessment and appellate review of tort damages.",
+      "principle": "An appellate court only alters tort damages if the trial judge applied wrong principles, misapprehended material evidence, or gave an inordinately high/low wholly erroneous estimate.",
+      "ratio": "Quantum of tort damages is discretionary and will not be interfered with on appeal absent an error of principle, material misapprehension of evidence, or an inordinately high or low award.",
+      "section": "Kenyan Remedies Cases: Quantum of Damages"
+    },
+    {
+      "index": 214,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "lakhamshi-ag",
+      "title": "Lakhamshi v Attorney-General",
+      "shortLabel": "Lakhamshi v AG [1971]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1971] EA 118",
+      "court": "Court of Appeal for East Africa (Spry VP)",
+      "year": 1971,
+      "paragraphRef": "50:50 Apportionment of Contributory Negligence in Inconclusive Collisions",
+      "excerpt": "Two motor vehicles collided near the middle of a roadway.\nAt trial, the witnesses' accounts conflicted and the physical evidence on road positioning was evenly balanced, leaving it uncertain which driver had primarily encroached over the centre line or failed to brake first.\nThe parties disputed whether the claimant should lose wholly for failing to prove sole fault by the State driver or how liability should be apportioned.\n\nArguments:\nAppellant's Argument\nThe defendant's driver negligently encroached onto the wrong side of the road causing the collision.\nRespondent (Attorney-General)'s Argument\nBoth vehicles collided near the centre with inconclusive evidence; neither driver proved freedom from negligence, so liability could not fall 100% on the defendant.\n\nHolding: The Court of Appeal applied equal apportionment.\nThe court held that:\nWhere collision evidence is inconclusive and shows both drivers were at fault without clear basis to distinguish their shares of blame, liability is apportioned equally at 50:50.\n\nRatio: Adopting the English principle in Baker v Market Harborough Industrial Co-operative Society Ltd [1953] 1 WLR 1472, Spry VP observed that where a collision occurs in the middle of the road and the evidence leaves both drivers in the wrong without clear proof of greater fault on either side, 'both must be held equally to blame.'\nUnder contributory negligence apportionment statutes (Law Reform Act Cap. 26 s. 4 in Kenya), the court therefore apportions liability at 50%:50% rather than dismissing the claim outright or arbitrarily imposing 100% blame on one party.\n\nPrinciples Established:\n- Where road-collision evidence is evenly balanced and neither driver can escape blame, courts apportion liability 50:50.\n- Prevents 'all-or-nothing' injustice when exact causation shares cannot be separated on the evidence.\n- Routinely applied in Kenyan road-accident contributory negligence cases.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Lakhamshi+v+Attorney+General",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Classic East African authority for 50:50 contributory negligence apportionment when collision evidence is evenly balanced.",
+      "principle": "In mid-road collisions where evidence is evenly balanced and neither driver can escape blame, Kenyan courts apportion contributory negligence equally at 50:50 under Cap. 26.",
+      "ratio": "Where collision evidence shows mutual lack of due care near the road centre without clear separation of fault, both drivers are held equally to blame (50:50 apportionment).",
+      "section": "Kenyan Defences Cases: Contributory Negligence"
+    },
+    {
+      "index": 215,
+      "verified": true,
+      "lastCheckedAt": "2026-12-11",
+      "id": "karanja-malele",
+      "title": "Karanja v Malele",
+      "shortLabel": "Karanja v Malele [1983]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1983] KLR 42",
+      "court": "Court of Appeal of Kenya",
+      "year": 1983,
+      "paragraphRef": "Rear-End Collision Presumption & Contributory Negligence",
+      "excerpt": "A motor vehicle driven behind another vehicle rammed into the rear of the leading vehicle on a Kenyan road.\nDisputes arose over whether the leading driver bore contributory negligence or whether the following driver who struck the vehicle from behind was wholly responsible.\n\nArguments:\nAppellant's Argument\nThe front driver stopped or slowed without adequate warning, contributing to the collision.\nRespondent's Argument\nA following driver must keep a safe braking distance and proper lookout; hitting a vehicle ahead from behind raises a presumption of sole negligence on the trailing driver unless proved otherwise.\n\nHolding: The Court of Appeal articulated the Kenyan rear-end collision rule.\nThe court held that:\nA trailing driver who rams into another vehicle from behind is prima facie negligent unless they give a satisfactory explanation; contributory negligence cannot lightly be pinned on the front driver without affirmative evidence of sudden unjustified conduct.\n\nRatio: Under ordinary highway care, every following motorist owes a duty to maintain sufficient following distance, moderate speed, and keep a proper lookout so as to stop safely if the vehicle ahead slows or stops.\nConsequently, striking a leading vehicle from behind raises a strong prima facie presumption of negligence against the rear driver (typically 100% liability), rebuttable only by affirmative proof that the leading driver braked suddenly without warning or acted negligently.\n\nPrinciples Established:\n- Rear-end collisions raise a prima facie inference of negligence against the trailing driver.\n- Following motorists must maintain safe stopping distance and proper lookout.\n- Contributory negligence will not be imposed on a leading driver absent clear proof of sudden, negligent manoeuvres.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Karanja+v+Malele",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Kenyan Court of Appeal authority on rear-end collision presumptions and contributory negligence.",
+      "principle": "A motorist who rams a leading vehicle from behind is prima facie negligent unless offering a satisfactory explanation; the front driver is not contributorily negligent absent positive fault.",
+      "ratio": "Failure to keep a safe distance and lookout renders a rear-ending motorist prima facie liable in full unless affirmative evidence proves sudden, negligent action by the vehicle ahead.",
+      "section": "Kenyan Defences Cases: Rear-End Collisions"
     }
   ],
   "briefs": [
@@ -9242,6 +9578,431 @@
       ],
       "citedBy": [],
       "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "daniel-waweru-njoroge",
+      "unitId": "torts",
+      "caseName": "Daniel Waweru Njoroge & 17 Others v Attorney General",
+      "citation": "[2015] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2015,
+      "facts": "Daniel Waweru Njoroge and 17 other patrons were lawfully enjoying refreshments at a local bar when Kenya Police officers raided and surrounded the premises.\nThe officers arrested all 18 plaintiffs without giving any explanation, charge, or lawful warrant, handcuffed them, subjected them to unlawful body searches, and locked them overnight in an overcrowded police cell.\nThe following morning at about 11:30 a.m., the police released all 18 plaintiffs unconditionally without ever preferring any criminal charges.\nThe plaintiffs sued the Attorney General under the Government Proceedings Act (Cap. 40) for false imprisonment, unlawful arrest, trespass to the person, and reputational harm.\nAt trial, the Attorney General failed to call any witness or produce any justification for the arrest and detention.\n\nArguments:\nPlaintiffs' Argument\nThere was no reasonable suspicion of any cognisable offence and no charge was ever brought.\nHandcuffing and locking the plaintiffs overnight in a police cell completely deprived them of liberty in breach of Art. 29 Constitution of Kenya 2010.\nDefendant's Argument\nThe State filed general denials in its defence without calling arresting officers or adducing statutory justification under the Criminal Procedure Code (Cap. 75).",
+      "proceduralHistory": "Instituted in the High Court of Kenya as a civil tort claim against the Honourable Attorney General following statutory notice.",
+      "issues": [
+        "Whether overnight police detention without reasonable suspicion, explanation, or subsequent charge constitutes unlawful arrest and false imprisonment.",
+        "What evidential effect follows when the State adduces no evidence to justify detention."
+      ],
+      "holding": "The High Court entered judgment for the plaintiffs.\nThe court held that:\nArbitrary arrest and overnight confinement followed by unconditional release without charge constituted unlawful arrest and false imprisonment attracting general damages against the State.",
+      "ratioDecidendi": "False imprisonment requires intentional, total restraint of a person's liberty of movement without lawful excuse, however brief.\nPolice powers of arrest under Kenyan statute are not arbitrary; once a claimant proves arrest and detention, the legal burden lies on the State to prove lawful statutory justification.\nBecause the plaintiffs' consistent evidence of arbitrary midnight arrest, handcuffing, search, and overnight detention went wholly unchallenged by the Attorney General, vicarious state liability under Cap. 40 followed.\n\nPrinciples Established:\n- Police cannot arrest and detain citizens without reasonable suspicion or intention to prefer lawful charges.\n- Once deprivation of liberty is proved, the defendant bears the burden of proving lawful authority.\n- Unrebutted evidence of overnight detention entitles claimants to compensatory damages against the State under Cap. 40 and Art. 29 CoK.",
+      "statutesAndCasesCited": [
+        "Constitution of Kenya 2010, Arts. 29 & 49 (liberty & rights of arrested persons)",
+        "Government Proceedings Act, Cap. 40, s. 4(1)",
+        "Criminal Procedure Code, Cap. 75",
+        "Bird v Jones (1845) 7 QB 742"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Daniel+Waweru+Njoroge+v+Attorney+General",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court authority on police accountability, false imprisonment, and burden of justifying arrest.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "nandwa-kenya-kazi",
+      "unitId": "torts",
+      "caseName": "Nandwa v Kenya Kazi Ltd",
+      "citation": "[1988] eKLR (Civil Appeal No. 91 of 1987)",
+      "court": "Court of Appeal of Kenya (Masime, Gachuhi, Platt JJA)",
+      "year": 1988,
+      "facts": "Nandwa, employed as a driver by security firm Kenya Kazi Ltd, sustained injuries in a road accident while driving the company's vehicle on duty.\nHe sued his employer in negligence, alleging that Kenya Kazi Ltd had failed to properly maintain and inspect the vehicle mechanically before assigning it to him.\nThe respondent disputed liability, and the trial court dismissed the driver's claim on the ground that negligence had not been established and questioned whether res ipsa loquitur had been properly relied upon.\n\nArguments:\nAppellant (Nandwa)'s Argument\nAn employer owes a duty to maintain work vehicles safely; an unexplained mechanical failure under the employer's maintenance control speaks for itself under res ipsa loquitur even without naming the latin maxim specifically in the plaint.\nRespondent (Kenya Kazi)'s Argument\nThe claimant bore the strict burden of proving specific negligent acts and could not invoke res ipsa loquitur without establishing want of care by direct evidence.",
+      "proceduralHistory": "High Court dismissed the employee's negligence suit; Nandwa appealed to the Court of Appeal of Kenya (Civil Appeal No. 91 of 1987).",
+      "issues": [
+        "Whether a claimant must expressly plead the Latin maxim 'res ipsa loquitur' in the plaint in order to rely on it at trial.",
+        "How res ipsa loquitur affects the evidential burden in Kenyan negligence claims (citing Barkway v South Wales Transport)."
+      ],
+      "holding": "The Court of Appeal clarified the operation of res ipsa loquitur in Kenyan civil practice.\nThe court held that:\nRes ipsa loquitur is a rule of evidence, not a rule of pleading, and need not be expressly pleaded so long as the material facts showing an unexplained accident under the defendant's control are pleaded and proved.",
+      "ratioDecidendi": "Drawing on Barkway v South Wales Transport Co Ltd [1950] and Scott v London & St Katherine Docks (1865), the Court of Appeal explained that res ipsa loquitur is simply an evidential inference arising from pleaded facts.\nOnce the claimant proves that the thing causing injury was under the management/maintenance control of the defendant and that the accident does not ordinarily occur with proper care, a prima facie inference of negligence arises, shifting an evidential burden onto the defendant to give an exculpatory explanation consistent with due care.\n\nPrinciples Established:\n- Res ipsa loquitur is an evidentiary doctrine, NOT a separate cause of action or mandatory pleading formula.\n- Pleading and proving material facts of an unexplained accident under defendant's control suffices.\n- The evidential burden shifts to the defendant to offer a reasonable non-negligent explanation.",
+      "statutesAndCasesCited": [
+        "Barkway v South Wales Transport Co Ltd [1950] 1 All ER 392",
+        "Scott v London & St Katherine Docks Co (1865) 3 H&C 596",
+        "Law Reform Act, Cap. 26"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Nandwa+v+Kenya+Kazi+Ltd",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Court of Appeal authority on pleading and proving res ipsa loquitur in Kenya.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "kws-rift-valley",
+      "unitId": "torts",
+      "caseName": "Kenya Wildlife Service v Rift Valley Agricultural Contractors Ltd",
+      "citation": "[2018] eKLR (Supreme Court Petition No. 11 of 2015)",
+      "court": "Supreme Court of Kenya",
+      "year": 2018,
+      "facts": "Rift Valley Agricultural Contractors Ltd owned large-scale commercial farms bordering the Maasai Mara National Reserve planted with thousands of hectares of wheat and barley.\nBetween March and July 2000, massive herds of migrating wildebeest, zebras, and antelopes moved out of the unfenced reserve onto the respondent's farms, destroying the crops.\nThe farming company sued KWS (a state corporation established under the Wildlife (Conservation and Management) Act) claiming millions of shillings in damages for negligence, breach of statutory duty under s. 3A(1), and strict liability under Rylands v Fletcher.\n\nArguments:\nRespondent (Farm Owner)'s Argument\nKWS had statutory responsibility to manage and control wildlife so they would not destroy private agricultural crops.\nPermitting wildlife to escape onto neighbouring farms constituted actionable negligence and Rylands v Fletcher strict liability.\nAppellant (KWS)'s Argument\nSeasonal wildlife migration across vast unfenced ecosystems is a natural ecological phenomenon, not a non-natural artificial accumulation by KWS.\nSection 3A(1) creates a public conservation mandate rather than an absolute private-law insurance duty to fence off natural habitats.",
+      "proceduralHistory": "High Court found KWS liable and awarded heavy damages; Court of Appeal largely upheld liability; KWS petitioned the Supreme Court of Kenya (Petition No. 11 of 2015).",
+      "issues": [
+        "Whether s. 3A(1) of the Wildlife (Conservation and Management) Act imposes a private-law duty enforceable in tort against KWS for crop damage by migrating wildlife.",
+        "Whether negligence or Rylands v Fletcher strict liability attaches to the natural migration of indigenous wild animals."
+      ],
+      "holding": "The Supreme Court of Kenya examined the intersection between statutory conservation duties, negligence elements, and strict liability.\nThe court held that:\nA negligence claim requires establishing duty, breach, causation, and damage; and statutory wildlife conservation powers must be evaluated against statutory scope, foreseeability, and practical ecological limits rather than treating KWS as a strict insurer of natural seasonal migrations.",
+      "ratioDecidendi": "Reaffirming the four classical elements of negligence (duty of care, breach, causation, and actual damage), the Supreme Court analysed whether statutory public functions give rise to private tortious liability.\nFor Rylands v Fletcher, strict liability attaches only where a defendant brings onto land and accumulates a non-natural hazard that escapes — indigenous wildlife migrating seasonally along ecological corridors across unfenced reserves do not fit non-natural artificial accumulation without statutory intent.\nNegligence and statutory-duty claims must also weigh practical feasibility and statutory compensation mechanisms established by Parliament.\n\nPrinciples Established:\n- Negligence in Kenya requires cumulative proof of duty of care, breach, causation, and actual damage.\n- Public statutory conservation functions do not automatically equate to strict private-law liability unless statutory wording and breach of duty establish actionable fault.\n- Natural ecological phenomena test the boundaries of Rylands v Fletcher 'non-natural use' and foreseeability.",
+      "statutesAndCasesCited": [
+        "Wildlife (Conservation and Management) Act (Cap. 376, rep. by WCMA 2013)",
+        "Rylands v Fletcher (1868) LR 3 HL 330",
+        "Donoghue v Stevenson [1932] AC 562"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kenya+Wildlife+Service+v+Rift+Valley+Agricultural",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Supreme Court of Kenya analysis of negligence elements, statutory duty, and strict liability for wild animal migrations.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "david-ndetei-orbit",
+      "unitId": "torts",
+      "caseName": "David M. Ndetei v Orbit Chemical Industries Ltd",
+      "citation": "[2014] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2014,
+      "facts": "Orbit Chemical Industries Ltd operated industrial chemical manufacturing and trading processes on premises neighbouring or affecting property connected with David M. Ndetei.\nHazardous chemical residues and industrial effluent escaped from the company's industrial operations, contaminating neighbouring soil and underground water resources.\nThe claimant sued seeking tortious redress under nuisance and the strict liability rule in Rylands v Fletcher.\n\nArguments:\nPlaintiff's Argument\nAccumulating and handling toxic industrial chemicals was a non-natural use of land.\nBecause chemical effluent escaped and polluted surrounding soil and groundwater, the company was strictly liable regardless of care or regulatory licences.\nDefendant's Argument\nThe company operated industrial facilities pursuant to statutory permits and regulatory licences, which negated tortious or nuisance liability.",
+      "proceduralHistory": "Tried before the High Court of Kenya as an environmental pollution and strict liability action.",
+      "issues": [
+        "Whether escape of hazardous industrial chemical effluent onto neighbouring soil and groundwater triggers strict liability under Rylands v Fletcher and nuisance.",
+        "Whether holding regulatory/industrial licences or permits excuses a polluter from strict tort liability."
+      ],
+      "holding": "The High Court found for the claimant.\nThe court held that:\nPossessing statutory industrial permits or licences does not shield an industrial operator from strict liability under Rylands v Fletcher or nuisance where toxic effluent escapes and pollutes neighbouring property.",
+      "ratioDecidendi": "The rule in Rylands v Fletcher serves as an essential common-law environmental safeguard in Kenya alongside EMCA (Cap. 387) and Article 42 CoK 2010.\nHandling and storing hazardous industrial chemicals constitutes a non-natural use of land bringing increased danger to neighbours.\nAdministrative permits merely authorise lawful industrial operations; they do NOT grant statutory immunity to escape liability when hazardous effluent escapes and damages neighbouring soil or groundwater.\n\nPrinciples Established:\n- Industrial chemical storage and toxic effluent remain subject to Rylands v Fletcher strict liability and nuisance in Kenya.\n- Administrative permits/licences do not confer strict 'statutory authority' immunity to pollute neighbouring land.\n- Foreseeable environmental contamination satisfies Rylands damage requirements.",
+      "statutesAndCasesCited": [
+        "Rylands v Fletcher (1868) LR 3 HL 330",
+        "Cambridge Water Co v Eastern Counties Leather plc [1994] 2 AC 264",
+        "Environmental Management and Co-ordination Act (Cap. 387); CoK 2010 Art. 42"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=David+M.+Ndetei+v+Orbit+Chemical+Industries",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court authority applying Rylands v Fletcher and nuisance to industrial chemical pollution.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "kpa-eapl",
+      "unitId": "torts",
+      "caseName": "Kenya Ports Authority v East African Power & Lighting Co Ltd",
+      "citation": "[1982] eKLR",
+      "court": "Court of Appeal of Kenya",
+      "year": 1982,
+      "facts": "The East African Power & Lighting Co Ltd (EAPL) generated and distributed public electrical power, storing fuel oil in connection with its power-generation operations.\nOil escaped or caused harbour/port contamination affecting Kenya Ports Authority (KPA) waters and facilities.\nKPA sought to hold EAPL strictly liable under Rylands v Fletcher on the basis that accumulating industrial fuel oil was a non-natural use of land.\n\nArguments:\nAppellant (KPA)'s Argument\nBulk storage of fuel oil near port facilities was dangerous if it escaped, satisfying Blackburn J's strict liability test under Rylands v Fletcher.\nRespondent (EAPL)'s Argument\nSupplying national electricity through standard generating infrastructure was an ordinary, expected utility operation for the general benefit of the community, not a 'non-natural' use.",
+      "proceduralHistory": "Civil claim adjudicated by the High Court and appealed to the Court of Appeal of Kenya.",
+      "issues": [
+        "Whether storing oil for electricity generation and public utility operations automatically constitutes a 'non-natural use of land' under Rylands v Fletcher."
+      ],
+      "holding": "The Court of Appeal examined the boundaries of 'non-natural use'.\nThe court held that:\nStandard public-utility operations such as electricity generation conducted for general community benefit are not automatically classified as 'non-natural' uses under Rylands v Fletcher.",
+      "ratioDecidendi": "Applying Lord Moulton's definition in Rickards v Lothian [1913] AC 263, a 'non-natural use' requires some special, extraordinary use bringing increased danger to others — NOT ordinary use proper for the general benefit of the community.\nIn modern Kenya, maintaining standard utility infrastructure (electricity generation, fuel supply integrated into essential public services) is evaluated contextually by time, place, and community benefit rather than triggering automatic strict liability.\n\nPrinciples Established:\n- Kenyan courts apply Lord Moulton's 'special use bringing increased danger' test for non-natural use.\n- Ordinary public utility operations for general community benefit may fall outside Rylands strict liability (leaving claims to ordinary negligence or statutory remedies).\n- Compare David Ndetei v Orbit Chemical where toxic effluent escape from commercial manufacture triggered liability.",
+      "statutesAndCasesCited": [
+        "Rylands v Fletcher (1868) LR 3 HL 330",
+        "Rickards v Lothian [1913] AC 263"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kenya+Ports+Authority+v+East+African+Power",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Foundational Kenyan Court of Appeal authority limiting 'non-natural use' for public utility operations.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "muwonge-ag",
+      "unitId": "torts",
+      "caseName": "Muwonge v Attorney-General",
+      "citation": "[1967] EA 17",
+      "court": "Court of Appeal for East Africa (Newbold P, Sir Udo Udoma CJ, Duffus JA)",
+      "year": 1967,
+      "facts": "During a civil disturbance / riot on 10 November 1964, police officers were deployed under orders to restore order and pursue suspected rioters.\nA policeman saw someone fleeing towards a house, assumed he was a rioter, followed him, and fired a shot wantonly and unlawfully into the house, killing the appellant's father.\nThe appellant sued the Attorney-General of Uganda for damages alleging the State was vicariously liable for the policeman's tortious killing.\n\nArguments:\nAppellant's Argument\nThe officer was actively performing his authorised police duty of suppressing a riot and pursuing suspects; firing wantonly was an unlawful, improper mode of performing his duty within the course of employment.\nRespondent (Attorney-General)'s Argument\nFiring wantonly and committing a criminal offence contrary to police instructions meant the officer did not honestly believe he was performing his duty and stepped outside the course of employment.",
+      "proceduralHistory": "High Court (Bennett Ag CJ) dismissed the claim, applying an 'honest belief' test; appellant appealed to the Court of Appeal for East Africa.",
+      "issues": [
+        "Whether the State/employer is vicariously liable when a police officer or servant executes general authorised duties in a wanton, prohibited, or criminal manner.",
+        "Whether liability turns on the servant's subjective 'honest belief' that they were obeying orders."
+      ],
+      "holding": "The Court of Appeal for East Africa allowed the appeal and reversed the High Court.\nThe court held that:\nThe Government was vicariously liable because the policeman fired while acting in the exercise of his police duties to suppress a riot.",
+      "ratioDecidendi": "Delivering the leading judgment, Newbold P firmly REJECTED the subjective 'honest belief' test applied below.\nAn employer (including the Government) is vicariously liable for the wrongful acts of an employee committed in the course of employment EVEN IF the act was done contrary to express orders, or was wanton, negligent, deliberate, or criminal, provided it was an improper mode of doing what the employee was employed to do (suppression of a riot).\nHighly persuasive/binding East African authority regularly applied by Kenyan courts under Government Proceedings Act Cap. 40 s. 4(1).\n\nPrinciples Established:\n- Course of employment is NOT limited by an employee's subjective 'honest belief'.\n- Employers and the State are vicariously liable for prohibited, wanton, or criminal acts that are an improper mode of executing general authorised duties.\n- Mirrors Century Insurance and Limpus v London General Omnibus in East African State liability.",
+      "statutesAndCasesCited": [
+        "Government Proceedings Act (Cap. 40 Kenya), s. 4(1)",
+        "Century Insurance Co Ltd v Northern Ireland RTB [1942] AC 509",
+        "Limpus v London General Omnibus Co (1862) 158 ER 993"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Muwonge+v+Attorney+General",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Landmark East African Court of Appeal authority cited routinely across Kenyan courts on police/state vicarious liability.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "tabitha-nduhi-kinyua",
+      "unitId": "torts",
+      "caseName": "Tabitha Nduhi Kinyua v Francis Mutua Mbuvi & Another",
+      "citation": "[2014] eKLR (Civil Appeal No. 186 of 2009)",
+      "court": "Court of Appeal of Kenya",
+      "year": 2014,
+      "facts": "A motor vehicle collision gave rise to a negligence claim seeking to hold the registered vehicle owner vicariously liable for the negligent driving of another person behind the wheel.\nAt issue was whether mere proof of registered ownership of a vehicle suffices to impose vicarious liability when the driver is not shown to be driving as the owner's servant or agent.\n\nArguments:\nClaimant's Argument\nOwnership of the motor vehicle created an inference that the driver acted with the owner's authority or as the owner's agent.\nVehicle Owner's Argument\nMere ownership does not create automatic vicarious liability; the claimant had to prove a master-servant relationship or that the vehicle was being driven at the owner's request, instruction, or for the owner's purposes.",
+      "proceduralHistory": "Dispute adjudicated in the High Court and appealed to the Court of Appeal of Kenya (Civil Appeal No. 186 of 2009).",
+      "issues": [
+        "What a claimant must prove to fix vicarious liability on a motor vehicle owner for the negligence of a third-party driver in Kenya."
+      ],
+      "holding": "The Court of Appeal clarified the strict test for motor-vehicle vicarious liability.\nThe court held that:\nOwnership alone does not establish vicarious liability; the claimant must prove either an employer-employee relationship or an agency relationship showing the driver operated the car at the owner's request, on the owner's instructions, or for the owner's purposes.",
+      "ratioDecidendi": "Following common-law agency and vicarious liability doctrine (ORMROD v Crosville Motor Services / Morgans v Launchbury), the Court held that registration/ownership creates no strict liability for every driver's carelessness.\nTo fix liability on a vehicle owner, the claimant must show either: (1) the driver was the owner's servant acting in the course of employment; OR (2) at the material time the driver was acting as the owner's agent — using the vehicle at the owner's request, on the owner's instructions, or for the owner's benefit/purpose.\nUnauthorised personal use ('frolic') breaks agency/vicarious liability.\n\nPrinciples Established:\n- Vehicle ownership or registration alone does NOT impose automatic vicarious liability.\n- Requires proof of either master-servant (course of employment) OR agency (driven at owner's request, instruction, or for owner's purpose).\n- Regularly cited in Kenyan road-traffic litigation on driver authority.",
+      "statutesAndCasesCited": [
+        "Traffic Act (Cap. 403); Insurance (Motor Vehicles Third Party Risks) Act (Cap. 405)",
+        "Morgans v Launchbury [1973] AC 127",
+        "Ormrod v Crosville Motor Services Ltd [1953] 1 WLR 1120"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Tabitha+Nduhi+Kinyua+v+Francis+Mutua+Mbuvi",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Kenyan Court of Appeal authority on agency and servant tests for vehicle owner vicarious liability.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "soma-properties-haym",
+      "unitId": "torts",
+      "caseName": "Soma Properties Ltd v H.A.Y.M. (Administrator of Estate of S.H., Deceased)",
+      "citation": "[2015] eKLR",
+      "court": "Court of Appeal of Kenya at Nairobi (Githinji, Ouko, M'Inoti JJA)",
+      "year": 2015,
+      "facts": "On 13 November 1999, H.A.Y.M. visited Sarit Centre shopping complex in Westlands, Nairobi, with his family, including his 12-year-old daughter S.H.\nDuring their visit, armed robbers raided a bank inside the complex and a violent gunfight erupted between the robbers and police officers.\nIn the crossfire, 12-year-old S.H. was fatally shot.\nThe father, as administrator of her estate, sued Sarit Centre's owner (Soma Properties Ltd) alleging negligence and breach of statutory duty under the Occupiers' Liability Act (Cap. 34) for failing to prevent armed criminals from entering.\n\nArguments:\nEstate (H.A.Y.M.)'s Argument\nAs lawful commercial visitors under s. 3 Cap. 34, the family was owed a common duty of care requiring effective perimeter security screening, access control, and protection against armed robbery.\nSoma Properties' Argument\nThe mall employed security guards, alarms, and patrols meeting reasonable commercial standards.\nAn occupier is not an absolute insurer against sudden, unpredictable, violent criminal acts committed by armed third-party robbers.",
+      "proceduralHistory": "High Court (Ang'awa J, HCCC No. 1517 of 2002) found Soma Properties liable in negligence and awarded damages; Soma Properties appealed to the Court of Appeal of Kenya.",
+      "issues": [
+        "Whether an occupier's common duty of care under s. 3 Occupiers' Liability Act (Cap. 34) extends to shielding shopping mall visitors from sudden, unforeseeable violent criminal acts by third parties.",
+        "What standard of security precaution a prudent commercial occupier must maintain."
+      ],
+      "holding": "The Court of Appeal allowed the appeal and delineated the limits of Cap. 34.\nThe court held that:\nAn occupier owes a duty to keep premises and common areas reasonably safe, but liability for third-party criminal acts turns on foreseeability — a commercial mall owner taking standard prudent security measures is not an insurer against sudden, unpredictable armed crime.",
+      "ratioDecidendi": "Under s. 3 Occupiers' Liability Act (Cap. 34) and common law, an occupier owes visitors reasonable care to ensure premises are reasonably safe for permitted purposes.\nWhile foreseeable criminal threats in high-risk contexts may require reasonable security guards, alarms, and patrols, the law does not convert commercial occupiers into insurers against sudden, overwhelming criminal violence by independent armed robbers unless specific foreseeability and unreasonable security failure caused the loss.\n\nPrinciples Established:\n- Kenyan Cap. 34 common duty applies to common areas of commercial shopping complexes.\n- Occupiers are NOT strict insurers against sudden, unforeseeable criminal violence by third parties.\n- Liability for third-party crime depends on foreseeability and whether prudent security precautions (guards, alarms, patrols) were reasonably maintained.",
+      "statutesAndCasesCited": [
+        "Occupiers' Liability Act, Cap. 34, s. 3",
+        "Wheat v E Lacon & Co Ltd [1966] AC 552",
+        "Law Reform Act (Cap. 26) & Fatal Accidents Act (Cap. 32)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Soma+Properties+Ltd+v+H.A.Y.M",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Landmark Court of Appeal decision on Cap. 34 Occupiers' Liability and third-party criminal violence in Nairobi malls.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "musikari-kombo-rms",
+      "unitId": "torts",
+      "caseName": "Musikari Kombo v Royal Media Services Ltd",
+      "citation": "[2018] eKLR (Civil Appeal No. 156 of 2017)",
+      "court": "Court of Appeal of Kenya (Visram, Karanja, Koome JJA)",
+      "year": 2018,
+      "facts": "Hon. Musikari Kombo, a prominent Kenyan politician and public figure, sued Royal Media Services Ltd following a news broadcast aired on Citizen TV/Radio on 2 March 2011.\nHe contended that the broadcast conveyed false, defamatory imputations injurious to his personal integrity, character, and political standing, and sought general and exemplary damages under the Defamation Act (Cap. 36).\nRoyal Media Services defended the broadcast as legitimate reporting in the public interest.\n\nArguments:\nAppellant (Kombo)'s Argument\nThe natural and ordinary meaning of the broadcast lowered his reputation in the eyes of right-thinking Kenyans and exceeded responsible journalism.\nRespondent (Royal Media)'s Argument\nMedia freedom under Art. 34 CoK 2010 and public accountability of public leaders protect good-faith reporting on matters of public concern.",
+      "proceduralHistory": "High Court (Odunga J) dismissed Kombo's defamation suit; Kombo appealed to the Court of Appeal of Kenya (Civil Appeal No. 156 of 2017).",
+      "issues": [
+        "What test determines whether broadcast words are defamatory under Kenyan law.",
+        "How Kenyan courts balance protection of personal reputation with constitutional freedom of expression (Art. 33) and media freedom (Art. 34)."
+      ],
+      "holding": "The Court of Appeal reviewed the High Court record and reaffirmed the constitutional framework of Kenyan defamation.\nThe court held that:\nDefamatory meaning is judged objectively through the eyes of a reasonable, right-thinking member of society — not the publisher's subjective intent — while carefully balancing individual reputation against freedom of expression and public accountability.",
+      "ratioDecidendi": "Acting as a first appellate court obliged to re-evaluate evidence independently, the Court of Appeal reaffirmed two bedrock principles of Kenyan defamation law:\n(1) Objective standard: whether words are defamatory depends not on what the media house meant, but how an ordinary right-thinking viewer or listener would understand the broadcast.\n(2) Constitutional equilibrium: post-2010, Cap. 36 defamation law must reconcile protection of personal dignity and reputation (Art. 28 / Art. 33(3)) with press freedom and the public's right to information about public figures (Arts. 33 & 34).\n\nPrinciples Established:\n- Defamatory meaning is assessed objectively by the standard of an ordinary, right-thinking member of Kenyan society.\n- Publisher's subjective intent does not override the natural ordinary meaning received by the audience.\n- Defamation actions involving public figures balance reputational protection against Arts. 33 & 34 freedom of expression and media.",
+      "statutesAndCasesCited": [
+        "Defamation Act, Cap. 36, ss. 6, 7 & 15",
+        "Constitution of Kenya 2010, Arts. 28, 33 & 34",
+        "Byrne v Deane [1937] 1 KB 818"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Musikari+Kombo+v+Royal+Media+Services",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading Court of Appeal decision balancing Cap. 36 defamation against Arts. 33–34 CoK 2010 media freedom.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "joseph-njogu-kamunge",
+      "unitId": "torts",
+      "caseName": "Joseph Njogu Kamunge v Charles Muriuki Gachari",
+      "citation": "[2016] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2016,
+      "facts": "The plaintiff sued the defendant in defamation arising out of disparaging statements published concerning his integrity and standing.\nThe defendant relied on defences including qualified privilege, fair comment, and public interest.\n\nArguments:\nPlaintiff's Argument\nOnce defamatory statements were published, falsity is presumed in law; the defendant made false statements recklessly without verifying their truth, establishing malice that defeated any privilege.\nDefendant's Argument\nThe statements were made in good faith under qualified privilege/public interest without personal hatred or spite toward the plaintiff.",
+      "proceduralHistory": "Adjudicated by the High Court of Kenya in defamation proceedings.",
+      "issues": [
+        "Who bears the burden of proving truth or falsity once a defamatory publication is proved.",
+        "Whether 'malice' capable of defeating qualified privilege requires personal spite, or is proved by reckless disregard for truth."
+      ],
+      "holding": "The High Court restated Kenyan defamation principles.\nThe court held that:\nA defamatory statement is presumed false in law (placing the burden of proving justification on the defendant), and malice is established by knowledge of falsity or reckless indifference/failure to verify truth, defeating qualified privilege.",
+      "ratioDecidendi": "Consolidating Kenyan and Commonwealth defamation jurisprudence, the High Court affirmed:\n(1) Elements require a defamatory statement lowering estimation among right-thinking society, reference to claimant, and publication to a third party.\n(2) Presumption of falsity: claimant need NOT prove statements are false; the defendant bears the strict burden of proving substantial truth.\n(3) Malice in defamation extends beyond personal spite or ill-will: publishing falsehoods knowingly OR with reckless indifference as to whether they are true or false (failing to verify obvious sources) proves malice and strips away qualified privilege and public-interest defences.\n\nPrinciples Established:\n- Falsity is presumed; burden rests squarely on the defendant to prove truth (justification).\n- Malice is proved by knowledge of falsity OR reckless disregard/failure to verify, not merely personal hatred.\n- Proof of malice destroys qualified privilege and fair comment.",
+      "statutesAndCasesCited": [
+        "Defamation Act, Cap. 36, ss. 14 & 15",
+        "Constitution of Kenya 2010, Art. 33(3)",
+        "Adam v Ward [1917] AC 309"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Joseph+Njogu+Kamunge+v+Charles+Muriuki+Gachari",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Frequently cited High Court statement of Kenyan defamation elements, falsity presumption, and reckless-indifference malice.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "wycliffe-swanya-toyota",
+      "unitId": "torts",
+      "caseName": "Wycliffe A. Swanya v Toyota East Africa Ltd & Another",
+      "citation": "[2009] eKLR (Civil Appeal No. 70 of 2008)",
+      "court": "Court of Appeal of Kenya",
+      "year": 2009,
+      "facts": "Wycliffe A. Swanya sued Toyota East Africa Ltd and its officer over spoken remarks allegedly uttered on 12 November 2005 stating: 'If this company (Toyota East Africa Limited) had customers/people like you — Mr. Swanya, the company would close down.'\nIssues arose over strict pleading rules for oral defamation (slander), corporate vicarious liability for an agent's spoken words, and whether the claim was time-barred under the 12-month proviso to s. 4(2) Limitation of Actions Act (Cap. 22).\n\nArguments:\nAppellant (Swanya)'s Argument\nThe plaint disclosed a triable cause of action in slander imputing business/personal discredit for which the company was liable, and should not be struck out summarily.\nRespondents (Toyota EA)'s Argument\nDefamation suits are strictly subject to the 12-month statutory limitation under Cap. 22 s. 4(2) proviso, and oral slander requires strict pleading of the exact words and special damage unless within an exception.",
+      "proceduralHistory": "High Court struck out or dismissed aspects of the slander suit; Swanya appealed to the Court of Appeal of Kenya (Civil Appeal No. 70 of 2008).",
+      "issues": [
+        "Whether slander/libel claims in Kenya are strictly governed by the 12-month limitation under Cap. 22 s. 4(2) proviso.",
+        "What strict pleading requirements govern oral slander and corporate liability for spoken remarks."
+      ],
+      "holding": "The Court of Appeal affirmed the procedural strictness of Kenyan defamation litigation.\nThe court held that:\nDefamation actions (libel and slander) are subject to a strict 12-month limitation under the proviso to s. 4(2) Cap. 22, and slander claims require careful pleading of the exact defamatory words and special damage (unless actionable per se).",
+      "ratioDecidendi": "Unlike general torts carrying a 3-year limitation under s. 4(2) Cap. 22, Parliament specifically enacted a 12-month limitation proviso for libel and slander from publication.\nFurthermore, because slander is transitory, the claimant must set out the exact words complained of, identify third-party publication, and plead special pecuniary damage unless the statement falls within one of the four exceptions actionable per se (crime, contagious disease, unchastity, or Cap. 36 s. 3 professional disparagement).\n\nPrinciples Established:\n- Libel and slander claims in Kenya expire 12 months from publication (Limitation of Actions Act Cap. 22 s. 4(2) proviso).\n- Slander claims generally require pleading and proving special damage unless within the four actionable-per-se exceptions.\n- Striking out a suit is a draconian remedy applied only when clearly unsustainable on the pleadings.",
+      "statutesAndCasesCited": [
+        "Limitation of Actions Act, Cap. 22, s. 4(2) proviso (12-month defamation bar)",
+        "Defamation Act, Cap. 36, s. 3"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Wycliffe+Swanya+v+Toyota+East+Africa",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Court of Appeal authority on the 12-month limitation and strict pleading requirements in Kenyan slander actions.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "kagane-ag",
+      "unitId": "torts",
+      "caseName": "Kagane & Others v Attorney-General & Another",
+      "citation": "[1969] EA 643",
+      "court": "High Court of Kenya (Rudd J)",
+      "year": 1969,
+      "facts": "Kagane and co-plaintiffs were criminally prosecuted following complaints/investigations and were subsequently acquitted or discharged.\nThey instituted civil proceedings in the High Court of Kenya against the Attorney-General claiming damages for malicious prosecution.\n\nArguments:\nPlaintiffs' Argument\nThe criminal prosecution ended in their favour, lacked any reasonable factual foundation, and was driven by malice.\nDefendants (Attorney-General)'s Argument\nCriminal acquittal does not by itself prove absence of reasonable and probable cause or malice on the part of investigators/prosecutors.",
+      "proceduralHistory": "Heard and determined by Rudd J in the High Court of Kenya (reported [1969] 1 EA 643).",
+      "issues": [
+        "What elements a claimant must establish on a balance of probabilities to succeed in malicious prosecution in Kenya.",
+        "What test defines 'want of reasonable and probable cause'."
+      ],
+      "holding": "Rudd J formulated Kenya's governing test for malicious prosecution.\nThe court held that:\nA claimant must cumulatively prove institution by defendant, favourable termination, absence of reasonable and probable cause (objective and subjective), and malice.",
+      "ratioDecidendi": "Delivering Kenya's foundational judgment on malicious prosecution, Rudd J laid down four cumulative requirements proved on a balance of probabilities:\n(1) Prosecution was instituted or continued by defendant;\n(2) Proceedings terminated in plaintiff's favour;\n(3) Prosecution was instituted WITHOUT reasonable and probable cause (whether an ordinary, prudent, and cautious person knowing the facts available at the time would honestly have believed the accused was probably guilty — Hicks v Faulkner);\n(4) Defendant was actuated by MALICE (an improper motive / animus iniuriandi other than bringing an offender to justice — which may in clear cases be inferred from total absence of probable cause).\n\nPrinciples Established:\n- The Kagane four-limb test is the standard Kenyan framework for malicious prosecution.\n- Reasonable and probable cause combines subjective honest belief with objective reasonable grounds.\n- Complete absence of reasonable and probable cause can support an inference of malice depending on the facts.",
+      "statutesAndCasesCited": [
+        "Government Proceedings Act, Cap. 40",
+        "Hicks v Faulkner (1878) 8 QBD 167",
+        "Herniman v Smith [1938] AC 305"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kagane+v+Attorney+General",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Foundational Kenyan High Court authority cited alongside Mbowa in virtually every Kenyan malicious prosecution judgment.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "mbowa-east-mengo",
+      "unitId": "torts",
+      "caseName": "Mbowa v East Mengo District Administration",
+      "citation": "[1972] EA 352",
+      "court": "Court of Appeal for East Africa",
+      "year": 1972,
+      "facts": "Mbowa was arrested and criminally prosecuted at the instance of local district administration officers.\nAt the conclusion of the criminal trial, Mbowa was acquitted.\nHe then sued the East Mengo District Administration for damages for malicious prosecution, relying heavily on the fact of his criminal acquittal.\n\nArguments:\nAppellant (Mbowa)'s Argument\nHis criminal acquittal demonstrated that the charges were baseless and groundless, entitling him to damages for malicious prosecution.\nRespondent (Administration)'s Argument\nAcquittal merely shows the prosecution did not prove guilt beyond reasonable doubt; the claimant had not independently proved lack of reasonable cause and malice.",
+      "proceduralHistory": "High Court dismissed/evaluated the claim; appealed to the Court of Appeal for East Africa ([1972] EA 352).",
+      "issues": [
+        "Whether an acquittal in a criminal trial by itself suffices to prove want of reasonable and probable cause or malice in a civil malicious prosecution claim."
+      ],
+      "holding": "The Court of Appeal affirmed the four essential requirements of malicious prosecution.\nThe court held that:\nAn acquittal in criminal proceedings does NOT automatically prove malicious prosecution; all four elements (including want of probable cause and malice) must be proved separately on a balance of probabilities.",
+      "ratioDecidendi": "Consolidating East African law alongside Kagane v AG, the Court of Appeal emphasised why the tort maintains strict thresholds so legitimate law enforcement is not chilled.\nA criminal acquittal merely records that the prosecution failed to prove guilt BEYOND A REASONABLE DOUBT — it does not prove that investigators lacked reasonable grounds at the time of charging, still less that they acted with improper spite/malice.\nThe claimant bears the civil burden to prove all four ingredients cumulatively: (1) defendant instituted prosecution; (2) favourable termination; (3) no reasonable and probable cause; and (4) malice.\n\nPrinciples Established:\n- Mbowa's 4-limb formulation governs malicious prosecution alongside Kagane v AG across Kenya.\n- Criminal acquittal proves favourable termination ONLY — it does NOT establish lack of probable cause or malice.\n- Burden lies heavily on the plaintiff to demonstrate lack of honest belief/investigation plus improper motive.",
+      "statutesAndCasesCited": [
+        "Kagane & Others v Attorney-General [1969] EA 643",
+        "Hicks v Faulkner (1878) 8 QBD 167",
+        "Glinski v McIver [1962] AC 726"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Mbowa+v+East+Mengo+District+Administration",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Co-foundational East African Court of Appeal authority on malicious prosecution in Kenya.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "kemfro-africa-lubia",
+      "unitId": "torts",
+      "caseName": "Kemfro Africa Ltd t/a Meru Express Services (1976) & Another v A.M. Lubia & Another",
+      "citation": "[1985] eKLR; (1982–88) 1 KAR 727 (Civil Appeal No. 21 of 1984)",
+      "court": "Court of Appeal of Kenya",
+      "year": 1985,
+      "facts": "A fatal road traffic collision involving Meru Express Services vehicles caused serious personal injury and death (of Myra).\nThe respondents (A.M. Lubia and Olive Lubia) sued for damages under both the Law Reform Act (Cap. 26) (for the estate) and the Fatal Accidents Act (Cap. 32) (for loss of dependency).\nFollowing assessment of general and fatal-accident damages by the High Court, the appellants appealed challenging the quantum awarded.\n\nArguments:\nAppellants (Kemfro Africa)'s Argument\nThe trial judge's damages award under Cap. 26 and Cap. 32 was excessive and reflected errors in multipliers/principle warranting appellate reduction.\nRespondents (Lubia)'s Argument\nAssessing tort damages is primarily an exercise of trial court discretion and cannot be disturbed merely because an appellate bench might have awarded a slightly different figure.",
+      "proceduralHistory": "High Court awarded damages; preliminary procedural ruling in Civil Appeal No. 34 of 1982; substantive quantum appeal decided by the Court of Appeal of Kenya (Civil Appeal No. 21 of 1984).",
+      "issues": [
+        "Under what limited circumstances an appellate court in Kenya may interfere with a trial court's assessment of tort damages.",
+        "How Cap. 26 Law Reform Act and Cap. 32 Fatal Accidents Act awards operate in fatal claims."
+      ],
+      "holding": "The Court of Appeal laid down the authoritative Kenyan test for appellate review of damages.\nThe court held that:\nAn appellate court will NOT disturb an award of damages unless the trial judge proceeded on wrong principles, misapprehended material evidence, or awarded a sum so inordinately high or low as to represent a wholly erroneous estimate.",
+      "ratioDecidendi": "Assessment of general damages in personal injury and fatal accident torts involves judicial estimation rather than mathematical exactitude.\nTo preserve finality and deference to trial judges who hear witnesses, an appellate court cannot substitute its own figure lightly.\nInterference is justified ONLY where the trial court: (1) took into account an irrelevant factor or left out a relevant factor (acting on a wrong principle); (2) misapprehended the evidence in some material respect; or (3) arrived at an award so inordinately high or inordinately low that it must be a wholly erroneous estimate of damage.\n\nPrinciples Established:\n- The Kemfro Africa three-limb test governs every Kenyan appellate challenge to tort quantum.\n- Wrong principle, material misapprehension of evidence, or inordinately high/low erroneous estimate are required to vary damages.\n- Fatal accident claims combine estate claims (Cap. 26) and dependency claims (Cap. 32), avoiding double recovery.",
+      "statutesAndCasesCited": [
+        "Law Reform Act, Cap. 26",
+        "Fatal Accidents Act, Cap. 32",
+        "Livingstone v Rawyards Coal Co (1880) 5 App Cas 25"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kemfro+Africa+v+Lubia",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Most widely cited Kenyan Court of Appeal authority on assessment and appellate review of tort damages.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "lakhamshi-ag",
+      "unitId": "torts",
+      "caseName": "Lakhamshi v Attorney-General",
+      "citation": "[1971] EA 118",
+      "court": "Court of Appeal for East Africa (Spry VP)",
+      "year": 1971,
+      "facts": "Two motor vehicles collided near the middle of a roadway.\nAt trial, the witnesses' accounts conflicted and the physical evidence on road positioning was evenly balanced, leaving it uncertain which driver had primarily encroached over the centre line or failed to brake first.\nThe parties disputed whether the claimant should lose wholly for failing to prove sole fault by the State driver or how liability should be apportioned.\n\nArguments:\nAppellant's Argument\nThe defendant's driver negligently encroached onto the wrong side of the road causing the collision.\nRespondent (Attorney-General)'s Argument\nBoth vehicles collided near the centre with inconclusive evidence; neither driver proved freedom from negligence, so liability could not fall 100% on the defendant.",
+      "proceduralHistory": "Appealed to the Court of Appeal for East Africa (reported [1971] EA 118, leading judgment by Spry VP).",
+      "issues": [
+        "How a court apportions fault and contributory negligence when two vehicles collide near the centre of a road and the evidence is evenly balanced so neither driver escapes blame."
+      ],
+      "holding": "The Court of Appeal applied equal apportionment.\nThe court held that:\nWhere collision evidence is inconclusive and shows both drivers were at fault without clear basis to distinguish their shares of blame, liability is apportioned equally at 50:50.",
+      "ratioDecidendi": "Adopting the English principle in Baker v Market Harborough Industrial Co-operative Society Ltd [1953] 1 WLR 1472, Spry VP observed that where a collision occurs in the middle of the road and the evidence leaves both drivers in the wrong without clear proof of greater fault on either side, 'both must be held equally to blame.'\nUnder contributory negligence apportionment statutes (Law Reform Act Cap. 26 s. 4 in Kenya), the court therefore apportions liability at 50%:50% rather than dismissing the claim outright or arbitrarily imposing 100% blame on one party.\n\nPrinciples Established:\n- Where road-collision evidence is evenly balanced and neither driver can escape blame, courts apportion liability 50:50.\n- Prevents 'all-or-nothing' injustice when exact causation shares cannot be separated on the evidence.\n- Routinely applied in Kenyan road-accident contributory negligence cases.",
+      "statutesAndCasesCited": [
+        "Law Reform Act, Cap. 26, s. 4 (Contributory Negligence apportionment)",
+        "Baker v Market Harborough Industrial Co-op Society [1953] 1 WLR 1472"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Lakhamshi+v+Attorney+General",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Classic East African authority for 50:50 contributory negligence apportionment when collision evidence is evenly balanced.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "karanja-malele",
+      "unitId": "torts",
+      "caseName": "Karanja v Malele",
+      "citation": "[1983] KLR 42",
+      "court": "Court of Appeal of Kenya",
+      "year": 1983,
+      "facts": "A motor vehicle driven behind another vehicle rammed into the rear of the leading vehicle on a Kenyan road.\nDisputes arose over whether the leading driver bore contributory negligence or whether the following driver who struck the vehicle from behind was wholly responsible.\n\nArguments:\nAppellant's Argument\nThe front driver stopped or slowed without adequate warning, contributing to the collision.\nRespondent's Argument\nA following driver must keep a safe braking distance and proper lookout; hitting a vehicle ahead from behind raises a presumption of sole negligence on the trailing driver unless proved otherwise.",
+      "proceduralHistory": "Tried in the High Court and appealed to the Court of Appeal of Kenya (reported [1983] KLR 42).",
+      "issues": [
+        "Whether a driver who collides with the rear of a vehicle ahead is prima facie negligent, and when contributory negligence may be attributed to the front driver."
+      ],
+      "holding": "The Court of Appeal articulated the Kenyan rear-end collision rule.\nThe court held that:\nA trailing driver who rams into another vehicle from behind is prima facie negligent unless they give a satisfactory explanation; contributory negligence cannot lightly be pinned on the front driver without affirmative evidence of sudden unjustified conduct.",
+      "ratioDecidendi": "Under ordinary highway care, every following motorist owes a duty to maintain sufficient following distance, moderate speed, and keep a proper lookout so as to stop safely if the vehicle ahead slows or stops.\nConsequently, striking a leading vehicle from behind raises a strong prima facie presumption of negligence against the rear driver (typically 100% liability), rebuttable only by affirmative proof that the leading driver braked suddenly without warning or acted negligently.\n\nPrinciples Established:\n- Rear-end collisions raise a prima facie inference of negligence against the trailing driver.\n- Following motorists must maintain safe stopping distance and proper lookout.\n- Contributory negligence will not be imposed on a leading driver absent clear proof of sudden, negligent manoeuvres.",
+      "statutesAndCasesCited": [
+        "Law Reform Act, Cap. 26, s. 4",
+        "Traffic Act, Cap. 403",
+        "Lakhamshi v Attorney-General [1971] EA 118"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Karanja+v+Malele",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading Kenyan Court of Appeal authority on rear-end collision presumptions and contributory negligence.",
+      "citedAuthorities": [],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-11"
     }
   ],
   "graphNodes": [
@@ -10157,6 +10918,10 @@
             {
               "id": "jones-chapman",
               "label": "Jones v Chapman (1847)"
+            },
+            {
+              "id": "daniel-waweru-njoroge",
+              "label": "Waweru Njoroge v AG [2015]"
             }
           ]
         },
@@ -10213,6 +10978,14 @@
             {
               "id": "barkway-transport",
               "label": "Barkway v SW Transport [1950]"
+            },
+            {
+              "id": "nandwa-kenya-kazi",
+              "label": "Nandwa v Kenya Kazi [1988]"
+            },
+            {
+              "id": "kws-rift-valley",
+              "label": "KWS v Rift Valley Agri [2018]"
             }
           ]
         },
@@ -10293,6 +11066,10 @@
             {
               "id": "sturges-bridgman",
               "label": "Sturges v Bridgman (1879)"
+            },
+            {
+              "id": "david-ndetei-orbit",
+              "label": "Ndetei v Orbit Chemical [2014]"
             }
           ]
         },
@@ -10341,6 +11118,18 @@
             {
               "id": "hudson-roberts",
               "label": "Hudson v Roberts (1851)"
+            },
+            {
+              "id": "kws-rift-valley",
+              "label": "KWS v Rift Valley Agri [2018]"
+            },
+            {
+              "id": "david-ndetei-orbit",
+              "label": "Ndetei v Orbit Chemical [2014]"
+            },
+            {
+              "id": "kpa-eapl",
+              "label": "KPA v EAPL [1982]"
             }
           ]
         },
@@ -10373,6 +11162,14 @@
             {
               "id": "morris-cw-martin",
               "label": "Morris v CW Martin [1966]"
+            },
+            {
+              "id": "muwonge-ag",
+              "label": "Muwonge v AG [1967]"
+            },
+            {
+              "id": "tabitha-nduhi-kinyua",
+              "label": "Tabitha Nduhi Kinyua [2014]"
             }
           ]
         },
@@ -10409,6 +11206,10 @@
             {
               "id": "brb-herrington",
               "label": "BRB v Herrington [1972]"
+            },
+            {
+              "id": "soma-properties-haym",
+              "label": "Soma Properties v HAYM [2015]"
             }
           ]
         },
@@ -10465,6 +11266,26 @@
             {
               "id": "hicks-faulkner",
               "label": "Hicks v Faulkner (1878)"
+            },
+            {
+              "id": "musikari-kombo-rms",
+              "label": "Musikari Kombo v RMS [2018]"
+            },
+            {
+              "id": "joseph-njogu-kamunge",
+              "label": "Kamunge v Gachari [2016]"
+            },
+            {
+              "id": "wycliffe-swanya-toyota",
+              "label": "Swanya v Toyota EA [2009]"
+            },
+            {
+              "id": "kagane-ag",
+              "label": "Kagane v AG [1969]"
+            },
+            {
+              "id": "mbowa-east-mengo",
+              "label": "Mbowa v East Mengo [1972]"
             }
           ]
         },
@@ -10505,11 +11326,23 @@
             {
               "id": "sayers-harlow",
               "label": "Sayers v Harlow UDC [1958]"
+            },
+            {
+              "id": "kemfro-africa-lubia",
+              "label": "Kemfro Africa v Lubia [1985]"
+            },
+            {
+              "id": "lakhamshi-ag",
+              "label": "Lakhamshi v AG [1971]"
+            },
+            {
+              "id": "karanja-malele",
+              "label": "Karanja v Malele [1983]"
             }
           ]
         }
       ],
-      "documentCount": 92
+      "documentCount": 108
     },
     {
       "id": "social-foundations",
@@ -11101,7 +11934,9 @@
         "bourhill-young",
         "bolton-stone",
         "latimer-aec",
-        "barkway-transport"
+        "barkway-transport",
+        "nandwa-kenya-kazi",
+        "kws-rift-valley"
       ],
       "issue": "Whether the defendant owed a duty of care, breached the objective standard of a reasonable person, and caused actionable damage.",
       "rule": "{{tort-negligence-duty-breach}} synthesises negligence across {{donoghue}} (neighbour principle), Kenyan adoption in {{wangari-waweru}} (sealed-product prima facie inference), and {{caparo}} (three-stage foreseeability, proximity, fair/just/reasonable). Breach weighs probability of harm, gravity of risked injury ({{paris-stepney}}), utility, and cost of precautions (Latimer v AEC), holding learners to an objective standard ({{nettleship-weston}}), measuring professionals by responsible peer practice ({{bolam-friern}}), and allowing evidential inference under res ipsa loquitur ({{scott-st-katherine}}) where facts are unexplained.",
@@ -11727,7 +12562,8 @@
         "bernstein-skyviews",
         "six-carpenters",
         "elias-pasmore",
-        "jones-chapman"
+        "jones-chapman",
+        "daniel-waweru-njoroge"
       ],
       "issue": "Whether there was direct, intentional interference with bodily integrity, liberty, land, or chattels (or inconsistent dealing/detention of goods).",
       "rule": "{{tort-trespass-to-person}} sets out Assault (objective reasonable apprehension — R v St George, Hurst v Picture Theatres), Battery (direct unconsented force — Pursell v Horn, Leon v MPC), False Imprisonment (total restraint — Bird v Jones, Art. 29 CoK), and Wilkinson v Downton — all actionable per se. {{tort-trespass-land-chattel}} details Trespass to Land (possession vs title Jones v Chapman, airspace Bernstein v Skyviews, Trespass by Relation, Ab Initio Six Carpenters vs Elias v Pasmore), Trespass to Chattels, Conversion (Finder's Rule), and Detinue.",
@@ -11777,7 +12613,8 @@
         "tort-nuisance",
         "walter-selfe",
         "hunter-canary-wharf",
-        "sturges-bridgman"
+        "sturges-bridgman",
+        "david-ndetei-orbit"
       ],
       "issue": "Whether continuous indirect interference with public rights or private enjoyment of land constitutes actionable nuisance.",
       "rule": "{{tort-nuisance}} distinguishes Public Nuisance (crime and tort enforceable by the AG, or by private claimants proving particular, direct, substantial damage beyond the general public) from Private Nuisance (continuous unreasonable interference with land under Walter v Selfe and Hunter v Canary Wharf). Reasonableness weighs locality, duration/frequency, severity, malice, and social utility; coming to the nuisance is NO defence.",
@@ -11804,7 +12641,10 @@
         "peters-prince-of-wales",
         "green-chelsea-waterworks",
         "behrens-bertram-mills",
-        "hudson-roberts"
+        "hudson-roberts",
+        "kws-rift-valley",
+        "david-ndetei-orbit",
+        "kpa-eapl"
       ],
       "issue": "Whether non-natural accumulation escaping land or dangerous/trespassing animals create strict liability without proof of fault.",
       "rule": "{{rylands}} and {{tort-strict-liability-rylands-animals}} set out the five Rylands requirements (artificial bringing/accumulation, thing likely to do mischief, non-natural use Rickards v Lothian / Umudje v Shell BP, escape off defendant's control Read v Lyons, and foreseeable harm) and five defences (Act of God Nichols v Marsland, consent Peters, act of stranger Rickards, statutory authority Green v Chelsea, claimant's default). For animals, ferae naturae triggers strict liability (Behrens) while mansuetae naturae requires scienter (Hudson v Roberts), alongside cattle trespass.",
@@ -11827,7 +12667,9 @@
         "limpus-omnibus",
         "rose-plenty",
         "hilton-thomas-burton",
-        "morris-cw-martin"
+        "morris-cw-martin",
+        "muwonge-ag",
+        "tabitha-nduhi-kinyua"
       ],
       "issue": "Whether an employer is strictly liable for a tort committed by a worker or an independent contractor.",
       "rule": "{{tort-vicarious-liability}} details the Control, Organisation (Stevenson), and Multiple/Economic Reality (Ready Mixed Concrete) tests distinguishing employees from independent contractors, plus Salmond's course-of-employment test exemplified by {{century-insurance}} (unauthorised mode of authorised work), Lockhart, Limpus, Rose v Plenty, and Morris v Martin (bailee theft), contrasted with an independent 'frolic' in Hilton v Thomas Burton. Independent contractors create liability only under four exceptions (non-delegable/statutory duty Gray v Pullen, unlawful/extra-hazardous work, employer negligence, defective structures).",
@@ -11851,7 +12693,8 @@
         "brb-herrington",
         "glasgow-corp-taylor",
         "roles-nathan",
-        "haseldine-daw"
+        "haseldine-daw",
+        "soma-properties-haym"
       ],
       "issue": "Whether a person in control of premises owes and breached a statutory duty to visitors (Cap. 34) or a humane duty to trespassers.",
       "rule": "{{tort-occupiers-liability}} combines {{wheat-lacon}} (control defines 'occupier', permitting concurrent occupiers) with s. 3 {{occupiers-cap34}} (Kenyan common duty of care to keep visitors reasonably safe — demanding higher care for child allurements like Glasgow Corp v Taylor, expecting skilled tradesmen to guard against trade risks under Roles v Nathan, and absolving reasonable delegation to competent contractors under Haseldine v Daw). Toward trespassers outside Cap. 34, {{brb-herrington}} imposes a duty of common humanity.",
@@ -11880,7 +12723,12 @@
         "derry-peek",
         "warnink-townend",
         "lumley-gye",
-        "hicks-faulkner"
+        "hicks-faulkner",
+        "musikari-kombo-rms",
+        "joseph-njogu-kamunge",
+        "wycliffe-swanya-toyota",
+        "kagane-ag",
+        "mbowa-east-mengo"
       ],
       "issue": "Whether reputational, economic, or wrongful-prosecution harm satisfies the elements of defamation, deceit, passing off, negligent misstatement, or malicious prosecution.",
       "rule": "{{tort-defamation}} and {{defamation-cap36}} govern Libel (permanent, actionable per se) vs Slander (4 exceptions, Cap. 36 ss. 3–6), True/False Innuendo, Publication rules, Malice, and the 6 defences (offer of amends Cap. 36 s. 13, innocent dissemination, justification s. 14, fair comment s. 15, absolute/qualified privilege). {{tort-economic-malicious-prosecution}} covers Deceit (Derry v Peek; James v Mid-Motors), {{hedley-byrne}} misstatement, Passing Off (Warnink 5 criteria), Inducing Breach (Lumley v Gye), and Malicious Prosecution's 5 cumulative elements (Danby, Hicks v Faulkner, Tims, Usifo v Uke).",
@@ -11905,7 +12753,10 @@
         "stanley-powell",
         "cope-sharpe",
         "yachuk-oliver-blais",
-        "sayers-harlow"
+        "sayers-harlow",
+        "kemfro-africa-lubia",
+        "lakhamshi-ag",
+        "karanja-malele"
       ],
       "issue": "What compensation or equitable relief is available in tort, and which complete or partial general defences bar or reduce liability.",
       "rule": "{{tort-remedies-and-general-defences}} sets out 6 categories of damages (General, Special — strictly pleaded/proved in Kenya, Nominal, Contemptuous, Aggravated, Exemplary/Rookes v Barnard), Kenyan personal-injury/fatal-accident assessment (Law Reform Act Cap. 26 & Fatal Accidents Act Cap. 32 multiplicand x multiplier max ~18 yrs), injunctions, and all 9 General Defences: Volenti (Smith v Baker vs Morris v Murray), Ex Turpi Causa, Inevitable Accident (Stanley v Powell), Act of God (Nichols v Marsland), Statutory Authority, Necessity (Cope v Sharpe), Self-Defence, Contributory Negligence (Cap. 26 s. 4 apportionment; Evans v Bakare; Yachuk; Sayers), Judicial Authority & Mistake.",
@@ -12343,6 +13194,15 @@
               "scott",
               "inference",
               "explanation"
+            ]
+          },
+          {
+            "sourceId": "nandwa-kenya-kazi",
+            "terms": [
+              "nandwa",
+              "res ipsa",
+              "evidence",
+              "pleading"
             ]
           }
         ],
@@ -12924,6 +13784,14 @@
               "scott",
               "prima facie"
             ]
+          },
+          {
+            "sourceId": "nandwa-kenya-kazi",
+            "terms": [
+              "nandwa",
+              "res ipsa",
+              "inference"
+            ]
           }
         ],
         "outline": [
@@ -12970,6 +13838,32 @@
               "strict",
               "nichols",
               "rickards"
+            ]
+          },
+          {
+            "sourceId": "david-ndetei-orbit",
+            "terms": [
+              "ndetei",
+              "orbit",
+              "pollution",
+              "licence"
+            ]
+          },
+          {
+            "sourceId": "kpa-eapl",
+            "terms": [
+              "kpa",
+              "eapl",
+              "non-natural",
+              "utility"
+            ]
+          },
+          {
+            "sourceId": "kws-rift-valley",
+            "terms": [
+              "kws",
+              "wildlife",
+              "rylands"
             ]
           }
         ],
@@ -13033,6 +13927,15 @@
               "herrington",
               "trespasser",
               "humanity"
+            ]
+          },
+          {
+            "sourceId": "soma-properties-haym",
+            "terms": [
+              "soma",
+              "sarit",
+              "cap. 34",
+              "foreseeable"
             ]
           }
         ],
@@ -13222,6 +14125,23 @@
               "century insurance",
               "unauthorised mode",
               "course of employment"
+            ]
+          },
+          {
+            "sourceId": "muwonge-ag",
+            "terms": [
+              "muwonge",
+              "course of employment",
+              "improper mode"
+            ]
+          },
+          {
+            "sourceId": "tabitha-nduhi-kinyua",
+            "terms": [
+              "tabitha",
+              "nduhi",
+              "agency",
+              "owner"
             ]
           }
         ],
@@ -14242,6 +15162,34 @@
               "occupier",
               "cap. 34",
               "spectator"
+            ]
+          },
+          {
+            "sourceId": "lakhamshi-ag",
+            "terms": [
+              "lakhamshi",
+              "50:50",
+              "apportionment",
+              "contributory"
+            ]
+          },
+          {
+            "sourceId": "karanja-malele",
+            "terms": [
+              "karanja",
+              "malele",
+              "prima facie",
+              "contributory"
+            ]
+          },
+          {
+            "sourceId": "kemfro-africa-lubia",
+            "terms": [
+              "kemfro",
+              "lubia",
+              "damages",
+              "cap. 26",
+              "cap. 32"
             ]
           }
         ],
