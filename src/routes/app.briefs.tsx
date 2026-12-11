@@ -61,7 +61,7 @@ function Briefs() {
       </div>
       {search.tab === "lists" && (
         <Suspense fallback={<Loading />}>
-          <ReadingLists unit={search.unit} openBrief={(id) => set({ tab: "briefs", case: id })} />
+          <ReadingLists unit={search.unit} openBrief={(id) => set({ case: id })} />
         </Suspense>
       )}
       {search.tab === "briefs" && (

@@ -316,7 +316,7 @@ function Landing() {
               </div>
               <dl className="hp-metrics">
                 {[
-                  ["2", "LLB Pilot Units at Launch"],
+                  ["5", "LLB Pilot Units at Launch"],
                   ["100%", "Citations Checked Pre-Reply"],
                   ["0", "Invented Cases Permitted"],
                 ].map(([n, l]) => (
