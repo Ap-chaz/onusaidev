@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "../src/config/env.js";
-import { createDbPool } from "../src/database/pool.js";
+import { createPool } from "../src/config/database.js";
 import { createAiRepository } from "../src/repositories/ai.repository.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +35,7 @@ const outDir = path.join(backendRoot, "exports");
 fs.mkdirSync(outDir, { recursive: true });
 
 const config = loadEnv(process.env);
-const pool = createDbPool(config);
+const pool = createPool(config);
 const aiRepo = createAiRepository(pool);
 
 try {
