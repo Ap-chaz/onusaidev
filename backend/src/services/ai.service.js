@@ -9,7 +9,9 @@ import {
 } from "../integrations/ai-provider.js";
 import {
   findCoveringSourcesForIssue,
+  findTopicByDoctrineTag,
   renderProblemDraftToMarkdown,
+  runCompletenessCheck,
   runDeterministicCriticChecks,
 } from "../integrations/problem-pipeline.js";
 import { AppError, badRequest, notFound } from "../utils/app-error.js";
@@ -200,6 +202,141 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
   const aiRepo = repos.ai;
   const studyRepo = repos.study;
 
+  /**
+   * Shared problem-question pipeline:
+   * 1) Extract facts & roles -> 2) Spot issues & doctrine tags ->
+   * 3) Retrieve per-issue via study_topics doctrine tag + keyword fallback ->
+   * 4) Draft JSON IRAC -> 5) Deterministic completeness + Critic pass (max 1 retry).
+   */
+  async function executeProblemPipeline({
+    question,
+    unitId,
+    mode,
+    language,
+    allSources,
+    allTopics,
+    reviewerNote = null,
+    logGaps = true,
+  }) {
+    const facts = await aiProvider.extractFacts(question);
+    const spotted = await aiProvider.spotIssues(question, facts, allTopics, unitId);
+    const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
+
+    const mergedMap = new Map();
+    const issuesWithDirect = [];
+    let primaryTopic = null;
+
+    for (const iss of spottedIssues) {
+      const tagTopic = findTopicByDoctrineTag(iss, unitId, allTopics);
+      let issSources = [];
+      if (tagTopic) {
+        if (!primaryTopic) primaryTopic = tagTopic;
+        issSources = (tagTopic.sourceIds ?? [])
+          .map((id) => allSources.find((s) => s.id === id))
+          .filter(Boolean);
+      }
+      if (issSources.length === 0) {
+        const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
+        const res = retrieveGroundedContext(queryStr, unitId, allSources, allTopics, null, mode);
+        if (!primaryTopic && res.topic) primaryTopic = res.topic;
+        issSources = res.sources;
+      }
+      for (const s of issSources) {
+        if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
+      }
+      issuesWithDirect.push({ iss, issSources });
+    }
+
+    const sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
+    const indexedById = new Map(sources.map((s) => [s.id, s]));
+
+    const issuesWithCoverage = [];
+    const uncoveredIssues = [];
+    for (const { iss, issSources } of issuesWithDirect) {
+      const indexedIssSources = issSources.map((s) => indexedById.get(s.id) ?? s);
+      const covering = findCoveringSourcesForIssue(iss, indexedIssSources);
+      const covered = covering.length > 0;
+      if (!covered) {
+        uncoveredIssues.push(iss.doctrine_tag);
+        if (logGaps && typeof aiRepo.logCorpusGap === "function") {
+          await aiRepo
+            .logCorpusGap({ query: question, issueTag: iss.doctrine_tag, unitId })
+            .catch((err) => logger.warn({ err }, "Failed to log corpus gap"));
+        }
+      }
+      issuesWithCoverage.push({ ...iss, covered, coveringSources: covering });
+    }
+
+    let draft = await aiProvider.generateProblemAnswer({
+      question,
+      unitId,
+      language,
+      facts,
+      issuesWithCoverage,
+      sources,
+      criticFeedback: reviewerNote ?? undefined,
+    });
+    let generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
+    let completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
+    let critic = generationCompleted
+      ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft })
+      : { passed: false, criticCompleted: false, problems: ["AI generation unavailable."], feedback: "", unverifiedFilteredCount: 0 };
+    let criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
+    let totalUnverifiedFiltered = critic.unverifiedFilteredCount ?? 0;
+
+    if (generationCompleted && (!completeness.passed || !critic.passed)) {
+      const feedback = [
+        reviewerNote,
+        ...completeness.problems,
+        critic.feedback || critic.problems?.join(" "),
+      ]
+        .filter(Boolean)
+        .join(" ");
+      draft = await aiProvider.generateProblemAnswer({
+        question,
+        unitId,
+        language,
+        facts,
+        issuesWithCoverage,
+        sources,
+        criticFeedback: feedback,
+      });
+      generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
+      completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
+      critic = generationCompleted
+        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft })
+        : { passed: false, criticCompleted: false, problems: ["AI generation unavailable."], feedback: "", unverifiedFilteredCount: 0 };
+      criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
+      totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
+    } else if (generationCompleted) {
+      runDeterministicCriticChecks({ facts, sources, draft });
+    }
+
+    const passedAll = generationCompleted && criticCompleted && completeness.passed && critic.passed;
+    const allGaps = [
+      ...uncoveredIssues,
+      ...(!generationCompleted ? ["ai_unavailable_source_summary_only"] : []),
+      ...(generationCompleted && !criticCompleted ? ["critic_not_run"] : []),
+      ...(!completeness.passed ? completeness.problems : []),
+      ...(criticCompleted && !critic.passed ? critic.problems ?? ["Critic check failed"] : []),
+    ];
+
+    return {
+      facts,
+      primaryTopic,
+      sources,
+      draft,
+      completeness,
+      critic,
+      generationCompleted,
+      criticCompleted,
+      passedAll,
+      uncoveredIssues,
+      allGaps,
+      totalUnverifiedFiltered,
+    };
+  }
+
   return {
     listChats(userId) {
       return aiRepo.listChats(userId);
@@ -266,7 +403,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
 
           const verification = isApproved
             ? {
-                status: "verified",
+                verificationStage: "verified",
                 citationsVerified: resolvedSources.length > 0,
                 reasoningCheck: prewritten.reasoningCheck ?? "passed",
                 verifiedCount: resolvedSources.length,
@@ -276,7 +413,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
                 note: `Pre-written answer reviewed by ${prewritten.approvedBy ?? "Corpus Reviewer"}.`,
               }
             : {
-                status: "verified",
+                verificationStage: "verified",
                 citationsVerified: resolvedSources.length > 0,
                 reasoningCheck: prewritten.reasoningCheck ?? "passed",
                 verifiedCount: resolvedSources.length,
@@ -329,7 +466,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
               unitId: input.unitId,
               mode: input.mode,
               sourceIds: resolvedSources.map((s) => s.id),
-              verificationStatus: verification.status,
+              verificationStatus: verification.verificationStage ?? verification.status,
               latencyMs: Math.max(1, Date.now() - startedMs),
             })
             .catch((err) => logger.warn({ err }, "AI eval record failed"));
@@ -371,53 +508,17 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       let cachedHit = null;
 
       if (problemMode && typeof aiProvider.extractFacts === "function") {
-        // 1a. Fact extraction (JSON)
-        const facts = await aiProvider.extractFacts(input.question);
-        // 1b. Issue spotting (JSON)
-        const spotted = await aiProvider.spotIssues(input.question, facts);
-        const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
-
-        // 1c. Per-issue retrieval + merge/dedupe
-        const mergedMap = new Map();
-        const perIssueSources = new Map();
-        for (const iss of spottedIssues) {
-          const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
-          const res = retrieveGroundedContext(
-            queryStr,
-            input.unitId,
-            allSources,
-            allTopics,
-            null,
-            input.mode,
-          );
-          if (!topic && res.topic) topic = res.topic;
-          perIssueSources.set(iss, res.sources);
-          for (const s of res.sources) {
-            if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
-          }
-        }
-        sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
-
-        // 1d. Coverage check + corpus_gaps logging
-        const issuesWithCoverage = [];
-        const uncoveredIssues = [];
-        for (const iss of spottedIssues) {
-          const covering = findCoveringSourcesForIssue(iss, sources);
-          const covered = covering.length > 0;
-          if (!covered) {
-            uncoveredIssues.push(iss.doctrine_tag);
-            if (typeof aiRepo.logCorpusGap === "function") {
-              await aiRepo
-                .logCorpusGap({
-                  query: input.question,
-                  issueTag: iss.doctrine_tag,
-                  unitId: input.unitId,
-                })
-                .catch((err) => logger.warn({ err }, "Failed to log corpus gap"));
-            }
-          }
-          issuesWithCoverage.push({ ...iss, covered, coveringSources: covering });
-        }
+        const pipe = await executeProblemPipeline({
+          question: input.question,
+          unitId: input.unitId,
+          mode: input.mode,
+          language,
+          allSources,
+          allTopics,
+          logGaps: true,
+        });
+        topic = pipe.primaryTopic;
+        sources = pipe.sources;
 
         const sortedSourceIds = sources.map((s) => s.id).sort();
         const normalizedQuestion = input.question.trim().toLowerCase().replace(/\s+/g, " ");
@@ -447,69 +548,46 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         if (cachedHit) {
           generated = cachedHit;
         } else {
-          // 1e. Structured JSON generation + 3. Verification pass (max 1 regeneration)
-          let draft = await aiProvider.generateProblemAnswer({
-            question: input.question,
-            unitId: input.unitId,
-            language,
-            facts,
-            issuesWithCoverage,
-            sources,
-          });
-          let critic = await aiProvider.verifyProblemDraft({
-            question: input.question,
-            facts,
-            sources,
-            draft,
-          });
-          let totalUnverifiedFiltered = critic.unverifiedFilteredCount ?? 0;
-
-          if (!critic.passed) {
-            draft = await aiProvider.generateProblemAnswer({
-              question: input.question,
-              unitId: input.unitId,
-              language,
-              facts,
-              issuesWithCoverage,
-              sources,
-              criticFeedback: critic.feedback || critic.problems?.join(" "),
-            });
-            critic = await aiProvider.verifyProblemDraft({
-              question: input.question,
-              facts,
-              sources,
-              draft,
-            });
-            totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
-          } else {
-            runDeterministicCriticChecks({ facts, sources, draft });
-          }
-
-          const contentMarkdown = renderProblemDraftToMarkdown(draft, sources);
-          const hasGaps = uncoveredIssues.length > 0;
-          const reasoningCheck = critic.passed ? "passed" : "partial";
-          const status = !critic.passed || hasGaps ? "partial" : "verified";
+          const contentMarkdown = renderProblemDraftToMarkdown(pipe.draft, sources);
+          const hasGaps = pipe.uncoveredIssues.length > 0;
+          const hasPendingReviewSources = sources.some((s) => s.reviewStatus === "pending_review");
+          const citationsVerified = sources.length > 0 && !hasPendingReviewSources;
+          const reasoningCheck =
+            !pipe.generationCompleted || !pipe.criticCompleted
+              ? "not_run"
+              : pipe.passedAll
+                ? "passed"
+                : "partial";
+          const verificationStage = !pipe.passedAll || hasGaps ? "partial" : "verified";
+          const isFallback = !pipe.generationCompleted;
 
           const verification = {
-            status,
-            citationsVerified: sources.length > 0,
+            verificationStage,
+            citationsVerified,
+            hasPendingReviewSources,
             reasoningCheck,
             verifiedCount: sources.length,
-            unverifiedFilteredCount: totalUnverifiedFiltered,
-            reviewStatus: "unreviewed",
-            uncoveredIssues,
-            note: !critic.passed
-              ? `Could not fully verify reasoning (${critic.problems?.join("; ") || "critic check failed"}).`
-              : hasGaps
-                ? `Citations verified (${sources.length} sources); ${uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
-                : `Citations verified (${sources.length} sources) · Reasoning check passed.`,
+            unverifiedFilteredCount: pipe.totalUnverifiedFiltered,
+            reviewStatus: isFallback ? "beta" : "unreviewed",
+            ...(isFallback ? { betaNotice: "Beta: verify with your lecturer" } : {}),
+            uncoveredIssues: pipe.uncoveredIssues,
+            note: isFallback
+              ? "AI unavailable: showing a source summary only."
+              : !pipe.criticCompleted
+                ? "Reasoning check was not run (critic did not complete)."
+                : !pipe.passedAll
+                  ? `Could not fully verify reasoning (${pipe.allGaps.join("; ") || "check failed"}).`
+                  : hasGaps
+                    ? `Citations ${citationsVerified ? "verified" : "pending review"} (${sources.length} sources); ${pipe.uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
+                    : `Reasoning check passed across ${sources.length} source(s)${hasPendingReviewSources ? " (includes Beta sources pending manual review)" : ""}.`,
           };
 
-          generated = { contentMarkdown, verification, draft, facts };
+          generated = { contentMarkdown, verification, draft: pipe.draft, facts: pipe.facts };
 
-          // 8. Cache ONLY if reasoning check passed and no gaps
           if (
             sources.length > 0 &&
+            pipe.generationCompleted &&
+            pipe.criticCompleted &&
             reasoningCheck === "passed" &&
             !hasGaps &&
             typeof aiRepo.saveCachedAnswer === "function"
@@ -595,7 +673,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         if (
           !cachedHit &&
           sources.length > 0 &&
-          generated.verification?.status === "verified" &&
+          (generated.verification?.verificationStage ?? generated.verification?.status) === "verified" &&
           generated.verification?.reasoningCheck !== "partial" &&
           typeof aiRepo.saveCachedAnswer === "function"
         ) {
@@ -675,7 +753,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             unitId: input.unitId,
             mode: input.mode,
             sourceIds: sources.map((s) => s.id),
-            verificationStatus: verification.status,
+            verificationStatus: verification.verificationStage ?? verification.status,
             latencyMs,
           })
           .catch((err) => logger.warn({ err }, "AI eval record failed")),
@@ -714,83 +792,38 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
           : aiProvider.modelName;
 
       if (problemMode && typeof aiProvider.extractFacts === "function") {
-        const facts = await aiProvider.extractFacts(questionText);
-        const spotted = await aiProvider.spotIssues(questionText, facts);
-        const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
-
-        const mergedMap = new Map();
-        for (const iss of spottedIssues) {
-          const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
-          const res = retrieveGroundedContext(queryStr, unitId, allSources, allTopics, null, mode);
-          for (const s of res.sources) {
-            if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
-          }
-        }
-        const sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
-
-        const issuesWithCoverage = [];
-        const gaps = [];
-        for (const iss of spottedIssues) {
-          const covering = findCoveringSourcesForIssue(iss, sources);
-          const covered = covering.length > 0;
-          if (!covered) gaps.push(iss.doctrine_tag);
-          issuesWithCoverage.push({ ...iss, covered, coveringSources: covering });
-        }
-
-        let draft = await aiProvider.generateProblemAnswer({
+        const pipe = await executeProblemPipeline({
           question: questionText,
           unitId,
+          mode,
           language: "en",
-          facts,
-          issuesWithCoverage,
-          sources,
-          criticFeedback: reviewerNote ?? undefined,
+          allSources,
+          allTopics,
+          reviewerNote,
+          logGaps: false,
         });
-        let critic = await aiProvider.verifyProblemDraft({
-          question: questionText,
-          facts,
-          sources,
-          draft,
-        });
-        if (!critic.passed) {
-          const feedback = [reviewerNote, critic.feedback || critic.problems?.join(" ")]
-            .filter(Boolean)
-            .join("\n");
-          draft = await aiProvider.generateProblemAnswer({
-            question: questionText,
-            unitId,
-            language: "en",
-            facts,
-            issuesWithCoverage,
-            sources,
-            criticFeedback: feedback,
-          });
-          critic = await aiProvider.verifyProblemDraft({
-            question: questionText,
-            facts,
-            sources,
-            draft,
-          });
-        } else {
-          runDeterministicCriticChecks({ facts, sources, draft });
-        }
-
-        const answerMarkdown = renderProblemDraftToMarkdown(draft, sources);
-        const reasoningCheck = critic.passed ? "passed" : "partial";
-        const allGaps = [
-          ...gaps,
-          ...(!critic.passed ? critic.problems ?? ["Critic check failed"] : []),
-        ];
-        const status = reasoningCheck === "passed" && gaps.length === 0 && sources.length > 0
-          ? "draft"
-          : "held";
+        const answerMarkdown = renderProblemDraftToMarkdown(pipe.draft, pipe.sources);
+        const reasoningCheck =
+          !pipe.generationCompleted || !pipe.criticCompleted
+            ? "not_run"
+            : pipe.passedAll
+              ? "passed"
+              : "partial";
+        const status =
+          pipe.generationCompleted &&
+          pipe.criticCompleted &&
+          pipe.passedAll &&
+          pipe.uncoveredIssues.length === 0 &&
+          pipe.sources.length > 0
+            ? "draft"
+            : "held";
 
         return {
           questionId,
           answerMarkdown,
-          sources: sources.map((s) => s.id),
+          sources: pipe.sources.map((s) => s.id),
           reasoningCheck,
-          gaps: allGaps,
+          gaps: pipe.allGaps,
           status,
           modelUsed,
         };
@@ -827,7 +860,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         reviewerNote: reviewerNote ?? undefined,
       });
 
-      const ok = generated.verification?.status === "verified";
+      const ok = (generated.verification?.verificationStage ?? generated.verification?.status) === "verified";
       return {
         questionId,
         answerMarkdown: generated.contentMarkdown,
@@ -912,6 +945,35 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         [r.id, r.questionId, r.unitId, r.status, r.reviewerNote ?? "", r.modelUsed, r.draftedAt].map(esc).join(","),
       );
       return [header, ...lines].join("\n");
+    },
+
+    async exportReviewedAnswersMarkdown({ unitId = "all", status = "all" } = {}) {
+      const rows = await aiRepo.listReviewedAnswers({ unitId, status });
+      const blocks = [
+        `# Onus AI — Reviewed & Draft Answers Export`,
+        `Filter: unit=${unitId}, status=${status} | Total: ${rows.length}`,
+        "",
+      ];
+      for (let i = 0; i < rows.length; i += 1) {
+        const r = rows[i];
+        blocks.push(
+          `---`,
+          `## ${i + 1}. [${r.unitId}] ${r.questionId ?? r.id} (${r.status})`,
+          `- **Reasoning check:** ${r.reasoningCheck ?? "not_run"}`,
+          `- **Model:** ${r.modelUsed ?? "unknown"}`,
+          `- **Sources:** ${(r.sources ?? []).join(", ") || "none"}`,
+          r.gaps?.length ? `- **Gaps / Notes:** ${r.gaps.join("; ")}` : null,
+          r.reviewerNote ? `- **Reviewer Note:** ${r.reviewerNote}` : null,
+          "",
+          `### Question`,
+          r.questionText ?? "",
+          "",
+          `### Draft Answer`,
+          r.correctedAnswerMarkdown || r.answerMarkdown || "",
+          "",
+        );
+      }
+      return blocks.filter((b) => b !== null).join("\n");
     },
 
     listCorpusSuggestions() {

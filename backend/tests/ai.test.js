@@ -150,7 +150,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       .expect(200);
 
     expect(ask.body.data.chatId).toBeTruthy();
-    expect(ask.body.data.assistantMessage.verification.status).toBe("verified");
+    expect(ask.body.data.assistantMessage.verification.verificationStage).toBe("verified");
     expect(ask.body.data.assistantMessage.verification.reviewedBy).toBe(
       "Advocate Grace Otieno (Lecturer)",
     );
@@ -181,7 +181,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
         question: "What did the Supreme Court rule in Republic v Imaginary Test Case 2099?",
       })
       .expect(200);
-    expect(refused.body.data.assistantMessage.verification.status).toBe("not_found");
+    expect(refused.body.data.assistantMessage.verification.verificationStage).toBe("not_found");
     expect(refused.body.data.assistantMessage.sources).toEqual([]);
 
     // Student B cannot read Student A's chat
@@ -270,7 +270,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
         language: "en",
         sources: [{ id: "carlill", title: "Carlill", citation: "[1893] 1 QB 256", excerpt: "Unilateral offer", sourceUrl: "https://bailii.org" }],
       });
-      expect(out.verification.status).toBe("verified");
+      expect(out.verification.verificationStage).toBe("verified");
       expect(out.verification.note).toContain("meta-llama/llama-3.3-70b-instruct:free");
       expect(calls[0].url).toBe("https://openrouter.ai/api/v1/chat/completions");
       expect(calls[0].headers["HTTP-Referer"]).toBe(config.appOrigin);

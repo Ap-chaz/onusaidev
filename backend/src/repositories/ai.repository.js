@@ -364,7 +364,7 @@ export function createAiRepository(pool) {
       const row = rows[0];
       return {
         contentMarkdown: row.content_markdown,
-        verification: parseJson(row.verification_json, { status: "verified" }),
+        verification: parseJson(row.verification_json, { verificationStage: "verified" }),
         provider: row.provider,
         modelName: row.model_name,
       };
@@ -403,7 +403,7 @@ export function createAiRepository(pool) {
           entry.provider,
           entry.modelName,
           entry.contentMarkdown,
-          JSON.stringify(entry.verification ?? { status: "verified" }),
+          JSON.stringify(entry.verification ?? { verificationStage: "verified" }),
           ttlHours,
         ],
       );

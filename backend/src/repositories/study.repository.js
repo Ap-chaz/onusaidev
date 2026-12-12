@@ -41,6 +41,7 @@ function mapSourceRow(row, endorsements) {
     unitId: row.unit_id,
     type: row.source_type,
     citation: row.citation,
+    court: row.court ?? undefined,
     year: Number(row.doc_year),
     paragraphRef: row.paragraph_ref,
     excerpt: row.excerpt,

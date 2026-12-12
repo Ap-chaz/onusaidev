@@ -350,7 +350,9 @@ function Answer({
       setCopyError("Clipboard access is unavailable. Select the answer text to copy it.");
     }
   }
-  const refused = message.verification?.status === "not_found";
+  const verificationStage =
+    message.verification?.verificationStage ?? message.verification?.status;
+  const refused = verificationStage === "not_found";
   return (
     <article className="answer">
       <div className="answer-brand">
@@ -382,18 +384,24 @@ function Answer({
           <div className="verification-bar">
             <span className="verified-badge">
               <Check size={11} />
-              {message.verification?.citationsVerified === false
-                ? "Citations unverified"
-                : "Citations verified"}
+              {message.verification?.hasPendingReviewSources ||
+              message.sources?.some((s) => s.reviewStatus === "pending_review")
+                ? "Beta source"
+                : message.verification?.citationsVerified === false
+                  ? "Citations unverified"
+                  : "Citations verified"}
             </span>
             <span className="verified-badge">
               Reasoning check:{" "}
               {message.verification?.reasoningCheck === "passed"
                 ? "passed"
-                : message.verification?.reasoningCheck === "partial" ||
-                    message.verification?.status === "partial"
+                : message.verification?.reasoningCheck === "partial"
                   ? "partial"
-                  : "not run"}
+                  : message.verification?.reasoningCheck === "not_run"
+                    ? "not run"
+                    : verificationStage === "partial"
+                      ? "partial"
+                      : "not run"}
             </span>
             {message.verification?.reviewStatus === "reviewed" &&
             message.verification?.reviewedBy ? (

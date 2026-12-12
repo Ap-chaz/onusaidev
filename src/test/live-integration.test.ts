@@ -554,7 +554,7 @@ describe("Frontend-backend live integration", () => {
               role: "assistant",
               contentMarkdown: "## Verified Summary\nCarlill [1893] 1 QB 256",
               sources: [],
-              verification: { status: "verified", verifiedCount: 1, unverifiedFilteredCount: 0, note: "Grounded" },
+              verification: { verificationStage: "verified", verifiedCount: 1, unverifiedFilteredCount: 0, note: "Grounded" },
               createdAt: "2026-12-10T15:00:00.000Z",
             },
           },
