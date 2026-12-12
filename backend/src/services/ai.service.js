@@ -274,9 +274,11 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
     allTopics,
     reviewerNote = null,
     logGaps = true,
+    totalBudgetMs = 68_000,
   }) {
-    const facts = await aiProvider.extractFacts(question);
-    const spotted = await aiProvider.spotIssues(question, facts, allTopics, unitId);
+    const deadlineMs = Date.now() + totalBudgetMs;
+    const facts = await aiProvider.extractFacts(question, { deadlineMs });
+    const spotted = await aiProvider.spotIssues(question, facts, allTopics, unitId, { deadlineMs });
     const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
 
     const mergedMap = new Map();
@@ -332,16 +334,17 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       issuesWithCoverage,
       sources,
       criticFeedback: reviewerNote ?? undefined,
+      deadlineMs: Math.max(Date.now() + 5000, deadlineMs - 14_000),
     });
     let generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
     let completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
-    let critic = generationCompleted
-      ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft })
-      : { passed: false, criticCompleted: false, problems: ["AI generation unavailable."], feedback: "", unverifiedFilteredCount: 0 };
+    let critic = generationCompleted && deadlineMs - Date.now() > 4000
+      ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+      : { passed: false, criticCompleted: false, problems: ["AI generation unavailable or time budget reached."], feedback: "", unverifiedFilteredCount: 0 };
     let criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
     let totalUnverifiedFiltered = critic.unverifiedFilteredCount ?? 0;
 
-    if (generationCompleted && (!completeness.passed || !critic.passed)) {
+    if (generationCompleted && (!completeness.passed || !critic.passed) && deadlineMs - Date.now() > 20_000) {
       const feedback = [
         reviewerNote,
         ...completeness.problems,
@@ -357,12 +360,13 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         issuesWithCoverage,
         sources,
         criticFeedback: feedback,
+        deadlineMs: Math.max(Date.now() + 5000, deadlineMs - 10_000),
       });
       generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
       completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
-      critic = generationCompleted
-        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft })
-        : { passed: false, criticCompleted: false, problems: ["AI generation unavailable."], feedback: "", unverifiedFilteredCount: 0 };
+      critic = generationCompleted && deadlineMs - Date.now() > 3000
+        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+        : { passed: false, criticCompleted: false, problems: ["Time budget reached before critic re-check."], feedback: "", unverifiedFilteredCount: 0 };
       criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
       totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
     } else if (generationCompleted) {

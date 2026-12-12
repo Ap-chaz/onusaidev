@@ -151,10 +151,14 @@ export function createAiProvider({ config, logger }) {
     userPrompt,
     jsonMode = false,
     attemptTimeoutMs = Math.min(timeoutMs, 25_000),
+    deadlineMs = Date.now() + 65_000,
   }) {
     const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
     let lastError = null;
     for (const candidateModel of candidates) {
+      const remainingMs = deadlineMs - Date.now();
+      if (remainingMs < 1500) break;
+      const perAttemptMs = Math.max(1500, Math.min(attemptTimeoutMs, remainingMs));
       const target = resolveProviderEndpoint(config, candidateModel);
       if (!target.apiKey) {
         logger.warn({ provider: target.provider, model: target.model }, "Skipping AI candidate without API key");
@@ -181,7 +185,7 @@ export function createAiProvider({ config, logger }) {
           method: "POST",
           headers,
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(attemptTimeoutMs),
+          signal: AbortSignal.timeout(perAttemptMs),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
@@ -210,17 +214,19 @@ export function createAiProvider({ config, logger }) {
     pipelineVersion: PIPELINE_VERSION,
     resolveModel: (mode, isProblem = false) => resolveModelForMode(config, mode, isProblem),
 
-    async extractFacts(question) {
+    async extractFacts(question, { deadlineMs } = {}) {
       if (!isExternal || !hasAnyExternalKey) {
         return extractFactsDeterministic(question);
       }
       const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
+      const effectiveDeadline = deadlineMs ?? Date.now() + 65_000;
       try {
         const raw = await callExternal({
           model: resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
-          attemptTimeoutMs: Math.min(problemTimeout, 45_000),
+          attemptTimeoutMs: Math.min(problemTimeout, 12_000),
+          deadlineMs: Math.min(effectiveDeadline, Date.now() + 18_000),
           systemPrompt:
             "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, role, key_facts: string[], context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Role must be one of 'customer', 'employee', 'seller', 'defendant', 'respondent', or 'claimant'. key_facts must list every distinct factual detail given about that party. Never alter names, pronouns/genders, dates, amounts, numbers, or sequence of events.",
           userPrompt: question,
@@ -232,17 +238,19 @@ export function createAiProvider({ config, logger }) {
       }
     },
 
-    async spotIssues(question, facts, allTopics = [], unitId = "all") {
+    async spotIssues(question, facts, allTopics = [], unitId = "all", { deadlineMs } = {}) {
       if (!isExternal || !hasAnyExternalKey) {
         return spotIssuesDeterministic(question, facts, allTopics, unitId);
       }
       const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
+      const effectiveDeadline = deadlineMs ?? Date.now() + 65_000;
       try {
         const raw = await callExternal({
           model: resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
-          attemptTimeoutMs: Math.min(problemTimeout, 45_000),
+          attemptTimeoutMs: Math.min(problemTimeout, 12_000),
+          deadlineMs: Math.min(effectiveDeadline, Date.now() + 18_000),
           systemPrompt:
             "Spot all distinct legal issues per party in the Kenyan law problem question. Return strict JSON: { issues: [{ party, doctrine_tag, doctrine_name, issue, query_terms: string[] }] }. Never treat a seller, defendant, employer, or respondent as a claimant unless the question asks to advise them. Use snake_case doctrine_tag matching the relevant area of law (e.g. mere_puff, unilateral_offer, past_consideration, negligence_duty_of_care, vicarious_liability, murder_malice_aforethought, fair_hearing, judicial_review).",
           userPrompt: `Unit: ${unitId}\nFacts JSON:\n${JSON.stringify(facts)}\n\nQuestion:\n${question}`,
@@ -256,12 +264,13 @@ export function createAiProvider({ config, logger }) {
       }
     },
 
-    async generateProblemAnswer({ question, unitId, language, facts, issuesWithCoverage, sources, criticFeedback }) {
+    async generateProblemAnswer({ question, unitId, language, facts, issuesWithCoverage, sources, criticFeedback, deadlineMs }) {
       if (!isExternal || !hasAnyExternalKey) {
         return { ...buildSourceSummaryFallback({ issuesWithCoverage, sources }), _generationCompleted: false };
       }
       const model = resolveModelForMode(config, "exam_answer", true);
       const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
+      const effectiveDeadline = deadlineMs ?? Date.now() + 65_000;
       const sourceContext = sources
         .map(
           (s) =>
@@ -284,7 +293,8 @@ export function createAiProvider({ config, logger }) {
           model,
           temperature: 0.1,
           jsonMode: true,
-          attemptTimeoutMs: problemTimeout,
+          attemptTimeoutMs: Math.min(problemTimeout, 30_000),
+          deadlineMs: effectiveDeadline,
           systemPrompt: PROBLEM_SYSTEM_PROMPT,
           userPrompt,
         });
@@ -299,7 +309,7 @@ export function createAiProvider({ config, logger }) {
       }
     },
 
-    async verifyProblemDraft({ question, facts, sources, draft }) {
+    async verifyProblemDraft({ question, facts, sources, draft, deadlineMs }) {
       const det = runDeterministicCriticChecks({ facts, sources, draft });
       if (!det.passed) {
         return {
@@ -321,12 +331,14 @@ export function createAiProvider({ config, logger }) {
       }
       try {
         const criticTimeout = config.aiTimeoutCriticMs ?? 45_000;
+        const effectiveDeadline = deadlineMs ?? Date.now() + 65_000;
         const sourceList = sources.map((s) => `${s.id}: ${s.title} (${s.citation ?? "no citation"}) — ${s.principle ?? s.excerpt}`).join("\n");
         const raw = await callExternal({
           model: config.aiCriticModel ?? resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
-          attemptTimeoutMs: criticTimeout,
+          attemptTimeoutMs: Math.min(criticTimeout, 15_000),
+          deadlineMs: effectiveDeadline,
           systemPrompt:
             "You are a strict legal verification critic. Check: (1) every authority_id and every case or statute named in each section's text appears in that section's authority_ids and exists in the retrieved sources; (2) each rule is stated accurately as the source states it; (3) ALL key_facts for each party from Extracted Facts are applied in that party's section, with NO unstated facts invented (for example, do not claim a party 'relied on' something unless the facts say so); (4) a seller, defendant, employer, or respondent is NEVER treated as a claimant; (5) every claimant party and spotted issue has its own section; (6) no unsupported claims. Return strict JSON: { passed: boolean, problems: string[], feedback: string }.",
           userPrompt: `Question:\n${question}\n\nExtracted Facts:\n${JSON.stringify(facts)}\n\nRetrieved Sources:\n${sourceList}\n\nDraft JSON:\n${JSON.stringify(draft)}`,
