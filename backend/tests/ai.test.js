@@ -190,6 +190,21 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       .set("Cookie", cookiesB)
       .expect(404);
 
+    // Conversational greetings return a friendly welcome without triggering not_found
+    const hello = await request(app)
+      .post("/api/chat/ask")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({
+        unitId: "all",
+        mode: "explain_simply",
+        question: "Hello!",
+      })
+      .expect(200);
+    expect(hello.body.data.assistantMessage.verification.verificationStage).toBe("verified");
+    expect(hello.body.data.assistantMessage.contentMarkdown).toContain("Onus AI");
+    expect(hello.body.data.assistantMessage.sources).toEqual([]);
+
     // Flagging marks the message and creates an open flag record
     const flagged = await request(app)
       .post(`/api/chats/${ask.body.data.assistantMessage.id}/flag`)

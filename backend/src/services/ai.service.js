@@ -198,6 +198,63 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
  *   now?: () => Date
  * }} deps
  */
+const LEGAL_KEYWORD_GUARD =
+  /\b(contract|tort|tortious|murder|manslaughter|constitution|constitutional|article|section|cap|act|statute|case|law|legal|advise|liability|negligence|offer|acceptance|consideration|privity|estoppel|muruatetu|carlill|donoghue|sfl|jurisprudence|positivism|natural law|court|appeal|remedy|damages|crime|criminal)\b/i;
+
+function matchConversationalGreeting(question, language = "en") {
+  const raw = String(question ?? "").trim();
+  if (!raw || raw.length > 60 || LEGAL_KEYWORD_GUARD.test(raw)) return null;
+  const norm = raw.toLowerCase().replace(/[^\w\s']/g, " ").replace(/\s+/g, " ").trim();
+  const isSw = language === "sw";
+
+  const greetingRe =
+    /^(?:hi|hello|hey|yo|hiya|howdy|greetings|good morning|good afternoon|good evening|habari|jambo|hujambo|mambo|sasa|niaje|shikamoo)(?:\s+(?:onus|onus ai|there|bot|tutor|ai))?$/i;
+  const smallTalkRe =
+    /^(?:how are you|how is it going|how's it going|what's up|whats up|sup|ukoje|habari yako|mambo vipi)$/i;
+  const helpRe =
+    /^(?:help|who are you|what can you do|what is onus|what is onus ai|how does this work|start|wewe ni nani|unafanya nini)$/i;
+  const thanksRe =
+    /^(?:thanks|thank you|thank u|ty|thx|asante|asante sana|shukran|ok|okay|cool|great|nice|awesome|got it|bye|goodbye|see you|kwaheri)$/i;
+
+  if (greetingRe.test(norm) || smallTalkRe.test(norm)) {
+    return isSw
+      ? [
+          "Habari! Mimi ni **Onus AI**, msaidizi wako wa masomo ya sheria ya Kenya.",
+          "",
+          "Unaweza kuniuliza kuhusu:",
+          "- **Kesi na Sheria:** kwa mfano, *Eleza Kifungu cha 50 haki ya kusikilizwa kwa haki* au *Eleza Carlill v Carbolic Smoke Ball Co*",
+          "- **Maswali ya mtihani (IRAC):** bandika swali la kesi (Contract, Tort, Constitutional, Criminal, Legal Systems, au SFL)",
+          "- **Muhtasari wa kesi:** chagua *Case Brief* na utaje jina la kesi",
+          "",
+          "Anza kwa kuandika mada au swali hapa chini.",
+        ].join("\n")
+      : [
+          "Hello! I'm **Onus AI**, your Kenyan law study assistant.",
+          "",
+          "Here is what you can ask me:",
+          "- **Concepts & Statutes:** e.g. *Explain Article 50 fair hearing* or *Explain duty of care in negligence*",
+          "- **Problem Questions (IRAC):** paste any scenario from Contract, Tort, Constitutional Law, Criminal Law, Legal Systems, or SFL and ask me to advise the parties",
+          "- **Case Briefs:** switch to *Case Brief* mode and name a case (e.g. *Donoghue v Stevenson* or *Muruatetu*)",
+          "",
+          "Type a topic, case, or problem question below to get started.",
+        ].join("\n");
+  }
+
+  if (helpRe.test(norm)) {
+    return isSw
+      ? "Mimi ni **Onus AI**. Ninajibu maswali ya sheria kwa kutumia sheria na kesi zilizothibitishwa za Kenya. Chagua *Explain Simply*, *Exam Answer*, *Case Brief*, *Socratic*, au *Moot* na uulize swali lako."
+      : "I'm **Onus AI**, a source-grounded Kenyan legal study assistant. Pick a mode (**Explain Simply**, **Exam Answer**, **Case Brief**, **Socratic**, or **Moot**) and ask about any Kenyan statute, case, or problem question.";
+  }
+
+  if (thanksRe.test(norm)) {
+    return isSw
+      ? "Karibu! Niulize swali lingine la sheria wakati wowote."
+      : "You're welcome! Ask another legal question whenever you're ready.";
+  }
+
+  return null;
+}
+
 export function createAiService({ repos, aiProvider, logger, now = () => new Date() }) {
   const aiRepo = repos.ai;
   const studyRepo = repos.study;
@@ -372,6 +429,51 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
 
       const language = input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
       const startedMs = Date.now();
+
+      const greetingReply = matchConversationalGreeting(input.question, language);
+      if (greetingReply) {
+        const ts = now().toISOString();
+        const chatId = existingChat?.id ?? randomUUID();
+        const userMessage = {
+          id: randomUUID(),
+          role: "user",
+          contentMarkdown: input.question,
+          mode: input.mode,
+          unitId: input.unitId,
+          language,
+          createdAt: ts,
+        };
+        const assistantMessage = {
+          id: randomUUID(),
+          role: "assistant",
+          mode: input.mode,
+          unitId: input.unitId,
+          language,
+          createdAt: ts,
+          contentMarkdown: greetingReply,
+          sources: [],
+          verification: {
+            verificationStage: "verified",
+            citationsVerified: true,
+            reasoningCheck: "not_run",
+            verifiedCount: 0,
+            unverifiedFilteredCount: 0,
+            reviewStatus: "reviewed",
+            reviewedBy: "Onus AI",
+            note: "Conversational greeting — no legal authority lookup required.",
+          },
+        };
+        await aiRepo.saveTutorTurn({
+          chatId,
+          isNew: !existingChat,
+          userId: user.id,
+          title: input.question.slice(0, 55),
+          unitId: input.unitId,
+          userMessage,
+          assistantMessage,
+        });
+        return { chatId, userMessage, assistantMessage };
+      }
 
       // 3. Check pre-written reviewed_answers by normalized question hash BEFORE quota or AI call
       if (typeof aiRepo.findReviewedAnswerByHash === "function") {
