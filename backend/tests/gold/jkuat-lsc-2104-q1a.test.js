@@ -205,4 +205,18 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
     expect(sourceIds).toContain("sfl-origins-nature-of-law");
     expect(sourceIds).not.toContain("cap23-s3-3");
   });
+
+  it("isolates unit retrieval so Torts queries never pull Contract sources", async () => {
+    const { service, user } = createSeededService();
+
+    const result = await service.askTutor(user, {
+      unitId: "torts",
+      mode: "explain_simply",
+      question: "Explain duty of care and breach in negligence",
+    });
+
+    const sources = result.assistantMessage.sources ?? [];
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.every((s) => s.unitId === "torts")).toBe(true);
+  });
 });

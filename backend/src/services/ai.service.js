@@ -68,9 +68,47 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** @param {string} text @param {string} tok */
 const hasWord = (text, tok) => new RegExp(`\\b${escapeRe(tok)}\\b`, "i").test(text);
 
+function scoreTopicsAndSources(tokens, unitId, topicsPool, sourcesPool) {
+  let bestTopic = null;
+  let bestTopicScore = 0;
+  for (const t of topicsPool) {
+    const titleHay = `${t.id} ${t.title}`.toLowerCase();
+    const bodyHay = `${t.issue ?? ""} ${t.rule ?? ""}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
+      else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
+    }
+    if (t.unitId === unitId && score > 0) score += 1;
+    if (score > bestTopicScore) {
+      bestTopicScore = score;
+      bestTopic = t;
+    }
+  }
+  if (bestTopicScore < 3) bestTopic = null;
+
+  const scoredSources = sourcesPool
+    .map((s) => {
+      const titleHay = `${s.id} ${s.title} ${s.shortLabel ?? ""}`.toLowerCase();
+      const bodyHay = `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
+        else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
+      }
+      if (s.unitId === unitId && score > 0) score += 1;
+      return { s, score };
+    })
+    .filter((x) => x.score >= 4)
+    .sort((a, b) => b.score - a.score);
+
+  return { bestTopic, bestTopicScore, scoredSources };
+}
+
 /**
  * Retrieve verified Kenyan legal sources and matching syllabus topic for a student
  * question using deterministic keyword & unit matching (zero fabricated citations).
+ * Strictly isolates to the selected `unitId` first so units never cross-contaminate.
  *
  * @param {string} question
  * @param {string} unitId
@@ -96,46 +134,23 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
     }
   }
 
-  let bestTopic = null;
-  let bestTopicScore = 0;
-  for (const t of allTopics) {
-    const titleHay = `${t.id} ${t.title}`.toLowerCase();
-    const bodyHay = `${t.issue ?? ""} ${t.rule ?? ""}`.toLowerCase();
-    let score = 0;
-    for (const tok of tokens) {
-      if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
-      else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
-    }
-    if (t.unitId === unitId && score > 0) score += 1;
-    if (score > bestTopicScore) {
-      bestTopicScore = score;
-      bestTopic = t;
-    }
-  }
+  const hasSpecificUnit = Boolean(unitId && unitId !== "all");
+  const unitTopics = hasSpecificUnit ? allTopics.filter((t) => t.unitId === unitId) : allTopics;
+  const unitSources = hasSpecificUnit ? allSources.filter((s) => s.unitId === unitId) : allSources;
 
-  if (bestTopicScore < 3) {
-    bestTopic = null;
+  // 1. Strictly search within the selected unit first
+  let { bestTopic, scoredSources } = scoreTopicsAndSources(tokens, unitId, unitTopics, unitSources);
+
+  // 2. Only fall back across all units if the selected unit had zero matches
+  if (hasSpecificUnit && !bestTopic && scoredSources.length === 0) {
+    const cross = scoreTopicsAndSources(tokens, unitId, allTopics, allSources);
+    bestTopic = cross.bestTopic;
+    scoredSources = cross.scoredSources;
   }
 
   if (!bestTopic && (mode === "socratic" || mode === "moot") && lastTopicId) {
     bestTopic = allTopics.find((t) => t.id === lastTopicId) ?? null;
   }
-
-  // Direct source retrieval across all verified legal_sources (weighted toward title/label matches)
-  const scoredSources = allSources
-    .map((s) => {
-      const titleHay = `${s.id} ${s.title} ${s.shortLabel ?? ""}`.toLowerCase();
-      const bodyHay = `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
-      let score = 0;
-      for (const tok of tokens) {
-        if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
-        else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
-      }
-      if (s.unitId === unitId && score > 0) score += 1;
-      return { s, score };
-    })
-    .filter((x) => x.score >= 4)
-    .sort((a, b) => b.score - a.score);
 
   if (bestTopic) {
     const topicSources = (bestTopic.sourceIds ?? [])
