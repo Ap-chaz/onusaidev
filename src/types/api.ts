@@ -66,6 +66,7 @@ export interface SourceCitation {
   sourceUrl: string;
   lastCheckedAt: string;
   verified: boolean;
+  reviewStatus?: "verified" | "pending_review";
   treatmentStatus?: TreatmentStatus;
   treatmentNote?: string;
   reviewedBy?: string;
@@ -76,10 +77,14 @@ export interface SourceCitation {
 
 export interface VerificationSummary {
   status: VerificationStatus;
+  citationsVerified?: boolean;
+  reasoningCheck?: "passed" | "partial" | "not_run";
   verifiedCount: number;
   unverifiedFilteredCount: number;
   note: string;
+  reviewStatus?: "reviewed" | "unreviewed";
   reviewedBy?: string;
+  uncoveredIssues?: string[];
 }
 
 export interface ChatMessage {

@@ -381,17 +381,32 @@ function Answer({
           <div className="verification-bar">
             <span className="verified-badge">
               <Check size={11} />
-              {message.verification?.status === "partial" ? "PARTIAL" : "VERIFIED"}
+              {message.verification?.citationsVerified === false
+                ? "Citations unverified"
+                : "Citations verified"}
             </span>
-            <ReviewedBadge by={message.verification?.reviewedBy} />
+            <span className="verified-badge">
+              Reasoning check:{" "}
+              {message.verification?.reasoningCheck === "passed"
+                ? "passed"
+                : message.verification?.reasoningCheck === "partial" ||
+                    message.verification?.status === "partial"
+                  ? "partial"
+                  : "not run"}
+            </span>
+            {message.verification?.reviewStatus === "reviewed" &&
+            message.verification?.reviewedBy ? (
+              <ReviewedBadge by={message.verification.reviewedBy} />
+            ) : (
+              <span className="treatment">Unreviewed</span>
+            )}
             <span>
-              Verified against {message.verification?.verifiedCount ?? 0}{" "}
+              {message.verification?.verifiedCount ?? 0}{" "}
               {message.sources?.some((s) => s.court?.includes("England"))
                 ? "legal"
                 : "Kenyan legal"}{" "}
               source{message.verification?.verifiedCount === 1 ? "" : "s"} ·{" "}
               {message.verification?.unverifiedFilteredCount ?? 0} unverified citations filtered
-              {message.verification?.reviewedBy ? " · Reviewed by Advocate" : ""}
             </span>
           </div>
           <p className="micro demo-verification-note">{message.verification?.note}</p>

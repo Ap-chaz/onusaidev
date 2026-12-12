@@ -23,9 +23,9 @@ export function TreatmentPill({ status, note }: { status?: TreatmentStatus | und
 }
 export function ReviewedBadge({ by }: { by?: string | undefined }) {
   return by ? (
-    <span className="reviewed-badge" title={by}>
+    <span className="reviewed-badge" title={`Reviewed by ${by}`}>
       <ShieldCheck size={11} />
-      REVIEWED
+      Reviewed by {by}
     </span>
   ) : null;
 }
@@ -66,7 +66,7 @@ export function SourceCard({
       </div>
       {source.treatmentNote && <p className="micro treatment-note">{source.treatmentNote}</p>}
       <p className="source-meta mono">
-        {source.citation} · {source.court ?? (source.type === "theory" ? "Legal Theory & Jurisprudence" : "Parliament of Kenya")} · {source.year}
+        {source.citation ?? "Citation pending review"} · {source.court ?? (source.type === "theory" ? "Legal Theory & Jurisprudence" : "Parliament of Kenya")} · {source.year}
         <br />
         {source.paragraphRef} · Last checked: {source.lastCheckedAt}
       </p>
