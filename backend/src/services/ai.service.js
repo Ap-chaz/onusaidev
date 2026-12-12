@@ -238,9 +238,19 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
 
       // 3. Check pre-written reviewed_answers by normalized question hash BEFORE quota or AI call
       if (typeof aiRepo.findReviewedAnswerByHash === "function") {
-        const prewritten = await aiRepo
+        let prewritten = await aiRepo
           .findReviewedAnswerByHash(hashQuestionText(input.question))
           .catch(() => null);
+        if (!prewritten) {
+          const stripped = input.question
+            .replace(/^Explain the law behind this problem question:\s*[^.]+\.\s*/i, "")
+            .trim();
+          if (stripped && stripped !== input.question.trim()) {
+            prewritten = await aiRepo
+              .findReviewedAnswerByHash(hashQuestionText(stripped))
+              .catch(() => null);
+          }
+        }
         if (prewritten && (prewritten.status === "approved" || prewritten.status === "draft")) {
           const sourceById = new Map(allSources.map((s) => [s.id, s]));
           const resolvedSources = (prewritten.sources ?? [])

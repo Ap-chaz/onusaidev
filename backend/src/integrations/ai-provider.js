@@ -137,7 +137,14 @@ export function createAiProvider({ config, logger }) {
   const timeoutMs = config.aiTimeoutMs ?? 90_000;
   const fallbackModels = Array.isArray(config.aiFallbackModels) ? config.aiFallbackModels : [];
 
-  async function callExternal({ model, temperature, systemPrompt, userPrompt, jsonMode = false }) {
+  async function callExternal({
+    model,
+    temperature,
+    systemPrompt,
+    userPrompt,
+    jsonMode = false,
+    attemptTimeoutMs = Math.min(timeoutMs, 25_000),
+  }) {
     const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
     const headers = {
       "Content-Type": "application/json",
@@ -162,7 +169,7 @@ export function createAiProvider({ config, logger }) {
           method: "POST",
           headers,
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: AbortSignal.timeout(attemptTimeoutMs),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
@@ -200,6 +207,7 @@ export function createAiProvider({ config, logger }) {
           model: resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
+          attemptTimeoutMs: 12_000,
           systemPrompt:
             "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Never alter names, pronouns/genders, dates, amounts, or sequence of events.",
           userPrompt: question,
@@ -220,6 +228,7 @@ export function createAiProvider({ config, logger }) {
           model: resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
+          attemptTimeoutMs: 12_000,
           systemPrompt:
             "Spot all distinct legal issues per party in the Kenyan law problem question. Return strict JSON: { issues: [{ party, doctrine_tag, doctrine_name, issue, query_terms: string[] }] }. Use snake_case doctrine_tag such as mere_puff, invitation_to_treat, unilateral_offer, past_consideration, intention_to_create_legal_relations.",
           userPrompt: `Facts JSON:\n${JSON.stringify(facts)}\n\nQuestion:\n${question}`,
