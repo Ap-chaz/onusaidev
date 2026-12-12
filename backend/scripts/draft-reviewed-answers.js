@@ -4,9 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadEnv } from "../src/config/env.js";
-import { createPool } from "../src/db/pool.js";
+import { createPool } from "../src/config/database.js";
 import { createAiProvider } from "../src/integrations/ai-provider.js";
-import { createLogger } from "../src/lib/logger.js";
+import { createLogger } from "../src/utils/logger.js";
 import { createRepositories } from "../src/repositories/index.js";
 import { hashQuestionText } from "../src/repositories/ai.repository.js";
 import { createAiService } from "../src/services/ai.service.js";
