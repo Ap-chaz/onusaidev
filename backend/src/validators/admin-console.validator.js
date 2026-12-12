@@ -106,3 +106,22 @@ export const updateInstitutionSchema = z.object({
   status: z.enum(["active", "paused"]).optional(),
   seatLimit: z.coerce.number().int().min(1, "Seat limit must be at least 1.").max(100_000).optional(),
 });
+
+export const reviewedAnswerIdParamSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+});
+
+export const flagReviewedAnswerSchema = z.object({
+  reviewerNote: z.string().trim().min(3, "Please provide a correction note.").max(4000),
+  doctrineTopic: z.string().trim().max(160).optional(),
+});
+
+export const redraftReviewedAnswerSchema = z.object({
+  reviewerNote: z.string().trim().max(4000).optional(),
+});
+
+export const bulkApproveReviewedAnswersSchema = z.object({
+  unitId: z.string().trim().min(1).max(64).default("all"),
+  status: z.enum(["all", "draft", "needs_fix", "held"]).default("draft"),
+  confirmed: z.literal(true),
+});

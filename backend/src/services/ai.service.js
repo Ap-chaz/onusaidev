@@ -780,6 +780,85 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       };
     },
 
+    async listReviewedAnswers({ unitId = "all", status = "all" } = {}) {
+      const [all, filtered] = await Promise.all([
+        aiRepo.listReviewedAnswers({}),
+        aiRepo.listReviewedAnswers({ unitId, status }),
+      ]);
+      const counts = {
+        total: all.length,
+        approved: all.filter((r) => r.status === "approved").length,
+        draft: all.filter((r) => r.status === "draft").length,
+        needs_fix: all.filter((r) => r.status === "needs_fix").length,
+        held: all.filter((r) => r.status === "held").length,
+      };
+      return { items: filtered, counts };
+    },
+
+    async approveReviewedAnswer({ id, actor }) {
+      const existing = await aiRepo.getReviewedAnswerById(id);
+      if (!existing) throw notFound("Reviewed answer not found.");
+      const approvedBy = actor.fullName || actor.email || "Admin";
+      return aiRepo.approveReviewedAnswer({ id, approvedBy });
+    },
+
+    async flagReviewedAnswer({ id, reviewerNote, doctrineTopic, actor }) {
+      const existing = await aiRepo.getReviewedAnswerById(id);
+      if (!existing) throw notFound("Reviewed answer not found.");
+      if (!String(reviewerNote ?? "").trim()) {
+        throw badRequest("Please enter your correction note before flagging.");
+      }
+      const createdBy = actor.fullName || actor.email || "Admin";
+      return aiRepo.flagReviewedAnswerNeedsFix({
+        id,
+        reviewerNote: reviewerNote.trim(),
+        doctrineTopic: doctrineTopic ?? null,
+        createdBy,
+      });
+    },
+
+    async redraftReviewedAnswer({ id, reviewerNote }) {
+      const existing = await aiRepo.getReviewedAnswerById(id);
+      if (!existing) throw notFound("Reviewed answer not found.");
+      const note = (reviewerNote ?? existing.reviewerNote ?? "").trim() || null;
+      const drafted = await this.generateDraftForQuestion({
+        questionId: existing.questionId,
+        questionText: existing.questionText,
+        unitId: existing.unitId,
+        mode: existing.mode ?? "exam_answer",
+        reviewerNote: note,
+      });
+      // Redraft always returns to 'draft', never auto-approved.
+      return aiRepo.updateReviewedAnswerRedraft({
+        id,
+        answerMarkdown: drafted.answerMarkdown,
+        sources: drafted.sources,
+        reasoningCheck: drafted.reasoningCheck,
+        gaps: drafted.gaps,
+        modelUsed: drafted.modelUsed,
+      });
+    },
+
+    async bulkApproveReviewedAnswers({ unitId = "all", status = "all", actor }) {
+      const approvedBy = actor.fullName || actor.email || "Admin";
+      const approvedCount = await aiRepo.bulkApproveReviewedAnswers({ unitId, status, approvedBy });
+      return { approvedCount };
+    },
+
+    async exportNeedsFixCsv() {
+      const rows = await aiRepo.listReviewedAnswers({ status: "needs_fix" });
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["id", "question_id", "unit_id", "status", "reviewer_note", "model_used", "drafted_at"].join(",");
+      const lines = rows.map((r) =>
+        [r.id, r.questionId, r.unitId, r.status, r.reviewerNote ?? "", r.modelUsed, r.draftedAt].map(esc).join(","),
+      );
+      return [header, ...lines].join("\n");
+    },
+
+    listCorpusSuggestions() {
+      return aiRepo.listCorpusSuggestions();
+    },
+
     /**
      * Flag an assistant answer and enqueue it in `flagged_answers` for Admin/Lecturer triage.
      *

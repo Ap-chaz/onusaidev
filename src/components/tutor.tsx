@@ -397,6 +397,10 @@ function Answer({
             {message.verification?.reviewStatus === "reviewed" &&
             message.verification?.reviewedBy ? (
               <ReviewedBadge by={message.verification.reviewedBy} />
+            ) : message.verification?.reviewStatus === "beta" ? (
+              <span className="treatment" title="Beta: verify with your lecturer">
+                Beta · verify with your lecturer
+              </span>
             ) : (
               <span className="treatment">Unreviewed</span>
             )}

@@ -82,7 +82,8 @@ export interface VerificationSummary {
   verifiedCount: number;
   unverifiedFilteredCount: number;
   note: string;
-  reviewStatus?: "reviewed" | "unreviewed";
+  reviewStatus?: "reviewed" | "unreviewed" | "beta";
+  betaNotice?: string;
   reviewedBy?: string;
   uncoveredIssues?: string[];
 }
@@ -474,6 +475,46 @@ export interface SyncLogEntry {
   added: number;
   updated: number;
   note: string;
+}
+
+export type ReviewedAnswerStatus = "draft" | "approved" | "needs_fix" | "held";
+
+export interface ReviewedAnswerItem {
+  id: string;
+  questionId: string;
+  questionHash: string;
+  questionText: string;
+  unitId: string;
+  mode: string;
+  status: ReviewedAnswerStatus;
+  answerMarkdown: string;
+  sources: string[];
+  reasoningCheck: string;
+  gaps: string[];
+  modelUsed: string;
+  draftedAt: string;
+  reviewerNote?: string | null;
+  correctedAnswerMarkdown?: string | null;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+}
+
+export interface ReviewedAnswerCounts {
+  total: number;
+  approved: number;
+  draft: number;
+  needs_fix: number;
+  held: number;
+}
+
+export interface CorpusSuggestionItem {
+  id: string;
+  questionId: string;
+  unitId?: string | null;
+  doctrineTopic?: string | null;
+  note: string;
+  createdBy?: string | null;
+  createdAt: string;
 }
 
 export interface FlaggedItem {

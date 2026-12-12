@@ -17,12 +17,15 @@ import type {
   CaseBrief,
   ChatSession,
   CorpusDocument,
+  CorpusSuggestionItem,
   DocumentMetadataRequest,
   FlagAnswerRequest,
   FlaggedItem,
   LegalUnit,
   LoginRequest,
   RegisterRequest,
+  ReviewedAnswerCounts,
+  ReviewedAnswerItem,
   ReviewFlagRequest,
   StudyLevel,
   UserProfile,
@@ -1414,4 +1417,57 @@ export const api = {
       syncLiveSessionUser(null);
     }
   },
+  getReviewedAnswers: async (
+    unit = "all",
+    status = "all",
+  ): Promise<{ items: ReviewedAnswerItem[]; counts: ReviewedAnswerCounts }> => {
+    if (!AUTH_API_LIVE) {
+      return { items: [], counts: { total: 0, approved: 0, draft: 0, needs_fix: 0, held: 0 } };
+    }
+    const q = new URLSearchParams({ unit, status }).toString();
+    return liveJson(`/api/admin/reviewed-answers?${q}`);
+  },
+  approveReviewedAnswer: async (id: string): Promise<ReviewedAnswerItem> => {
+    const res = await liveJson<{ item: ReviewedAnswerItem }>(
+      `/api/admin/reviewed-answers/${encodeURIComponent(id)}/approve`,
+      "POST",
+      {},
+    );
+    return res.item;
+  },
+  flagReviewedAnswer: async (
+    id: string,
+    reviewerNote: string,
+    doctrineTopic?: string,
+  ): Promise<ReviewedAnswerItem> => {
+    const res = await liveJson<{ item: ReviewedAnswerItem }>(
+      `/api/admin/reviewed-answers/${encodeURIComponent(id)}/flag`,
+      "POST",
+      { reviewerNote, ...(doctrineTopic ? { doctrineTopic } : {}) },
+    );
+    return res.item;
+  },
+  redraftReviewedAnswer: async (id: string, reviewerNote?: string): Promise<ReviewedAnswerItem> => {
+    const res = await liveJson<{ item: ReviewedAnswerItem }>(
+      `/api/admin/reviewed-answers/${encodeURIComponent(id)}/redraft`,
+      "POST",
+      { ...(reviewerNote ? { reviewerNote } : {}) },
+    );
+    return res.item;
+  },
+  bulkApproveReviewedAnswers: async (
+    unitId: string,
+    status: string,
+  ): Promise<{ approvedCount: number }> =>
+    liveJson("/api/admin/reviewed-answers/bulk-approve", "POST", {
+      unitId,
+      status,
+      confirmed: true,
+    }),
+  getCorpusSuggestions: async (): Promise<CorpusSuggestionItem[]> => {
+    if (!AUTH_API_LIVE) return [];
+    const res = await liveJson<{ items: CorpusSuggestionItem[] }>("/api/admin/corpus-suggestions");
+    return res.items;
+  },
+  exportNeedsFixCsvUrl: () => `${API_BASE_URL}/api/admin/reviewed-answers/export.csv`,
 };
