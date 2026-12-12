@@ -1,4 +1,37 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+
+/** @param {string} questionText */
+export function hashQuestionText(questionText) {
+  const normalized = String(questionText ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+  return createHash("sha256").update(normalized).digest("hex");
+}
+
+/** @param {any} row */
+function mapReviewedAnswerRow(row) {
+  return {
+    id: row.id,
+    questionId: row.question_id,
+    questionHash: row.question_hash,
+    questionText: row.question_text,
+    unitId: row.unit_id,
+    mode: row.mode,
+    status: row.status,
+    answerMarkdown: row.answer_markdown,
+    sources: parseJson(row.sources_json, []),
+    reasoningCheck: row.reasoning_check,
+    gaps: parseJson(row.gaps_json, []),
+    modelUsed: row.model_used,
+    draftedAt: toIso(row.drafted_at),
+    reviewerNote: row.reviewer_note ?? null,
+    correctedAnswerMarkdown: row.corrected_answer_markdown ?? null,
+    approvedBy: row.approved_by ?? null,
+    approvedAt: row.approved_at ? toIso(row.approved_at) : null,
+    updatedAt: toIso(row.updated_at),
+  };
+}
 
 /** @template T @param {unknown} value @param {T} fallback @returns {T} */
 function parseJson(value, fallback) {
@@ -482,6 +515,188 @@ export function createAiRepository(pool) {
         `INSERT INTO corpus_gaps (id, query_text, issue_tag, unit_id) VALUES (?, ?, ?, ?)`,
         [randomUUID(), entry.query, entry.issueTag, entry.unitId ?? null],
       );
+    },
+
+    // ---- Reviewed Answers & Corpus Suggestions ------------------------------------------------
+
+    /** @param {string} questionHash */
+    async findReviewedAnswerByHash(questionHash) {
+      const [rows] = await pool.execute(
+        `SELECT * FROM reviewed_answers WHERE question_hash = ? LIMIT 1`,
+        [questionHash],
+      );
+      return rows[0] ? mapReviewedAnswerRow(rows[0]) : null;
+    },
+
+    /** @param {string} questionId */
+    async findReviewedAnswerByQuestionId(questionId) {
+      const [rows] = await pool.execute(
+        `SELECT * FROM reviewed_answers WHERE question_id = ? LIMIT 1`,
+        [questionId],
+      );
+      return rows[0] ? mapReviewedAnswerRow(rows[0]) : null;
+    },
+
+    /** @param {string} id */
+    async getReviewedAnswerById(id) {
+      const [rows] = await pool.execute(
+        `SELECT * FROM reviewed_answers WHERE id = ? LIMIT 1`,
+        [id],
+      );
+      return rows[0] ? mapReviewedAnswerRow(rows[0]) : null;
+    },
+
+    /** @param {{ unitId?: string, status?: string }} [filter] */
+    async listReviewedAnswers(filter = {}) {
+      const clauses = [];
+      const params = [];
+      if (filter.unitId && filter.unitId !== "all") {
+        clauses.push("unit_id = ?");
+        params.push(filter.unitId);
+      }
+      if (filter.status && filter.status !== "all") {
+        clauses.push("status = ?");
+        params.push(filter.status);
+      }
+      const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+      const [rows] = await pool.execute(
+        `SELECT * FROM reviewed_answers ${where} ORDER BY unit_id ASC, drafted_at DESC`,
+        params,
+      );
+      return rows.map(mapReviewedAnswerRow);
+    },
+
+    /** @param {any} entry */
+    async upsertReviewedAnswerDraft(entry) {
+      const existing = await this.findReviewedAnswerByQuestionId(entry.questionId);
+      if (existing && existing.status === "approved") {
+        return existing;
+      }
+      const id = existing?.id ?? randomUUID();
+      await pool.execute(
+        `INSERT INTO reviewed_answers
+          (id, question_id, question_hash, question_text, unit_id, mode, status, answer_markdown, sources_json, reasoning_check, gaps_json, model_used, drafted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(3))
+         ON DUPLICATE KEY UPDATE
+           question_hash = IF(status = 'approved', question_hash, VALUES(question_hash)),
+           question_text = IF(status = 'approved', question_text, VALUES(question_text)),
+           unit_id = IF(status = 'approved', unit_id, VALUES(unit_id)),
+           mode = IF(status = 'approved', mode, VALUES(mode)),
+           status = IF(status = 'approved', status, VALUES(status)),
+           answer_markdown = IF(status = 'approved', answer_markdown, VALUES(answer_markdown)),
+           sources_json = IF(status = 'approved', sources_json, VALUES(sources_json)),
+           reasoning_check = IF(status = 'approved', reasoning_check, VALUES(reasoning_check)),
+           gaps_json = IF(status = 'approved', gaps_json, VALUES(gaps_json)),
+           model_used = IF(status = 'approved', model_used, VALUES(model_used)),
+           drafted_at = IF(status = 'approved', drafted_at, NOW(3))`,
+        [
+          id,
+          entry.questionId,
+          entry.questionHash ?? hashQuestionText(entry.questionText),
+          entry.questionText,
+          entry.unitId,
+          entry.mode ?? "exam_answer",
+          entry.status ?? "draft",
+          entry.answerMarkdown,
+          JSON.stringify(entry.sources ?? []),
+          entry.reasoningCheck ?? "not_run",
+          JSON.stringify(entry.gaps ?? []),
+          entry.modelUsed ?? "grounded-retrieval-v1",
+        ],
+      );
+      return this.getReviewedAnswerById(id);
+    },
+
+    /** @param {{ id: string, approvedBy: string }} input */
+    async approveReviewedAnswer({ id, approvedBy }) {
+      await pool.execute(
+        `UPDATE reviewed_answers
+         SET status = 'approved', approved_by = ?, approved_at = NOW(3)
+         WHERE id = ?`,
+        [approvedBy, id],
+      );
+      return this.getReviewedAnswerById(id);
+    },
+
+    /** @param {{ id: string, reviewerNote: string, doctrineTopic?: string | null, createdBy?: string | null }} input */
+    async flagReviewedAnswerNeedsFix({ id, reviewerNote, doctrineTopic, createdBy }) {
+      const row = await this.getReviewedAnswerById(id);
+      if (!row) return null;
+      await pool.execute(
+        `UPDATE reviewed_answers
+         SET status = 'needs_fix', reviewer_note = ?, approved_by = NULL, approved_at = NULL
+         WHERE id = ?`,
+        [reviewerNote, id],
+      );
+      await pool.execute(
+        `INSERT INTO corpus_suggestions (id, question_id, unit_id, doctrine_topic, note, created_by)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [randomUUID(), row.questionId, row.unitId, doctrineTopic ?? null, reviewerNote, createdBy ?? null],
+      );
+      return this.getReviewedAnswerById(id);
+    },
+
+    /** @param {{ id: string, answerMarkdown: string, sources: any[], reasoningCheck: string, gaps: any[], modelUsed: string }} input */
+    async updateReviewedAnswerRedraft(input) {
+      await pool.execute(
+        `UPDATE reviewed_answers
+         SET status = 'draft',
+             answer_markdown = ?,
+             sources_json = ?,
+             reasoning_check = ?,
+             gaps_json = ?,
+             model_used = ?,
+             drafted_at = NOW(3),
+             approved_by = NULL,
+             approved_at = NULL
+         WHERE id = ?`,
+        [
+          input.answerMarkdown,
+          JSON.stringify(input.sources ?? []),
+          input.reasoningCheck ?? "not_run",
+          JSON.stringify(input.gaps ?? []),
+          input.modelUsed,
+          input.id,
+        ],
+      );
+      return this.getReviewedAnswerById(input.id);
+    },
+
+    /** @param {{ unitId?: string, status?: string, approvedBy: string }} input */
+    async bulkApproveReviewedAnswers({ unitId, status, approvedBy }) {
+      const clauses = [];
+      const params = [approvedBy];
+      if (unitId && unitId !== "all") {
+        clauses.push("unit_id = ?");
+        params.push(unitId);
+      }
+      if (status && status !== "all") {
+        clauses.push("status = ?");
+        params.push(status);
+      } else {
+        clauses.push("status != 'approved'");
+      }
+      const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+      const [res] = await pool.execute(
+        `UPDATE reviewed_answers SET status = 'approved', approved_by = ?, approved_at = NOW(3) ${where}`,
+        params,
+      );
+      return Number(res.affectedRows ?? 0);
+    },
+
+    async listCorpusSuggestions() {
+      const [rows] = await pool.execute(
+        `SELECT * FROM corpus_suggestions ORDER BY created_at DESC LIMIT 200`,
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        questionId: r.question_id,
+        unitId: r.unit_id ?? null,
+        doctrineTopic: r.doctrine_topic ?? null,
+        note: r.note,
+        createdBy: r.created_by ?? null,
+        createdAt: toIso(r.created_at),
+      }));
     },
 
     /** @param {string} sessionId @param {string} userId */

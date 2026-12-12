@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { hashQuestionText } from "../../src/repositories/ai.repository.js";
 
 /**
  * In-memory Legal AI & Solo Moot repository for Vitest/Supertest tests.
@@ -13,6 +14,10 @@ export function createFakeAiRepo({ flags = [] } = {}) {
   const evalRecords = [];
   /** @type {Array<{ id: string, query: string, issueTag: string, unitId: string | null, createdAt: string }>} */
   const corpusGaps = [];
+  /** @type {Map<string, any>} */
+  const reviewedAnswers = new Map();
+  /** @type {Array<any>} */
+  const corpusSuggestions = [];
 
   return {
     async listChats(userId) {
@@ -187,7 +192,130 @@ export function createFakeAiRepo({ flags = [] } = {}) {
       });
     },
 
+    async findReviewedAnswerByHash(questionHash) {
+      for (const row of reviewedAnswers.values()) {
+        if (row.questionHash === questionHash) return structuredClone(row);
+      }
+      return null;
+    },
+
+    async findReviewedAnswerByQuestionId(questionId) {
+      for (const row of reviewedAnswers.values()) {
+        if (row.questionId === questionId) return structuredClone(row);
+      }
+      return null;
+    },
+
+    async getReviewedAnswerById(id) {
+      const row = reviewedAnswers.get(id);
+      return row ? structuredClone(row) : null;
+    },
+
+    async listReviewedAnswers(filter = {}) {
+      return [...reviewedAnswers.values()]
+        .filter((r) => (!filter.unitId || filter.unitId === "all" || r.unitId === filter.unitId) && (!filter.status || filter.status === "all" || r.status === filter.status))
+        .map((r) => structuredClone(r));
+    },
+
+    async upsertReviewedAnswerDraft(entry) {
+      const existing = await this.findReviewedAnswerByQuestionId(entry.questionId);
+      if (existing && existing.status === "approved") {
+        return existing;
+      }
+      const nowIso = new Date().toISOString();
+      const row = {
+        id: existing?.id ?? randomUUID(),
+        questionId: entry.questionId,
+        questionHash: entry.questionHash ?? hashQuestionText(entry.questionText),
+        questionText: entry.questionText,
+        unitId: entry.unitId,
+        mode: entry.mode ?? "exam_answer",
+        status: entry.status ?? "draft",
+        answerMarkdown: entry.answerMarkdown,
+        sources: entry.sources ?? [],
+        reasoningCheck: entry.reasoningCheck ?? "not_run",
+        gaps: entry.gaps ?? [],
+        modelUsed: entry.modelUsed ?? "grounded-retrieval-v1",
+        draftedAt: nowIso,
+        reviewerNote: existing?.reviewerNote ?? null,
+        correctedAnswerMarkdown: existing?.correctedAnswerMarkdown ?? null,
+        approvedBy: null,
+        approvedAt: null,
+        updatedAt: nowIso,
+      };
+      reviewedAnswers.set(row.id, row);
+      return structuredClone(row);
+    },
+
+    async approveReviewedAnswer({ id, approvedBy }) {
+      const row = reviewedAnswers.get(id);
+      if (!row) return null;
+      row.status = "approved";
+      row.approvedBy = approvedBy;
+      row.approvedAt = new Date().toISOString();
+      row.updatedAt = row.approvedAt;
+      return structuredClone(row);
+    },
+
+    async flagReviewedAnswerNeedsFix({ id, reviewerNote, doctrineTopic, createdBy }) {
+      const row = reviewedAnswers.get(id);
+      if (!row) return null;
+      row.status = "needs_fix";
+      row.reviewerNote = reviewerNote;
+      row.approvedBy = null;
+      row.approvedAt = null;
+      row.updatedAt = new Date().toISOString();
+      corpusSuggestions.unshift({
+        id: randomUUID(),
+        questionId: row.questionId,
+        unitId: row.unitId,
+        doctrineTopic: doctrineTopic ?? null,
+        note: reviewerNote,
+        createdBy: createdBy ?? null,
+        createdAt: row.updatedAt,
+      });
+      return structuredClone(row);
+    },
+
+    async updateReviewedAnswerRedraft(input) {
+      const row = reviewedAnswers.get(input.id);
+      if (!row) return null;
+      row.status = "draft";
+      row.answerMarkdown = input.answerMarkdown;
+      row.sources = input.sources ?? [];
+      row.reasoningCheck = input.reasoningCheck ?? "not_run";
+      row.gaps = input.gaps ?? [];
+      row.modelUsed = input.modelUsed;
+      row.draftedAt = new Date().toISOString();
+      row.approvedBy = null;
+      row.approvedAt = null;
+      row.updatedAt = row.draftedAt;
+      return structuredClone(row);
+    },
+
+    async bulkApproveReviewedAnswers({ unitId, status, approvedBy }) {
+      let count = 0;
+      const nowIso = new Date().toISOString();
+      for (const row of reviewedAnswers.values()) {
+        if (unitId && unitId !== "all" && row.unitId !== unitId) continue;
+        if (status && status !== "all" && row.status !== status) continue;
+        if ((!status || status === "all") && row.status === "approved") continue;
+        row.status = "approved";
+        row.approvedBy = approvedBy;
+        row.approvedAt = nowIso;
+        row.updatedAt = nowIso;
+        count += 1;
+      }
+      return count;
+    },
+
+    async listCorpusSuggestions() {
+      return structuredClone(corpusSuggestions);
+    },
+
     _evalRecords: evalRecords,
     _corpusGaps: corpusGaps,
+    _reviewedAnswers: reviewedAnswers,
+    _corpusSuggestions: corpusSuggestions,
   };
 }
