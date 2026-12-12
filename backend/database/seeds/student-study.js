@@ -59,21 +59,22 @@ async function main() {
     for (const s of raw.sources) {
       await pool.execute(
         `INSERT INTO legal_sources
-          (id, title, short_label, unit_id, source_type, citation, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, last_checked_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, title, short_label, unit_id, source_type, citation, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, review_status, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
            title = VALUES(title), short_label = VALUES(short_label), citation = VALUES(citation),
            doc_year = VALUES(doc_year), paragraph_ref = VALUES(paragraph_ref), excerpt = VALUES(excerpt),
            source_url = VALUES(source_url), treatment_status = VALUES(treatment_status),
            treatment_note = VALUES(treatment_note), principle = VALUES(principle),
-           ratio = VALUES(ratio), section_ref = VALUES(section_ref), last_checked_at = VALUES(last_checked_at)`,
+           ratio = VALUES(ratio), section_ref = VALUES(section_ref), review_status = VALUES(review_status),
+           last_checked_at = VALUES(last_checked_at)`,
         [
           s.id,
           s.title,
           s.shortLabel,
           s.unitId ?? "contract",
           s.type,
-          s.citation,
+          s.citation ?? null,
           Number(s.year ?? 2010),
           s.paragraphRef ?? "",
           s.excerpt,
@@ -84,6 +85,7 @@ async function main() {
           s.ratio ?? null,
           s.section ?? null,
           s.verified ? 1 : 0,
+          s.reviewStatus ?? "verified",
           s.lastCheckedAt ?? raw.checked,
         ],
       );

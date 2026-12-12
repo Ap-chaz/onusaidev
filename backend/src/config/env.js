@@ -46,6 +46,12 @@ const backendRoot = path.resolve(here, "../..");
  * @property {string} uploadTempDir
  * @property {string | null} aiApiKey
  * @property {string} aiModel
+ * @property {string} aiModelSimple
+ * @property {string} aiModelProblem
+ * @property {string} aiModelIrac
+ * @property {string} aiModelMoot
+ * @property {string} aiCriticModel
+ * @property {number} aiTimeoutMs
  * @property {string} aiBaseUrl
  * @property {"log" | "brevo"} mailProvider
  * @property {string | null} brevoApiKey
@@ -111,6 +117,12 @@ const schema = z.object({
   AI_PROVIDER: z.enum(["grounded", "openai", "openrouter"]).default("grounded"),
   AI_API_KEY: z.string().trim().min(1).optional(),
   AI_MODEL: z.string().trim().min(1).default("gpt-4o-mini"),
+  AI_MODEL_SIMPLE: z.string().trim().min(1).optional(),
+  AI_MODEL_PROBLEM: z.string().trim().min(1).optional(),
+  AI_MODEL_IRAC: z.string().trim().min(1).optional(),
+  AI_MODEL_MOOT: z.string().trim().min(1).optional(),
+  AI_CRITIC_MODEL: z.string().trim().min(1).optional(),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(5000).max(300_000).default(90_000),
   AI_BASE_URL: z.string().trim().min(1).optional(),
   MAIL_PROVIDER: z.enum(["log", "brevo"]).default("log"),
   BREVO_API_KEY: z.string().trim().min(1).optional(),
@@ -259,6 +271,23 @@ export function loadEnv(source = process.env) {
     aiProvider,
     aiApiKey: env.AI_API_KEY ?? null,
     aiModel: env.AI_MODEL,
+    aiModelSimple: env.AI_MODEL_SIMPLE ?? env.AI_MODEL,
+    aiModelProblem:
+      env.AI_MODEL_PROBLEM ??
+      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
+    aiModelIrac:
+      env.AI_MODEL_IRAC ??
+      env.AI_MODEL_PROBLEM ??
+      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
+    aiModelMoot:
+      env.AI_MODEL_MOOT ??
+      env.AI_MODEL_PROBLEM ??
+      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
+    aiCriticModel:
+      env.AI_CRITIC_MODEL ??
+      env.AI_MODEL_PROBLEM ??
+      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
+    aiTimeoutMs: env.AI_TIMEOUT_MS,
     aiBaseUrl,
     mailProvider,
     brevoApiKey: env.BREVO_API_KEY ?? null,

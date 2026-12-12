@@ -476,6 +476,14 @@ export function createAiRepository(pool) {
       return this.findMootSession(input.sessionId, input.userId);
     },
 
+    /** @param {{ query: string, issueTag: string, unitId?: string | null }} entry */
+    async logCorpusGap(entry) {
+      await pool.execute(
+        `INSERT INTO corpus_gaps (id, query_text, issue_tag, unit_id) VALUES (?, ?, ?, ?)`,
+        [randomUUID(), entry.query, entry.issueTag, entry.unitId ?? null],
+      );
+    },
+
     /** @param {string} sessionId @param {string} userId */
     async deleteMootSession(sessionId, userId) {
       await pool.execute(`DELETE FROM moot_sessions WHERE id = ? AND user_id = ?`, [

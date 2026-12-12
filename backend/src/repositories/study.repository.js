@@ -46,6 +46,7 @@ function mapSourceRow(row, endorsements) {
     excerpt: row.excerpt,
     sourceUrl: row.source_url,
     verified: Boolean(row.verified),
+    reviewStatus: row.review_status ?? "verified",
     treatmentStatus: row.treatment_status,
     lastCheckedAt: toIsoDate(row.last_checked_at),
   };

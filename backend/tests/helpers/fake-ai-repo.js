@@ -11,6 +11,8 @@ export function createFakeAiRepo({ flags = [] } = {}) {
   const mootSessions = new Map();
   const userQueriesToday = new Map();
   const evalRecords = [];
+  /** @type {Array<{ id: string, query: string, issueTag: string, unitId: string | null, createdAt: string }>} */
+  const corpusGaps = [];
 
   return {
     async listChats(userId) {
@@ -175,6 +177,17 @@ export function createFakeAiRepo({ flags = [] } = {}) {
       if (s && s.userId === userId) mootSessions.delete(sessionId);
     },
 
+    async logCorpusGap(entry) {
+      corpusGaps.push({
+        id: randomUUID(),
+        query: entry.query,
+        issueTag: entry.issueTag,
+        unitId: entry.unitId ?? null,
+        createdAt: new Date().toISOString(),
+      });
+    },
+
     _evalRecords: evalRecords,
+    _corpusGaps: corpusGaps,
   };
 }
