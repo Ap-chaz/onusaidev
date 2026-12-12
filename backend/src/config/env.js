@@ -45,6 +45,8 @@ const backendRoot = path.resolve(here, "../..");
  * @property {number} signedUrlTtlSeconds
  * @property {string} uploadTempDir
  * @property {string | null} aiApiKey
+ * @property {string | null} geminiApiKey
+ * @property {string | null} groqApiKey
  * @property {string} aiModel
  * @property {string} aiModelSimple
  * @property {string} aiModelProblem
@@ -120,8 +122,10 @@ const schema = z.object({
   SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(15).max(300).default(60),
   UPLOAD_TEMP_DIR: z.string().trim().min(1).optional(),
   PRIVATE_STORAGE_DIR: z.string().trim().min(1).optional(),
-  AI_PROVIDER: z.enum(["grounded", "openai", "openrouter"]).default("grounded"),
+  AI_PROVIDER: z.enum(["grounded", "openai", "openrouter", "gemini", "groq"]).default("grounded"),
   AI_API_KEY: z.string().trim().min(1).optional(),
+  GEMINI_API_KEY: z.string().trim().min(1).optional(),
+  GROQ_API_KEY: z.string().trim().min(1).optional(),
   AI_MODEL: z.string().trim().min(1).default("gpt-4o-mini"),
   AI_MODEL_SIMPLE: z.string().trim().min(1).optional(),
   AI_MODEL_PROBLEM: z.string().trim().min(1).optional(),
@@ -222,11 +226,21 @@ export function loadEnv(source = process.env) {
   if (!isTest && (aiProvider === "openai" || aiProvider === "openrouter") && !env.AI_API_KEY) {
     problems.push(`AI_API_KEY is required when AI_PROVIDER=${aiProvider}`);
   }
+  if (!isTest && aiProvider === "gemini" && !env.GEMINI_API_KEY && !env.AI_API_KEY) {
+    problems.push("GEMINI_API_KEY (or AI_API_KEY) is required when AI_PROVIDER=gemini");
+  }
+  if (!isTest && aiProvider === "groq" && !env.GROQ_API_KEY && !env.AI_API_KEY) {
+    problems.push("GROQ_API_KEY (or AI_API_KEY) is required when AI_PROVIDER=groq");
+  }
   const aiBaseUrl =
     env.AI_BASE_URL ??
     (aiProvider === "openrouter"
       ? "https://openrouter.ai/api/v1"
-      : "https://api.openai.com/v1");
+      : aiProvider === "gemini"
+        ? "https://generativelanguage.googleapis.com/v1beta/openai"
+        : aiProvider === "groq"
+          ? "https://api.groq.com/openai/v1"
+          : "https://api.openai.com/v1");
 
   const mailProvider = env.MAIL_PROVIDER;
   if (!isTest && mailProvider === "brevo") {
@@ -282,6 +296,8 @@ export function loadEnv(source = process.env) {
     privateStorageDir: env.PRIVATE_STORAGE_DIR ?? path.join(backendRoot, "storage", "private"),
     aiProvider,
     aiApiKey: env.AI_API_KEY ?? null,
+    geminiApiKey: env.GEMINI_API_KEY ?? null,
+    groqApiKey: env.GROQ_API_KEY ?? null,
     aiModel: env.AI_MODEL,
     aiModelSimple: env.AI_MODEL_SIMPLE ?? env.AI_MODEL,
     aiModelProblem: env.AI_MODEL_PROBLEM ?? env.AI_MODEL,

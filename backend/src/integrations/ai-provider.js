@@ -9,6 +9,7 @@ import {
   parseJsonCompletion,
   renderProblemDraftToMarkdown,
   resolveModelForMode,
+  resolveProviderEndpoint,
   resolveTimeoutForMode,
   runDeterministicCriticChecks,
   spotIssuesDeterministic,
@@ -133,7 +134,12 @@ function buildGroundedMarkdown(input) {
  */
 export function createAiProvider({ config, logger }) {
   const provider = config.aiProvider ?? "grounded";
-  const isExternal = provider === "openai" || provider === "openrouter";
+  const isExternal =
+    provider === "openai" ||
+    provider === "openrouter" ||
+    provider === "gemini" ||
+    provider === "groq";
+  const hasAnyExternalKey = Boolean(config.aiApiKey || config.geminiApiKey || config.groqApiKey);
   const modelName = isExternal ? config.aiModel : "grounded-retrieval-v1";
   const timeoutMs = config.aiTimeoutMs ?? 90_000;
   const fallbackModels = Array.isArray(config.aiFallbackModels) ? config.aiFallbackModels : [];
@@ -147,18 +153,23 @@ export function createAiProvider({ config, logger }) {
     attemptTimeoutMs = Math.min(timeoutMs, 25_000),
   }) {
     const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
-    const headers = {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${config.aiApiKey}`,
-      ...(provider === "openrouter"
-        ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
-        : {}),
-    };
     let lastError = null;
     for (const candidateModel of candidates) {
+      const target = resolveProviderEndpoint(config, candidateModel);
+      if (!target.apiKey) {
+        logger.warn({ provider: target.provider, model: target.model }, "Skipping AI candidate without API key");
+        continue;
+      }
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${target.apiKey}`,
+        ...(target.provider === "openrouter"
+          ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
+          : {}),
+      };
       try {
         const body = {
-          model: candidateModel,
+          model: target.model,
           temperature,
           messages: [
             { role: "system", content: systemPrompt },
@@ -166,7 +177,7 @@ export function createAiProvider({ config, logger }) {
           ],
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
         };
-        const res = await fetch(`${config.aiBaseUrl.replace(/\/$/, "")}/chat/completions`, {
+        const res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
           method: "POST",
           headers,
           body: JSON.stringify(body),
@@ -175,18 +186,18 @@ export function createAiProvider({ config, logger }) {
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
           logger.warn(
-            { provider, model: candidateModel, status: res.status, detail: errText.slice(0, 400) },
+            { provider: target.provider, model: target.model, status: res.status, detail: errText.slice(0, 400) },
             "External AI provider returned non-OK status",
           );
-          throw new Error(`Provider returned HTTP ${res.status}`);
+          throw new Error(`Provider ${target.provider} returned HTTP ${res.status}`);
         }
         const json = await res.json();
         const text = json?.choices?.[0]?.message?.content?.trim();
-        if (!text) throw new Error("Empty completion returned by AI provider.");
+        if (!text) throw new Error(`Empty completion returned by ${target.provider}.`);
         return text;
       } catch (err) {
         lastError = err;
-        logger.warn({ err, model: candidateModel }, "AI model candidate failed; trying next fallback");
+        logger.warn({ err, provider: target.provider, model: target.model }, "AI model candidate failed; trying next fallback");
       }
     }
     throw lastError ?? new Error("All AI model candidates failed.");
@@ -200,7 +211,7 @@ export function createAiProvider({ config, logger }) {
     resolveModel: (mode, isProblem = false) => resolveModelForMode(config, mode, isProblem),
 
     async extractFacts(question) {
-      if (!isExternal || !config.aiApiKey) {
+      if (!isExternal || !hasAnyExternalKey) {
         return extractFactsDeterministic(question);
       }
       const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
@@ -222,7 +233,7 @@ export function createAiProvider({ config, logger }) {
     },
 
     async spotIssues(question, facts, allTopics = [], unitId = "all") {
-      if (!isExternal || !config.aiApiKey) {
+      if (!isExternal || !hasAnyExternalKey) {
         return spotIssuesDeterministic(question, facts, allTopics, unitId);
       }
       const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
@@ -246,7 +257,7 @@ export function createAiProvider({ config, logger }) {
     },
 
     async generateProblemAnswer({ question, unitId, language, facts, issuesWithCoverage, sources, criticFeedback }) {
-      if (!isExternal || !config.aiApiKey) {
+      if (!isExternal || !hasAnyExternalKey) {
         return { ...buildSourceSummaryFallback({ issuesWithCoverage, sources }), _generationCompleted: false };
       }
       const model = resolveModelForMode(config, "exam_answer", true);
@@ -299,7 +310,7 @@ export function createAiProvider({ config, logger }) {
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       }
-      if (!isExternal || !config.aiApiKey || draft?._generationCompleted === false || draft?.isFallback) {
+      if (!isExternal || !hasAnyExternalKey || draft?._generationCompleted === false || draft?.isFallback) {
         return {
           passed: false,
           criticCompleted: false,
@@ -370,7 +381,7 @@ export function createAiProvider({ config, logger }) {
         };
       }
 
-      if (isExternal && config.aiApiKey) {
+      if (isExternal && hasAnyExternalKey) {
         const activeModel = resolveModelForMode(config, input.mode, false);
         const typeLabel = (t) =>
           t === "theory"

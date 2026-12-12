@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "../src/config/env.js";
+import { resolveProviderEndpoint } from "../src/integrations/problem-pipeline.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const backendRoot = path.resolve(here, "..");
@@ -50,37 +51,46 @@ for (const entry of entries) {
   byModel.get(entry.model).push(entry.key);
 }
 
-if (!config.aiApiKey) {
-  console.error("AI_API_KEY is not set. Cannot ping external models.");
+if (!config.aiApiKey && !config.geminiApiKey && !config.groqApiKey) {
+  console.error("No AI API key (AI_API_KEY, GEMINI_API_KEY, or GROQ_API_KEY) is set. Cannot ping external models.");
   process.exit(1);
 }
 
-const baseUrl = config.aiBaseUrl.replace(/\/$/, "");
-const headers = {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${config.aiApiKey}`,
-  ...(config.aiProvider === "openrouter"
-    ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
-    : {}),
-};
-
 const PING_TIMEOUT_MS = Number(process.env.MODEL_PING_TIMEOUT_MS ?? 25_000);
 
-console.log(`Provider: ${config.aiProvider} | Base URL: ${baseUrl} | Ping timeout: ${PING_TIMEOUT_MS}ms`);
-console.log("Model".padEnd(48) + "Status".padEnd(14) + "Latency".padEnd(12) + "Used By");
-console.log("-".repeat(100));
+console.log(`Primary provider: ${config.aiProvider} | Ping timeout: ${PING_TIMEOUT_MS}ms`);
+console.log("Model".padEnd(40) + "Provider".padEnd(13) + "Status".padEnd(14) + "Latency".padEnd(12) + "Used By");
+console.log("-".repeat(110));
 
 let okCount = 0;
 for (const [model, keys] of byModel.entries()) {
+  const target = resolveProviderEndpoint(config, model);
+  if (!target.apiKey) {
+    console.log(
+      model.padEnd(40) +
+        target.provider.padEnd(13) +
+        "no_key".padEnd(14) +
+        "-".padEnd(12) +
+        keys.join(", "),
+    );
+    continue;
+  }
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${target.apiKey}`,
+    ...(target.provider === "openrouter"
+      ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
+      : {}),
+  };
   const started = Date.now();
   let statusText = "error";
   let detail = "";
   try {
-    const res = await fetch(`${baseUrl}/chat/completions`, {
+    const res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers,
       body: JSON.stringify({
-        model,
+        model: target.model,
         temperature: 0,
         max_tokens: 128,
         messages: [{ role: "user", content: "Reply with the single word OK." }],
@@ -105,7 +115,8 @@ for (const [model, keys] of byModel.entries()) {
       detail = (await res.text().catch(() => "")).slice(0, 120);
     }
     console.log(
-      model.padEnd(48) +
+      model.padEnd(40) +
+        target.provider.padEnd(13) +
         statusText.padEnd(14) +
         `${latency}ms`.padEnd(12) +
         keys.join(", ") +
@@ -116,7 +127,8 @@ for (const [model, keys] of byModel.entries()) {
     const isTimeout = err?.name === "TimeoutError" || /timeout|aborted/i.test(String(err?.message));
     statusText = isTimeout ? "timeout" : "error";
     console.log(
-      model.padEnd(48) +
+      model.padEnd(40) +
+        target.provider.padEnd(13) +
         statusText.padEnd(14) +
         `${latency}ms`.padEnd(12) +
         keys.join(", ") +
@@ -125,6 +137,6 @@ for (const [model, keys] of byModel.entries()) {
   }
 }
 
-console.log("-".repeat(100));
+console.log("-".repeat(110));
 console.log(`Checked ${byModel.size} unique model(s): ${okCount} OK.`);
 process.exit(okCount > 0 ? 0 : 1);

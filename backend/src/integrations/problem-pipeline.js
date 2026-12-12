@@ -54,13 +54,88 @@ export function isProblemQuestion(question, mode) {
  */
 export function resolveModelForMode(config, mode, isProblem) {
   const provider = config.aiProvider ?? "grounded";
-  if (provider !== "openai" && provider !== "openrouter") {
+  if (provider !== "openai" && provider !== "openrouter" && provider !== "gemini" && provider !== "groq") {
     return "grounded-retrieval-v1";
   }
   if (isProblem) return config.aiModelProblem ?? config.aiModel;
   if (mode === "exam_answer") return config.aiModelIrac ?? config.aiModel;
   if (mode === "moot") return config.aiModelMoot ?? config.aiModel;
   return config.aiModelSimple ?? config.aiModel;
+}
+
+/**
+ * Resolve endpoint, API key, and clean model ID for a candidate model.
+ * Allows mixing Gemini (generator) and Groq (critic) in the same pipeline.
+ *
+ * @param {any} config
+ * @param {string} rawModel
+ */
+export function resolveProviderEndpoint(config, rawModel) {
+  const m = String(rawModel ?? "").trim();
+  const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/openai";
+  const groqUrl = "https://api.groq.com/openai/v1";
+  const openrouterUrl = "https://openrouter.ai/api/v1";
+
+  if (m.startsWith("gemini:")) {
+    return {
+      provider: "gemini",
+      model: m.slice("gemini:".length),
+      baseUrl: geminiUrl,
+      apiKey: config.geminiApiKey ?? config.aiApiKey,
+    };
+  }
+  if (m.startsWith("groq:")) {
+    return {
+      provider: "groq",
+      model: m.slice("groq:".length),
+      baseUrl: groqUrl,
+      apiKey: config.groqApiKey ?? config.aiApiKey,
+    };
+  }
+  if (m.startsWith("openrouter:")) {
+    return {
+      provider: "openrouter",
+      model: m.slice("openrouter:".length),
+      baseUrl: openrouterUrl,
+      apiKey: config.aiApiKey,
+    };
+  }
+  if (/^(?:gemini-|gemma-)/i.test(m) && (config.geminiApiKey || config.aiProvider === "gemini")) {
+    return {
+      provider: "gemini",
+      model: m,
+      baseUrl: geminiUrl,
+      apiKey: config.geminiApiKey ?? config.aiApiKey,
+    };
+  }
+  if (/^(?:openai\/gpt-oss|qwen\/qwen3|llama-|mixtral-|allam-)/i.test(m) && (config.groqApiKey || config.aiProvider === "groq")) {
+    return {
+      provider: "groq",
+      model: m,
+      baseUrl: groqUrl,
+      apiKey: config.groqApiKey ?? config.aiApiKey,
+    };
+  }
+  if (m === "openrouter/free" || /:free$/i.test(m)) {
+    return {
+      provider: "openrouter",
+      model: m,
+      baseUrl: openrouterUrl,
+      apiKey: config.aiApiKey,
+    };
+  }
+  const p = config.aiProvider ?? "openai";
+  return {
+    provider: p,
+    model: m,
+    baseUrl: (config.aiBaseUrl ?? openrouterUrl).replace(/\/$/, ""),
+    apiKey:
+      p === "gemini"
+        ? (config.geminiApiKey ?? config.aiApiKey)
+        : p === "groq"
+          ? (config.groqApiKey ?? config.aiApiKey)
+          : config.aiApiKey,
+  };
 }
 
 /**
