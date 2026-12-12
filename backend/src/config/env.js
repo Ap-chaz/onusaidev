@@ -281,11 +281,7 @@ export function loadEnv(source = process.env) {
     aiFallbackModels: env.AI_FALLBACK_MODELS
       ? env.AI_FALLBACK_MODELS.split(",").map((s) => s.trim()).filter(Boolean)
       : aiProvider === "openrouter"
-        ? [
-            "openrouter/free",
-            "meta-llama/llama-3.3-70b-instruct:free",
-            "qwen/qwen-2.5-72b-instruct:free",
-          ]
+        ? ["openrouter/free"]
         : [],
     aiTimeoutMs: env.AI_TIMEOUT_MS,
     aiBaseUrl,

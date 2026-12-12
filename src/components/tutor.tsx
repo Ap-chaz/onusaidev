@@ -382,9 +382,12 @@ function Answer({
           <div className="verification-bar">
             <span className="verified-badge">
               <Check size={11} />
-              {message.verification?.citationsVerified === false
-                ? "Citations unverified"
-                : "Citations verified"}
+              {message.verification?.hasPendingReviewSources ||
+              message.sources?.some((s) => s.reviewStatus === "pending_review")
+                ? "Beta source"
+                : message.verification?.citationsVerified === false
+                  ? "Citations unverified"
+                  : "Citations verified"}
             </span>
             <span className="verified-badge">
               Reasoning check:{" "}

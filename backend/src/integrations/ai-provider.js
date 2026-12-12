@@ -209,7 +209,7 @@ export function createAiProvider({ config, logger }) {
           jsonMode: true,
           attemptTimeoutMs: 12_000,
           systemPrompt:
-            "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Never alter names, pronouns/genders, dates, amounts, or sequence of events.",
+            "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, role, context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Role must be one of 'customer', 'employee', 'seller', 'defendant', or 'claimant'. Never alter names, pronouns/genders, dates, amounts, customer numbers, or sequence of events.",
           userPrompt: question,
         });
         return parseJsonCompletion(raw);
@@ -256,7 +256,7 @@ export function createAiProvider({ config, logger }) {
       const userPrompt = [
         `Unit: ${unitId} | Language: ${language === "sw" ? "Kiswahili" : "English"}`,
         `Extracted Facts (DO NOT alter names, pronouns, amounts, or timing):\n${JSON.stringify(facts)}`,
-        `Spotted Issues & Coverage:\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered })))}`,
+        `Spotted Issues & Coverage:\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered, allowed_authority_ids: (i.coveringSources ?? []).map((s) => s.id) })))}`,
         `Retrieved Verified Sources:\n${sourceContext}`,
         criticFeedback ? `Critic Feedback to Fix:\n${criticFeedback}` : null,
         `Return strict JSON: { sections: [{ party, doctrine, doctrine_tag, covered, issue, rule, authority_ids: string[], application, counter_argument, conclusion, confidence }] }.`,
@@ -264,14 +264,22 @@ export function createAiProvider({ config, logger }) {
         .filter(Boolean)
         .join("\n\n");
 
-      const raw = await callExternal({
-        model,
-        temperature: 0.1,
-        jsonMode: true,
-        systemPrompt: PROBLEM_SYSTEM_PROMPT,
-        userPrompt,
-      });
-      return parseJsonCompletion(raw);
+      try {
+        const raw = await callExternal({
+          model,
+          temperature: 0.1,
+          jsonMode: true,
+          attemptTimeoutMs: Math.min(timeoutMs, 45_000),
+          systemPrompt: PROBLEM_SYSTEM_PROMPT,
+          userPrompt,
+        });
+        const parsed = parseJsonCompletion(raw);
+        if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) return parsed;
+        return buildProblemAnswerDeterministic({ question, unitId, facts, issuesWithCoverage, sources });
+      } catch (err) {
+        logger.warn({ err }, "External problem answer generation failed; using deterministic grounded fallback");
+        return buildProblemAnswerDeterministic({ question, unitId, facts, issuesWithCoverage, sources });
+      }
     },
 
     async verifyProblemDraft({ question, facts, sources, draft }) {
@@ -292,22 +300,33 @@ export function createAiProvider({ config, logger }) {
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       }
-      const sourceList = sources.map((s) => `${s.id}: ${s.title} (${s.citation ?? "no citation"}) — ${s.principle ?? s.excerpt}`).join("\n");
-      const raw = await callExternal({
-        model: config.aiCriticModel ?? resolveModelForMode(config, "exam_answer", true),
-        temperature: 0,
-        jsonMode: true,
-        systemPrompt:
-          "You are a strict legal verification critic. Check: (1) every authority_id and case/statute cited exists in the retrieved sources; (2) each rule is stated accurately as the source states it; (3) each conclusion follows logically from the extracted facts (timing, pronouns, party names unchanged); (4) no unsupported claims. Return strict JSON: { passed: boolean, problems: string[], feedback: string }.",
-        userPrompt: `Question:\n${question}\n\nExtracted Facts:\n${JSON.stringify(facts)}\n\nRetrieved Sources:\n${sourceList}\n\nDraft JSON:\n${JSON.stringify(draft)}`,
-      });
-      const critic = parseJsonCompletion(raw);
-      return {
-        passed: Boolean(critic?.passed),
-        problems: Array.isArray(critic?.problems) ? critic.problems : [],
-        feedback: String(critic?.feedback ?? ""),
-        unverifiedFilteredCount: det.unverifiedFilteredCount,
-      };
+      try {
+        const sourceList = sources.map((s) => `${s.id}: ${s.title} (${s.citation ?? "no citation"}) — ${s.principle ?? s.excerpt}`).join("\n");
+        const raw = await callExternal({
+          model: config.aiCriticModel ?? resolveModelForMode(config, "exam_answer", true),
+          temperature: 0,
+          jsonMode: true,
+          attemptTimeoutMs: Math.min(timeoutMs, 30_000),
+          systemPrompt:
+            "You are a strict legal verification critic. Check: (1) every authority_id and case/statute cited exists in the retrieved sources and only relevant per-issue authorities are cited; (2) each rule is stated accurately as the source states it; (3) each conclusion follows logically from the extracted facts (timing, pronouns, customer numbers, party roles unchanged); (4) a seller or defendant is NEVER treated as a claimant; (5) every claimant party and spotted issue has its own section; (6) no unsupported claims. Return strict JSON: { passed: boolean, problems: string[], feedback: string }.",
+          userPrompt: `Question:\n${question}\n\nExtracted Facts:\n${JSON.stringify(facts)}\n\nRetrieved Sources:\n${sourceList}\n\nDraft JSON:\n${JSON.stringify(draft)}`,
+        });
+        const critic = parseJsonCompletion(raw);
+        return {
+          passed: Boolean(critic?.passed),
+          problems: Array.isArray(critic?.problems) ? critic.problems : [],
+          feedback: String(critic?.feedback ?? ""),
+          unverifiedFilteredCount: det.unverifiedFilteredCount,
+        };
+      } catch (err) {
+        logger.warn({ err }, "External critic failed; using deterministic critic result");
+        return {
+          passed: det.passed,
+          problems: det.problems,
+          feedback: det.problems.join(" "),
+          unverifiedFilteredCount: det.unverifiedFilteredCount,
+        };
+      }
     },
 
     /**

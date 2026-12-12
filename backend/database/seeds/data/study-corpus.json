@@ -665,12 +665,12 @@
       "lastCheckedAt": "2026-12-11",
       "id": "boots",
       "title": "Pharmaceutical Society of Great Britain v Boots Cash Chemists",
-      "shortLabel": "Boots Cash Chemists, 1952",
+      "shortLabel": "Boots Cash Chemists, 1953",
       "unitId": "contract",
       "type": "case",
-      "citation": "(1952) 2 QB 795",
+      "citation": "[1953] 1 QB 401",
       "court": "Court of Appeal (England)",
-      "year": 1952,
+      "year": 1953,
       "paragraphRef": "Summary — Contract Law I study notes",
       "excerpt": "Facts: Boots introduced a self-service shopping system.\nCustomers selected medicines from shelves and placed them in baskets.\nA registered pharmacist stood near the cash desk and could intervene if necessary.\nThe Pharmacy and Poisons Act required certain drugs to be sold under the supervision of a registered pharmacist.\nThe issue was determining when the sale occurred.\n\nDecision: The display of goods on shelves was an invitation to treat; the sale occurred at the cash desk.",
       "sourceUrl": "https://www.bailii.org/ew/cases/EWCA/Civ/1953/6.html",
@@ -5699,7 +5699,8 @@
       "treatmentNote": "Leading authority on advertisements as invitations to treat, applied in Kenya via s.2(1) Law of Contract Act (Cap. 23).",
       "verified": true,
       "reviewStatus": "pending_review",
-      "lastCheckedAt": "2026-12-12"
+      "lastCheckedAt": "2026-12-12",
+      "court": "Queen's Bench Division (England)"
     },
     {
       "id": "re-mcardle",
@@ -5718,7 +5719,8 @@
       "treatmentNote": "Classic rule on past consideration under common law applicable in Kenya via s.2(1) Law of Contract Act (Cap. 23).",
       "verified": true,
       "reviewStatus": "pending_review",
-      "lastCheckedAt": "2026-12-12"
+      "lastCheckedAt": "2026-12-12",
+      "court": "Court of Appeal (England)"
     },
     {
       "id": "lampleigh-v-brathwait",
@@ -5737,7 +5739,8 @@
       "treatmentNote": "Citation left null for manual verification. Foundation for the prior-request exception refined in Pao On v Lau Yiu Long.",
       "verified": true,
       "reviewStatus": "pending_review",
-      "lastCheckedAt": "2026-12-12"
+      "lastCheckedAt": "2026-12-12",
+      "court": "Court of King's Bench (England)"
     },
     {
       "id": "doctrine-offer",
@@ -6345,9 +6348,9 @@
       "id": "boots",
       "unitId": "contract",
       "caseName": "Pharmaceutical Society of Great Britain v Boots Cash Chemists",
-      "citation": "(1952) 2 QB 795",
+      "citation": "[1953] 1 QB 401",
       "court": "Court of Appeal (England)",
-      "year": 1952,
+      "year": 1953,
       "facts": "Boots introduced a self-service shopping system.\nCustomers selected medicines from shelves and placed them in baskets.\nA registered pharmacist stood near the cash desk and could intervene if necessary.\nThe Pharmacy and Poisons Act required certain drugs to be sold under the supervision of a registered pharmacist.\nThe issue was determining when the sale occurred.",
       "proceduralHistory": "Upheld by the Court of Appeal.",
       "issues": [

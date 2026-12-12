@@ -19,9 +19,9 @@ const corpus = JSON.parse(
 );
 
 const JKUAT_LSC_2104_Q1A = [
-  "A local supermarket placed an advertisement in the newspaper stating 'extremely low prices' and 'half-price for the first 10 customers on Saturday'.",
-  "Kim bought groceries expecting the cheapest prices in town and now demands a refund after finding a cheaper shop.",
-  "Molly was among the first 10 customers on Saturday but the cashier refused to give her the half-price discount.",
+  "Trendy Styles placed an advertisement in the newspaper stating 'extremely low prices' and 'half-price for the first 10 customers on Saturday'.",
+  "Kim bought shoes expecting the cheapest prices in town and now demands a refund after finding cheaper shoes elsewhere.",
+  "Molly was customer #9 on Saturday but the cashier refused to give her the half-price discount.",
   "Meanwhile, Akinyi, an employee, worked overtime to organize the shelves on her own initiative; after she finished the work, the manager promised her a bonus for her helpfulness, which he later refused to pay.",
   "Advise Kim, Molly, and Akinyi.",
 ].join(" ");
@@ -81,28 +81,38 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
     const text = msg.contentMarkdown;
     const retrievedIds = new Set((msg.sources ?? []).map((s) => s.id));
 
-    // Verification metadata is honest and unreviewed by default
+    // Verification metadata is honest: pending_review sources -> citationsVerified=false (Beta source)
     expect(msg.verification.status).toBe("verified");
-    expect(msg.verification.citationsVerified).toBe(true);
+    expect(msg.verification.hasPendingReviewSources).toBe(true);
+    expect(msg.verification.citationsVerified).toBe(false);
     expect(msg.verification.reasoningCheck).toBe("passed");
     expect(msg.verification.reviewStatus).toBe("unreviewed");
     expect(msg.verification.reviewedBy).toBeUndefined();
     expect(msg.verification.unverifiedFilteredCount).toBe(0);
 
+    // Each claimant has a dedicated section; seller Trendy Styles is NEVER treated as a claimant
+    expect(text).toMatch(/^##\s*Kim:/mi);
+    expect(text).toMatch(/^##\s*Molly:/mi);
+    expect(text).toMatch(/^##\s*Akinyi:/mi);
+    expect(text).not.toMatch(/^##\s*Trendy Styles:/mi);
+
     // Kim: puff / invitation to treat, no refund
-    expect(text).toMatch(/Kim/i);
     expect(text).toMatch(/mere puff|puff/i);
     expect(text).toMatch(/no contractual claim|no.*refund/i);
 
-    // Molly: likely entitled to half price under unilateral offer, with invitation-to-treat counter-argument
-    expect(text).toMatch(/Molly/i);
-    expect(text).toMatch(/half-price/i);
+    // Molly: customer #9 -> directly entitled to half price under unilateral offer, with invitation-to-treat counter-argument
+    expect(text).toMatch(/customer #9/i);
+    expect(text).toMatch(/entitled to the half-price/i);
     expect(text).toMatch(/unilateral offer/i);
     expect(text).toMatch(/invitation to treat/i);
     expect(text).toMatch(/Partridge v Crittenden/i);
 
+    // Boots citation updated to [1953] 1 QB 401 (Court of Appeal)
+    const bootsSource = (msg.sources ?? []).find((s) => s.id === "boots");
+    expect(bootsSource?.citation).toBe("[1953] 1 QB 401");
+    expect(bootsSource?.court).toBe("Court of Appeal (England)");
+
     // Akinyi: past consideration, unenforceable unless Lampleigh/Pao On prior request, no promissory estoppel as a sword
-    expect(text).toMatch(/Akinyi/i);
     expect(text).toMatch(/past consideration/i);
     expect(text).toMatch(/Re McArdle/i);
     expect(text).toMatch(/Lampleigh v Brathwait/i);
@@ -122,6 +132,38 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
     expect(retrievedIds.has("re-mcardle")).toBe(true);
     expect(retrievedIds.has("lampleigh-v-brathwait")).toBe(true);
     expect(retrievedIds.has("paoon")).toBe(true);
+  });
+
+  it("marks reasoningCheck partial and status held if completeness check fails (missing party)", async () => {
+    const { service } = createSeededService({
+      generateProblemAnswer: async () => ({
+        sections: [
+          {
+            party: "Kim",
+            doctrine: "Mere Puff",
+            doctrine_tag: "mere_puff",
+            covered: true,
+            issue: "Whether Kim can claim a refund.",
+            rule: "Vague promotional claims are mere puffs.",
+            authority_ids: ["doctrine-puffs"],
+            application: "Kim relied on vague puffery.",
+            counter_argument: "",
+            conclusion: "No refund.",
+            confidence: "high",
+          },
+        ],
+      }),
+    });
+
+    const draft = await service.generateDraftForQuestion({
+      questionId: "q1a-incomplete",
+      questionText: JKUAT_LSC_2104_Q1A,
+      unitId: "contract",
+      mode: "exam_answer",
+    });
+
+    expect(draft.reasoningCheck).toBe("partial");
+    expect(draft.status).toBe("held");
   });
 
   it("logs uncovered issues to corpus_gaps, refuses to invent law, and does not cache partial answers", async () => {

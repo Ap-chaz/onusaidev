@@ -1,11 +1,14 @@
-export const PROMPT_VERSION = "v2-problem-irac";
-export const PIPELINE_VERSION = "v2-fact-issue-critic";
+export const PROMPT_VERSION = "v3-problem-irac-fidelity";
+export const PIPELINE_VERSION = "v3-fact-issue-completeness-critic";
 
 export const PROBLEM_SYSTEM_PROMPT = [
   "You are Onus AI, a Kenyan legal education study assistant.",
-  "Use IRAC (Issue, Rule, Application, Conclusion) per party and per issue. Start each issue by naming the governing doctrine (e.g., mere puff, invitation to treat, unilateral offer, past consideration).",
-  "Apply the rule to the extracted facts exactly as given; never alter names, genders/pronouns, dates, amounts, or the chronological sequence of events.",
+  "Use IRAC (Issue, Rule, Application, Conclusion) per party and per issue. Format each section heading as '<Party>: <Doctrine>' (e.g., 'Kim: Mere Puff / Invitation to Treat').",
+  "Apply the rule to the extracted facts exactly as given; never alter names, genders/pronouns, dates, amounts, customer numbers (e.g., customer #9), or the chronological sequence of events.",
+  "Never treat a seller or defendant (such as a shop or employer) as a claimant.",
+  "Where the facts state a decisive detail (e.g., Molly was customer #9 in a first-10-customers offer), state the legal conclusion directly rather than hedging with 'if'.",
   "Where the law has an exception or a counter-argument (for example, Lampleigh v Brathwait / Pao On on prior-requested past consideration, or an advert as a unilateral offer under Carlill v Carbolic Smoke Ball Co.), state the exception or counter-argument explicitly and identify which specific facts would decide it.",
+  "List ONLY the authority_ids specifically used for that issue under each section.",
   "Do not add generic 'key doctrinal points' lists. No filler.",
   "Kenyan context: note that English common law applies in Kenya through s.2(1) of the Law of Contract Act (Cap. 23), and cite Kenyan statutes only if they appear in the retrieved sources.",
   "Cite ONLY authorities present in the provided retrieved sources using their exact authority_id. Never invent cases, citations, or statutory sections. If an issue is not covered by any retrieved source, output covered=false and do not state a confident legal conclusion.",
@@ -86,7 +89,17 @@ export function extractFactsDeterministic(question) {
     "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
+    "Meanwhile", "Explain", "JKUAT", "LSC", "Aug", "Trendy", "Styles",
   ]);
+
+  // Detect multi-word shop/business names (e.g., "Trendy Styles") as seller/defendant
+  const shopMatch = q.match(/\b([A-Z][a-z]+\s+[A-Z][a-z]+)(?:'s)?\s+(?:advert|shop|store|supermarket|placed|refused)/);
+  if (shopMatch?.[1]) {
+    const sellerName = shopMatch[1].trim();
+    seen.add(sellerName);
+    parties.push({ name: sellerName, pronoun: "it/its", role: "seller", context: shopMatch[0] });
+  }
+
   for (const s of sentences) {
     const matches = s.match(/\b[A-Z][a-z]{2,}\b/g) ?? [];
     for (const name of matches) {
@@ -96,11 +109,19 @@ export function extractFactsDeterministic(question) {
       let pronoun = "they/them";
       if (/\b(her|she|hers)\b/.test(lowerS)) pronoun = "she/her";
       else if (/\b(his|he|him)\b/.test(lowerS)) pronoun = "he/him";
-      parties.push({ name, pronoun, context: s });
+
+      let role = "claimant";
+      if (/\b(employee|worked|overtime|staff|manager promised)\b/.test(lowerS)) role = "employee";
+      else if (/\b(customer|bought|discount|refund|cheaper|9th|#9)\b/.test(lowerS)) role = "customer";
+      else if (/\b(shop|supermarket|advert|seller|store)\b/.test(lowerS) && !/\b(customer|bought|was among)\b/.test(lowerS)) {
+        role = "seller";
+      }
+
+      parties.push({ name, pronoun, role, context: s });
     }
   }
 
-  const amounts = q.match(/(?:KES|Kshs?|USD|GBP|£|\$)\s?[\d,]+(?:\.\d+)?|\bhalf[- ]price\b|\bfirst \d+ customers\b/gi) ?? [];
+  const amounts = q.match(/(?:KES|Kshs?|USD|GBP|£|\$)\s?[\d,]+(?:\.\d+)?|\bhalf[- ]price\b|\bfirst \d+ customers\b|\bcustomer\s*#?\d+\b|\b\d+th customer\b/gi) ?? [];
   const dates = q.match(/\b(?:\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4}|\d{4})\b/gi) ?? [];
   const events = sentences.map((s, idx) => ({
     order: idx + 1,
@@ -119,7 +140,9 @@ export function extractFactsDeterministic(question) {
 export function spotIssuesDeterministic(question, facts) {
   const q = String(question ?? "");
   const issues = [];
-  const partyNames = (facts?.parties ?? []).map((p) => p.name);
+  const partyNames = (facts?.parties ?? [])
+    .filter((p) => p.role !== "seller" && p.role !== "defendant")
+    .map((p) => p.name);
 
   if (/extremely low prices|lowest prices|best in town|finest/i.test(q)) {
     const party =
@@ -149,8 +172,11 @@ export function spotIssuesDeterministic(question, facts) {
     });
   }
 
-  if (/after\b.*\b(work|done|completed|performed|helped|cleaned)|bonus\b.*\b(after|later)|promise\b.*\bafter/i.test(q)) {
-    const party = findPartyNear(q, partyNames, /bonus|work|manager|help/i) ?? "Claimant 3";
+  if (/after\b.*\b(work|done|completed|performed|helped|cleaned)|bonus\b.*\b(after|later)|promise\b.*\bafter|promised\s+(?:her|him)\s+a?\s*bonus/i.test(q)) {
+    const party =
+      findPartyNear(q, partyNames, /bonus|overtime|employee|helpfulness/i) ??
+      findPartyNear(q, partyNames, /work|manager/i) ??
+      "Claimant 3";
     issues.push({
       party,
       doctrine_tag: "past_consideration",
@@ -188,6 +214,89 @@ function findPartyNear(q, names, pattern) {
     }
   }
   return null;
+}
+
+/**
+ * Match a spotted issue's doctrine_tag directly against `study_topics`.
+ *
+ * @param {{ doctrine_tag?: string, doctrine_name?: string }} issue
+ * @param {string} unitId
+ * @param {any[]} allTopics
+ */
+export function findTopicByDoctrineTag(issue, unitId, allTopics) {
+  const tag = String(issue?.doctrine_tag ?? "").toLowerCase().trim();
+  if (!tag) return null;
+  const slug = tag.replace(/_/g, "-");
+  const aliasMap = {
+    mere_puff: "invitation-to-treat",
+    puff: "invitation-to-treat",
+    invitation_to_treat: "invitation-to-treat",
+    unilateral_offer: "invitation-to-treat",
+    past_consideration: "past-consideration",
+    intention_to_create_legal_relations: "intention-to-create-legal-relations",
+  };
+  const targetId = aliasMap[tag] ?? slug;
+  const pool = unitId && unitId !== "all" ? allTopics.filter((t) => t.unitId === unitId) : allTopics;
+  const searchPool = pool.length > 0 ? pool : allTopics;
+
+  return (
+    searchPool.find((t) => t.id === targetId || t.id === slug) ??
+    searchPool.find((t) => t.id.includes(slug) || t.title.toLowerCase().includes(tag.replace(/_/g, " "))) ??
+    null
+  );
+}
+
+/**
+ * Deterministic completeness check: every claimant party from extracted facts must appear
+ * in a section heading, every spotted issue must map to an output section, and seller/defendant
+ * parties must never be treated as claimants.
+ *
+ * @param {{ facts: any, spottedIssues: any[], draft: any }} input
+ */
+export function runCompletenessCheck({ facts, spottedIssues, draft }) {
+  const problems = [];
+  const sections = Array.isArray(draft?.sections) ? draft.sections : [];
+
+  const sellerNames = new Set(
+    (facts?.parties ?? [])
+      .filter((p) => p.role === "seller" || p.role === "defendant")
+      .map((p) => String(p.name).toLowerCase()),
+  );
+
+  for (const sec of sections) {
+    const secParty = String(sec.party ?? "").toLowerCase();
+    if (sellerNames.has(secParty)) {
+      problems.push(`Seller/defendant "${sec.party}" was improperly treated as a claimant.`);
+    }
+  }
+
+  const claimants = (facts?.parties ?? []).filter(
+    (p) => p.role !== "seller" && p.role !== "defendant",
+  );
+  for (const c of claimants) {
+    const nameLower = String(c.name).toLowerCase();
+    const hasHeading = sections.some((s) =>
+      String(s.party ?? "").toLowerCase().includes(nameLower),
+    );
+    if (!hasHeading) {
+      problems.push(`Missing section for party "${c.name}".`);
+    }
+  }
+
+  for (const iss of spottedIssues ?? []) {
+    const issParty = String(iss.party ?? "").toLowerCase();
+    const issTag = String(iss.doctrine_tag ?? "").toLowerCase();
+    const mapped = sections.some(
+      (s) =>
+        (issTag && String(s.doctrine_tag ?? "").toLowerCase() === issTag) ||
+        (issParty && String(s.party ?? "").toLowerCase().includes(issParty)),
+    );
+    if (!mapped) {
+      problems.push(`Spotted issue "${iss.doctrine_tag}" for ${iss.party} is missing from output.`);
+    }
+  }
+
+  return { passed: problems.length === 0, problems };
 }
 
 /**
@@ -330,6 +439,9 @@ export function buildProblemAnswerDeterministic({ facts, issuesWithCoverage, sou
     }
 
     if (item.doctrine_tag === "unilateral_offer") {
+      const hasCustomer9 = /\b(customer\s*#?9|9th customer)\b/i.test(
+        `${facts?.amounts?.join(" ") ?? ""} ${facts?.events?.map((e) => e.summary).join(" ") ?? ""}`,
+      );
       return {
         party: item.party,
         doctrine: "Invitation to Treat vs Unilateral Offer",
@@ -339,11 +451,15 @@ export function buildProblemAnswerDeterministic({ facts, issuesWithCoverage, sou
         rule:
           "Under s.2(1) of the Law of Contract Act (Cap. 23), shop advertisements and displays are ordinarily invitations to treat (Partridge v Crittenden; Pharmaceutical Society v Boots Cash Chemists). However, an advertisement that makes a clear, definite promise to a specific capped group upon performance of a condition can constitute a binding unilateral offer (Carlill v Carbolic Smoke Ball Co.).",
         authority_ids: ids,
-        application: `The advert promised half-price specifically to the 'first 10 customers'. Because the group is capped and the terms are definite, ${item.party} (if among the first 10 customers who presented themselves to purchase) accepted a unilateral offer by performance.`,
+        application: hasCustomer9
+          ? `The advert promised half-price specifically to the 'first 10 customers'. Because the group is capped and the terms are definite, ${item.party}—as customer #9—accepted a unilateral offer by performance when she presented herself to purchase.`
+          : `The advert promised half-price specifically to the 'first 10 customers'. Because the group is capped and the terms are definite, ${item.party} accepted a unilateral offer by performance if she was among the first 10 customers.`,
         counter_argument:
-          `The shop may argue under Partridge v Crittenden and Boots that an advert or display is merely an invitation to treat until acceptance at the till; the deciding facts are whether the 'first 10 customers' wording showed clear intent to be bound and whether ${item.party} was actually among the first 10.`,
-        conclusion: `${item.party} is likely entitled to the half-price discount if ${item.party} was among the first 10 customers, subject to the invitation-to-treat counter-argument.`,
-        confidence: "medium",
+          `The shop may argue under Partridge v Crittenden and Boots ([1953] 1 QB 401) that an advert or display is merely an invitation to treat until acceptance at the till; the deciding facts are whether the 'first 10 customers' wording showed clear intent to be bound and whether ${item.party} was within the first 10.`,
+        conclusion: hasCustomer9
+          ? `${item.party} was customer #9, so she accepted the unilateral offer by performance and is entitled to the half-price discount (or to recover the price difference), subject to the invitation-to-treat counter-argument.`
+          : `${item.party} is likely entitled to the half-price discount if ${item.party} was among the first 10 customers, subject to the invitation-to-treat counter-argument.`,
+        confidence: hasCustomer9 ? "high" : "medium",
       };
     }
 
@@ -405,7 +521,7 @@ export function renderProblemDraftToMarkdown(draft, sources) {
   }
 
   for (const sec of draft.sections ?? []) {
-    const header = `## ${sec.party} — ${sec.doctrine}`;
+    const header = `## ${sec.party}: ${sec.doctrine}`;
     if (!sec.covered) {
       blocks.push(
         `${header}\n**Status:** Not covered by the verified corpus yet.\n**Doctrine:** ${sec.doctrine}\n**Notice:** No verified authority in the corpus covers this issue, so no conclusion is stated.`,

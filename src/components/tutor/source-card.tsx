@@ -66,9 +66,17 @@ export function SourceCard({
       </div>
       {source.treatmentNote && <p className="micro treatment-note">{source.treatmentNote}</p>}
       <p className="source-meta mono">
-        {source.citation ?? "Citation pending review"} · {source.court ?? (source.type === "theory" ? "Legal Theory & Jurisprudence" : "Parliament of Kenya")} · {source.year}
+        {source.citation ?? "Citation pending review"} ·{" "}
+        {source.court ??
+          (source.type === "theory"
+            ? "Legal Theory & Jurisprudence"
+            : source.type === "case"
+              ? "English common law, applied in Kenya via s.2(1) Law of Contract Act"
+              : "Parliament of Kenya")}{" "}
+        · {source.year}
         <br />
-        {source.paragraphRef} · Last checked: {source.lastCheckedAt}
+        {source.paragraphRef} · Last checked:{" "}
+        {source.reviewStatus === "pending_review" ? "Not yet reviewed" : source.lastCheckedAt}
       </p>
       <p className="micro source-kind">
         {source.type === "theory"
