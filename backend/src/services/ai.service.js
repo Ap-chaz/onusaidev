@@ -947,6 +947,35 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       return [header, ...lines].join("\n");
     },
 
+    async exportReviewedAnswersMarkdown({ unitId = "all", status = "all" } = {}) {
+      const rows = await aiRepo.listReviewedAnswers({ unitId, status });
+      const blocks = [
+        `# Onus AI — Reviewed & Draft Answers Export`,
+        `Filter: unit=${unitId}, status=${status} | Total: ${rows.length}`,
+        "",
+      ];
+      for (let i = 0; i < rows.length; i += 1) {
+        const r = rows[i];
+        blocks.push(
+          `---`,
+          `## ${i + 1}. [${r.unitId}] ${r.questionId ?? r.id} (${r.status})`,
+          `- **Reasoning check:** ${r.reasoningCheck ?? "not_run"}`,
+          `- **Model:** ${r.modelUsed ?? "unknown"}`,
+          `- **Sources:** ${(r.sources ?? []).join(", ") || "none"}`,
+          r.gaps?.length ? `- **Gaps / Notes:** ${r.gaps.join("; ")}` : null,
+          r.reviewerNote ? `- **Reviewer Note:** ${r.reviewerNote}` : null,
+          "",
+          `### Question`,
+          r.questionText ?? "",
+          "",
+          `### Draft Answer`,
+          r.correctedAnswerMarkdown || r.answerMarkdown || "",
+          "",
+        );
+      }
+      return blocks.filter((b) => b !== null).join("\n");
+    },
+
     listCorpusSuggestions() {
       return aiRepo.listCorpusSuggestions();
     },

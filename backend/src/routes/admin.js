@@ -138,6 +138,21 @@ export function adminRouter({ auth, service, consoleService, aiService }) {
       res.setHeader("Content-Disposition", 'attachment; filename="needs-fix-answers.csv"');
       res.send(csv);
     });
+    router.get("/reviewed-answers/export.md", async (req, res) => {
+      const unitId = typeof req.query.unit === "string" ? req.query.unit : "all";
+      const status = typeof req.query.status === "string" ? req.query.status : "all";
+      const md = await aiService.exportReviewedAnswersMarkdown({ unitId, status });
+      res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="reviewed-answers-export.md"');
+      res.send(md);
+    });
+    router.get("/reviewed-answers/export.json", async (req, res) => {
+      const unitId = typeof req.query.unit === "string" ? req.query.unit : "all";
+      const status = typeof req.query.status === "string" ? req.query.status : "all";
+      const data = await aiService.listReviewedAnswers({ unitId, status });
+      res.setHeader("Content-Disposition", 'attachment; filename="reviewed-answers-export.json"');
+      res.json(data);
+    });
     router.post(
       "/reviewed-answers/bulk-approve",
       validate({ body: bulkApproveReviewedAnswersSchema }),
