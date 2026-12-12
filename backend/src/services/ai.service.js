@@ -160,18 +160,27 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
       .filter((x) => x.score >= 5 && !topicSources.some((ts) => ts.id === x.s.id))
       .slice(0, 2)
       .map((x) => x.s);
-    const combined = [...strongDirect, ...topicSources];
+    const detectedUnit = bestTopic.unitId ?? strongDirect[0]?.unitId ?? null;
+    const combined = [...strongDirect, ...topicSources].filter(
+      (s) => !detectedUnit || s.unitId === detectedUnit,
+    );
     if (combined.length > 0) {
       return {
         topic: bestTopic,
+        detectedUnitId: detectedUnit,
         sources: combined.map((s, idx) => ({ ...s, index: idx + 1 })),
       };
     }
   }
 
+  const topSourceUnit = scoredSources[0]?.s?.unitId ?? null;
+  const unitScopedSources = topSourceUnit
+    ? scoredSources.filter((x) => x.s.unitId === topSourceUnit)
+    : scoredSources;
   return {
     topic: null,
-    sources: scoredSources.slice(0, 3).map((x, idx) => ({ ...x.s, index: idx + 1 })),
+    detectedUnitId: topSourceUnit,
+    sources: unitScopedSources.slice(0, 3).map((x, idx) => ({ ...x.s, index: idx + 1 })),
   };
 }
 
@@ -346,6 +355,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
           : aiProvider.modelName;
 
       let topic = null;
+      let effectiveUnitId = input.unitId;
       let sources = [];
       let generated = null;
       let cachedHit = null;
@@ -519,6 +529,11 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         );
         topic = retrieved.topic;
         sources = retrieved.sources;
+        if ((!input.unitId || input.unitId === "all") && retrieved.detectedUnitId) {
+          effectiveUnitId = retrieved.detectedUnitId;
+        } else if (retrieved.detectedUnitId && sources.length > 0 && retrieved.detectedUnitId !== input.unitId) {
+          effectiveUnitId = retrieved.detectedUnitId;
+        }
 
         const brief =
           sources[0] &&
@@ -610,7 +625,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         id: randomUUID(),
         role: "assistant",
         mode: input.mode,
-        unitId: input.unitId,
+        unitId: effectiveUnitId,
         language,
         createdAt: ts,
         contentMarkdown: generated.contentMarkdown,
@@ -624,7 +639,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         isNew: !existingChat,
         userId: user.id,
         title: input.question.slice(0, 55),
-        unitId: input.unitId,
+        unitId: effectiveUnitId,
         userMessage,
         assistantMessage,
       });

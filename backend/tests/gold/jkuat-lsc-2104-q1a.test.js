@@ -219,4 +219,24 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
     expect(sources.length).toBeGreaterThan(0);
     expect(sources.every((s) => s.unitId === "torts")).toBe(true);
   });
+
+  it("auto-detects the right unit when unitId is 'all' (SFL and Torts)", async () => {
+    const { service, user } = createSeededService();
+
+    const sflRes = await service.askTutor(user, {
+      unitId: "all",
+      mode: "explain_simply",
+      question: "Explain Origins & Nature of Law",
+    });
+    expect(sflRes.assistantMessage.unitId).toBe("social-foundations");
+    expect((sflRes.assistantMessage.sources ?? []).every((s) => s.unitId === "social-foundations")).toBe(true);
+
+    const tortRes = await service.askTutor(user, {
+      unitId: "all",
+      mode: "explain_simply",
+      question: "Explain duty of care and breach in negligence",
+    });
+    expect(tortRes.assistantMessage.unitId).toBe("torts");
+    expect((tortRes.assistantMessage.sources ?? []).every((s) => s.unitId === "torts")).toBe(true);
+  });
 });

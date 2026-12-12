@@ -22,6 +22,7 @@ import { usePrefs } from "./prefs";
 import { ReviewedBadge, SourceCard } from "./tutor/source-card";
 
 const UNIT_OPTIONS = [
+  { id: "all", name: "Auto-detect Unit" },
   { id: "torts", name: "Law of Torts" },
   { id: "contract", name: "Law of Contract" },
   { id: "social-foundations", name: "Social Foundations of Law" },
@@ -124,7 +125,7 @@ export function TutorHome({ prefill }: { prefill: string }) {
   const { user } = useAuth();
   const { data: units } = useSuspenseQuery(unitQuery);
   const { t, lang } = usePrefs();
-  const [unit, setUnit] = useState(/article 50/i.test(prefill) ? "constitutional" : "contract");
+  const [unit, setUnit] = useState(/article 50/i.test(prefill) ? "constitutional" : "all");
   const [filter, setFilter] = useState("all");
   const [mode, setMode] = useState<TutorMode>("explain_simply");
   const [question, setQuestion] = useState(prefill);
@@ -529,8 +530,10 @@ export function Conversation({ id }: { id: string }) {
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: api.askTutor,
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       setQuestion("");
+      const detected = data?.assistantMessage?.unitId;
+      if (detected && detected !== "all") setUnit(detected);
       await client.invalidateQueries({ queryKey: ["chat", id] });
       await client.invalidateQueries({ queryKey: ["chats"] });
     },
