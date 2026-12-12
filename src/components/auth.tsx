@@ -189,6 +189,7 @@ export function AuthScreen({
                 School
                 <select name="institution" defaultValue="JKUAT Karen Campus">
                   <option value="JKUAT Karen Campus">JKUAT Karen Campus</option>
+                  <option value="University of Nairobi">University of Nairobi</option>
                 </select>
               </label>
               <label>
