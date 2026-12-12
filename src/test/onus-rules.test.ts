@@ -7,7 +7,7 @@ describe("Onus source-grounded demo rules", () => {
       "constitutional",
       "exam_answer",
     );
-    expect(answer.verification?.status).toBe("not_found");
+    expect(answer.verification?.verificationStage).toBe("not_found");
     expect(answer.sources).toEqual([]);
     expect(answer.contentMarkdown).toBe(
       "I couldn't verify a source for that in the current Kenyan law corpus",
@@ -19,7 +19,7 @@ describe("Onus source-grounded demo rules", () => {
       "constitutional",
       "explain_simply",
     );
-    expect(answer.verification?.status).toBe("verified");
+    expect(answer.verification?.verificationStage).toBe("verified");
     expect(answer.sources?.[0]?.citation).toBe("Article 50(1)");
     expect(answer.contentMarkdown).toContain("Article 47");
   });
@@ -28,7 +28,7 @@ describe("Onus source-grounded demo rules", () => {
       "Explain the law on cryptocurrency taxation in Kenya",
       "Explain promissory estoppel in Kenyan law",
     ])
-      expect(buildAnswer(q, "contract", "explain_simply").verification.status).toBe("not_found");
+      expect(buildAnswer(q, "contract", "explain_simply").verification.verificationStage).toBe("not_found");
   });
   it("covers privity with an English authority and flags that exceptions are not covered", () => {
     const answer = buildAnswer("Explain privity of contract", "contract", "explain_simply");

@@ -76,7 +76,9 @@ export interface SourceCitation {
 }
 
 export interface VerificationSummary {
-  status: VerificationStatus;
+  verificationStage: VerificationStatus;
+  /** @deprecated Kept optional for legacy cached messages only */
+  status?: VerificationStatus;
   citationsVerified?: boolean;
   hasPendingReviewSources?: boolean;
   reasoningCheck?: "passed" | "partial" | "not_run";

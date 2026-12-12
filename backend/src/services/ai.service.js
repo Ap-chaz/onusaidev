@@ -219,7 +219,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
     logGaps = true,
   }) {
     const facts = await aiProvider.extractFacts(question);
-    const spotted = await aiProvider.spotIssues(question, facts);
+    const spotted = await aiProvider.spotIssues(question, facts, allTopics, unitId);
     const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
 
     const mergedMap = new Map();
@@ -276,11 +276,15 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       sources,
       criticFeedback: reviewerNote ?? undefined,
     });
-    let completeness = runCompletenessCheck({ facts, spottedIssues, draft });
-    let critic = await aiProvider.verifyProblemDraft({ question, facts, sources, draft });
+    let generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
+    let completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
+    let critic = generationCompleted
+      ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft })
+      : { passed: false, criticCompleted: false, problems: ["AI generation unavailable."], feedback: "", unverifiedFilteredCount: 0 };
+    let criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
     let totalUnverifiedFiltered = critic.unverifiedFilteredCount ?? 0;
 
-    if (!completeness.passed || !critic.passed) {
+    if (generationCompleted && (!completeness.passed || !critic.passed)) {
       const feedback = [
         reviewerNote,
         ...completeness.problems,
@@ -297,18 +301,24 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         sources,
         criticFeedback: feedback,
       });
-      completeness = runCompletenessCheck({ facts, spottedIssues, draft });
-      critic = await aiProvider.verifyProblemDraft({ question, facts, sources, draft });
+      generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
+      completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
+      critic = generationCompleted
+        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft })
+        : { passed: false, criticCompleted: false, problems: ["AI generation unavailable."], feedback: "", unverifiedFilteredCount: 0 };
+      criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
       totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
-    } else {
+    } else if (generationCompleted) {
       runDeterministicCriticChecks({ facts, sources, draft });
     }
 
-    const passedAll = completeness.passed && critic.passed;
+    const passedAll = generationCompleted && criticCompleted && completeness.passed && critic.passed;
     const allGaps = [
       ...uncoveredIssues,
+      ...(!generationCompleted ? ["ai_unavailable_source_summary_only"] : []),
+      ...(generationCompleted && !criticCompleted ? ["critic_not_run"] : []),
       ...(!completeness.passed ? completeness.problems : []),
-      ...(!critic.passed ? critic.problems ?? ["Critic check failed"] : []),
+      ...(criticCompleted && !critic.passed ? critic.problems ?? ["Critic check failed"] : []),
     ];
 
     return {
@@ -318,6 +328,8 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       draft,
       completeness,
       critic,
+      generationCompleted,
+      criticCompleted,
       passedAll,
       uncoveredIssues,
       allGaps,
@@ -391,7 +403,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
 
           const verification = isApproved
             ? {
-                status: "verified",
+                verificationStage: "verified",
                 citationsVerified: resolvedSources.length > 0,
                 reasoningCheck: prewritten.reasoningCheck ?? "passed",
                 verifiedCount: resolvedSources.length,
@@ -401,7 +413,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
                 note: `Pre-written answer reviewed by ${prewritten.approvedBy ?? "Corpus Reviewer"}.`,
               }
             : {
-                status: "verified",
+                verificationStage: "verified",
                 citationsVerified: resolvedSources.length > 0,
                 reasoningCheck: prewritten.reasoningCheck ?? "passed",
                 verifiedCount: resolvedSources.length,
@@ -454,7 +466,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
               unitId: input.unitId,
               mode: input.mode,
               sourceIds: resolvedSources.map((s) => s.id),
-              verificationStatus: verification.status,
+              verificationStatus: verification.verificationStage ?? verification.status,
               latencyMs: Math.max(1, Date.now() - startedMs),
             })
             .catch((err) => logger.warn({ err }, "AI eval record failed"));
@@ -540,29 +552,42 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
           const hasGaps = pipe.uncoveredIssues.length > 0;
           const hasPendingReviewSources = sources.some((s) => s.reviewStatus === "pending_review");
           const citationsVerified = sources.length > 0 && !hasPendingReviewSources;
-          const reasoningCheck = pipe.passedAll ? "passed" : "partial";
-          const status = !pipe.passedAll || hasGaps ? "partial" : "verified";
+          const reasoningCheck =
+            !pipe.generationCompleted || !pipe.criticCompleted
+              ? "not_run"
+              : pipe.passedAll
+                ? "passed"
+                : "partial";
+          const verificationStage = !pipe.passedAll || hasGaps ? "partial" : "verified";
+          const isFallback = !pipe.generationCompleted;
 
           const verification = {
-            status,
+            verificationStage,
             citationsVerified,
             hasPendingReviewSources,
             reasoningCheck,
             verifiedCount: sources.length,
             unverifiedFilteredCount: pipe.totalUnverifiedFiltered,
-            reviewStatus: "unreviewed",
+            reviewStatus: isFallback ? "beta" : "unreviewed",
+            ...(isFallback ? { betaNotice: "Beta: verify with your lecturer" } : {}),
             uncoveredIssues: pipe.uncoveredIssues,
-            note: !pipe.passedAll
-              ? `Could not fully verify reasoning (${pipe.allGaps.join("; ") || "check failed"}).`
-              : hasGaps
-                ? `Citations ${citationsVerified ? "verified" : "pending review"} (${sources.length} sources); ${pipe.uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
-                : `Reasoning check passed across ${sources.length} source(s)${hasPendingReviewSources ? " (includes Beta sources pending manual review)" : ""}.`,
+            note: isFallback
+              ? "AI unavailable: showing a source summary only."
+              : !pipe.criticCompleted
+                ? "Reasoning check was not run (critic did not complete)."
+                : !pipe.passedAll
+                  ? `Could not fully verify reasoning (${pipe.allGaps.join("; ") || "check failed"}).`
+                  : hasGaps
+                    ? `Citations ${citationsVerified ? "verified" : "pending review"} (${sources.length} sources); ${pipe.uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
+                    : `Reasoning check passed across ${sources.length} source(s)${hasPendingReviewSources ? " (includes Beta sources pending manual review)" : ""}.`,
           };
 
           generated = { contentMarkdown, verification, draft: pipe.draft, facts: pipe.facts };
 
           if (
             sources.length > 0 &&
+            pipe.generationCompleted &&
+            pipe.criticCompleted &&
             reasoningCheck === "passed" &&
             !hasGaps &&
             typeof aiRepo.saveCachedAnswer === "function"
@@ -648,7 +673,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         if (
           !cachedHit &&
           sources.length > 0 &&
-          generated.verification?.status === "verified" &&
+          (generated.verification?.verificationStage ?? generated.verification?.status) === "verified" &&
           generated.verification?.reasoningCheck !== "partial" &&
           typeof aiRepo.saveCachedAnswer === "function"
         ) {
@@ -728,7 +753,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             unitId: input.unitId,
             mode: input.mode,
             sourceIds: sources.map((s) => s.id),
-            verificationStatus: verification.status,
+            verificationStatus: verification.verificationStage ?? verification.status,
             latencyMs,
           })
           .catch((err) => logger.warn({ err }, "AI eval record failed")),
@@ -778,9 +803,18 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
           logGaps: false,
         });
         const answerMarkdown = renderProblemDraftToMarkdown(pipe.draft, pipe.sources);
-        const reasoningCheck = pipe.passedAll ? "passed" : "partial";
+        const reasoningCheck =
+          !pipe.generationCompleted || !pipe.criticCompleted
+            ? "not_run"
+            : pipe.passedAll
+              ? "passed"
+              : "partial";
         const status =
-          pipe.passedAll && pipe.uncoveredIssues.length === 0 && pipe.sources.length > 0
+          pipe.generationCompleted &&
+          pipe.criticCompleted &&
+          pipe.passedAll &&
+          pipe.uncoveredIssues.length === 0 &&
+          pipe.sources.length > 0
             ? "draft"
             : "held";
 
@@ -826,7 +860,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         reviewerNote: reviewerNote ?? undefined,
       });
 
-      const ok = generated.verification?.status === "verified";
+      const ok = (generated.verification?.verificationStage ?? generated.verification?.status) === "verified";
       return {
         questionId,
         answerMarkdown: generated.contentMarkdown,

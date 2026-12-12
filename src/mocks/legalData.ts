@@ -249,7 +249,7 @@ export function buildAnswer(
     return {
       contentMarkdown: NOT_FOUND,
       verification: {
-        status: "not_found",
+        verificationStage: "not_found",
         verifiedCount: 0,
         unverifiedFilteredCount: 0,
         note: "No supported match in the small demonstration corpus.",
@@ -287,7 +287,7 @@ export function buildAnswer(
     contentMarkdown: md,
     topicId: topic.id,
     verification: {
-      status: "verified",
+      verificationStage: "verified",
       verifiedCount: sources.length,
       unverifiedFilteredCount: 0,
       note: "Illustrative demo matching only; no live citation verification has taken place.",

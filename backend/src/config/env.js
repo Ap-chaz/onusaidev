@@ -53,6 +53,11 @@ const backendRoot = path.resolve(here, "../..");
  * @property {string} aiCriticModel
  * @property {string[]} aiFallbackModels
  * @property {number} aiTimeoutMs
+ * @property {number} aiTimeoutSimpleMs
+ * @property {number} aiTimeoutProblemMs
+ * @property {number} aiTimeoutIracMs
+ * @property {number} aiTimeoutMootMs
+ * @property {number} aiTimeoutCriticMs
  * @property {string} aiBaseUrl
  * @property {"log" | "brevo"} mailProvider
  * @property {string | null} brevoApiKey
@@ -125,6 +130,11 @@ const schema = z.object({
   AI_CRITIC_MODEL: z.string().trim().min(1).optional(),
   AI_FALLBACK_MODELS: z.string().trim().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().min(5000).max(300_000).default(90_000),
+  AI_TIMEOUT_SIMPLE_MS: z.coerce.number().int().min(5000).max(300_000).default(30_000),
+  AI_TIMEOUT_PROBLEM_MS: z.coerce.number().int().min(5000).max(300_000).default(75_000),
+  AI_TIMEOUT_IRAC_MS: z.coerce.number().int().min(5000).max(300_000).default(75_000),
+  AI_TIMEOUT_MOOT_MS: z.coerce.number().int().min(5000).max(300_000).default(60_000),
+  AI_TIMEOUT_CRITIC_MS: z.coerce.number().int().min(5000).max(300_000).default(45_000),
   AI_BASE_URL: z.string().trim().min(1).optional(),
   MAIL_PROVIDER: z.enum(["log", "brevo"]).default("log"),
   BREVO_API_KEY: z.string().trim().min(1).optional(),
@@ -284,6 +294,11 @@ export function loadEnv(source = process.env) {
         ? ["openrouter/free"]
         : [],
     aiTimeoutMs: env.AI_TIMEOUT_MS,
+    aiTimeoutSimpleMs: env.AI_TIMEOUT_SIMPLE_MS,
+    aiTimeoutProblemMs: env.AI_TIMEOUT_PROBLEM_MS,
+    aiTimeoutIracMs: env.AI_TIMEOUT_IRAC_MS,
+    aiTimeoutMootMs: env.AI_TIMEOUT_MOOT_MS,
+    aiTimeoutCriticMs: env.AI_TIMEOUT_CRITIC_MS,
     aiBaseUrl,
     mailProvider,
     brevoApiKey: env.BREVO_API_KEY ?? null,

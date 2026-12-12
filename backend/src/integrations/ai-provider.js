@@ -3,12 +3,13 @@ import {
   PIPELINE_VERSION,
   PROBLEM_SYSTEM_PROMPT,
   PROMPT_VERSION,
-  buildProblemAnswerDeterministic,
+  buildSourceSummaryFallback,
   extractFactsDeterministic,
   isProblemQuestion,
   parseJsonCompletion,
   renderProblemDraftToMarkdown,
   resolveModelForMode,
+  resolveTimeoutForMode,
   runDeterministicCriticChecks,
   spotIssuesDeterministic,
 } from "./problem-pipeline.js";
@@ -202,14 +203,15 @@ export function createAiProvider({ config, logger }) {
       if (!isExternal || !config.aiApiKey) {
         return extractFactsDeterministic(question);
       }
+      const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
       try {
         const raw = await callExternal({
           model: resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
-          attemptTimeoutMs: 12_000,
+          attemptTimeoutMs: Math.min(problemTimeout, 45_000),
           systemPrompt:
-            "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, role, context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Role must be one of 'customer', 'employee', 'seller', 'defendant', or 'claimant'. Never alter names, pronouns/genders, dates, amounts, customer numbers, or sequence of events.",
+            "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, role, key_facts: string[], context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Role must be one of 'customer', 'employee', 'seller', 'defendant', 'respondent', or 'claimant'. key_facts must list every distinct factual detail given about that party. Never alter names, pronouns/genders, dates, amounts, numbers, or sequence of events.",
           userPrompt: question,
         });
         return parseJsonCompletion(raw);
@@ -219,34 +221,36 @@ export function createAiProvider({ config, logger }) {
       }
     },
 
-    async spotIssues(question, facts) {
+    async spotIssues(question, facts, allTopics = [], unitId = "all") {
       if (!isExternal || !config.aiApiKey) {
-        return spotIssuesDeterministic(question, facts);
+        return spotIssuesDeterministic(question, facts, allTopics, unitId);
       }
+      const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
       try {
         const raw = await callExternal({
           model: resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
-          attemptTimeoutMs: 12_000,
+          attemptTimeoutMs: Math.min(problemTimeout, 45_000),
           systemPrompt:
-            "Spot all distinct legal issues per party in the Kenyan law problem question. Return strict JSON: { issues: [{ party, doctrine_tag, doctrine_name, issue, query_terms: string[] }] }. Use snake_case doctrine_tag such as mere_puff, invitation_to_treat, unilateral_offer, past_consideration, intention_to_create_legal_relations.",
-          userPrompt: `Facts JSON:\n${JSON.stringify(facts)}\n\nQuestion:\n${question}`,
+            "Spot all distinct legal issues per party in the Kenyan law problem question. Return strict JSON: { issues: [{ party, doctrine_tag, doctrine_name, issue, query_terms: string[] }] }. Never treat a seller, defendant, employer, or respondent as a claimant unless the question asks to advise them. Use snake_case doctrine_tag matching the relevant area of law (e.g. mere_puff, unilateral_offer, past_consideration, negligence_duty_of_care, vicarious_liability, murder_malice_aforethought, fair_hearing, judicial_review).",
+          userPrompt: `Unit: ${unitId}\nFacts JSON:\n${JSON.stringify(facts)}\n\nQuestion:\n${question}`,
         });
         const parsed = parseJsonCompletion(raw);
         if (Array.isArray(parsed?.issues) && parsed.issues.length > 0) return parsed;
-        return spotIssuesDeterministic(question, facts);
+        return spotIssuesDeterministic(question, facts, allTopics, unitId);
       } catch (err) {
         logger.warn({ err }, "External issue spotting failed; using deterministic fallback");
-        return spotIssuesDeterministic(question, facts);
+        return spotIssuesDeterministic(question, facts, allTopics, unitId);
       }
     },
 
     async generateProblemAnswer({ question, unitId, language, facts, issuesWithCoverage, sources, criticFeedback }) {
       if (!isExternal || !config.aiApiKey) {
-        return buildProblemAnswerDeterministic({ question, unitId, facts, issuesWithCoverage, sources });
+        return { ...buildSourceSummaryFallback({ issuesWithCoverage, sources }), _generationCompleted: false };
       }
       const model = resolveModelForMode(config, "exam_answer", true);
+      const problemTimeout = resolveTimeoutForMode(config, "exam_answer", true);
       const sourceContext = sources
         .map(
           (s) =>
@@ -255,8 +259,8 @@ export function createAiProvider({ config, logger }) {
         .join("\n\n");
       const userPrompt = [
         `Unit: ${unitId} | Language: ${language === "sw" ? "Kiswahili" : "English"}`,
-        `Extracted Facts (DO NOT alter names, pronouns, amounts, or timing):\n${JSON.stringify(facts)}`,
-        `Spotted Issues & Coverage:\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered, allowed_authority_ids: (i.coveringSources ?? []).map((s) => s.id) })))}`,
+        `Extracted Facts (apply ALL key_facts for each party; DO NOT alter names, pronouns, amounts, or timing; DO NOT invent facts not stated):\n${JSON.stringify(facts)}`,
+        `Spotted Issues & Coverage (use ONLY allowed_authority_ids for each issue):\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered, allowed_authority_ids: (i.coveringSources ?? []).map((s) => s.id) })))}`,
         `Retrieved Verified Sources:\n${sourceContext}`,
         criticFeedback ? `Critic Feedback to Fix:\n${criticFeedback}` : null,
         `Return strict JSON: { sections: [{ party, doctrine, doctrine_tag, covered, issue, rule, authority_ids: string[], application, counter_argument, conclusion, confidence }] }.`,
@@ -269,16 +273,18 @@ export function createAiProvider({ config, logger }) {
           model,
           temperature: 0.1,
           jsonMode: true,
-          attemptTimeoutMs: Math.min(timeoutMs, 45_000),
+          attemptTimeoutMs: problemTimeout,
           systemPrompt: PROBLEM_SYSTEM_PROMPT,
           userPrompt,
         });
         const parsed = parseJsonCompletion(raw);
-        if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) return parsed;
-        return buildProblemAnswerDeterministic({ question, unitId, facts, issuesWithCoverage, sources });
+        if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) {
+          return { ...parsed, _generationCompleted: true };
+        }
+        return { ...buildSourceSummaryFallback({ issuesWithCoverage, sources }), _generationCompleted: false };
       } catch (err) {
-        logger.warn({ err }, "External problem answer generation failed; using deterministic grounded fallback");
-        return buildProblemAnswerDeterministic({ question, unitId, facts, issuesWithCoverage, sources });
+        logger.warn({ err }, "External problem answer generation failed; returning source summary fallback");
+        return { ...buildSourceSummaryFallback({ issuesWithCoverage, sources }), _generationCompleted: false };
       }
     },
 
@@ -287,43 +293,48 @@ export function createAiProvider({ config, logger }) {
       if (!det.passed) {
         return {
           passed: false,
+          criticCompleted: false,
           problems: det.problems,
           feedback: det.problems.join(" "),
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       }
-      if (!isExternal || !config.aiApiKey) {
+      if (!isExternal || !config.aiApiKey || draft?._generationCompleted === false || draft?.isFallback) {
         return {
-          passed: true,
-          problems: [],
+          passed: false,
+          criticCompleted: false,
+          problems: ["External critic not run (AI generation unavailable or external provider unconfigured)."],
           feedback: "",
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       }
       try {
+        const criticTimeout = config.aiTimeoutCriticMs ?? 45_000;
         const sourceList = sources.map((s) => `${s.id}: ${s.title} (${s.citation ?? "no citation"}) — ${s.principle ?? s.excerpt}`).join("\n");
         const raw = await callExternal({
           model: config.aiCriticModel ?? resolveModelForMode(config, "exam_answer", true),
           temperature: 0,
           jsonMode: true,
-          attemptTimeoutMs: Math.min(timeoutMs, 30_000),
+          attemptTimeoutMs: criticTimeout,
           systemPrompt:
-            "You are a strict legal verification critic. Check: (1) every authority_id and case/statute cited exists in the retrieved sources and only relevant per-issue authorities are cited; (2) each rule is stated accurately as the source states it; (3) each conclusion follows logically from the extracted facts (timing, pronouns, customer numbers, party roles unchanged); (4) a seller or defendant is NEVER treated as a claimant; (5) every claimant party and spotted issue has its own section; (6) no unsupported claims. Return strict JSON: { passed: boolean, problems: string[], feedback: string }.",
+            "You are a strict legal verification critic. Check: (1) every authority_id and every case or statute named in each section's text appears in that section's authority_ids and exists in the retrieved sources; (2) each rule is stated accurately as the source states it; (3) ALL key_facts for each party from Extracted Facts are applied in that party's section, with NO unstated facts invented (for example, do not claim a party 'relied on' something unless the facts say so); (4) a seller, defendant, employer, or respondent is NEVER treated as a claimant; (5) every claimant party and spotted issue has its own section; (6) no unsupported claims. Return strict JSON: { passed: boolean, problems: string[], feedback: string }.",
           userPrompt: `Question:\n${question}\n\nExtracted Facts:\n${JSON.stringify(facts)}\n\nRetrieved Sources:\n${sourceList}\n\nDraft JSON:\n${JSON.stringify(draft)}`,
         });
         const critic = parseJsonCompletion(raw);
         return {
           passed: Boolean(critic?.passed),
+          criticCompleted: true,
           problems: Array.isArray(critic?.problems) ? critic.problems : [],
           feedback: String(critic?.feedback ?? ""),
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       } catch (err) {
-        logger.warn({ err }, "External critic failed; using deterministic critic result");
+        logger.warn({ err }, "External critic failed; marking reasoning check as not run");
         return {
-          passed: det.passed,
-          problems: det.problems,
-          feedback: det.problems.join(" "),
+          passed: false,
+          criticCompleted: false,
+          problems: ["External critic timed out or failed."],
+          feedback: "",
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       }
@@ -348,7 +359,7 @@ export function createAiProvider({ config, logger }) {
           contentMarkdown:
             `I couldn't verify a source for that in the current Kenyan law corpus.\n\n${input.language === "sw" ? DISCLAIMER_SW : DISCLAIMER_EN}`,
           verification: {
-            status: "not_found",
+            verificationStage: "not_found",
             citationsVerified: false,
             reasoningCheck: "not_run",
             verifiedCount: 0,
@@ -430,17 +441,19 @@ export function createAiProvider({ config, logger }) {
           const userMsg = input.reviewerNote
             ? `Authoritative Reviewer Correction (MUST follow strictly without inventing authorities):\n${input.reviewerNote}\n\nVerified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`
             : `Verified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`;
+          const simpleTimeout = resolveTimeoutForMode(config, input.mode, false);
           const text = await callExternal({
             model: activeModel,
             temperature: 0.2,
             systemPrompt,
             userPrompt: userMsg,
+            attemptTimeoutMs: simpleTimeout,
           });
 
           return {
             contentMarkdown: text,
             verification: {
-              status: "verified",
+              verificationStage: "verified",
               citationsVerified: true,
               reasoningCheck: "not_run",
               verifiedCount: input.sources.length,
@@ -462,7 +475,7 @@ export function createAiProvider({ config, logger }) {
       return {
         contentMarkdown: buildGroundedMarkdown(input),
         verification: {
-          status: "verified",
+          verificationStage: "verified",
           citationsVerified: true,
           reasoningCheck: "not_run",
           verifiedCount: input.sources.length,
