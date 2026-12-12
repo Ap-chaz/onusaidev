@@ -51,6 +51,7 @@ const backendRoot = path.resolve(here, "../..");
  * @property {string} aiModelIrac
  * @property {string} aiModelMoot
  * @property {string} aiCriticModel
+ * @property {string[]} aiFallbackModels
  * @property {number} aiTimeoutMs
  * @property {string} aiBaseUrl
  * @property {"log" | "brevo"} mailProvider
@@ -122,6 +123,7 @@ const schema = z.object({
   AI_MODEL_IRAC: z.string().trim().min(1).optional(),
   AI_MODEL_MOOT: z.string().trim().min(1).optional(),
   AI_CRITIC_MODEL: z.string().trim().min(1).optional(),
+  AI_FALLBACK_MODELS: z.string().trim().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().min(5000).max(300_000).default(90_000),
   AI_BASE_URL: z.string().trim().min(1).optional(),
   MAIL_PROVIDER: z.enum(["log", "brevo"]).default("log"),
@@ -287,6 +289,15 @@ export function loadEnv(source = process.env) {
       env.AI_CRITIC_MODEL ??
       env.AI_MODEL_PROBLEM ??
       (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
+    aiFallbackModels: env.AI_FALLBACK_MODELS
+      ? env.AI_FALLBACK_MODELS.split(",").map((s) => s.trim()).filter(Boolean)
+      : aiProvider === "openrouter"
+        ? [
+            "openrouter/free",
+            "meta-llama/llama-3.3-70b-instruct:free",
+            "google/gemini-2.0-flash-exp:free",
+          ]
+        : [],
     aiTimeoutMs: env.AI_TIMEOUT_MS,
     aiBaseUrl,
     mailProvider,

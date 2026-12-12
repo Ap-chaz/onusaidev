@@ -135,8 +135,10 @@ export function createAiProvider({ config, logger }) {
   const isExternal = provider === "openai" || provider === "openrouter";
   const modelName = isExternal ? config.aiModel : "grounded-retrieval-v1";
   const timeoutMs = config.aiTimeoutMs ?? 90_000;
+  const fallbackModels = Array.isArray(config.aiFallbackModels) ? config.aiFallbackModels : [];
 
   async function callExternal({ model, temperature, systemPrompt, userPrompt, jsonMode = false }) {
+    const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
     const headers = {
       "Content-Type": "application/json",
       Authorization: `Bearer ${config.aiApiKey}`,
@@ -144,33 +146,42 @@ export function createAiProvider({ config, logger }) {
         ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
         : {}),
     };
-    const body = {
-      model,
-      temperature,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-    };
-    const res = await fetch(`${config.aiBaseUrl.replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      logger.warn(
-        { provider, model, status: res.status, detail: errText.slice(0, 400) },
-        "External AI provider returned non-OK status",
-      );
-      throw new Error(`Provider returned HTTP ${res.status}`);
+    let lastError = null;
+    for (const candidateModel of candidates) {
+      try {
+        const body = {
+          model: candidateModel,
+          temperature,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+        };
+        const res = await fetch(`${config.aiBaseUrl.replace(/\/$/, "")}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          logger.warn(
+            { provider, model: candidateModel, status: res.status, detail: errText.slice(0, 400) },
+            "External AI provider returned non-OK status",
+          );
+          throw new Error(`Provider returned HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        const text = json?.choices?.[0]?.message?.content?.trim();
+        if (!text) throw new Error("Empty completion returned by AI provider.");
+        return text;
+      } catch (err) {
+        lastError = err;
+        logger.warn({ err, model: candidateModel }, "AI model candidate failed; trying next fallback");
+      }
     }
-    const json = await res.json();
-    const text = json?.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("Empty completion returned by AI provider.");
-    return text;
+    throw lastError ?? new Error("All AI model candidates failed.");
   }
 
   return {
@@ -388,11 +399,14 @@ export function createAiProvider({ config, logger }) {
         ].join(" ");
 
         try {
+          const userMsg = input.reviewerNote
+            ? `Authoritative Reviewer Correction (MUST follow strictly without inventing authorities):\n${input.reviewerNote}\n\nVerified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`
+            : `Verified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`;
           const text = await callExternal({
             model: activeModel,
             temperature: 0.2,
             systemPrompt,
-            userPrompt: `Verified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`,
+            userPrompt: userMsg,
           });
 
           return {
