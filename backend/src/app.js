@@ -150,7 +150,7 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   app.use(healthRouter({ config, checkDatabase }));
   app.use("/api/auth", authRouter({ auth, service: authService, config }));
   app.use("/api/me", meRouter({ auth, service: userService }));
-  app.use("/api/admin", adminRouter({ auth, service: userService, consoleService: adminConsoleService }));
+  app.use("/api/admin", adminRouter({ auth, service: userService, consoleService: adminConsoleService, aiService }));
   app.use("/api/library", libraryRouter({ auth, academicService, materialService }));
   app.use(
     "/api/admin/library",

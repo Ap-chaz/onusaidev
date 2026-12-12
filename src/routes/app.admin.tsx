@@ -30,9 +30,11 @@ import {
   UsersPanel,
 } from "@/components/admin/panels";
 import { CorpusPanel } from "@/components/admin/corpus";
+import { ReviewedAnswersPanel } from "@/components/admin/reviewed-answers-panel";
 import { LibraryManagement } from "@/components/library/admin/library-management";
 const TABS = [
   "overview",
+  "reviewed",
   "library",
   "documents",
   "flags",
@@ -109,6 +111,7 @@ function Admin() {
           {(
             [
               ["overview", "Overview", LayoutDashboard],
+              ["reviewed", "Drafts & Review", ShieldCheck],
               ["library", "Learning Vault", LibraryBig],
               ["documents", "Corpus & Licensing", FileText],
               ["flags", "Flagged Answers", Flag],
@@ -139,6 +142,7 @@ function Admin() {
         )}
       </div>
       {tab === "overview" && <OverviewPanel />}
+      {tab === "reviewed" && <ReviewedAnswersPanel />}
       {tab === "library" && <LibraryManagement />}
       {tab === "flags" && <FlagQueue allowEval />}
       {tab === "eval" && <EvalPanel />}

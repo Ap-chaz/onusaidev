@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 
 import { resolveDailyTutorLimit } from "../config/plans.js";
+import { hashQuestionText } from "../repositories/ai.repository.js";
 import {
   PIPELINE_VERSION,
   PROMPT_VERSION,
@@ -62,9 +63,52 @@ const firstSentence = (s) => {
 /** @param {string} s */
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** @param {string} text @param {string} tok */
+const hasWord = (text, tok) => new RegExp(`\\b${escapeRe(tok)}\\b`, "i").test(text);
+
+function scoreTopicsAndSources(tokens, unitId, topicsPool, sourcesPool) {
+  let bestTopic = null;
+  let bestTopicScore = 0;
+  for (const t of topicsPool) {
+    const titleHay = `${t.id} ${t.title}`.toLowerCase();
+    const bodyHay = `${t.issue ?? ""} ${t.rule ?? ""}`.toLowerCase();
+    let score = 0;
+    for (const tok of tokens) {
+      if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
+      else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
+    }
+    if (t.unitId === unitId && score > 0) score += 1;
+    if (score > bestTopicScore) {
+      bestTopicScore = score;
+      bestTopic = t;
+    }
+  }
+  if (bestTopicScore < 3) bestTopic = null;
+
+  const scoredSources = sourcesPool
+    .map((s) => {
+      const titleHay = `${s.id} ${s.title} ${s.shortLabel ?? ""}`.toLowerCase();
+      const bodyHay = `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
+        else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
+      }
+      if (s.unitId === unitId && score > 0) score += 1;
+      return { s, score };
+    })
+    .filter((x) => x.score >= 4)
+    .sort((a, b) => b.score - a.score);
+
+  return { bestTopic, bestTopicScore, scoredSources };
+}
+
 /**
  * Retrieve verified Kenyan legal sources and matching syllabus topic for a student
  * question using deterministic keyword & unit matching (zero fabricated citations).
+ * Strictly isolates to the selected `unitId` first so units never cross-contaminate.
  *
  * @param {string} question
  * @param {string} unitId
@@ -90,19 +134,18 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
     }
   }
 
-  let bestTopic = null;
-  let bestTopicScore = 0;
-  for (const t of allTopics) {
-    const hay = `${t.id} ${t.title} ${t.issue} ${t.rule}`.toLowerCase();
-    let score = 0;
-    for (const tok of tokens) {
-      if (hay.includes(tok)) score += tok.length >= 5 ? 3 : 1;
-    }
-    if (t.unitId === unitId && score > 0) score += 1;
-    if (score > bestTopicScore) {
-      bestTopicScore = score;
-      bestTopic = t;
-    }
+  const hasSpecificUnit = Boolean(unitId && unitId !== "all");
+  const unitTopics = hasSpecificUnit ? allTopics.filter((t) => t.unitId === unitId) : allTopics;
+  const unitSources = hasSpecificUnit ? allSources.filter((s) => s.unitId === unitId) : allSources;
+
+  // 1. Strictly search within the selected unit first
+  let { bestTopic, scoredSources } = scoreTopicsAndSources(tokens, unitId, unitTopics, unitSources);
+
+  // 2. Only fall back across all units if the selected unit had zero matches
+  if (hasSpecificUnit && !bestTopic && scoredSources.length === 0) {
+    const cross = scoreTopicsAndSources(tokens, unitId, allTopics, allSources);
+    bestTopic = cross.bestTopic;
+    scoredSources = cross.scoredSources;
   }
 
   if (!bestTopic && (mode === "socratic" || mode === "moot") && lastTopicId) {
@@ -113,31 +156,32 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
     const topicSources = (bestTopic.sourceIds ?? [])
       .map((id) => allSources.find((s) => s.id === id))
       .filter(Boolean);
-    if (topicSources.length > 0) {
+    const strongDirect = scoredSources
+      .filter((x) => x.score >= 5 && !topicSources.some((ts) => ts.id === x.s.id))
+      .slice(0, 2)
+      .map((x) => x.s);
+    const detectedUnit = bestTopic.unitId ?? strongDirect[0]?.unitId ?? null;
+    const combined = [...strongDirect, ...topicSources].filter(
+      (s) => !detectedUnit || s.unitId === detectedUnit,
+    );
+    if (combined.length > 0) {
       return {
         topic: bestTopic,
-        sources: topicSources.map((s, idx) => ({ ...s, index: idx + 1 })),
+        detectedUnitId: detectedUnit,
+        sources: combined.map((s, idx) => ({ ...s, index: idx + 1 })),
       };
     }
   }
 
-  // Direct source retrieval fallback across all verified legal_sources
-  const scoredSources = allSources
-    .map((s) => {
-      const hay = `${s.id} ${s.title} ${s.shortLabel} ${s.citation} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt}`.toLowerCase();
-      let score = 0;
-      for (const tok of tokens) {
-        if (hay.includes(tok)) score += tok.length >= 5 ? 3 : 1;
-      }
-      if (s.unitId === unitId && score > 0) score += 1;
-      return { s, score };
-    })
-    .filter((x) => x.score >= 3)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map((x, idx) => ({ ...x.s, index: idx + 1 }));
-
-  return { topic: null, sources: scoredSources };
+  const topSourceUnit = scoredSources[0]?.s?.unitId ?? null;
+  const unitScopedSources = topSourceUnit
+    ? scoredSources.filter((x) => x.s.unitId === topSourceUnit)
+    : scoredSources;
+  return {
+    topic: null,
+    detectedUnitId: topSourceUnit,
+    sources: unitScopedSources.slice(0, 3).map((x, idx) => ({ ...x.s, index: idx + 1 })),
+  };
 }
 
 /**
@@ -178,6 +222,112 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
      * @param {{ chatId?: string, unitId: string, mode: string, question: string, language?: string }} input
      */
     async askTutor(user, input) {
+      let existingChat = null;
+      if (input.chatId) {
+        existingChat = await aiRepo.findChat(input.chatId, user.id);
+        if (!existingChat) throw notFound("This study session was not found.");
+      }
+
+      const [allSources, allTopics] = await Promise.all([
+        studyRepo.listSources(),
+        studyRepo.listTopics(),
+      ]);
+
+      const language = input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
+      const startedMs = Date.now();
+
+      // 3. Check pre-written reviewed_answers by normalized question hash BEFORE quota or AI call
+      if (typeof aiRepo.findReviewedAnswerByHash === "function") {
+        const prewritten = await aiRepo
+          .findReviewedAnswerByHash(hashQuestionText(input.question))
+          .catch(() => null);
+        if (prewritten && (prewritten.status === "approved" || prewritten.status === "draft")) {
+          const sourceById = new Map(allSources.map((s) => [s.id, s]));
+          const resolvedSources = (prewritten.sources ?? [])
+            .map((idOrObj) => (typeof idOrObj === "string" ? sourceById.get(idOrObj) : idOrObj))
+            .filter(Boolean)
+            .map((s, idx) => ({ ...s, index: idx + 1 }));
+
+          const isApproved = prewritten.status === "approved";
+          const contentMarkdown =
+            isApproved && prewritten.correctedAnswerMarkdown
+              ? prewritten.correctedAnswerMarkdown
+              : prewritten.answerMarkdown;
+
+          const verification = isApproved
+            ? {
+                status: "verified",
+                citationsVerified: resolvedSources.length > 0,
+                reasoningCheck: prewritten.reasoningCheck ?? "passed",
+                verifiedCount: resolvedSources.length,
+                unverifiedFilteredCount: 0,
+                reviewStatus: "reviewed",
+                reviewedBy: prewritten.approvedBy ?? "Corpus Reviewer",
+                note: `Pre-written answer reviewed by ${prewritten.approvedBy ?? "Corpus Reviewer"}.`,
+              }
+            : {
+                status: "verified",
+                citationsVerified: resolvedSources.length > 0,
+                reasoningCheck: prewritten.reasoningCheck ?? "passed",
+                verifiedCount: resolvedSources.length,
+                unverifiedFilteredCount: 0,
+                reviewStatus: "beta",
+                betaNotice: "Beta: verify with your lecturer",
+                note: "Beta: pre-written draft answer — verify with your lecturer.",
+              };
+
+          const ts = now().toISOString();
+          const chatId = existingChat?.id ?? randomUUID();
+          const userMessage = {
+            id: randomUUID(),
+            role: "user",
+            contentMarkdown: input.question,
+            mode: input.mode,
+            unitId: input.unitId,
+            language,
+            createdAt: ts,
+          };
+          const assistantMessage = {
+            id: randomUUID(),
+            role: "assistant",
+            mode: input.mode,
+            unitId: input.unitId,
+            language,
+            createdAt: ts,
+            contentMarkdown,
+            sources: resolvedSources,
+            verification,
+          };
+
+          await aiRepo.saveTutorTurn({
+            chatId,
+            isNew: !existingChat,
+            userId: user.id,
+            title: input.question.slice(0, 55),
+            unitId: input.unitId,
+            userMessage,
+            assistantMessage,
+          });
+
+          await aiRepo
+            .recordEvaluation({
+              chatId,
+              messageId: assistantMessage.id,
+              userId: user.id,
+              provider: "reviewed_answers",
+              modelName: prewritten.modelUsed ?? "prewritten",
+              unitId: input.unitId,
+              mode: input.mode,
+              sourceIds: resolvedSources.map((s) => s.id),
+              verificationStatus: verification.status,
+              latencyMs: Math.max(1, Date.now() - startedMs),
+            })
+            .catch((err) => logger.warn({ err }, "AI eval record failed"));
+
+          return { chatId, userMessage, assistantMessage };
+        }
+      }
+
       // Enforce daily usage limit from Admin Console `usage_settings` for non-admins
       if (user.role !== "ADMIN" && repos.adminConsole) {
         const [settings, usedToday] = await Promise.all([
@@ -194,30 +344,18 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         }
       }
 
-      let existingChat = null;
-      if (input.chatId) {
-        existingChat = await aiRepo.findChat(input.chatId, user.id);
-        if (!existingChat) throw notFound("This study session was not found.");
-      }
-
       const lastAssistant = existingChat
         ? [...existingChat.messages].reverse().find((m) => m.role === "assistant")
         : null;
 
-      const [allSources, allTopics] = await Promise.all([
-        studyRepo.listSources(),
-        studyRepo.listTopics(),
-      ]);
-
-      const language = input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
       const problemMode = isProblemQuestion(input.question, input.mode);
       const activeModel =
         typeof aiProvider.resolveModel === "function"
           ? aiProvider.resolveModel(input.mode, problemMode)
           : aiProvider.modelName;
 
-      const startedMs = Date.now();
       let topic = null;
+      let effectiveUnitId = input.unitId;
       let sources = [];
       let generated = null;
       let cachedHit = null;
@@ -391,6 +529,11 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         );
         topic = retrieved.topic;
         sources = retrieved.sources;
+        if ((!input.unitId || input.unitId === "all") && retrieved.detectedUnitId) {
+          effectiveUnitId = retrieved.detectedUnitId;
+        } else if (retrieved.detectedUnitId && sources.length > 0 && retrieved.detectedUnitId !== input.unitId) {
+          effectiveUnitId = retrieved.detectedUnitId;
+        }
 
         const brief =
           sources[0] &&
@@ -482,7 +625,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         id: randomUUID(),
         role: "assistant",
         mode: input.mode,
-        unitId: input.unitId,
+        unitId: effectiveUnitId,
         language,
         createdAt: ts,
         contentMarkdown: generated.contentMarkdown,
@@ -496,7 +639,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         isNew: !existingChat,
         userId: user.id,
         title: input.question.slice(0, 55),
-        unitId: input.unitId,
+        unitId: effectiveUnitId,
         userMessage,
         assistantMessage,
       });
@@ -529,6 +672,240 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       ]);
 
       return { chatId, userMessage, assistantMessage };
+    },
+
+    /**
+     * Generate (or redraft) a pre-written answer for a question-bank item using the real pipeline.
+     *
+     * @param {{
+     *   questionId: string,
+     *   questionText: string,
+     *   unitId: string,
+     *   mode?: string,
+     *   reviewerNote?: string | null
+     * }} input
+     */
+    async generateDraftForQuestion({
+      questionId,
+      questionText,
+      unitId,
+      mode = "exam_answer",
+      reviewerNote = null,
+    }) {
+      const [allSources, allTopics] = await Promise.all([
+        studyRepo.listSources(),
+        studyRepo.listTopics(),
+      ]);
+
+      const problemMode = isProblemQuestion(questionText, mode);
+      const modelUsed =
+        typeof aiProvider.resolveModel === "function"
+          ? aiProvider.resolveModel(mode, problemMode)
+          : aiProvider.modelName;
+
+      if (problemMode && typeof aiProvider.extractFacts === "function") {
+        const facts = await aiProvider.extractFacts(questionText);
+        const spotted = await aiProvider.spotIssues(questionText, facts);
+        const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
+
+        const mergedMap = new Map();
+        for (const iss of spottedIssues) {
+          const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
+          const res = retrieveGroundedContext(queryStr, unitId, allSources, allTopics, null, mode);
+          for (const s of res.sources) {
+            if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
+          }
+        }
+        const sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
+
+        const issuesWithCoverage = [];
+        const gaps = [];
+        for (const iss of spottedIssues) {
+          const covering = findCoveringSourcesForIssue(iss, sources);
+          const covered = covering.length > 0;
+          if (!covered) gaps.push(iss.doctrine_tag);
+          issuesWithCoverage.push({ ...iss, covered, coveringSources: covering });
+        }
+
+        let draft = await aiProvider.generateProblemAnswer({
+          question: questionText,
+          unitId,
+          language: "en",
+          facts,
+          issuesWithCoverage,
+          sources,
+          criticFeedback: reviewerNote ?? undefined,
+        });
+        let critic = await aiProvider.verifyProblemDraft({
+          question: questionText,
+          facts,
+          sources,
+          draft,
+        });
+        if (!critic.passed) {
+          const feedback = [reviewerNote, critic.feedback || critic.problems?.join(" ")]
+            .filter(Boolean)
+            .join("\n");
+          draft = await aiProvider.generateProblemAnswer({
+            question: questionText,
+            unitId,
+            language: "en",
+            facts,
+            issuesWithCoverage,
+            sources,
+            criticFeedback: feedback,
+          });
+          critic = await aiProvider.verifyProblemDraft({
+            question: questionText,
+            facts,
+            sources,
+            draft,
+          });
+        } else {
+          runDeterministicCriticChecks({ facts, sources, draft });
+        }
+
+        const answerMarkdown = renderProblemDraftToMarkdown(draft, sources);
+        const reasoningCheck = critic.passed ? "passed" : "partial";
+        const allGaps = [
+          ...gaps,
+          ...(!critic.passed ? critic.problems ?? ["Critic check failed"] : []),
+        ];
+        const status = reasoningCheck === "passed" && gaps.length === 0 && sources.length > 0
+          ? "draft"
+          : "held";
+
+        return {
+          questionId,
+          answerMarkdown,
+          sources: sources.map((s) => s.id),
+          reasoningCheck,
+          gaps: allGaps,
+          status,
+          modelUsed,
+        };
+      }
+
+      const retrieved = retrieveGroundedContext(questionText, unitId, allSources, allTopics, null, mode);
+      const sources = retrieved.sources;
+      if (!sources.length) {
+        return {
+          questionId,
+          answerMarkdown: "Not covered by the verified corpus yet.",
+          sources: [],
+          reasoningCheck: "not_run",
+          gaps: ["no_matching_sources"],
+          status: "held",
+          modelUsed,
+        };
+      }
+
+      const brief =
+        sources[0] && (mode === "case_brief" || sources[0].type === "case") &&
+        typeof studyRepo.findBriefById === "function"
+          ? await studyRepo.findBriefById(sources[0].id)
+          : null;
+
+      const generated = await aiProvider.generateTutorAnswer({
+        question: questionText,
+        unitId,
+        mode,
+        language: "en",
+        sources,
+        topic: retrieved.topic,
+        brief,
+        reviewerNote: reviewerNote ?? undefined,
+      });
+
+      const ok = generated.verification?.status === "verified";
+      return {
+        questionId,
+        answerMarkdown: generated.contentMarkdown,
+        sources: sources.map((s) => s.id),
+        reasoningCheck: generated.verification?.reasoningCheck ?? "not_run",
+        gaps: ok ? [] : [generated.verification?.note ?? "verification_incomplete"],
+        status: ok ? "draft" : "held",
+        modelUsed,
+      };
+    },
+
+    async listReviewedAnswers({ unitId = "all", status = "all" } = {}) {
+      const [all, filtered] = await Promise.all([
+        aiRepo.listReviewedAnswers({}),
+        aiRepo.listReviewedAnswers({ unitId, status }),
+      ]);
+      const counts = {
+        total: all.length,
+        approved: all.filter((r) => r.status === "approved").length,
+        draft: all.filter((r) => r.status === "draft").length,
+        needs_fix: all.filter((r) => r.status === "needs_fix").length,
+        held: all.filter((r) => r.status === "held").length,
+      };
+      return { items: filtered, counts };
+    },
+
+    async approveReviewedAnswer({ id, actor }) {
+      const existing = await aiRepo.getReviewedAnswerById(id);
+      if (!existing) throw notFound("Reviewed answer not found.");
+      const approvedBy = actor.fullName || actor.email || "Admin";
+      return aiRepo.approveReviewedAnswer({ id, approvedBy });
+    },
+
+    async flagReviewedAnswer({ id, reviewerNote, doctrineTopic, actor }) {
+      const existing = await aiRepo.getReviewedAnswerById(id);
+      if (!existing) throw notFound("Reviewed answer not found.");
+      if (!String(reviewerNote ?? "").trim()) {
+        throw badRequest("Please enter your correction note before flagging.");
+      }
+      const createdBy = actor.fullName || actor.email || "Admin";
+      return aiRepo.flagReviewedAnswerNeedsFix({
+        id,
+        reviewerNote: reviewerNote.trim(),
+        doctrineTopic: doctrineTopic ?? null,
+        createdBy,
+      });
+    },
+
+    async redraftReviewedAnswer({ id, reviewerNote }) {
+      const existing = await aiRepo.getReviewedAnswerById(id);
+      if (!existing) throw notFound("Reviewed answer not found.");
+      const note = (reviewerNote ?? existing.reviewerNote ?? "").trim() || null;
+      const drafted = await this.generateDraftForQuestion({
+        questionId: existing.questionId,
+        questionText: existing.questionText,
+        unitId: existing.unitId,
+        mode: existing.mode ?? "exam_answer",
+        reviewerNote: note,
+      });
+      // Redraft always returns to 'draft', never auto-approved.
+      return aiRepo.updateReviewedAnswerRedraft({
+        id,
+        answerMarkdown: drafted.answerMarkdown,
+        sources: drafted.sources,
+        reasoningCheck: drafted.reasoningCheck,
+        gaps: drafted.gaps,
+        modelUsed: drafted.modelUsed,
+      });
+    },
+
+    async bulkApproveReviewedAnswers({ unitId = "all", status = "all", actor }) {
+      const approvedBy = actor.fullName || actor.email || "Admin";
+      const approvedCount = await aiRepo.bulkApproveReviewedAnswers({ unitId, status, approvedBy });
+      return { approvedCount };
+    },
+
+    async exportNeedsFixCsv() {
+      const rows = await aiRepo.listReviewedAnswers({ status: "needs_fix" });
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["id", "question_id", "unit_id", "status", "reviewer_note", "model_used", "drafted_at"].join(",");
+      const lines = rows.map((r) =>
+        [r.id, r.questionId, r.unitId, r.status, r.reviewerNote ?? "", r.modelUsed, r.draftedAt].map(esc).join(","),
+      );
+      return [header, ...lines].join("\n");
+    },
+
+    listCorpusSuggestions() {
+      return aiRepo.listCorpusSuggestions();
     },
 
     /**

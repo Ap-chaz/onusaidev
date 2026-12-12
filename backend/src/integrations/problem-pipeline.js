@@ -198,19 +198,26 @@ function findPartyNear(q, names, pattern) {
  */
 export function findCoveringSourcesForIssue(issue, sources) {
   const terms = [
-    ...String(issue.doctrine_tag ?? "").replace(/_/g, " ").split(/\s+/),
-    ...(issue.query_terms ?? []),
-  ]
-    .map((t) => t.toLowerCase().trim())
-    .filter((t) => t.length >= 3);
+    ...new Set(
+      [
+        ...String(issue.doctrine_tag ?? "").replace(/_/g, " ").split(/\s+/),
+        ...(issue.query_terms ?? []).flatMap((q) => String(q).split(/\s+/)),
+      ]
+        .map((t) => t.toLowerCase().trim())
+        .filter((t) => t.length >= 3),
+    ),
+  ];
 
+  const minHits = terms.length >= 3 ? 2 : 1;
   return sources.filter((s) => {
     const hay = `${s.id} ${s.title} ${s.shortLabel} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
     let hits = 0;
     for (const term of terms) {
-      if (hay.includes(term)) hits += 1;
+      if (new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(hay)) {
+        hits += 1;
+      }
     }
-    return hits >= 1 && s.id !== "lca-s2";
+    return hits >= minHits && s.id !== "lca-s2";
   });
 }
 

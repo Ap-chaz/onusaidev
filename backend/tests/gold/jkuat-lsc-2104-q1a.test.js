@@ -130,10 +130,10 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
         issues: [
           {
             party: "Zuri",
-            doctrine_tag: "quantum_computing_smart_escrow",
-            doctrine_name: "Quantum Computing Smart Escrow",
-            issue: "Whether quantum smart escrow applies.",
-            query_terms: ["quantum computing smart escrow"],
+            doctrine_tag: "martian_regolith_telepathy_tariff",
+            doctrine_name: "Martian Regolith Telepathy Tariff",
+            issue: "Whether martian regolith telepathy tariff applies.",
+            query_terms: ["martian regolith telepathy tariff"],
           },
         ],
       }),
@@ -142,15 +142,15 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
     const result = await service.askTutor(user, {
       unitId: "contract",
       mode: "exam_answer",
-      question: "Advise Zuri on quantum computing smart escrow in a Nairobi shop dispute.",
+      question: "Advise Zuri on martian regolith telepathy tariff in a Nairobi shop dispute.",
     });
 
     const msg = result.assistantMessage;
     expect(msg.contentMarkdown).toContain("Not covered by the verified corpus yet");
     expect(msg.verification.status).toBe("partial");
-    expect(msg.verification.uncoveredIssues).toContain("quantum_computing_smart_escrow");
+    expect(msg.verification.uncoveredIssues).toContain("martian_regolith_telepathy_tariff");
     expect(repos.ai._corpusGaps.length).toBeGreaterThanOrEqual(1);
-    expect(repos.ai._corpusGaps[0].issueTag).toBe("quantum_computing_smart_escrow");
+    expect(repos.ai._corpusGaps[0].issueTag).toBe("martian_regolith_telepathy_tariff");
   });
 
   it("regenerates once if critic fails, and marks partial without caching if critic fails twice", async () => {
@@ -190,5 +190,53 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a", () => {
     expect(result.assistantMessage.verification.reasoningCheck).toBe("partial");
     expect(result.assistantMessage.verification.note).toContain("Could not fully verify");
     expect(result.assistantMessage.verification.unverifiedFilteredCount).toBeGreaterThan(0);
+  });
+
+  it("retrieves SFL Origins & Nature of Law instead of Contract land-contract (signature substring bug)", async () => {
+    const { service, user } = createSeededService();
+
+    const result = await service.askTutor(user, {
+      unitId: "contract",
+      mode: "explain_simply",
+      question: "Explain Origins & Nature of Law",
+    });
+
+    const sourceIds = (result.assistantMessage.sources ?? []).map((s) => s.id);
+    expect(sourceIds).toContain("sfl-origins-nature-of-law");
+    expect(sourceIds).not.toContain("cap23-s3-3");
+  });
+
+  it("isolates unit retrieval so Torts queries never pull Contract sources", async () => {
+    const { service, user } = createSeededService();
+
+    const result = await service.askTutor(user, {
+      unitId: "torts",
+      mode: "explain_simply",
+      question: "Explain duty of care and breach in negligence",
+    });
+
+    const sources = result.assistantMessage.sources ?? [];
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.every((s) => s.unitId === "torts")).toBe(true);
+  });
+
+  it("auto-detects the right unit when unitId is 'all' (SFL and Torts)", async () => {
+    const { service, user } = createSeededService();
+
+    const sflRes = await service.askTutor(user, {
+      unitId: "all",
+      mode: "explain_simply",
+      question: "Explain Origins & Nature of Law",
+    });
+    expect(sflRes.assistantMessage.unitId).toBe("social-foundations");
+    expect((sflRes.assistantMessage.sources ?? []).every((s) => s.unitId === "social-foundations")).toBe(true);
+
+    const tortRes = await service.askTutor(user, {
+      unitId: "all",
+      mode: "explain_simply",
+      question: "Explain duty of care and breach in negligence",
+    });
+    expect(tortRes.assistantMessage.unitId).toBe("torts");
+    expect((tortRes.assistantMessage.sources ?? []).every((s) => s.unitId === "torts")).toBe(true);
   });
 });

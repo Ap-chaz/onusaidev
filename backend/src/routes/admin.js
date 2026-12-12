@@ -4,12 +4,16 @@ import { createAdminConsoleController } from "../controllers/admin-console.contr
 import { createAdminController } from "../controllers/admin.controller.js";
 import { validate } from "../middleware/validate.js";
 import {
+  bulkApproveReviewedAnswersSchema,
   createDocumentSchema,
   documentIdParamSchema,
   flagIdParamSchema,
+  flagReviewedAnswerSchema,
   institutionIdParamSchema,
   inviteUserSchema,
+  redraftReviewedAnswerSchema,
   reviewFlagSchema,
+  reviewedAnswerIdParamSchema,
   updateDocumentSchema,
   updateInstitutionSchema,
   updateUsageSettingsSchema,
@@ -28,10 +32,11 @@ import {
  * @param {{
  *   auth: ReturnType<typeof import("../middleware/auth.js").createAuthMiddleware>,
  *   service: ReturnType<typeof import("../services/user.service.js").createUserService>,
- *   consoleService?: ReturnType<typeof import("../services/admin-console.service.js").createAdminConsoleService>
+ *   consoleService?: ReturnType<typeof import("../services/admin-console.service.js").createAdminConsoleService>,
+ *   aiService?: ReturnType<typeof import("../services/ai.service.js").createAiService>
  * }} deps
  */
-export function adminRouter({ auth, service, consoleService }) {
+export function adminRouter({ auth, service, consoleService, aiService }) {
   const router = Router();
   const controller = createAdminController({ service });
   const consoleController = consoleService
@@ -119,6 +124,63 @@ export function adminRouter({ auth, service, consoleService }) {
       validate({ params: institutionIdParamSchema, body: updateInstitutionSchema }),
       consoleController.updateInstitution,
     );
+  }
+
+  if (aiService) {
+    router.get("/reviewed-answers", async (req, res) => {
+      const unitId = typeof req.query.unit === "string" ? req.query.unit : "all";
+      const status = typeof req.query.status === "string" ? req.query.status : "all";
+      res.json(await aiService.listReviewedAnswers({ unitId, status }));
+    });
+    router.get("/reviewed-answers/export.csv", async (_req, res) => {
+      const csv = await aiService.exportNeedsFixCsv();
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="needs-fix-answers.csv"');
+      res.send(csv);
+    });
+    router.post(
+      "/reviewed-answers/bulk-approve",
+      validate({ body: bulkApproveReviewedAnswersSchema }),
+      async (req, res) => {
+        res.json(await aiService.bulkApproveReviewedAnswers({ ...req.body, actor: req.user }));
+      },
+    );
+    router.post(
+      "/reviewed-answers/:id/approve",
+      validate({ params: reviewedAnswerIdParamSchema }),
+      async (req, res) => {
+        res.json({ item: await aiService.approveReviewedAnswer({ id: req.params.id, actor: req.user }) });
+      },
+    );
+    router.post(
+      "/reviewed-answers/:id/flag",
+      validate({ params: reviewedAnswerIdParamSchema, body: flagReviewedAnswerSchema }),
+      async (req, res) => {
+        res.json({
+          item: await aiService.flagReviewedAnswer({
+            id: req.params.id,
+            reviewerNote: req.body.reviewerNote,
+            doctrineTopic: req.body.doctrineTopic,
+            actor: req.user,
+          }),
+        });
+      },
+    );
+    router.post(
+      "/reviewed-answers/:id/redraft",
+      validate({ params: reviewedAnswerIdParamSchema, body: redraftReviewedAnswerSchema }),
+      async (req, res) => {
+        res.json({
+          item: await aiService.redraftReviewedAnswer({
+            id: req.params.id,
+            reviewerNote: req.body.reviewerNote,
+          }),
+        });
+      },
+    );
+    router.get("/corpus-suggestions", async (_req, res) => {
+      res.json({ items: await aiService.listCorpusSuggestions() });
+    });
   }
 
   return router;
