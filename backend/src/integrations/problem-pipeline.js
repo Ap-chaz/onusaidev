@@ -81,8 +81,10 @@ export function extractFactsDeterministic(question) {
   const parties = [];
   const seen = new Set();
   const stopNames = new Set([
-    "Advise", "The", "This", "That", "When", "After", "Before", "Shop", "Manager",
-    "Kenya", "Kenyan", "January", "February", "March", "April", "May", "June",
+    "Advise", "The", "This", "That", "When", "After", "Before", "Meanwhile", "However",
+    "Shop", "Manager", "Cashier", "Supermarket", "Kenya", "Kenyan",
+    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+    "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
   ]);
   for (const s of sentences) {
@@ -120,7 +122,10 @@ export function spotIssuesDeterministic(question, facts) {
   const partyNames = (facts?.parties ?? []).map((p) => p.name);
 
   if (/extremely low prices|lowest prices|best in town|finest/i.test(q)) {
-    const party = findPartyNear(q, partyNames, /extremely low prices|lowest prices|refund|discount/i) ?? "Claimant 1";
+    const party =
+      findPartyNear(q, partyNames, /refund|cheaper|cheapest|expecting/i) ??
+      findPartyNear(q, partyNames, /extremely low prices|lowest prices/i) ??
+      "Claimant 1";
     issues.push({
       party,
       doctrine_tag: "mere_puff",
@@ -131,7 +136,10 @@ export function spotIssuesDeterministic(question, facts) {
   }
 
   if (/first \d+ customers|half[- ]price|reward|advert/i.test(q)) {
-    const party = findPartyNear(q, partyNames, /first \d+|half[- ]price/i) ?? "Claimant 2";
+    const party =
+      findPartyNear(q, partyNames, /cashier|refused|discount|half[- ]price/i) ??
+      findPartyNear(q, partyNames, /first \d+/i) ??
+      "Claimant 2";
     issues.push({
       party,
       doctrine_tag: "unilateral_offer",
@@ -326,7 +334,7 @@ export function buildProblemAnswerDeterministic({ facts, issuesWithCoverage, sou
         authority_ids: ids,
         application: `The advert promised half-price specifically to the 'first 10 customers'. Because the group is capped and the terms are definite, ${item.party} (if among the first 10 customers who presented themselves to purchase) accepted a unilateral offer by performance.`,
         counter_argument:
-          "The shop may argue under Partridge v Crittenden and Boots that an advert or display is merely an invitation to treat until acceptance at the till; the deciding facts are whether the 'first 10 customers' wording showed clear intent to be bound and whether ${item.party} was actually among the first 10.",
+          `The shop may argue under Partridge v Crittenden and Boots that an advert or display is merely an invitation to treat until acceptance at the till; the deciding facts are whether the 'first 10 customers' wording showed clear intent to be bound and whether ${item.party} was actually among the first 10.`,
         conclusion: `${item.party} is likely entitled to the half-price discount if ${item.party} was among the first 10 customers, subject to the invitation-to-treat counter-argument.`,
         confidence: "medium",
       };
