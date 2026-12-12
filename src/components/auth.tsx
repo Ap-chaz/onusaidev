@@ -116,7 +116,7 @@ export function AuthScreen({
               })
             : await api.login({ email, password: String(data.get("password")) });
         setUser(user);
-        if (kind === "signup" && AUTH_API_LIVE) {
+        if (AUTH_API_LIVE && (kind === "signup" || !user.emailVerified)) {
           await navigate({ to: "/verify-email", search: { email: user.email } });
         } else {
           await navigate({ to: "/app", search: { q: "" } });
@@ -458,10 +458,129 @@ function MfaGateScreen({ user }: { user: UserProfile }) {
   );
 }
 
+function VerifyEmailGateScreen({ user }: { user: UserProfile }) {
+  const hydrated = useHydrated();
+  const { setUser } = useAuth();
+  const navigate = useNavigate();
+  const [otp, setOtp] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function submitOtp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const verified = await api.verifyEmail(otp, user.email);
+      setUser(verified);
+    } catch (er) {
+      setError(er instanceof Error ? er.message : "Could not verify code.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resend() {
+    setResending(true);
+    setError("");
+    setNotice("");
+    try {
+      await api.resendVerification();
+      setNotice("A new 6-digit verification code has been sent to your email.");
+    } catch (er) {
+      setError(er instanceof Error ? er.message : "Could not resend verification code.");
+    } finally {
+      setResending(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      await api.logout();
+    } catch {
+      /* session may not exist yet */
+    } finally {
+      setUser(null);
+      setBusy(false);
+      await navigate({ to: "/login" });
+    }
+  }
+
+  return (
+    <div className="auth-screen embedded">
+      <Link to="/" className="auth-back">
+        <ArrowLeft size={16} /> Back to Onus AI
+      </Link>
+      <Link to="/" className="auth-brand">
+        <Mark size={28} />
+        onus
+      </Link>
+      <div className="auth-card">
+        <span className="eyebrow">ACCOUNT VERIFICATION</span>
+        <h1>Verify your email to continue.</h1>
+        <p className="muted">
+          Only verified accounts can access the Onus AI dashboard. Enter the 6-digit code sent to{" "}
+          <strong>{user.email}</strong>.
+        </p>
+        <form onSubmit={submitOtp}>
+          <label>
+            Verification code (OTP)
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="\d{6}"
+              maxLength={6}
+              autoComplete="one-time-code"
+              required
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="6-digit code"
+            />
+          </label>
+          {notice && <p className="muted">{notice}</p>}
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+          <button className="ink-button" disabled={!hydrated || busy || otp.length !== 6}>
+            {!hydrated ? "Preparing…" : busy ? "Verifying…" : "Verify and continue"}
+            <ArrowRight size={16} />
+          </button>
+        </form>
+        <div className="auth-secondary-actions">
+          <button
+            type="button"
+            className="ghost auth-full-ghost"
+            disabled={!hydrated || resending}
+            onClick={resend}
+          >
+            {resending ? "Sending…" : "Resend verification code"}
+          </button>
+          <button
+            type="button"
+            className="ghost auth-full-ghost"
+            disabled={busy}
+            onClick={signOut}
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+      <Disclaimer />
+    </div>
+  );
+}
+
 export function AuthGate({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
   if (!user) return <AuthScreen kind="login" embedded />;
+  if (AUTH_API_LIVE && !user.emailVerified) return <VerifyEmailGateScreen user={user} />;
   if (user.mfaPending) return <MfaGateScreen user={user} />;
   return children;
 }
