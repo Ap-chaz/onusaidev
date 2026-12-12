@@ -274,28 +274,17 @@ export function loadEnv(source = process.env) {
     aiApiKey: env.AI_API_KEY ?? null,
     aiModel: env.AI_MODEL,
     aiModelSimple: env.AI_MODEL_SIMPLE ?? env.AI_MODEL,
-    aiModelProblem:
-      env.AI_MODEL_PROBLEM ??
-      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
-    aiModelIrac:
-      env.AI_MODEL_IRAC ??
-      env.AI_MODEL_PROBLEM ??
-      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
-    aiModelMoot:
-      env.AI_MODEL_MOOT ??
-      env.AI_MODEL_PROBLEM ??
-      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
-    aiCriticModel:
-      env.AI_CRITIC_MODEL ??
-      env.AI_MODEL_PROBLEM ??
-      (aiProvider === "openrouter" ? "anthropic/claude-3.5-sonnet" : "gpt-4o"),
+    aiModelProblem: env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiModelIrac: env.AI_MODEL_IRAC ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiModelMoot: env.AI_MODEL_MOOT ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiFallbackModels: env.AI_FALLBACK_MODELS
       ? env.AI_FALLBACK_MODELS.split(",").map((s) => s.trim()).filter(Boolean)
       : aiProvider === "openrouter"
         ? [
             "openrouter/free",
             "meta-llama/llama-3.3-70b-instruct:free",
-            "google/gemini-2.0-flash-exp:free",
+            "qwen/qwen-2.5-72b-instruct:free",
           ]
         : [],
     aiTimeoutMs: env.AI_TIMEOUT_MS,

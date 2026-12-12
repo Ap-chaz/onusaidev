@@ -58,17 +58,18 @@ export function ReviewedAnswersPanel() {
   };
 
   useEffect(() => {
-    if (!items.length) {
+    const first = items[0];
+    if (!first) {
       setSelectedId(null);
       return;
     }
     if (!selectedId || !items.some((x) => x.id === selectedId)) {
-      setSelectedId(items[0].id);
+      setSelectedId(first.id);
     }
   }, [items, selectedId]);
 
   const currentIdx = items.findIndex((x) => x.id === selectedId);
-  const current: ReviewedAnswerItem | null = currentIdx >= 0 ? items[currentIdx] : null;
+  const current: ReviewedAnswerItem | null = currentIdx >= 0 ? (items[currentIdx] ?? null) : null;
 
   useEffect(() => {
     if (current) {
@@ -93,7 +94,7 @@ export function ReviewedAnswersPanel() {
   });
 
   const flag = useMutation({
-    mutationFn: ({ id, note, topic }: { id: string; note: string; topic?: string }) =>
+    mutationFn: ({ id, note, topic }: { id: string; note: string; topic?: string | undefined }) =>
       api.flagReviewedAnswer(id, note, topic),
     onSuccess: async () => {
       setFlagOpen(false);
@@ -103,7 +104,7 @@ export function ReviewedAnswersPanel() {
   });
 
   const redraft = useMutation({
-    mutationFn: ({ id, note }: { id: string; note?: string }) =>
+    mutationFn: ({ id, note }: { id: string; note?: string | undefined }) =>
       api.redraftReviewedAnswer(id, note),
     onSuccess: async () => {
       setNotice("Redrafted with your correction (status reset to draft for review).");
@@ -252,15 +253,21 @@ export function ReviewedAnswersPanel() {
                   type="button"
                   className="ghost"
                   disabled={currentIdx <= 0}
-                  onClick={() => setSelectedId(items[currentIdx - 1].id)}
+                  onClick={() => {
+                    const prev = items[currentIdx - 1];
+                    if (prev) setSelectedId(prev.id);
+                  }}
                 >
                   <ChevronLeft size={14} /> Previous
                 </button>
                 <button
                   type="button"
                   className="ghost"
-                  disabled={currentIdx >= items.length - 1}
-                  onClick={() => setSelectedId(items[currentIdx + 1].id)}
+                  disabled={currentIdx < 0 || currentIdx >= items.length - 1}
+                  onClick={() => {
+                    const next = items[currentIdx + 1];
+                    if (next) setSelectedId(next.id);
+                  }}
                 >
                   Next <ChevronRight size={14} />
                 </button>
