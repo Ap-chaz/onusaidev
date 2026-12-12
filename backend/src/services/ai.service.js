@@ -63,6 +63,11 @@ const firstSentence = (s) => {
 /** @param {string} s */
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** @param {string} text @param {string} tok */
+const hasWord = (text, tok) => new RegExp(`\\b${escapeRe(tok)}\\b`, "i").test(text);
+
 /**
  * Retrieve verified Kenyan legal sources and matching syllabus topic for a student
  * question using deterministic keyword & unit matching (zero fabricated citations).
@@ -94,10 +99,12 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
   let bestTopic = null;
   let bestTopicScore = 0;
   for (const t of allTopics) {
-    const hay = `${t.id} ${t.title} ${t.issue} ${t.rule}`.toLowerCase();
+    const titleHay = `${t.id} ${t.title}`.toLowerCase();
+    const bodyHay = `${t.issue ?? ""} ${t.rule ?? ""}`.toLowerCase();
     let score = 0;
     for (const tok of tokens) {
-      if (hay.includes(tok)) score += tok.length >= 5 ? 3 : 1;
+      if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
+      else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
     }
     if (t.unitId === unitId && score > 0) score += 1;
     if (score > bestTopicScore) {
@@ -106,39 +113,51 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
     }
   }
 
+  if (bestTopicScore < 3) {
+    bestTopic = null;
+  }
+
   if (!bestTopic && (mode === "socratic" || mode === "moot") && lastTopicId) {
     bestTopic = allTopics.find((t) => t.id === lastTopicId) ?? null;
   }
+
+  // Direct source retrieval across all verified legal_sources (weighted toward title/label matches)
+  const scoredSources = allSources
+    .map((s) => {
+      const titleHay = `${s.id} ${s.title} ${s.shortLabel ?? ""}`.toLowerCase();
+      const bodyHay = `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
+        else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
+      }
+      if (s.unitId === unitId && score > 0) score += 1;
+      return { s, score };
+    })
+    .filter((x) => x.score >= 4)
+    .sort((a, b) => b.score - a.score);
 
   if (bestTopic) {
     const topicSources = (bestTopic.sourceIds ?? [])
       .map((id) => allSources.find((s) => s.id === id))
       .filter(Boolean);
-    if (topicSources.length > 0) {
+    const strongDirect = scoredSources
+      .filter((x) => x.score >= 5 && !topicSources.some((ts) => ts.id === x.s.id))
+      .slice(0, 2)
+      .map((x) => x.s);
+    const combined = [...strongDirect, ...topicSources];
+    if (combined.length > 0) {
       return {
         topic: bestTopic,
-        sources: topicSources.map((s, idx) => ({ ...s, index: idx + 1 })),
+        sources: combined.map((s, idx) => ({ ...s, index: idx + 1 })),
       };
     }
   }
 
-  // Direct source retrieval fallback across all verified legal_sources
-  const scoredSources = allSources
-    .map((s) => {
-      const hay = `${s.id} ${s.title} ${s.shortLabel} ${s.citation} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt}`.toLowerCase();
-      let score = 0;
-      for (const tok of tokens) {
-        if (hay.includes(tok)) score += tok.length >= 5 ? 3 : 1;
-      }
-      if (s.unitId === unitId && score > 0) score += 1;
-      return { s, score };
-    })
-    .filter((x) => x.score >= 3)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map((x, idx) => ({ ...x.s, index: idx + 1 }));
-
-  return { topic: null, sources: scoredSources };
+  return {
+    topic: null,
+    sources: scoredSources.slice(0, 3).map((x, idx) => ({ ...x.s, index: idx + 1 })),
+  };
 }
 
 /**
