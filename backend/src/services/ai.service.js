@@ -1,6 +1,16 @@
 import { createHash, randomUUID } from "node:crypto";
 
 import { resolveDailyTutorLimit } from "../config/plans.js";
+import {
+  PIPELINE_VERSION,
+  PROMPT_VERSION,
+  isProblemQuestion,
+} from "../integrations/ai-provider.js";
+import {
+  findCoveringSourcesForIssue,
+  renderProblemDraftToMarkdown,
+  runDeterministicCriticChecks,
+} from "../integrations/problem-pipeline.js";
 import { AppError, badRequest, notFound } from "../utils/app-error.js";
 
 const STOPWORDS = new Set([
@@ -199,87 +209,262 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         studyRepo.listTopics(),
       ]);
 
-      const { topic, sources } = retrieveGroundedContext(
-        input.question,
-        input.unitId,
-        allSources,
-        allTopics,
-        lastAssistant?.topicId ?? null,
-        input.mode,
-      );
-
-      const brief =
-        sources[0] &&
-        (input.mode === "case_brief" || sources[0].type === "case") &&
-        typeof studyRepo.findBriefById === "function"
-          ? await studyRepo.findBriefById(sources[0].id)
-          : null;
-
       const language = input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
-      const sortedSourceIds = sources.map((s) => s.id).sort();
-      const normalizedQuestion = input.question.trim().toLowerCase().replace(/\s+/g, " ");
-      const cacheKey = createHash("sha256")
-        .update(
-          JSON.stringify({
-            unitId: input.unitId,
-            mode: input.mode,
-            language,
-            question: normalizedQuestion,
-            sourceIds: sortedSourceIds,
-            topicId: lastAssistant?.topicId ?? null,
-            provider: aiProvider.providerName,
-            model: aiProvider.modelName,
-          }),
-        )
-        .digest("hex");
+      const problemMode = isProblemQuestion(input.question, input.mode);
+      const activeModel =
+        typeof aiProvider.resolveModel === "function"
+          ? aiProvider.resolveModel(input.mode, problemMode)
+          : aiProvider.modelName;
 
       const startedMs = Date.now();
+      let topic = null;
+      let sources = [];
+      let generated = null;
       let cachedHit = null;
-      if (sources.length > 0 && typeof aiRepo.findCachedAnswer === "function") {
-        cachedHit = await aiRepo.findCachedAnswer(cacheKey).catch((err) => {
-          logger.warn({ err }, "AI answer cache lookup failed");
-          return null;
-        });
-      }
 
-      const generated =
-        cachedHit ??
-        (await aiProvider.generateTutorAnswer({
-          question: input.question,
-          unitId: input.unitId,
-          mode: input.mode,
-          language,
-          sources,
-          topic,
-          brief,
-          lastTopicId: lastAssistant?.topicId,
-          lastMode: lastAssistant?.mode,
-        }));
+      if (problemMode && typeof aiProvider.extractFacts === "function") {
+        // 1a. Fact extraction (JSON)
+        const facts = await aiProvider.extractFacts(input.question);
+        // 1b. Issue spotting (JSON)
+        const spotted = await aiProvider.spotIssues(input.question, facts);
+        const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
 
-      if (
-        !cachedHit &&
-        sources.length > 0 &&
-        generated.verification?.status === "verified" &&
-        typeof aiRepo.saveCachedAnswer === "function"
-      ) {
-        aiRepo
-          .saveCachedAnswer({
-            cacheKey,
+        // 1c. Per-issue retrieval + merge/dedupe
+        const mergedMap = new Map();
+        const perIssueSources = new Map();
+        for (const iss of spottedIssues) {
+          const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
+          const res = retrieveGroundedContext(
+            queryStr,
+            input.unitId,
+            allSources,
+            allTopics,
+            null,
+            input.mode,
+          );
+          if (!topic && res.topic) topic = res.topic;
+          perIssueSources.set(iss, res.sources);
+          for (const s of res.sources) {
+            if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
+          }
+        }
+        sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
+
+        // 1d. Coverage check + corpus_gaps logging
+        const issuesWithCoverage = [];
+        const uncoveredIssues = [];
+        for (const iss of spottedIssues) {
+          const covering = findCoveringSourcesForIssue(iss, sources);
+          const covered = covering.length > 0;
+          if (!covered) {
+            uncoveredIssues.push(iss.doctrine_tag);
+            if (typeof aiRepo.logCorpusGap === "function") {
+              await aiRepo
+                .logCorpusGap({
+                  query: input.question,
+                  issueTag: iss.doctrine_tag,
+                  unitId: input.unitId,
+                })
+                .catch((err) => logger.warn({ err }, "Failed to log corpus gap"));
+            }
+          }
+          issuesWithCoverage.push({ ...iss, covered, coveringSources: covering });
+        }
+
+        const sortedSourceIds = sources.map((s) => s.id).sort();
+        const normalizedQuestion = input.question.trim().toLowerCase().replace(/\s+/g, " ");
+        const cacheKey = createHash("sha256")
+          .update(
+            JSON.stringify({
+              promptVersion: PROMPT_VERSION,
+              pipelineVersion: PIPELINE_VERSION,
+              unitId: input.unitId,
+              mode: input.mode,
+              language,
+              question: normalizedQuestion,
+              sourceIds: sortedSourceIds,
+              provider: aiProvider.providerName,
+              model: activeModel,
+            }),
+          )
+          .digest("hex");
+
+        if (sources.length > 0 && typeof aiRepo.findCachedAnswer === "function") {
+          cachedHit = await aiRepo.findCachedAnswer(cacheKey).catch((err) => {
+            logger.warn({ err }, "AI answer cache lookup failed");
+            return null;
+          });
+        }
+
+        if (cachedHit) {
+          generated = cachedHit;
+        } else {
+          // 1e. Structured JSON generation + 3. Verification pass (max 1 regeneration)
+          let draft = await aiProvider.generateProblemAnswer({
+            question: input.question,
+            unitId: input.unitId,
+            language,
+            facts,
+            issuesWithCoverage,
+            sources,
+          });
+          let critic = await aiProvider.verifyProblemDraft({
+            question: input.question,
+            facts,
+            sources,
+            draft,
+          });
+          let totalUnverifiedFiltered = critic.unverifiedFilteredCount ?? 0;
+
+          if (!critic.passed) {
+            draft = await aiProvider.generateProblemAnswer({
+              question: input.question,
+              unitId: input.unitId,
+              language,
+              facts,
+              issuesWithCoverage,
+              sources,
+              criticFeedback: critic.feedback || critic.problems?.join(" "),
+            });
+            critic = await aiProvider.verifyProblemDraft({
+              question: input.question,
+              facts,
+              sources,
+              draft,
+            });
+            totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
+          } else {
+            runDeterministicCriticChecks({ facts, sources, draft });
+          }
+
+          const contentMarkdown = renderProblemDraftToMarkdown(draft, sources);
+          const hasGaps = uncoveredIssues.length > 0;
+          const reasoningCheck = critic.passed ? "passed" : "partial";
+          const status = !critic.passed || hasGaps ? "partial" : "verified";
+
+          const verification = {
+            status,
+            citationsVerified: sources.length > 0,
+            reasoningCheck,
+            verifiedCount: sources.length,
+            unverifiedFilteredCount: totalUnverifiedFiltered,
+            reviewStatus: "unreviewed",
+            uncoveredIssues,
+            note: !critic.passed
+              ? `Could not fully verify reasoning (${critic.problems?.join("; ") || "critic check failed"}).`
+              : hasGaps
+                ? `Citations verified (${sources.length} sources); ${uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
+                : `Citations verified (${sources.length} sources) · Reasoning check passed.`,
+          };
+
+          generated = { contentMarkdown, verification, draft, facts };
+
+          // 8. Cache ONLY if reasoning check passed and no gaps
+          if (
+            sources.length > 0 &&
+            reasoningCheck === "passed" &&
+            !hasGaps &&
+            typeof aiRepo.saveCachedAnswer === "function"
+          ) {
+            aiRepo
+              .saveCachedAnswer({
+                cacheKey,
+                unitId: input.unitId,
+                mode: input.mode,
+                language,
+                provider: aiProvider.providerName,
+                modelName: activeModel,
+                contentMarkdown: generated.contentMarkdown,
+                verification: generated.verification,
+              })
+              .catch((err) => logger.warn({ err }, "AI answer cache write failed"));
+          }
+        }
+      } else {
+        const retrieved = retrieveGroundedContext(
+          input.question,
+          input.unitId,
+          allSources,
+          allTopics,
+          lastAssistant?.topicId ?? null,
+          input.mode,
+        );
+        topic = retrieved.topic;
+        sources = retrieved.sources;
+
+        const brief =
+          sources[0] &&
+          (input.mode === "case_brief" || sources[0].type === "case") &&
+          typeof studyRepo.findBriefById === "function"
+            ? await studyRepo.findBriefById(sources[0].id)
+            : null;
+
+        const sortedSourceIds = sources.map((s) => s.id).sort();
+        const normalizedQuestion = input.question.trim().toLowerCase().replace(/\s+/g, " ");
+        const cacheKey = createHash("sha256")
+          .update(
+            JSON.stringify({
+              promptVersion: PROMPT_VERSION,
+              pipelineVersion: PIPELINE_VERSION,
+              unitId: input.unitId,
+              mode: input.mode,
+              language,
+              question: normalizedQuestion,
+              sourceIds: sortedSourceIds,
+              topicId: lastAssistant?.topicId ?? null,
+              provider: aiProvider.providerName,
+              model: activeModel,
+            }),
+          )
+          .digest("hex");
+
+        if (sources.length > 0 && typeof aiRepo.findCachedAnswer === "function") {
+          cachedHit = await aiRepo.findCachedAnswer(cacheKey).catch((err) => {
+            logger.warn({ err }, "AI answer cache lookup failed");
+            return null;
+          });
+        }
+
+        generated =
+          cachedHit ??
+          (await aiProvider.generateTutorAnswer({
+            question: input.question,
             unitId: input.unitId,
             mode: input.mode,
             language,
-            provider: aiProvider.providerName,
-            modelName: aiProvider.modelName,
-            contentMarkdown: generated.contentMarkdown,
-            verification: generated.verification,
-          })
-          .catch((err) => logger.warn({ err }, "AI answer cache write failed"));
+            sources,
+            topic,
+            brief,
+            lastTopicId: lastAssistant?.topicId,
+            lastMode: lastAssistant?.mode,
+          }));
+
+        if (
+          !cachedHit &&
+          sources.length > 0 &&
+          generated.verification?.status === "verified" &&
+          generated.verification?.reasoningCheck !== "partial" &&
+          typeof aiRepo.saveCachedAnswer === "function"
+        ) {
+          aiRepo
+            .saveCachedAnswer({
+              cacheKey,
+              unitId: input.unitId,
+              mode: input.mode,
+              language,
+              provider: aiProvider.providerName,
+              modelName: activeModel,
+              contentMarkdown: generated.contentMarkdown,
+              verification: generated.verification,
+            })
+            .catch((err) => logger.warn({ err }, "AI answer cache write failed"));
+        }
       }
 
       const latencyMs = Math.max(1, Date.now() - startedMs);
-      const reviewer = sources.find((s) => s.reviewedBy)?.reviewedBy;
+      const reviewer = !problemMode ? sources.find((s) => s.reviewedBy)?.reviewedBy : undefined;
       const verification = reviewer
-        ? { ...generated.verification, reviewedBy: reviewer }
+        ? { ...generated.verification, reviewStatus: "reviewed", reviewedBy: reviewer }
         : generated.verification;
 
       const ts = now().toISOString();
@@ -318,7 +503,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
 
       const isCached = Boolean(cachedHit);
       const isGroundedOnly = aiProvider.providerName === "grounded";
-      const isFreeModel = /:free\b|\/free$/i.test(String(aiProvider.modelName ?? ""));
+      const isFreeModel = /:free\b|\/free$/i.test(String(activeModel ?? ""));
       await Promise.all([
         aiRepo
           .recordQueryUsage({
@@ -333,7 +518,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             messageId: assistantMessage.id,
             userId: user.id,
             provider: isCached ? "cache" : aiProvider.providerName,
-            modelName: aiProvider.modelName,
+            modelName: activeModel,
             unitId: input.unitId,
             mode: input.mode,
             sourceIds: sources.map((s) => s.id),

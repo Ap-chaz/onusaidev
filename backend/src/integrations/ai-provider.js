@@ -1,4 +1,25 @@
 import { AppError } from "../utils/app-error.js";
+import {
+  PIPELINE_VERSION,
+  PROBLEM_SYSTEM_PROMPT,
+  PROMPT_VERSION,
+  buildProblemAnswerDeterministic,
+  extractFactsDeterministic,
+  isProblemQuestion,
+  parseJsonCompletion,
+  renderProblemDraftToMarkdown,
+  resolveModelForMode,
+  runDeterministicCriticChecks,
+  spotIssuesDeterministic,
+} from "./problem-pipeline.js";
+
+export {
+  PIPELINE_VERSION,
+  PROBLEM_SYSTEM_PROMPT,
+  PROMPT_VERSION,
+  isProblemQuestion,
+  resolveModelForMode,
+};
 
 const DISCLAIMER_EN =
   "_Educational legal study aid only — not a substitute for professional legal advice._";
@@ -113,10 +134,161 @@ export function createAiProvider({ config, logger }) {
   const provider = config.aiProvider ?? "grounded";
   const isExternal = provider === "openai" || provider === "openrouter";
   const modelName = isExternal ? config.aiModel : "grounded-retrieval-v1";
+  const timeoutMs = config.aiTimeoutMs ?? 90_000;
+
+  async function callExternal({ model, temperature, systemPrompt, userPrompt, jsonMode = false }) {
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${config.aiApiKey}`,
+      ...(provider === "openrouter"
+        ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
+        : {}),
+    };
+    const body = {
+      model,
+      temperature,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    };
+    const res = await fetch(`${config.aiBaseUrl.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      logger.warn(
+        { provider, model, status: res.status, detail: errText.slice(0, 400) },
+        "External AI provider returned non-OK status",
+      );
+      throw new Error(`Provider returned HTTP ${res.status}`);
+    }
+    const json = await res.json();
+    const text = json?.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error("Empty completion returned by AI provider.");
+    return text;
+  }
 
   return {
     providerName: provider,
     modelName,
+    promptVersion: PROMPT_VERSION,
+    pipelineVersion: PIPELINE_VERSION,
+    resolveModel: (mode, isProblem = false) => resolveModelForMode(config, mode, isProblem),
+
+    async extractFacts(question) {
+      if (!isExternal || !config.aiApiKey) {
+        return extractFactsDeterministic(question);
+      }
+      try {
+        const raw = await callExternal({
+          model: resolveModelForMode(config, "exam_answer", true),
+          temperature: 0,
+          jsonMode: true,
+          systemPrompt:
+            "Extract all facts from the legal problem question into strict JSON: { parties: [{ name, pronoun, context }], dates: string[], amounts: string[], events: [{ order, summary }] }. Never alter names, pronouns/genders, dates, amounts, or sequence of events.",
+          userPrompt: question,
+        });
+        return parseJsonCompletion(raw);
+      } catch (err) {
+        logger.warn({ err }, "External fact extraction failed; using deterministic fallback");
+        return extractFactsDeterministic(question);
+      }
+    },
+
+    async spotIssues(question, facts) {
+      if (!isExternal || !config.aiApiKey) {
+        return spotIssuesDeterministic(question, facts);
+      }
+      try {
+        const raw = await callExternal({
+          model: resolveModelForMode(config, "exam_answer", true),
+          temperature: 0,
+          jsonMode: true,
+          systemPrompt:
+            "Spot all distinct legal issues per party in the Kenyan law problem question. Return strict JSON: { issues: [{ party, doctrine_tag, doctrine_name, issue, query_terms: string[] }] }. Use snake_case doctrine_tag such as mere_puff, invitation_to_treat, unilateral_offer, past_consideration, intention_to_create_legal_relations.",
+          userPrompt: `Facts JSON:\n${JSON.stringify(facts)}\n\nQuestion:\n${question}`,
+        });
+        const parsed = parseJsonCompletion(raw);
+        if (Array.isArray(parsed?.issues) && parsed.issues.length > 0) return parsed;
+        return spotIssuesDeterministic(question, facts);
+      } catch (err) {
+        logger.warn({ err }, "External issue spotting failed; using deterministic fallback");
+        return spotIssuesDeterministic(question, facts);
+      }
+    },
+
+    async generateProblemAnswer({ question, unitId, language, facts, issuesWithCoverage, sources, criticFeedback }) {
+      if (!isExternal || !config.aiApiKey) {
+        return buildProblemAnswerDeterministic({ question, unitId, facts, issuesWithCoverage, sources });
+      }
+      const model = resolveModelForMode(config, "exam_answer", true);
+      const sourceContext = sources
+        .map(
+          (s) =>
+            `authority_id: ${s.id}\n[${s.index}] ${s.title}${s.citation ? ` (${s.citation})` : " (citation pending review)"}\nPrinciple: ${s.principle ?? ""}\nRatio: ${s.ratio ?? ""}\nExcerpt: ${s.excerpt}`,
+        )
+        .join("\n\n");
+      const userPrompt = [
+        `Unit: ${unitId} | Language: ${language === "sw" ? "Kiswahili" : "English"}`,
+        `Extracted Facts (DO NOT alter names, pronouns, amounts, or timing):\n${JSON.stringify(facts)}`,
+        `Spotted Issues & Coverage:\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered })))}`,
+        `Retrieved Verified Sources:\n${sourceContext}`,
+        criticFeedback ? `Critic Feedback to Fix:\n${criticFeedback}` : null,
+        `Return strict JSON: { sections: [{ party, doctrine, doctrine_tag, covered, issue, rule, authority_ids: string[], application, counter_argument, conclusion, confidence }] }.`,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
+      const raw = await callExternal({
+        model,
+        temperature: 0.1,
+        jsonMode: true,
+        systemPrompt: PROBLEM_SYSTEM_PROMPT,
+        userPrompt,
+      });
+      return parseJsonCompletion(raw);
+    },
+
+    async verifyProblemDraft({ question, facts, sources, draft }) {
+      const det = runDeterministicCriticChecks({ facts, sources, draft });
+      if (!det.passed) {
+        return {
+          passed: false,
+          problems: det.problems,
+          feedback: det.problems.join(" "),
+          unverifiedFilteredCount: det.unverifiedFilteredCount,
+        };
+      }
+      if (!isExternal || !config.aiApiKey) {
+        return {
+          passed: true,
+          problems: [],
+          feedback: "",
+          unverifiedFilteredCount: det.unverifiedFilteredCount,
+        };
+      }
+      const sourceList = sources.map((s) => `${s.id}: ${s.title} (${s.citation ?? "no citation"}) — ${s.principle ?? s.excerpt}`).join("\n");
+      const raw = await callExternal({
+        model: config.aiCriticModel ?? resolveModelForMode(config, "exam_answer", true),
+        temperature: 0,
+        jsonMode: true,
+        systemPrompt:
+          "You are a strict legal verification critic. Check: (1) every authority_id and case/statute cited exists in the retrieved sources; (2) each rule is stated accurately as the source states it; (3) each conclusion follows logically from the extracted facts (timing, pronouns, party names unchanged); (4) no unsupported claims. Return strict JSON: { passed: boolean, problems: string[], feedback: string }.",
+        userPrompt: `Question:\n${question}\n\nExtracted Facts:\n${JSON.stringify(facts)}\n\nRetrieved Sources:\n${sourceList}\n\nDraft JSON:\n${JSON.stringify(draft)}`,
+      });
+      const critic = parseJsonCompletion(raw);
+      return {
+        passed: Boolean(critic?.passed),
+        problems: Array.isArray(critic?.problems) ? critic.problems : [],
+        feedback: String(critic?.feedback ?? ""),
+        unverifiedFilteredCount: det.unverifiedFilteredCount,
+      };
+    },
 
     /**
      * @param {{
@@ -138,14 +310,18 @@ export function createAiProvider({ config, logger }) {
             `I couldn't verify a source for that in the current Kenyan law corpus.\n\n${input.language === "sw" ? DISCLAIMER_SW : DISCLAIMER_EN}`,
           verification: {
             status: "not_found",
+            citationsVerified: false,
+            reasoningCheck: "not_run",
             verifiedCount: 0,
             unverifiedFilteredCount: 0,
+            reviewStatus: "unreviewed",
             note: "No matching verified Kenyan authority was found in the corpus.",
           },
         };
       }
 
       if (isExternal && config.aiApiKey) {
+        const activeModel = resolveModelForMode(config, input.mode, false);
         const typeLabel = (t) =>
           t === "theory"
             ? "[Theory / Doctrine]"
@@ -211,53 +387,24 @@ export function createAiProvider({ config, logger }) {
           "End with: Educational legal study aid only — not a substitute for professional legal advice.",
         ].join(" ");
 
-        const headers = {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${config.aiApiKey}`,
-          ...(provider === "openrouter"
-            ? { "HTTP-Referer": config.appOrigin, "X-Title": "Onus AI" }
-            : {}),
-        };
-
         try {
-          const res = await fetch(`${config.aiBaseUrl.replace(/\/$/, "")}/chat/completions`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              model: config.aiModel,
-              temperature: 0.2,
-              messages: [
-                { role: "system", content: systemPrompt },
-                {
-                  role: "user",
-                  content: `Verified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`,
-                },
-              ],
-            }),
-            signal: AbortSignal.timeout(35_000),
+          const text = await callExternal({
+            model: activeModel,
+            temperature: 0.2,
+            systemPrompt,
+            userPrompt: `Verified Kenyan sources:\n${sourceContext}\n\nStudent question (${input.unitId}): ${input.question}`,
           });
-
-          if (!res.ok) {
-            const errText = await res.text().catch(() => "");
-            logger.warn(
-              { provider, model: config.aiModel, status: res.status, detail: errText.slice(0, 400) },
-              "External AI provider returned non-OK status",
-            );
-            throw new Error(`Provider returned HTTP ${res.status}`);
-          }
-          const json = await res.json();
-          const text = json?.choices?.[0]?.message?.content?.trim();
-          if (!text) {
-            throw new Error("Empty completion returned by AI provider.");
-          }
 
           return {
             contentMarkdown: text,
             verification: {
               status: "verified",
+              citationsVerified: true,
+              reasoningCheck: "not_run",
               verifiedCount: input.sources.length,
               unverifiedFilteredCount: 0,
-              note: `Generated with ${config.aiModel} grounded strictly in ${input.sources.length} verified Kenyan source(s).`,
+              reviewStatus: "unreviewed",
+              note: `Generated with ${activeModel} grounded strictly in ${input.sources.length} verified Kenyan source(s).`,
             },
           };
         } catch (error) {
@@ -274,8 +421,11 @@ export function createAiProvider({ config, logger }) {
         contentMarkdown: buildGroundedMarkdown(input),
         verification: {
           status: "verified",
+          citationsVerified: true,
+          reasoningCheck: "not_run",
           verifiedCount: input.sources.length,
           unverifiedFilteredCount: 0,
+          reviewStatus: "unreviewed",
           note: "Grounded retrieval from verified Kenyan sources (no external generative model configured).",
         },
       };
