@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Layers, Network } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Layers, Network } from "lucide-react";
 import { api } from "@/services/api";
 import type { CaseBrief } from "@/types/api";
 import { External, Modal } from "../common";
@@ -50,6 +50,8 @@ function renderBriefSection(text: string) {
 
 export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () => void }) {
   const client = useQueryClient();
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
   const cards = useMutation({
     mutationFn: () => api.flashcardsFromBrief(brief.id),
     onSuccess: () => client.invalidateQueries({ queryKey: ["flashcards"] }),
@@ -57,6 +59,42 @@ export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () 
   useEffect(() => {
     api.markBriefStudied(brief.id).then(() => client.invalidateQueries({ queryKey: ["progress"] })).catch(() => {});
   }, [brief.id, client]);
+
+  async function copyCase() {
+    const md = [
+      `# ${brief.caseName} (${brief.citation})`,
+      `**Court:** ${brief.court} · ${brief.year}`,
+      `**Treatment:** ${brief.treatmentStatus}${brief.treatmentNote ? ` — ${brief.treatmentNote}` : ""}`,
+      "",
+      `## Facts`,
+      brief.facts,
+      "",
+      `## Procedural History`,
+      brief.proceduralHistory,
+      "",
+      `## Issues`,
+      brief.issues.join("\n"),
+      "",
+      `## Holding`,
+      brief.holding,
+      "",
+      `## Ratio Decidendi`,
+      brief.ratioDecidendi,
+      "",
+      `## Statutes & Cases Cited`,
+      brief.statutesAndCasesCited.join("\n") || "None recorded.",
+      "",
+      `Source: ${brief.sourceUrl}`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(md);
+      setCopied(true);
+      setCopyError("");
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopyError("Clipboard access is unavailable. Select the text manually to copy.");
+    }
+  }
   return (
     <Modal title={brief.caseName} onClose={onClose}>
       <p className="mono muted">
@@ -95,7 +133,12 @@ export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () 
         <Link className="ghost" to="/app/briefs" search={{ tab: "graph", unit: "all", q: "", case: "", node: brief.id }}>
           <Network size={15} /> Citation Graph
         </Link>
+        <button className="ghost" type="button" onClick={copyCase}>
+          {copied ? <Check size={15} /> : <Copy size={15} />}
+          {copied ? "Copied for Review" : "Copy Case Brief"}
+        </button>
       </div>
+      {copyError && <p role="alert" className="micro">{copyError}</p>}
       {cards.isError && <p role="alert" className="form-error">{cards.error.message}</p>}
     </Modal>
   );
