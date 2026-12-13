@@ -244,6 +244,28 @@ export function TutorHome({ prefill }: { prefill: string }) {
     </div>
   );
 }
+function renderFormattedText(text: string, keyPrefix: string): ReactNode[] {
+  const tokenRe = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|(?<!\w)_[^_\n]+_(?!\w))/g;
+  const out: ReactNode[] = [];
+  let last = 0;
+  let idx = 0;
+  for (const m of text.matchAll(tokenRe)) {
+    const start = m.index ?? 0;
+    if (start > last) out.push(text.slice(last, start));
+    const tok = m[0];
+    if (tok.startsWith("**") && tok.endsWith("**")) {
+      out.push(<strong key={`${keyPrefix}-b-${idx++}`}>{tok.slice(2, -2)}</strong>);
+    } else if (tok.startsWith("`") && tok.endsWith("`")) {
+      out.push(<code key={`${keyPrefix}-c-${idx++}`}>{tok.slice(1, -1)}</code>);
+    } else {
+      out.push(<em key={`${keyPrefix}-i-${idx++}`}>{tok.slice(1, -1)}</em>);
+    }
+    last = start + tok.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function inline(
   text: string,
   sources: SourceCitation[],
@@ -251,8 +273,9 @@ function inline(
   key: string,
 ): ReactNode[] {
   return text.split(/(\{\{[a-z0-9-]+\}\})/g).flatMap((part, i): ReactNode[] => {
+    if (!part) return [];
     const m = /^\{\{([a-z0-9-]+)\}\}$/.exec(part);
-    if (!m) return part ? [part] : [];
+    if (!m) return renderFormattedText(part, `${key}-${i}`);
     const src = sources.find((x) => x.id === m[1]);
     return src
       ? [
@@ -272,27 +295,92 @@ function Markdown({
   sources?: SourceCitation[];
   onChip?: (id: string) => void;
 }) {
-  return (
-    <div className="answer-prose">
-      {text.split("\n").map((line, i) =>
-        line.startsWith("## ") ? (
-          <h3 key={i}>{line.slice(3)}</h3>
-        ) : line.startsWith("- ") ? (
-          <p className="answer-bullet" key={i}>
-            {inline(line.slice(2), sources, onChip, String(i))}
-          </p>
-        ) : line.trim() ? (
-          <p key={i}>
-            {line.startsWith("_") && line.endsWith("_") ? (
-              <em>{line.slice(1, -1)}</em>
-            ) : (
-              inline(line, sources, onChip, String(i))
-            )}
-          </p>
-        ) : null,
-      )}
-    </div>
-  );
+  const lines = text.split("\n");
+  const blocks: ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const raw = lines[i] ?? "";
+    const trimmed = raw.trim();
+
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+
+    if (/^(?:---|\*\*\*|___)$/.test(trimmed)) {
+      blocks.push(<hr key={`hr-${i}`} />);
+      i += 1;
+      continue;
+    }
+
+    const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+    if (headingMatch) {
+      const level = (headingMatch[1] ?? "").length;
+      const content = inline(headingMatch[2] ?? "", sources, onChip, `h-${i}`);
+      if (level === 1) blocks.push(<h2 key={`h-${i}`}>{content}</h2>);
+      else if (level === 2) blocks.push(<h3 key={`h-${i}`}>{content}</h3>);
+      else blocks.push(<h4 key={`h-${i}`}>{content}</h4>);
+      i += 1;
+      continue;
+    }
+
+    if (trimmed.startsWith("> ")) {
+      const quoteLines: string[] = [];
+      const start = i;
+      while (i < lines.length && (lines[i] ?? "").trim().startsWith("> ")) {
+        quoteLines.push((lines[i] ?? "").trim().slice(2));
+        i += 1;
+      }
+      blocks.push(
+        <blockquote key={`bq-${start}`}>
+          {quoteLines.map((ql, qi) => (
+            <p key={qi}>{inline(ql, sources, onChip, `bq-${start}-${qi}`)}</p>
+          ))}
+        </blockquote>,
+      );
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items: string[] = [];
+      const start = i;
+      while (i < lines.length && /^[-*]\s+/.test((lines[i] ?? "").trim())) {
+        items.push((lines[i] ?? "").trim().replace(/^[-*]\s+/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ul key={`ul-${start}`}>
+          {items.map((item, li) => (
+            <li key={li}>{inline(item, sources, onChip, `ul-${start}-${li}`)}</li>
+          ))}
+        </ul>,
+      );
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      const start = i;
+      while (i < lines.length && /^\d+\.\s+/.test((lines[i] ?? "").trim())) {
+        items.push((lines[i] ?? "").trim().replace(/^\d+\.\s+/, ""));
+        i += 1;
+      }
+      blocks.push(
+        <ol key={`ol-${start}`}>
+          {items.map((item, li) => (
+            <li key={li}>{inline(item, sources, onChip, `ol-${start}-${li}`)}</li>
+          ))}
+        </ol>,
+      );
+      continue;
+    }
+
+    blocks.push(<p key={`p-${i}`}>{inline(raw, sources, onChip, `p-${i}`)}</p>);
+    i += 1;
+  }
+
+  return <div className="answer-prose">{blocks}</div>;
 }
 function stripTokens(text: string, sources: SourceCitation[]) {
   return text.replace(/\{\{([a-z0-9-]+)\}\}/g, (_m, id: string) => {
