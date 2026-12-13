@@ -5855,6 +5855,28 @@
       "verified": true,
       "reviewStatus": "pending_review",
       "lastCheckedAt": "2026-12-12"
+    },
+    {
+      "index": 289,
+      "verified": true,
+      "reviewStatus": "pending_review",
+      "lastCheckedAt": "2026-12-13",
+      "id": "olagunju-yahaya",
+      "title": "Olagunju v Yahaya",
+      "shortLabel": "Olagunju v Yahaya",
+      "unitId": "torts",
+      "type": "case",
+      "citation": null,
+      "court": "Nigerian Appellate Court (persuasive authority)",
+      "year": 2000,
+      "paragraphRef": "Possession Follows Legal Title Between Competing Claimants",
+      "excerpt": "The dispute arose over competing claims to land.\nBoth parties claimed rights over the same parcel of land. The court was therefore required to determine who had the better right to possession.\nThe plaintiff relied on his legal interest in the land and sought protection of his possessory rights.\nThe defendant challenged the plaintiff's claim and asserted rights over the same property.\nBecause trespass is based on possession, the court first had to determine who should legally be regarded as being in possession.\n\nIssues:\nWhether, where two persons claim possession of the same land, possession should be attributed to the person with the better legal title.\n\nHolding:\nThe court held that where possession is disputed, the party with the better title will ordinarily be regarded as being in possession.\n\nRatio Decidendi:\nJudicial Reasoning:\nThe court recognized that possession is normally a question of fact.\nHowever, where two competing parties each claim possession and the factual position is uncertain, the law looks to title.\nThis is because title supplies the legal basis for possession.\nThe court therefore treated title as evidence of possession and concluded that the holder of superior title should be presumed to possess the land unless contrary evidence is produced.\n\nPrinciple Established:\n- Possession generally follows title.\n- The person with better title is presumed to have possession.\n- Title may be used to determine who can sue in trespass.\n\nWhy the Case Matters:\nThis case explains the relationship between title and possession.\nIt is frequently cited whenever courts must decide which of two competing claimants has the right to maintain an action in trespass.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Olagunju+v+Yahaya+trespass+possession",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Persuasive authority applying the Jones v Chapman principle that possession follows title where possession is disputed.",
+      "principle": "Possession generally follows title; where two competing parties claim possession of the same land, the person with the better legal title is presumed to have possession and can sue in trespass.",
+      "ratio": "Judicial Reasoning:\nThe court recognized that possession is normally a question of fact.\nHowever, where two competing parties each claim possession and the factual position is uncertain, the law looks to title.\nThis is because title supplies the legal basis for possession.\nThe court therefore treated title as evidence of possession and concluded that the holder of superior title should be presumed to possess the land unless contrary evidence is produced.\n\nPrinciple Established:\n- Possession generally follows title.\n- The person with better title is presumed to have possession.\n- Title may be used to determine who can sue in trespass.\n\nWhy the Case Matters:\nThis case explains the relationship between title and possession.\nIt is frequently cited whenever courts must decide which of two competing claimants has the right to maintain an action in trespass.",
+      "section": "Trespass to Land: Title vs Possession"
     }
   ],
   "briefs": [
@@ -11484,6 +11506,32 @@
       ],
       "citedBy": [],
       "lastCheckedAt": "2026-12-11"
+    },
+    {
+      "id": "olagunju-yahaya",
+      "unitId": "torts",
+      "caseName": "Olagunju v Yahaya",
+      "citation": "Citation pending review",
+      "court": "Nigerian Appellate Court (persuasive authority)",
+      "year": 2000,
+      "facts": "The dispute arose over competing claims to land.\nBoth parties claimed rights over the same parcel of land. The court was therefore required to determine who had the better right to possession.\nThe plaintiff relied on his legal interest in the land and sought protection of his possessory rights.\nThe defendant challenged the plaintiff's claim and asserted rights over the same property.\nBecause trespass is based on possession, the court first had to determine who should legally be regarded as being in possession.",
+      "proceduralHistory": "Dispute over competing possessory claims to land requiring determination of superior title.",
+      "issues": [
+        "Whether, where two persons claim possession of the same land, possession should be attributed to the person with the better legal title."
+      ],
+      "holding": "The court held that where possession is disputed, the party with the better title will ordinarily be regarded as being in possession.",
+      "ratioDecidendi": "Judicial Reasoning:\nThe court recognized that possession is normally a question of fact.\nHowever, where two competing parties each claim possession and the factual position is uncertain, the law looks to title.\nThis is because title supplies the legal basis for possession.\nThe court therefore treated title as evidence of possession and concluded that the holder of superior title should be presumed to possess the land unless contrary evidence is produced.\n\nPrinciple Established:\n- Possession generally follows title.\n- The person with better title is presumed to have possession.\n- Title may be used to determine who can sue in trespass.\n\nWhy the Case Matters:\nThis case explains the relationship between title and possession.\nIt is frequently cited whenever courts must decide which of two competing claimants has the right to maintain an action in trespass.",
+      "statutesAndCasesCited": [
+        "Jones v Chapman (1847) 2 Exch 803; 154 ER 717"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Olagunju+v+Yahaya+trespass+possession",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Persuasive authority applying the Jones v Chapman principle that possession follows title where possession is disputed.",
+      "citedAuthorities": [
+        "jones-chapman"
+      ],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-13"
     }
   ],
   "graphNodes": [
@@ -14252,7 +14300,8 @@
         "six-carpenters",
         "elias-pasmore",
         "jones-chapman",
-        "daniel-waweru-njoroge"
+        "daniel-waweru-njoroge",
+        "olagunju-yahaya"
       ],
       "issue": "Whether there was direct, intentional interference with bodily integrity, liberty, land, or chattels (or inconsistent dealing/detention of goods).",
       "rule": "{{tort-trespass-to-person}} sets out Assault (objective reasonable apprehension — R v St George, Hurst v Picture Theatres), Battery (direct unconsented force — Pursell v Horn, Leon v MPC), False Imprisonment (total restraint — Bird v Jones, Art. 29 CoK), and Wilkinson v Downton — all actionable per se. {{tort-trespass-land-chattel}} details Trespass to Land (possession vs title Jones v Chapman, airspace Bernstein v Skyviews, Trespass by Relation, Ab Initio Six Carpenters vs Elias v Pasmore), Trespass to Chattels, Conversion (Finder's Rule), and Detinue.",
