@@ -286,6 +286,26 @@ function inline(
       : [];
   });
 }
+function parseTableRow(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  return trimmed.split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, "|"));
+}
+
+function isTableSeparator(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes("|")) return false;
+  const cells = parseTableRow(trimmed);
+  return cells.length > 0 && cells.every((c) => /^:?-{3,}:?$/.test(c));
+}
+
+function parseTableAlignments(line: string): ("left" | "center" | "right")[] {
+  return parseTableRow(line).map((c) => {
+    if (c.startsWith(":") && c.endsWith(":")) return "center";
+    if (c.endsWith(":")) return "right";
+    return "left";
+  });
+}
+
 function Markdown({
   text,
   sources = [],
@@ -312,6 +332,62 @@ function Markdown({
       blocks.push(<hr key={`hr-${i}`} />);
       i += 1;
       continue;
+    }
+
+    // Markdown table: header row + separator row (| --- | --- |) + body rows
+    if (trimmed.includes("|")) {
+      let sepIdx = i + 1;
+      while (sepIdx < lines.length && !(lines[sepIdx] ?? "").trim()) {
+        sepIdx += 1;
+      }
+      if (sepIdx < lines.length && isTableSeparator(lines[sepIdx] ?? "")) {
+        const start = i;
+        const headers = parseTableRow(trimmed);
+        const alignments = parseTableAlignments(lines[sepIdx] ?? "");
+        const rows: string[][] = [];
+        i = sepIdx + 1;
+        while (i < lines.length) {
+          const rowTrimmed = (lines[i] ?? "").trim();
+          if (!rowTrimmed) {
+            const nextTrimmed = (lines[i + 1] ?? "").trim();
+            if (nextTrimmed.startsWith("|")) {
+              i += 1;
+              continue;
+            }
+            break;
+          }
+          if (!rowTrimmed.includes("|")) break;
+          rows.push(parseTableRow(rowTrimmed));
+          i += 1;
+        }
+        blocks.push(
+          <div key={`tbl-${start}`} className="answer-table-wrap">
+            <table className="answer-table">
+              <thead>
+                <tr>
+                  {headers.map((cell, ci) => (
+                    <th key={ci} style={{ textAlign: alignments[ci] ?? "left" }}>
+                      {inline(cell, sources, onChip, `th-${start}-${ci}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, ri) => (
+                  <tr key={ri}>
+                    {headers.map((_, ci) => (
+                      <td key={ci} style={{ textAlign: alignments[ci] ?? "left" }}>
+                        {inline(row[ci] ?? "", sources, onChip, `td-${start}-${ri}-${ci}`)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>,
+        );
+        continue;
+      }
     }
 
     const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
