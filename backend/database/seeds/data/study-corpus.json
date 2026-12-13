@@ -3763,22 +3763,22 @@
     {
       "index": 17,
       "verified": true,
-      "lastCheckedAt": "2026-12-11",
+      "lastCheckedAt": "2026-12-13",
       "id": "jones-chapman",
       "title": "Jones v Chapman",
       "shortLabel": "Jones v Chapman (1847)",
       "unitId": "torts",
       "type": "case",
       "citation": "(1847) 2 Exch 803; 154 ER 717",
-      "court": "Court of Exchequer Chamber (Maule J)",
+      "court": "Court of Exchequer Chamber (England)",
       "year": 1847,
       "paragraphRef": "Possession Follows Legal Title Between Competing Occupants",
-      "excerpt": "A dispute arose over ownership and occupation of a small dwelling/strip of land adjoining a chapel.\nBoth the plaintiff and the defendant asserted ownership of the property, entered it, and performed acts consistent with asserting possession.\nThe plaintiff sued the defendant for trespass to land and assault.\nBecause both parties had physically stepped onto the disputed plot, the court had to decide which party possessed the land for trespass purposes.\n\nArguments:\nPlaintiff's Argument\nHis prior physical occupation entitled him to sue anyone entering without his consent in trespass.\nDefendant's Argument\nBecause he held true legal title to the freehold, his physical entry pursuant to title placed him in lawful possession and rendered the claimant without title a trespasser.\n\nProcedural History: At trial, directions turned on pleading title ('liberum tenementum') versus de facto occupation.\nThe case came on writ of error before the Exchequer Chamber.\n\nIssues: When two rival claimants are physically on the same piece of land asserting possession, who is deemed in legal possession to maintain trespass.\n\nHolding: The Exchequer Chamber held that:\nThe person who holds legal title is deemed to be in actual possession, and the competing claimant is a trespasser.\n\nRatio Decidendi: Maule J laid down the celebrated maxim: 'If there are two persons in a field, each asserting that the field is his, and each doing some act in the assertion of the right of possession, and if the question is, which of those two is in actual possession? I answer, the person who has the title is in actual possession, and the other is a trespasser.'\nWhile a bare possessor can sue a third-party stranger (Ugoji v Onwu), possession gives way immediately against the true titleholder.\n\nPrinciples Established:\n- Trespass to land protects possession, not bare ownership absent entry.\n- However, between two simultaneous claimants asserting possession, legal title resolves who holds lawful possession (applied in Olagunju v Yahaya).\n- A trespasser can sue another intruding stranger, never the rightful titleholder.",
+      "excerpt": "A dispute arose over a small piece of land adjoining a chapel.\nBoth parties claimed a right to possess the land.\nBoth entered the land and performed acts showing an intention to possess it.\nThe plaintiff brought an action in trespass against the defendant.\nThe court had to determine which of the two rival claimants was legally in possession of the land.\n\nIssues:\nWhere two persons are simultaneously asserting possession over the same land, who is regarded as being in legal possession for the purposes of a trespass action?\n\nHolding:\nThe court held that the person with the better legal title is deemed to be in possession.\n\nWhere two rival claimants are both physically asserting possession, the law attributes possession to the person who has the superior title, and the other claimant is treated as a trespasser.\n\nRatio Decidendi:\nMaule J stated the famous principle:\n\nIf two persons are on land, each claiming possession and performing acts of possession, the law regards the person with the legal title as being in actual possession and the other as a trespasser.\n\nThe case establishes that although trespass protects possession rather than ownership, when competing claims to possession arise, title is used to determine who is legally in possession.\n\nLegal Principle:\n- Trespass to land is primarily an injury to possession.\n- A person in possession may sue a trespasser.\n- However, where two people both claim possession, the law gives possession to the person with the better title.\n- Therefore, the claimant with the superior title may sue in trespass, while the rival claimant is regarded as the trespasser.\n\nImportance in Trespass to Land:\nWhere two parties claim possession of land, possession is attributed to the party with the better legal title.",
       "sourceUrl": "https://new.kenyalaw.org/search/?q=Jones+v+Chapman+possession+title",
       "treatmentStatus": "followed",
       "treatmentNote": "Classic rule applied where two rival claimants simultaneously occupy land: legal title determines possession.",
-      "principle": "Where two persons are both on land claiming possession and doing acts of ownership, the person holding legal title is in possession and the other is a trespasser.",
-      "ratio": "Maule J laid down the celebrated maxim: 'If there are two persons in a field, each asserting that the field is his, and each doing some act in the assertion of the right of possession, and if the question is, which of those two is in actual possession? I answer, the person who has the title is in actual possession, and the other is a trespasser.'\nWhile a bare possessor can sue a third-party stranger (Ugoji v Onwu), possession gives way immediately against the true titleholder.",
+      "principle": "Trespass to land is primarily an injury to possession; however, where two persons both claim possession and perform acts of possession, the law attributes possession to the person with the better legal title, and the other is treated as a trespasser.",
+      "ratio": "Maule J stated the famous principle:\n\nIf two persons are on land, each claiming possession and performing acts of possession, the law regards the person with the legal title as being in actual possession and the other as a trespasser.\n\nThe case establishes that although trespass protects possession rather than ownership, when competing claims to possession arise, title is used to determine who is legally in possession.\n\nLegal Principle:\n- Trespass to land is primarily an injury to possession.\n- A person in possession may sue a trespasser.\n- However, where two people both claim possession, the law gives possession to the person with the better title.\n- Therefore, the claimant with the superior title may sue in trespass, while the rival claimant is regarded as the trespasser.\n\nImportance in Trespass to Land:\nWhere two parties claim possession of land, possession is attributed to the party with the better legal title.",
       "section": "Felix pp. 9–10: Title vs Possession in Trespass to Land"
     },
     {
@@ -9110,15 +9110,15 @@
       "unitId": "torts",
       "caseName": "Jones v Chapman",
       "citation": "(1847) 2 Exch 803; 154 ER 717",
-      "court": "Court of Exchequer Chamber (Maule J)",
+      "court": "Court of Exchequer Chamber (England)",
       "year": 1847,
-      "facts": "A dispute arose over ownership and occupation of a small dwelling/strip of land adjoining a chapel.\nBoth the plaintiff and the defendant asserted ownership of the property, entered it, and performed acts consistent with asserting possession.\nThe plaintiff sued the defendant for trespass to land and assault.\nBecause both parties had physically stepped onto the disputed plot, the court had to decide which party possessed the land for trespass purposes.\n\nArguments:\nPlaintiff's Argument\nHis prior physical occupation entitled him to sue anyone entering without his consent in trespass.\nDefendant's Argument\nBecause he held true legal title to the freehold, his physical entry pursuant to title placed him in lawful possession and rendered the claimant without title a trespasser.",
+      "facts": "A dispute arose over a small piece of land adjoining a chapel.\nBoth parties claimed a right to possess the land.\nBoth entered the land and performed acts showing an intention to possess it.\nThe plaintiff brought an action in trespass against the defendant.\nThe court had to determine which of the two rival claimants was legally in possession of the land.",
       "proceduralHistory": "At trial, directions turned on pleading title ('liberum tenementum') versus de facto occupation.\nThe case came on writ of error before the Exchequer Chamber.",
       "issues": [
-        "When two rival claimants are physically on the same piece of land asserting possession, who is deemed in legal possession to maintain trespass."
+        "Where two persons are simultaneously asserting possession over the same land, who is regarded as being in legal possession for the purposes of a trespass action?"
       ],
-      "holding": "The Exchequer Chamber held that:\nThe person who holds legal title is deemed to be in actual possession, and the competing claimant is a trespasser.",
-      "ratioDecidendi": "Maule J laid down the celebrated maxim: 'If there are two persons in a field, each asserting that the field is his, and each doing some act in the assertion of the right of possession, and if the question is, which of those two is in actual possession? I answer, the person who has the title is in actual possession, and the other is a trespasser.'\nWhile a bare possessor can sue a third-party stranger (Ugoji v Onwu), possession gives way immediately against the true titleholder.\n\nPrinciples Established:\n- Trespass to land protects possession, not bare ownership absent entry.\n- However, between two simultaneous claimants asserting possession, legal title resolves who holds lawful possession (applied in Olagunju v Yahaya).\n- A trespasser can sue another intruding stranger, never the rightful titleholder.",
+      "holding": "The court held that the person with the better legal title is deemed to be in possession.\n\nWhere two rival claimants are both physically asserting possession, the law attributes possession to the person who has the superior title, and the other claimant is treated as a trespasser.",
+      "ratioDecidendi": "Maule J stated the famous principle:\n\nIf two persons are on land, each claiming possession and performing acts of possession, the law regards the person with the legal title as being in actual possession and the other as a trespasser.\n\nThe case establishes that although trespass protects possession rather than ownership, when competing claims to possession arise, title is used to determine who is legally in possession.\n\nLegal Principle:\n- Trespass to land is primarily an injury to possession.\n- A person in possession may sue a trespasser.\n- However, where two people both claim possession, the law gives possession to the person with the better title.\n- Therefore, the claimant with the superior title may sue in trespass, while the rival claimant is regarded as the trespasser.\n\nImportance in Trespass to Land:\nWhere two parties claim possession of land, possession is attributed to the party with the better legal title.",
       "statutesAndCasesCited": [
         "Land Registration Act (Kenya), No. 3 of 2012 (conclusive title subject to overriding interests)",
         "Olagunju v Yahaya (Nigerian parallel)"
@@ -9130,7 +9130,7 @@
       "citedBy": [
         "bernstein-skyviews"
       ],
-      "lastCheckedAt": "2026-12-11"
+      "lastCheckedAt": "2026-12-13"
     },
     {
       "id": "bourhill-young",
