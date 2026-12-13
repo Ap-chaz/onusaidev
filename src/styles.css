@@ -1561,6 +1561,12 @@ select:focus-visible {
   margin: 4px 0;
   font-size: 13.5px;
 }
+.brief-subheading {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin: 14px 0 4px;
+}
 .citation-chips {
   display: flex;
   gap: 8px;

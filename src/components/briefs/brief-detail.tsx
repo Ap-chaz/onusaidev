@@ -7,6 +7,47 @@ import type { CaseBrief } from "@/types/api";
 import { External, Modal } from "../common";
 import { ReviewedBadge, TreatmentPill } from "../tutor/source-card";
 
+const BRIEF_SUBHEADING_RE =
+  /^(?:Arguments?|Principles?\s+Established|Key\s+Principles?|Legal\s+Principles?|Exceptions?|Court'?s?\s+Reasoning|Reasoning|Judgment|Decision|Significance|Background|Conclusion|Dissent(?:ing\s+Opinion)?|Majority|Concurring|[A-Z][A-Za-z0-9'’.-]+(?:\s+[A-Z][A-Za-z0-9'’.-]+){0,3}'s\s+Arguments?|[A-Z][A-Za-z0-9'’\s/&-]{2,40}):?$/;
+
+function isBriefSubheading(line: string): boolean {
+  const t = line.trim();
+  if (!t || t.length > 60) return false;
+  if (/^(?:Arguments?|Principles?\s+Established|Key\s+Principles?|Legal\s+Principles?|Exceptions?|Court'?s?\s+Reasoning|Reasoning|Judgment|Decision|Significance|Background|Conclusion|Dissent(?:ing\s+Opinion)?|Majority|Concurring)\s*:?$/i.test(t)) {
+    return true;
+  }
+  if (/'s\s+Arguments?:?$/i.test(t) || /^(?:Plaintiff|Defendant|Appellant|Respondent|Claimant|Prosecution|Defence)'?s?\s+Arguments?:?$/i.test(t)) {
+    return true;
+  }
+  // Any short capitalized label ending with a colon (e.g. "Rule:", "Issue 1:")
+  if (/^[A-Z][A-Za-z0-9'’\s/&-]{2,45}:$/.test(t) && !t.includes(".")) {
+    return true;
+  }
+  return BRIEF_SUBHEADING_RE.test(t) && t.endsWith(":");
+}
+
+function renderBriefSection(text: string) {
+  return text.split("\n").map((raw, i) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (isBriefSubheading(trimmed)) {
+      return (
+        <h4 key={i} className="brief-subheading">
+          {trimmed}
+        </h4>
+      );
+    }
+    if (trimmed.startsWith("**") && trimmed.endsWith("**") && trimmed.length > 4) {
+      return (
+        <h4 key={i} className="brief-subheading">
+          {trimmed.slice(2, -2)}
+        </h4>
+      );
+    }
+    return <p key={i}>{trimmed}</p>;
+  });
+}
+
 export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () => void }) {
   const client = useQueryClient();
   const cards = useMutation({
@@ -37,7 +78,7 @@ export function BriefDetail({ brief, onClose }: { brief: CaseBrief; onClose: () 
         ].map((s) => (
           <section key={s.title}>
             <h3>{s.title}</h3>
-            <p>{s.text}</p>
+            {renderBriefSection(s.text)}
           </section>
         ))}
       </div>
