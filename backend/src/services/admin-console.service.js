@@ -193,6 +193,21 @@ export function createAdminConsoleService({
         changeSummary,
       });
 
+      if (
+        updated &&
+        (updated.status === "indexed" || updated.status === "approved") &&
+        typeof repos.study?.upsertLegalSourceFromDocument === "function"
+      ) {
+        await repos.study
+          .upsertLegalSourceFromDocument(updated)
+          .catch((err) =>
+            logger.warn(
+              { err, documentId: updated.id },
+              "Failed to sync corpus_document into legal_sources",
+            ),
+          );
+      }
+
       await audit({
         ...context,
         action: "document.update",
@@ -249,7 +264,9 @@ export function createAdminConsoleService({
       }
 
       const updated = await consoleRepo.updateFlag(id, patch);
-      const classLabel = input.classification ? ` as ${input.classification.replace("_", " ")}` : "";
+      const classLabel = input.classification
+        ? ` as ${input.classification.replace("_", " ")}`
+        : "";
       await audit({
         ...context,
         action: "flag.review",

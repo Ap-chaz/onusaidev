@@ -99,7 +99,12 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
 
   const withEndorsement = (src) => {
     const rev = endorsements.get(src.id);
-    return rev ? { ...structuredClone(src), reviewedBy: rev } : structuredClone(src);
+    const base = {
+      jurisdiction: src.jurisdiction ?? "KE",
+      authorityWeight: src.authorityWeight ?? "binding_kenya",
+      ...structuredClone(src),
+    };
+    return rev ? { ...base, reviewedBy: rev } : base;
   };
 
   return {
@@ -131,6 +136,52 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
     async findBriefById(id) {
       const all = await this.listBriefs();
       return all.find((b) => b.id === id) ?? null;
+    },
+    async findBriefsByIds(ids) {
+      const set = new Set((ids ?? []).filter(Boolean));
+      if (!set.size) return [];
+      const all = await this.listBriefs();
+      return all.filter((b) => set.has(b.id));
+    },
+    async upsertLegalSourceFromDocument(doc) {
+      const url = String(doc.sourceUrl ?? "").toLowerCase();
+      let jurisdiction = doc.jurisdiction ?? "KE";
+      let authorityWeight = doc.authorityWeight ?? "binding_kenya";
+      if (!doc.jurisdiction) {
+        if (doc.type === "theory") {
+          jurisdiction = "COMPARATIVE";
+          authorityWeight = "doctrinal_theory";
+        } else if (url.includes("bailii.org") || url.includes("legislation.gov.uk")) {
+          jurisdiction = "UK";
+          authorityWeight = "received_common_law";
+        } else if (url.includes("austlii.edu.au")) {
+          jurisdiction = "AU";
+          authorityWeight = "persuasive_comparative";
+        }
+      }
+      const next = {
+        id: doc.id,
+        title: doc.title,
+        shortLabel: `${doc.title.slice(0, 60)}${doc.year ? `, ${doc.year}` : ""}`.slice(0, 80),
+        unitId: doc.unitId,
+        type: doc.type,
+        citation: doc.citation,
+        court: doc.courtOrBody ?? undefined,
+        jurisdiction,
+        authorityWeight,
+        year: Number(doc.year ?? new Date().getFullYear()),
+        paragraphRef: doc.courtOrBody ?? "Admin corpus",
+        excerpt: `${doc.title} (${doc.citation}) — ${doc.courtOrBody ?? "Kenya"}${doc.licenceNote ? `. ${doc.licenceNote}` : ""}`,
+        sourceUrl: doc.sourceUrl || `https://new.kenyalaw.org/search/?q=${encodeURIComponent(doc.title)}`,
+        verified: true,
+        reviewStatus: "verified",
+        treatmentStatus: doc.treatment ?? "good_law",
+        lastCheckedAt: doc.lastCheckedAt ?? new Date().toISOString().slice(0, 10),
+      };
+      const idx = sources.findIndex((s) => s.id === doc.id);
+      if (idx >= 0) sources[idx] = next;
+      else sources.push(next);
+      return withEndorsement(next);
     },
     async getCitationGraph(nodeId) {
       const center = graphNodes.find((n) => n.id === nodeId);

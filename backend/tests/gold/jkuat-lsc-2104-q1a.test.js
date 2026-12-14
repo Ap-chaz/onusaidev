@@ -40,6 +40,12 @@ function createSeededService(providerOverrides = {}) {
   const config = testConfig();
   const baseProvider = createAiProvider({ config, logger: silentLogger });
   const aiProvider = { ...baseProvider, ...providerOverrides };
+  if (
+    (providerOverrides.extractFacts || providerOverrides.spotIssues) &&
+    !providerOverrides.analyzeProblemQuestion
+  ) {
+    delete aiProvider.analyzeProblemQuestion;
+  }
   const service = createAiService({ repos, aiProvider, logger: silentLogger });
   const user = { id: "gold-student-1", role: "STUDENT", language: "EN", subscriptionTier: "FREE" };
   return { repos, service, user, config };

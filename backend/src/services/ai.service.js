@@ -13,6 +13,7 @@ import {
   renderProblemDraftToMarkdown,
   runCompletenessCheck,
   runDeterministicCriticChecks,
+  verifyAllCitationsAgainstSources,
 } from "../integrations/problem-pipeline.js";
 import { AppError, badRequest, notFound } from "../utils/app-error.js";
 
@@ -92,7 +93,8 @@ function scoreTopicsAndSources(tokens, unitId, topicsPool, sourcesPool) {
   const scoredSources = sourcesPool
     .map((s) => {
       const titleHay = `${s.id} ${s.title} ${s.shortLabel ?? ""}`.toLowerCase();
-      const bodyHay = `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
+      const bodyHay =
+        `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
       let score = 0;
       for (const tok of tokens) {
         if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
@@ -204,7 +206,11 @@ const LEGAL_KEYWORD_GUARD =
 function matchConversationalGreeting(question, language = "en") {
   const raw = String(question ?? "").trim();
   if (!raw || raw.length > 60 || LEGAL_KEYWORD_GUARD.test(raw)) return null;
-  const norm = raw.toLowerCase().replace(/[^\w\s']/g, " ").replace(/\s+/g, " ").trim();
+  const norm = raw
+    .toLowerCase()
+    .replace(/[^\w\s']/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   const isSw = language === "sw";
 
   const greetingRe =
@@ -260,9 +266,38 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
   const studyRepo = repos.study;
 
   /**
+   * Compute a lightweight deterministic fingerprint of the current legal_sources corpus
+   * so cache entries automatically invalidate when sources are added or updated.
+   * @param {any[]} allSources
+   */
+  function computeCorpusVersion(allSources) {
+    const sig = (allSources ?? [])
+      .map(
+        (s) =>
+          `${s.id}:${s.lastCheckedAt ?? ""}:${s.reviewStatus ?? "verified"}:${s.treatmentStatus ?? ""}`,
+      )
+      .sort()
+      .join("|");
+    return createHash("sha256").update(sig).digest("hex").slice(0, 16);
+  }
+
+  /**
+   * Compute a deterministic hash of the recent conversation turns (empty string on first turn).
+   * @param {Array<{ role: string, content: string }>} history
+   */
+  function computeHistoryHash(history) {
+    if (!Array.isArray(history) || history.length === 0) return "";
+    return createHash("sha256")
+      .update(JSON.stringify(history.map((m) => [m.role, String(m.content ?? "").slice(0, 400)])))
+      .digest("hex")
+      .slice(0, 16);
+  }
+
+  /**
    * Shared problem-question pipeline:
-   * 1) Extract facts & roles -> 2) Spot issues & doctrine tags ->
-   * 3) Retrieve per-issue via study_topics doctrine tag + keyword fallback ->
+   * 1) Merged fact extraction + issue spotting (`analyzeProblemQuestion`) ->
+   * 2) Retrieve per-issue via study_topics doctrine tag + keyword fallback ->
+   * 3) Bulk-hydrate full `case_briefs` via `findBriefsByIds` ->
    * 4) Draft JSON IRAC -> 5) Deterministic completeness + Critic pass (max 1 retry).
    */
   async function executeProblemPipeline({
@@ -272,14 +307,27 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
     language,
     allSources,
     allTopics,
+    studyLevel = null,
     reviewerNote = null,
     logGaps = true,
     totalBudgetMs = 68_000,
   }) {
     const deadlineMs = Date.now() + totalBudgetMs;
-    const facts = await aiProvider.extractFacts(question, { deadlineMs });
-    const spotted = await aiProvider.spotIssues(question, facts, allTopics, unitId, { deadlineMs });
-    const spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
+    let facts;
+    let spottedIssues;
+    if (typeof aiProvider.analyzeProblemQuestion === "function") {
+      const analyzed = await aiProvider.analyzeProblemQuestion(question, allTopics, unitId, {
+        deadlineMs,
+      });
+      facts = analyzed?.facts ?? { parties: [], dates: [], amounts: [], events: [] };
+      spottedIssues = Array.isArray(analyzed?.issues) ? analyzed.issues : [];
+    } else {
+      facts = await aiProvider.extractFacts(question, { deadlineMs });
+      const spotted = await aiProvider.spotIssues(question, facts, allTopics, unitId, {
+        deadlineMs,
+      });
+      spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
+    }
 
     const mergedMap = new Map();
     const issuesWithDirect = [];
@@ -309,6 +357,16 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
     const sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
     const indexedById = new Map(sources.map((s) => [s.id, s]));
 
+    // Hydrate full case briefs in bulk so IRAC Application can distinguish precedent facts
+    const caseSourceIds = sources.filter((s) => s.type === "case").map((s) => s.id);
+    const hydratedBriefs =
+      caseSourceIds.length > 0 && typeof studyRepo.findBriefsByIds === "function"
+        ? await studyRepo.findBriefsByIds(caseSourceIds).catch((err) => {
+            logger.warn({ err }, "Bulk case brief hydration failed");
+            return [];
+          })
+        : [];
+
     const issuesWithCoverage = [];
     const uncoveredIssues = [];
     for (const { iss, issSources } of issuesWithDirect) {
@@ -333,18 +391,37 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       facts,
       issuesWithCoverage,
       sources,
+      briefs: hydratedBriefs,
+      studyLevel,
       criticFeedback: reviewerNote ?? undefined,
       deadlineMs: Math.max(Date.now() + 5000, deadlineMs - 14_000),
     });
     let generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
-    let completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
-    let critic = generationCompleted && deadlineMs - Date.now() > 4000
-      ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
-      : { passed: false, criticCompleted: false, problems: ["AI generation unavailable or time budget reached."], feedback: "", unverifiedFilteredCount: 0 };
+    let completeness = runCompletenessCheck({
+      facts,
+      spottedIssues,
+      draft,
+      sources,
+      issuesWithCoverage,
+    });
+    let critic =
+      generationCompleted && deadlineMs - Date.now() > 4000
+        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+        : {
+            passed: false,
+            criticCompleted: false,
+            problems: ["AI generation unavailable or time budget reached."],
+            feedback: "",
+            unverifiedFilteredCount: 0,
+          };
     let criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
     let totalUnverifiedFiltered = critic.unverifiedFilteredCount ?? 0;
 
-    if (generationCompleted && (!completeness.passed || !critic.passed) && deadlineMs - Date.now() > 20_000) {
+    if (
+      generationCompleted &&
+      (!completeness.passed || !critic.passed) &&
+      deadlineMs - Date.now() > 20_000
+    ) {
       const feedback = [
         reviewerNote,
         ...completeness.problems,
@@ -359,27 +436,43 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         facts,
         issuesWithCoverage,
         sources,
+        briefs: hydratedBriefs,
+        studyLevel,
         criticFeedback: feedback,
         deadlineMs: Math.max(Date.now() + 5000, deadlineMs - 10_000),
       });
       generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
-      completeness = runCompletenessCheck({ facts, spottedIssues, draft, sources, issuesWithCoverage });
-      critic = generationCompleted && deadlineMs - Date.now() > 3000
-        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
-        : { passed: false, criticCompleted: false, problems: ["Time budget reached before critic re-check."], feedback: "", unverifiedFilteredCount: 0 };
+      completeness = runCompletenessCheck({
+        facts,
+        spottedIssues,
+        draft,
+        sources,
+        issuesWithCoverage,
+      });
+      critic =
+        generationCompleted && deadlineMs - Date.now() > 3000
+          ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+          : {
+              passed: false,
+              criticCompleted: false,
+              problems: ["Time budget reached before critic re-check."],
+              feedback: "",
+              unverifiedFilteredCount: 0,
+            };
       criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
       totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
     } else if (generationCompleted) {
       runDeterministicCriticChecks({ facts, sources, draft });
     }
 
-    const passedAll = generationCompleted && criticCompleted && completeness.passed && critic.passed;
+    const passedAll =
+      generationCompleted && criticCompleted && completeness.passed && critic.passed;
     const allGaps = [
       ...uncoveredIssues,
       ...(!generationCompleted ? ["ai_unavailable_source_summary_only"] : []),
       ...(generationCompleted && !criticCompleted ? ["critic_not_run"] : []),
       ...(!completeness.passed ? completeness.problems : []),
-      ...(criticCompleted && !critic.passed ? critic.problems ?? ["Critic check failed"] : []),
+      ...(criticCompleted && !critic.passed ? (critic.problems ?? ["Critic check failed"]) : []),
     ];
 
     return {
@@ -431,7 +524,8 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         studyRepo.listTopics(),
       ]);
 
-      const language = input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
+      const language =
+        input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
       const startedMs = Date.now();
 
       const greetingReply = matchConversationalGreeting(input.question, language);
@@ -494,40 +588,25 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
               .catch(() => null);
           }
         }
-        if (prewritten && (prewritten.status === "approved" || prewritten.status === "draft")) {
+        if (prewritten && prewritten.status === "approved") {
           const sourceById = new Map(allSources.map((s) => [s.id, s]));
           const resolvedSources = (prewritten.sources ?? [])
             .map((idOrObj) => (typeof idOrObj === "string" ? sourceById.get(idOrObj) : idOrObj))
             .filter(Boolean)
             .map((s, idx) => ({ ...s, index: idx + 1 }));
 
-          const isApproved = prewritten.status === "approved";
-          const contentMarkdown =
-            isApproved && prewritten.correctedAnswerMarkdown
-              ? prewritten.correctedAnswerMarkdown
-              : prewritten.answerMarkdown;
+          const contentMarkdown = prewritten.correctedAnswerMarkdown || prewritten.answerMarkdown;
 
-          const verification = isApproved
-            ? {
-                verificationStage: "verified",
-                citationsVerified: resolvedSources.length > 0,
-                reasoningCheck: prewritten.reasoningCheck ?? "passed",
-                verifiedCount: resolvedSources.length,
-                unverifiedFilteredCount: 0,
-                reviewStatus: "reviewed",
-                reviewedBy: prewritten.approvedBy ?? "Corpus Reviewer",
-                note: `Pre-written answer reviewed by ${prewritten.approvedBy ?? "Corpus Reviewer"}.`,
-              }
-            : {
-                verificationStage: "verified",
-                citationsVerified: resolvedSources.length > 0,
-                reasoningCheck: prewritten.reasoningCheck ?? "passed",
-                verifiedCount: resolvedSources.length,
-                unverifiedFilteredCount: 0,
-                reviewStatus: "beta",
-                betaNotice: "Beta: verify with your lecturer",
-                note: "Beta: pre-written draft answer — verify with your lecturer.",
-              };
+          const verification = {
+            verificationStage: "verified",
+            citationsVerified: resolvedSources.length > 0,
+            reasoningCheck: prewritten.reasoningCheck ?? "passed",
+            verifiedCount: resolvedSources.length,
+            unverifiedFilteredCount: 0,
+            reviewStatus: "reviewed",
+            reviewedBy: prewritten.approvedBy ?? "Corpus Reviewer",
+            note: `Pre-written answer reviewed by ${prewritten.approvedBy ?? "Corpus Reviewer"}.`,
+          };
 
           const ts = now().toISOString();
           const chatId = existingChat?.id ?? randomUUID();
@@ -600,6 +679,12 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       const lastAssistant = existingChat
         ? [...existingChat.messages].reverse().find((m) => m.role === "assistant")
         : null;
+      const conversationHistory = existingChat
+        ? existingChat.messages.slice(-6).map((m) => ({ role: m.role, content: m.contentMarkdown }))
+        : [];
+      const historyHash = computeHistoryHash(conversationHistory);
+      const corpusVersion = computeCorpusVersion(allSources);
+      const studyLevel = user.studyLevel ?? null;
 
       const problemMode = isProblemQuestion(input.question, input.mode);
       const activeModel =
@@ -613,20 +698,11 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       let generated = null;
       let cachedHit = null;
 
-      if (problemMode && typeof aiProvider.extractFacts === "function") {
-        const pipe = await executeProblemPipeline({
-          question: input.question,
-          unitId: input.unitId,
-          mode: input.mode,
-          language,
-          allSources,
-          allTopics,
-          logGaps: true,
-        });
-        topic = pipe.primaryTopic;
-        sources = pipe.sources;
-
-        const sortedSourceIds = sources.map((s) => s.id).sort();
+      if (
+        problemMode &&
+        (typeof aiProvider.analyzeProblemQuestion === "function" ||
+          typeof aiProvider.extractFacts === "function")
+      ) {
         const normalizedQuestion = input.question.trim().toLowerCase().replace(/\s+/g, " ");
         const cacheKey = createHash("sha256")
           .update(
@@ -636,15 +712,18 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
               unitId: input.unitId,
               mode: input.mode,
               language,
+              studyLevel,
               question: normalizedQuestion,
-              sourceIds: sortedSourceIds,
+              historyHash,
+              corpusVersion,
               provider: aiProvider.providerName,
               model: activeModel,
             }),
           )
           .digest("hex");
 
-        if (sources.length > 0 && typeof aiRepo.findCachedAnswer === "function") {
+        // Check ai_answer_cache BEFORE running the multi-step problem pipeline
+        if (typeof aiRepo.findCachedAnswer === "function") {
           cachedHit = await aiRepo.findCachedAnswer(cacheKey).catch((err) => {
             logger.warn({ err }, "AI answer cache lookup failed");
             return null;
@@ -652,20 +731,57 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         }
 
         if (cachedHit) {
+          const cachedIds = Array.isArray(cachedHit.verification?.cachedSourceIds)
+            ? cachedHit.verification.cachedSourceIds
+            : [];
+          const sourceById = new Map(allSources.map((s) => [s.id, s]));
+          sources = cachedIds
+            .map((id) => sourceById.get(id))
+            .filter(Boolean)
+            .map((s, idx) => ({ ...s, index: idx + 1 }));
+          if (sources.length === 0) {
+            const fallbackRetrieved = retrieveGroundedContext(
+              input.question,
+              input.unitId,
+              allSources,
+              allTopics,
+              lastAssistant?.topicId ?? null,
+              input.mode,
+            );
+            sources = fallbackRetrieved.sources;
+            topic = fallbackRetrieved.topic;
+          }
           generated = cachedHit;
         } else {
+          const pipe = await executeProblemPipeline({
+            question: input.question,
+            unitId: input.unitId,
+            mode: input.mode,
+            language,
+            allSources,
+            allTopics,
+            studyLevel,
+            logGaps: true,
+          });
+          topic = pipe.primaryTopic;
+          sources = pipe.sources;
+
           const contentMarkdown = renderProblemDraftToMarkdown(pipe.draft, sources);
+          const forwardCiteCheck = verifyAllCitationsAgainstSources(contentMarkdown, sources);
           const hasGaps = pipe.uncoveredIssues.length > 0;
           const hasPendingReviewSources = sources.some((s) => s.reviewStatus === "pending_review");
-          const citationsVerified = sources.length > 0 && !hasPendingReviewSources;
+          const citationsVerified =
+            sources.length > 0 && !hasPendingReviewSources && forwardCiteCheck.passed;
           const reasoningCheck =
             !pipe.generationCompleted || !pipe.criticCompleted
               ? "not_run"
-              : pipe.passedAll
+              : pipe.passedAll && forwardCiteCheck.passed
                 ? "passed"
                 : "partial";
-          const verificationStage = !pipe.passedAll || hasGaps ? "partial" : "verified";
+          const verificationStage =
+            !pipe.passedAll || hasGaps || !forwardCiteCheck.passed ? "partial" : "verified";
           const isFallback = !pipe.generationCompleted;
+          const totalUnverified = pipe.totalUnverifiedFiltered + forwardCiteCheck.unverifiedCount;
 
           const verification = {
             verificationStage,
@@ -673,19 +789,22 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             hasPendingReviewSources,
             reasoningCheck,
             verifiedCount: sources.length,
-            unverifiedFilteredCount: pipe.totalUnverifiedFiltered,
+            unverifiedFilteredCount: totalUnverified,
             reviewStatus: isFallback ? "beta" : "unreviewed",
             ...(isFallback ? { betaNotice: "Beta: verify with your lecturer" } : {}),
             uncoveredIssues: pipe.uncoveredIssues,
+            cachedSourceIds: sources.map((s) => s.id),
             note: isFallback
               ? "AI unavailable: showing a source summary only."
               : !pipe.criticCompleted
                 ? "Reasoning check was not run (critic did not complete)."
-                : !pipe.passedAll
-                  ? `Could not fully verify reasoning (${pipe.allGaps.join("; ") || "check failed"}).`
-                  : hasGaps
-                    ? `Citations ${citationsVerified ? "verified" : "pending review"} (${sources.length} sources); ${pipe.uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
-                    : `Reasoning check passed across ${sources.length} source(s)${hasPendingReviewSources ? " (includes Beta sources pending manual review)" : ""}.`,
+                : !forwardCiteCheck.passed
+                  ? `Unverified citation(s) detected: ${forwardCiteCheck.unverified.join(", ")}.`
+                  : !pipe.passedAll
+                    ? `Could not fully verify reasoning (${pipe.allGaps.join("; ") || "check failed"}).`
+                    : hasGaps
+                      ? `Citations ${citationsVerified ? "verified" : "pending review"} (${sources.length} sources); ${pipe.uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
+                      : `Reasoning check passed across ${sources.length} source(s)${hasPendingReviewSources ? " (includes Beta sources pending manual review)" : ""}.`,
           };
 
           generated = { contentMarkdown, verification, draft: pipe.draft, facts: pipe.facts };
@@ -725,7 +844,11 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         sources = retrieved.sources;
         if ((!input.unitId || input.unitId === "all") && retrieved.detectedUnitId) {
           effectiveUnitId = retrieved.detectedUnitId;
-        } else if (retrieved.detectedUnitId && sources.length > 0 && retrieved.detectedUnitId !== input.unitId) {
+        } else if (
+          retrieved.detectedUnitId &&
+          sources.length > 0 &&
+          retrieved.detectedUnitId !== input.unitId
+        ) {
           effectiveUnitId = retrieved.detectedUnitId;
         }
 
@@ -746,9 +869,12 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
               unitId: input.unitId,
               mode: input.mode,
               language,
+              studyLevel,
               question: normalizedQuestion,
               sourceIds: sortedSourceIds,
               topicId: lastAssistant?.topicId ?? null,
+              historyHash,
+              corpusVersion,
               provider: aiProvider.providerName,
               model: activeModel,
             }),
@@ -772,6 +898,8 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             sources,
             topic,
             brief,
+            conversationHistory,
+            studyLevel,
             lastTopicId: lastAssistant?.topicId,
             lastMode: lastAssistant?.mode,
           }));
@@ -779,7 +907,9 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         if (
           !cachedHit &&
           sources.length > 0 &&
-          (generated.verification?.verificationStage ?? generated.verification?.status) === "verified" &&
+          generated.verification?.reviewStatus !== "beta" &&
+          (generated.verification?.verificationStage ?? generated.verification?.status) ===
+            "verified" &&
           generated.verification?.reasoningCheck !== "partial" &&
           typeof aiRepo.saveCachedAnswer === "function"
         ) {
@@ -799,10 +929,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       }
 
       const latencyMs = Math.max(1, Date.now() - startedMs);
-      const reviewer = !problemMode ? sources.find((s) => s.reviewedBy)?.reviewedBy : undefined;
-      const verification = reviewer
-        ? { ...generated.verification, reviewStatus: "reviewed", reviewedBy: reviewer }
-        : generated.verification;
+      const verification = generated.verification;
 
       const ts = now().toISOString();
       const chatId = existingChat?.id ?? randomUUID();
@@ -935,7 +1062,14 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         };
       }
 
-      const retrieved = retrieveGroundedContext(questionText, unitId, allSources, allTopics, null, mode);
+      const retrieved = retrieveGroundedContext(
+        questionText,
+        unitId,
+        allSources,
+        allTopics,
+        null,
+        mode,
+      );
       const sources = retrieved.sources;
       if (!sources.length) {
         return {
@@ -950,7 +1084,8 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       }
 
       const brief =
-        sources[0] && (mode === "case_brief" || sources[0].type === "case") &&
+        sources[0] &&
+        (mode === "case_brief" || sources[0].type === "case") &&
         typeof studyRepo.findBriefById === "function"
           ? await studyRepo.findBriefById(sources[0].id)
           : null;
@@ -966,7 +1101,9 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         reviewerNote: reviewerNote ?? undefined,
       });
 
-      const ok = (generated.verification?.verificationStage ?? generated.verification?.status) === "verified";
+      const ok =
+        (generated.verification?.verificationStage ?? generated.verification?.status) ===
+        "verified";
       return {
         questionId,
         answerMarkdown: generated.contentMarkdown,
@@ -1046,9 +1183,19 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
     async exportNeedsFixCsv() {
       const rows = await aiRepo.listReviewedAnswers({ status: "needs_fix" });
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const header = ["id", "question_id", "unit_id", "status", "reviewer_note", "model_used", "drafted_at"].join(",");
+      const header = [
+        "id",
+        "question_id",
+        "unit_id",
+        "status",
+        "reviewer_note",
+        "model_used",
+        "drafted_at",
+      ].join(",");
       const lines = rows.map((r) =>
-        [r.id, r.questionId, r.unitId, r.status, r.reviewerNote ?? "", r.modelUsed, r.draftedAt].map(esc).join(","),
+        [r.id, r.questionId, r.unitId, r.status, r.reviewerNote ?? "", r.modelUsed, r.draftedAt]
+          .map(esc)
+          .join(","),
       );
       return [header, ...lines].join("\n");
     },
@@ -1195,8 +1342,7 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         const allText = allSubmissions.join(" ").toLowerCase();
         const cited = nextAuthorities.filter((a) => a.used).length;
         const has = (re) => re.test(allText);
-        const avgLen =
-          allSubmissions.reduce((acc, s) => acc + s.length, 0) / allSubmissions.length;
+        const avgLen = allSubmissions.reduce((acc, s) => acc + s.length, 0) / allSubmissions.length;
 
         const items = [
           {
@@ -1214,7 +1360,8 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             score:
               (has(/\b(my lord|my lady|it is submitted|i submit)\b/) ? 3 : 1) +
               (has(/\b(first|second|therefore|accordingly|in conclusion)\b/) ? 3 : 1),
-            feedback: "Open with the court, take points in order, and close with the relief you seek.",
+            feedback:
+              "Open with the court, take points in order, and close with the relief you seek.",
           },
           {
             label: "Answering the bench",

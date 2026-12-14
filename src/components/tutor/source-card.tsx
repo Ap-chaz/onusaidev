@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, BookmarkCheck, ChevronDown, CloudDownload, Network, ShieldCheck } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  ChevronDown,
+  CloudDownload,
+  Network,
+  ShieldCheck,
+} from "lucide-react";
 import { api } from "@/services/api";
 import { savedQuery } from "@/lib/onus";
 import type { SourceCitation, TreatmentStatus } from "@/types/api";
@@ -9,11 +16,52 @@ import { External } from "../common";
 
 const TREATMENT: Record<TreatmentStatus, string> = {
   followed: "Followed",
-  distinguished: "Distinguished",
-  overruled: "Overruled / Narrowed",
+  distinguished: "Distinguished / Narrowed",
+  overruled: "Overruled",
   good_law: "Good law",
 };
-export function TreatmentPill({ status, note }: { status?: TreatmentStatus | undefined; note?: string | undefined }) {
+
+const WEIGHT_LABELS: Record<string, string> = {
+  binding_kenya: "Binding (KE)",
+  received_common_law: "Received Common Law",
+  persuasive_comparative: "Persuasive",
+  doctrinal_theory: "Doctrine",
+};
+
+export function JurisdictionBadge({
+  jurisdiction,
+  authorityWeight,
+}: {
+  jurisdiction?: string | undefined;
+  authorityWeight?: string | undefined;
+}) {
+  if (!jurisdiction && !authorityWeight) return null;
+  const jur = jurisdiction ? jurisdiction.toUpperCase() : "KE";
+  const weightLabel = authorityWeight
+    ? (WEIGHT_LABELS[authorityWeight] ?? authorityWeight)
+    : undefined;
+  const label =
+    jur === "KE" && authorityWeight === "binding_kenya"
+      ? "KE · Binding"
+      : weightLabel
+        ? `${jur} · ${weightLabel}`
+        : jur;
+  return (
+    <span
+      className={`jurisdiction-badge weight-${authorityWeight ?? "binding_kenya"}`}
+      title={`Jurisdiction: ${jur}${weightLabel ? ` (${weightLabel})` : ""}`}
+    >
+      {label}
+    </span>
+  );
+}
+export function TreatmentPill({
+  status,
+  note,
+}: {
+  status?: TreatmentStatus | undefined;
+  note?: string | undefined;
+}) {
   if (!status) return null;
   return (
     <span className={`treatment treatment-${status}`} title={note}>
@@ -47,8 +95,14 @@ export function SourceCard({
   const bookmarked = saved.data?.bookmarks.some((b) => b.id === source.id) ?? false;
   const offline = saved.data?.offlineSources.includes(source.id) ?? false;
   const refresh = () => client.invalidateQueries({ queryKey: ["saved"] });
-  const bookmark = useMutation({ mutationFn: () => api.toggleBookmark(source.id), onSuccess: refresh });
-  const keep = useMutation({ mutationFn: () => api.toggleOfflineSource(source.id), onSuccess: refresh });
+  const bookmark = useMutation({
+    mutationFn: () => api.toggleBookmark(source.id),
+    onSuccess: refresh,
+  });
+  const keep = useMutation({
+    mutationFn: () => api.toggleOfflineSource(source.id),
+    onSuccess: refresh,
+  });
   return (
     <div id={id} className={`source-card ${highlighted || open ? "highlighted" : ""}`}>
       <button className="source-card-heading" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -62,6 +116,10 @@ export function SourceCard({
         ) : (
           <TreatmentPill status={source.treatmentStatus} note={source.treatmentNote} />
         )}
+        <JurisdictionBadge
+          jurisdiction={source.jurisdiction}
+          authorityWeight={source.authorityWeight}
+        />
         <ReviewedBadge by={source.reviewedBy} />
       </div>
       {source.treatmentNote && <p className="micro treatment-note">{source.treatmentNote}</p>}
@@ -70,9 +128,11 @@ export function SourceCard({
         {source.court ??
           (source.type === "theory"
             ? "Legal Theory & Jurisprudence"
-            : source.type === "case"
-              ? "English common law, applied in Kenya via s.2(1) Law of Contract Act"
-              : "Parliament of Kenya")}{" "}
+            : source.type === "institution"
+              ? "Institution / Lecturer Material"
+              : source.type === "case"
+                ? "English common law, applied in Kenya via s.2(1) Law of Contract Act"
+                : "Parliament of Kenya")}{" "}
         · {source.year}
         <br />
         {source.paragraphRef} · Last checked:{" "}
@@ -89,15 +149,29 @@ export function SourceCard({
           : source.excerpt.slice(0, 220) + (source.excerpt.length > 220 ? "…" : "")}
       </p>
       <div className="source-actions">
-        <button className={`chip-button ${offline ? "on" : ""}`} aria-pressed={offline} disabled={keep.isPending} onClick={() => keep.mutate()}>
+        <button
+          className={`chip-button ${offline ? "on" : ""}`}
+          aria-pressed={offline}
+          disabled={keep.isPending}
+          onClick={() => keep.mutate()}
+        >
           <CloudDownload size={13} />
           {offline ? "Saved offline" : "Save Offline"}
         </button>
-        <button className={`chip-button ${bookmarked ? "on" : ""}`} aria-pressed={bookmarked} disabled={bookmark.isPending} onClick={() => bookmark.mutate()}>
+        <button
+          className={`chip-button ${bookmarked ? "on" : ""}`}
+          aria-pressed={bookmarked}
+          disabled={bookmark.isPending}
+          onClick={() => bookmark.mutate()}
+        >
           {bookmarked ? <BookmarkCheck size={13} /> : <Bookmark size={13} />}
           {bookmarked ? "Bookmarked" : "Bookmark"}
         </button>
-        <Link className="chip-button" to="/app/briefs" search={{ tab: "graph", unit: "all", q: "", case: "", node: source.id }}>
+        <Link
+          className="chip-button"
+          to="/app/briefs"
+          search={{ tab: "graph", unit: "all", q: "", case: "", node: source.id }}
+        >
           <Network size={13} />
           View in Citation Graph
         </Link>

@@ -91,7 +91,9 @@ export function Composer({
           ))}
         </div>
         {mode === "moot" && (
-          <Link to="/app/moot" className="micro">Open the full Moot Court →</Link>
+          <Link to="/app/moot" className="micro">
+            Open the full Moot Court →
+          </Link>
         )}
         <div className="composer-right">
           <select aria-label="Query unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
@@ -114,12 +116,48 @@ export function Composer({
   );
 }
 const suggestions = [
-  { icon: Scale, title: "Consideration & Past Consideration", description: "Compare Roscorla v Thomas and Currie v Misa", q: "Compare Roscorla v Thomas and Currie v Misa on consideration", unit: "contract" },
-  { icon: BookOpen, title: "Article 50 Fair Hearing", description: "Fair hearing, fair trial, and administrative action", q: "Explain Article 50 fair hearing and how it differs from Article 47", unit: "constitutional" },
-  { icon: Scale, title: "Interlocutory Injunctions", description: "Giella v Cassman Brown and the Mrao prima facie case", q: "What must I prove to get an interlocutory injunction under Giella?", unit: "civil-litigation" },
-  { icon: BookOpen, title: "Muruatetu & the Death Sentence", description: "What the Supreme Court decided, and the 2021 directions", q: "Explain Muruatetu and the mandatory death sentence", unit: "criminal" },
-  { icon: Scale, title: "Duty of Care", description: "Donoghue v Stevenson to Caparo v Dickman", q: "Explain the duty of care in negligence from Donoghue to Caparo", unit: "torts" },
-  { icon: ShieldQuestion, title: "What if there’s no verified source?", description: "Try an imaginary case. See an honest “Not Found”.", q: "What did the Supreme Court rule in Republic v Imaginary Test Case 2099?", unit: "constitutional" },
+  {
+    icon: Scale,
+    title: "Consideration & Past Consideration",
+    description: "Compare Roscorla v Thomas and Currie v Misa",
+    q: "Compare Roscorla v Thomas and Currie v Misa on consideration",
+    unit: "contract",
+  },
+  {
+    icon: BookOpen,
+    title: "Article 50 Fair Hearing",
+    description: "Fair hearing, fair trial, and administrative action",
+    q: "Explain Article 50 fair hearing and how it differs from Article 47",
+    unit: "constitutional",
+  },
+  {
+    icon: Scale,
+    title: "Natural Law vs Legal Positivism",
+    description: "Compare Aquinas, Austin, and Hart under Article 10 CoK 2010",
+    q: "Explain Natural Law versus Legal Positivism and how Article 10 of the Constitution of Kenya reflects them",
+    unit: "social-foundations",
+  },
+  {
+    icon: BookOpen,
+    title: "Sources of Kenyan Law & Judicature Act",
+    description: "Hierarchy of norms under s.3 Judicature Act and Article 2",
+    q: "Explain the hierarchy of sources of Kenyan law under Article 2 of the Constitution and section 3 of the Judicature Act",
+    unit: "legal-systems",
+  },
+  {
+    icon: Scale,
+    title: "Duty of Care",
+    description: "Donoghue v Stevenson to Caparo v Dickman",
+    q: "Explain the duty of care in negligence from Donoghue to Caparo",
+    unit: "torts",
+  },
+  {
+    icon: ShieldQuestion,
+    title: "What if there’s no verified source?",
+    description: "Try an imaginary case. See an honest “Not Found”.",
+    q: "What did the Supreme Court rule in Republic v Imaginary Test Case 2099?",
+    unit: "constitutional",
+  },
 ];
 export function TutorHome({ prefill }: { prefill: string }) {
   const { user } = useAuth();
@@ -279,7 +317,11 @@ function inline(
     const src = sources.find((x) => x.id === m[1]);
     return src
       ? [
-          <button key={`${key}-${i}`} className="citation-chip inline" onClick={() => onChip(src.id)}>
+          <button
+            key={`${key}-${i}`}
+            className="citation-chip inline"
+            onClick={() => onChip(src.id)}
+          >
             [{src.shortLabel ?? src.citation}]
           </button>,
         ]
@@ -514,8 +556,7 @@ function Answer({
       setCopyError("Clipboard access is unavailable. Select the answer text to copy it.");
     }
   }
-  const verificationStage =
-    message.verification?.verificationStage ?? message.verification?.status;
+  const verificationStage = message.verification?.verificationStage ?? message.verification?.status;
   const refused = verificationStage === "not_found";
   return (
     <article className="answer">
@@ -587,7 +628,11 @@ function Answer({
             </span>
           </div>
           <p className="micro demo-verification-note">{message.verification?.note}</p>
-          <Markdown text={message.contentMarkdown} sources={message.sources ?? []} onChip={openSource} />
+          <Markdown
+            text={message.contentMarkdown}
+            sources={message.sources ?? []}
+            onChip={openSource}
+          />
           <div className="citation-chips">
             {message.sources?.map((x) => (
               <button key={x.id} className="citation-chip" onClick={() => openSource(x.id)}>
@@ -615,14 +660,28 @@ function Answer({
       <div className="answer-actions">
         {!refused && (
           <>
-            <button className="ghost" onClick={() => onMode("explain_simply")} disabled={message.mode === "explain_simply"}>
+            <button
+              className="ghost"
+              onClick={() => onMode("explain_simply")}
+              disabled={message.mode === "explain_simply"}
+            >
               Simplify
             </button>
-            <button className="ghost" onClick={() => onMode("exam_answer")} disabled={message.mode === "exam_answer"}>
+            <button
+              className="ghost"
+              onClick={() => onMode("exam_answer")}
+              disabled={message.mode === "exam_answer"}
+            >
               Exam Answer
             </button>
-            <button className="ghost" disabled={cards.isPending || cards.isSuccess} onClick={() => cards.mutate()}>
-              {cards.isSuccess ? `Flashcards added (${cards.data.created})` : "Create Flashcards from Answer"}
+            <button
+              className="ghost"
+              disabled={cards.isPending || cards.isSuccess}
+              onClick={() => cards.mutate()}
+            >
+              {cards.isSuccess
+                ? `Flashcards added (${cards.data.created})`
+                : "Create Flashcards from Answer"}
             </button>
             <button className="ghost" onClick={copy}>
               <Copy size={14} />
@@ -742,8 +801,7 @@ export function Conversation({ id }: { id: string }) {
               <span className="eyebrow">YOUR QUESTION</span>
               <h1>{msg.contentMarkdown}</h1>
               <span className="micro">
-                {unitLabel(msg.unitId)} ·{" "}
-                {modes.find((m) => m.id === msg.mode)?.label}
+                {unitLabel(msg.unitId)} · {modes.find((m) => m.id === msg.mode)?.label}
               </span>
             </div>
           ) : (

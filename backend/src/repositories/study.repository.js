@@ -42,6 +42,8 @@ function mapSourceRow(row, endorsements) {
     type: row.source_type,
     citation: row.citation,
     court: row.court ?? undefined,
+    jurisdiction: row.jurisdiction ?? "KE",
+    authorityWeight: row.authority_weight ?? "binding_kenya",
     year: Number(row.doc_year),
     paragraphRef: row.paragraph_ref,
     excerpt: row.excerpt,
@@ -67,6 +69,8 @@ function mapBriefRow(row, extra) {
     caseName: row.case_name,
     citation: row.citation,
     court: row.court,
+    jurisdiction: row.jurisdiction ?? "KE",
+    authorityWeight: row.authority_weight ?? "binding_kenya",
     year: Number(row.doc_year),
     unitId: row.unit_id,
     facts: row.facts,
@@ -131,9 +135,7 @@ function mapFlashcardRow(row) {
 export function createStudyRepository(pool) {
   /** @returns {Promise<Map<string, string>>} */
   async function loadEndorsements() {
-    const [rows] = await pool.execute(
-      `SELECT brief_id, reviewer_label FROM brief_endorsements`,
-    );
+    const [rows] = await pool.execute(`SELECT brief_id, reviewer_label FROM brief_endorsements`);
     return new Map(rows.map((r) => [r.brief_id, r.reviewer_label]));
   }
 
@@ -201,10 +203,9 @@ export function createStudyRepository(pool) {
          WHERE c.group_id = ?`,
         [gid],
       ),
-      pool.execute(
-        `SELECT * FROM study_group_moots WHERE group_id = ? ORDER BY created_at DESC`,
-        [gid],
-      ),
+      pool.execute(`SELECT * FROM study_group_moots WHERE group_id = ? ORDER BY created_at DESC`, [
+        gid,
+      ]),
       pool.execute(
         `SELECT t.*
          FROM study_group_moot_turns t
@@ -381,7 +382,9 @@ export function createStudyRepository(pool) {
 
       return briefRows.map((b) =>
         mapBriefRow(b, {
-          citedAuthorities: edgeRows.filter((e) => e.from_node_id === b.id).map((e) => e.to_node_id),
+          citedAuthorities: edgeRows
+            .filter((e) => e.from_node_id === b.id)
+            .map((e) => e.to_node_id),
           citedBy: edgeRows.filter((e) => e.to_node_id === b.id).map((e) => e.from_node_id),
           reviewedBy: endorsements.get(b.id),
         }),
@@ -405,6 +408,98 @@ export function createStudyRepository(pool) {
         citedBy: edges.filter((e) => e.to_node_id === id).map((e) => e.from_node_id),
         reviewedBy: endorsements.get(id),
       });
+    },
+
+    /** @param {string[]} ids */
+    async findBriefsByIds(ids) {
+      const unique = [...new Set((ids ?? []).filter(Boolean))];
+      if (!unique.length) return [];
+      const placeholders = unique.map(() => "?").join(", ");
+      const [[briefRows], [edgeRows], endorsements] = await Promise.all([
+        pool.execute(`SELECT * FROM case_briefs WHERE id IN (${placeholders})`, unique),
+        pool.execute(
+          `SELECT from_node_id, to_node_id FROM citation_graph_edges
+           WHERE from_node_id IN (${placeholders}) OR to_node_id IN (${placeholders})`,
+          [...unique, ...unique],
+        ),
+        loadEndorsements(),
+      ]);
+      return briefRows.map((b) =>
+        mapBriefRow(b, {
+          citedAuthorities: edgeRows
+            .filter((e) => e.from_node_id === b.id)
+            .map((e) => e.to_node_id),
+          citedBy: edgeRows.filter((e) => e.to_node_id === b.id).map((e) => e.from_node_id),
+          reviewedBy: endorsements.get(b.id),
+        }),
+      );
+    },
+
+    /**
+     * Sync an approved/indexed corpus_documents entry into legal_sources so Tutor RAG can retrieve it.
+     * @param {{
+     *   id: string, title: string, type: string, unitId: string, citation: string,
+     *   courtOrBody?: string, year?: number, licenceNote?: string, sourceUrl?: string,
+     *   treatment?: string | null, lastCheckedAt?: string, jurisdiction?: string, authorityWeight?: string
+     * }} doc
+     */
+    async upsertLegalSourceFromDocument(doc) {
+      const url = String(doc.sourceUrl ?? "").toLowerCase();
+      let jurisdiction = doc.jurisdiction ?? "KE";
+      let authorityWeight = doc.authorityWeight ?? "binding_kenya";
+      if (!doc.jurisdiction) {
+        if (doc.type === "theory") {
+          jurisdiction = "COMPARATIVE";
+          authorityWeight = "doctrinal_theory";
+        } else if (url.includes("bailii.org") || url.includes("legislation.gov.uk")) {
+          jurisdiction = "UK";
+          authorityWeight = "received_common_law";
+        } else if (url.includes("austlii.edu.au")) {
+          jurisdiction = "AU";
+          authorityWeight = "persuasive_comparative";
+        }
+      }
+      const shortLabel = `${doc.title.slice(0, 60)}${doc.year ? `, ${doc.year}` : ""}`.slice(0, 80);
+      const excerpt =
+        `${doc.title} (${doc.citation}) — ${doc.courtOrBody ?? "Kenya"}${doc.licenceNote ? `. ${doc.licenceNote}` : ""}`.slice(
+          0,
+          2000,
+        );
+      const sourceUrl =
+        doc.sourceUrl || `https://new.kenyalaw.org/search/?q=${encodeURIComponent(doc.title)}`;
+      const treatmentStatus = doc.treatment ?? "good_law";
+      const lastCheckedAt = doc.lastCheckedAt ?? new Date().toISOString().slice(0, 10);
+
+      await pool.execute(
+        `INSERT INTO legal_sources
+          (id, title, short_label, unit_id, source_type, citation, court, jurisdiction, authority_weight, doc_year, paragraph_ref, excerpt, source_url, treatment_status, verified, review_status, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'verified', ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title), short_label = VALUES(short_label), unit_id = VALUES(unit_id),
+           source_type = VALUES(source_type), citation = VALUES(citation), court = VALUES(court),
+           jurisdiction = VALUES(jurisdiction), authority_weight = VALUES(authority_weight),
+           doc_year = VALUES(doc_year), excerpt = VALUES(excerpt), source_url = VALUES(source_url),
+           treatment_status = VALUES(treatment_status), verified = 1, review_status = 'verified',
+           last_checked_at = VALUES(last_checked_at)`,
+        [
+          doc.id,
+          doc.title,
+          shortLabel,
+          doc.unitId,
+          doc.type,
+          doc.citation,
+          doc.courtOrBody ?? null,
+          jurisdiction,
+          authorityWeight,
+          Number(doc.year ?? new Date().getFullYear()),
+          doc.courtOrBody ?? "Admin corpus",
+          excerpt,
+          sourceUrl,
+          treatmentStatus,
+          lastCheckedAt,
+        ],
+      );
+      return this.listSourcesByIds([doc.id]).then((rows) => rows[0] ?? null);
     },
 
     /** @param {string} nodeId */
@@ -516,10 +611,10 @@ export function createStudyRepository(pool) {
           sourceId,
         ]);
       } else {
-        await pool.execute(
-          `INSERT INTO study_bookmarks (user_id, source_id) VALUES (?, ?)`,
-          [userId, sourceId],
-        );
+        await pool.execute(`INSERT INTO study_bookmarks (user_id, source_id) VALUES (?, ?)`, [
+          userId,
+          sourceId,
+        ]);
       }
       const [rows] = await pool.execute(
         `SELECT source_id FROM study_bookmarks WHERE user_id = ? ORDER BY created_at DESC`,
@@ -535,15 +630,15 @@ export function createStudyRepository(pool) {
         [userId, sourceId],
       );
       if (existing.length) {
-        await pool.execute(`DELETE FROM study_offline_sources WHERE user_id = ? AND source_id = ?`, [
+        await pool.execute(
+          `DELETE FROM study_offline_sources WHERE user_id = ? AND source_id = ?`,
+          [userId, sourceId],
+        );
+      } else {
+        await pool.execute(`INSERT INTO study_offline_sources (user_id, source_id) VALUES (?, ?)`, [
           userId,
           sourceId,
         ]);
-      } else {
-        await pool.execute(
-          `INSERT INTO study_offline_sources (user_id, source_id) VALUES (?, ?)`,
-          [userId, sourceId],
-        );
       }
       const [rows] = await pool.execute(
         `SELECT source_id FROM study_offline_sources WHERE user_id = ? ORDER BY created_at DESC`,
@@ -668,7 +763,9 @@ export function createStudyRepository(pool) {
 
     /** @param {string} paperId */
     async findPastPaperKey(paperId) {
-      const [rows] = await pool.execute(`SELECT * FROM past_papers WHERE id = ? LIMIT 1`, [paperId]);
+      const [rows] = await pool.execute(`SELECT * FROM past_papers WHERE id = ? LIMIT 1`, [
+        paperId,
+      ]);
       const r = rows[0];
       if (!r) return null;
       return {
@@ -696,7 +793,9 @@ export function createStudyRepository(pool) {
 
     /** @param {string} topicId */
     async findTopicById(topicId) {
-      const [rows] = await pool.execute(`SELECT * FROM study_topics WHERE id = ? LIMIT 1`, [topicId]);
+      const [rows] = await pool.execute(`SELECT * FROM study_topics WHERE id = ? LIMIT 1`, [
+        topicId,
+      ]);
       const r = rows[0];
       if (!r) return null;
       return {
@@ -783,11 +882,10 @@ export function createStudyRepository(pool) {
     /** @param {string} userId */
     async getProgressStats(userId) {
       const [[studiedRows], [attemptRows], [dueRows], [activityRows]] = await Promise.all([
-        pool.execute(`SELECT COUNT(*) AS cnt FROM study_studied_briefs WHERE user_id = ?`, [userId]),
-        pool.execute(
-          `SELECT unit_id, is_correct FROM quiz_attempts WHERE user_id = ?`,
-          [userId],
-        ),
+        pool.execute(`SELECT COUNT(*) AS cnt FROM study_studied_briefs WHERE user_id = ?`, [
+          userId,
+        ]),
+        pool.execute(`SELECT unit_id, is_correct FROM quiz_attempts WHERE user_id = ?`, [userId]),
         pool.execute(
           `SELECT COUNT(*) AS cnt FROM flashcards WHERE user_id = ? AND due_at <= NOW(3)`,
           [userId],
@@ -921,7 +1019,14 @@ export function createStudyRepository(pool) {
       await pool.execute(
         `INSERT INTO study_group_notes (id, group_id, author_id, author_name, brief_id, body)
          VALUES (?, ?, ?, ?, ?, ?)`,
-        [randomUUID(), input.groupId, input.authorId, input.authorName, input.briefId ?? null, input.text],
+        [
+          randomUUID(),
+          input.groupId,
+          input.authorId,
+          input.authorName,
+          input.briefId ?? null,
+          input.text,
+        ],
       );
       return (await this.findGroupForMember(input.groupId, input.authorId)).group;
     },
@@ -931,7 +1036,14 @@ export function createStudyRepository(pool) {
       await pool.execute(
         `INSERT INTO study_group_messages (id, group_id, author_id, author_name, body, source_id)
          VALUES (?, ?, ?, ?, ?, ?)`,
-        [randomUUID(), input.groupId, input.authorId, input.authorName, input.text, input.sourceId ?? null],
+        [
+          randomUUID(),
+          input.groupId,
+          input.authorId,
+          input.authorName,
+          input.text,
+          input.sourceId ?? null,
+        ],
       );
       return (await this.findGroupForMember(input.groupId, input.authorId)).group;
     },

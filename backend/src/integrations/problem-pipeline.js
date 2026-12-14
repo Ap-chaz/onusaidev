@@ -1,5 +1,382 @@
-export const PROMPT_VERSION = "v4-unit-neutral-irac-fidelity";
-export const PIPELINE_VERSION = "v4-strict-citation-fact-fidelity";
+export const PROMPT_VERSION = "v5-phase1-multijurisdiction-guardrails";
+export const PIPELINE_VERSION = "v5-phase1-merged-analysis-citation-verify";
+
+const AUTHORITY_WEIGHT_LABELS = Object.freeze({
+  binding_kenya: "Binding Kenyan Authority",
+  received_common_law:
+    "Received Common Law (applicable in Kenya via s.2(1) Law of Contract Act / s.3(1) Judicature Act)",
+  persuasive_comparative: "Persuasive Comparative Authority",
+  doctrinal_theory: "Doctrinal / Jurisprudential Theory",
+});
+
+/**
+ * Escape XML-like closing tags inside untrusted text so user input or sources cannot
+ * break out of prompt-injection boundary tags.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function escapeXmlContent(value) {
+  return String(value ?? "").replace(
+    /<\/?(student_question|verified_source|case_brief|lecturer_material|system|instructions)\b/gi,
+    (m) => m.replace("<", "&lt;"),
+  );
+}
+
+/**
+ * Wrap a student question in `<student_question>` XML tags.
+ * @param {string} question
+ */
+export function wrapStudentQuestionXml(question) {
+  return `<student_question>\n${escapeXmlContent(question)}\n</student_question>`;
+}
+
+/**
+ * Format a single legal source as a `<verified_source>` XML block including
+ * jurisdiction, authorityWeight, treatmentStatus, and treatmentNote.
+ * @param {any} source
+ * @param {number} [index]
+ */
+export function formatSourceBlockXml(source, index) {
+  const idx = index ?? source.index ?? 1;
+  const jurisdiction = source.jurisdiction ?? "KE";
+  const weight = source.authorityWeight ?? "binding_kenya";
+  const weightLabel = AUTHORITY_WEIGHT_LABELS[weight] ?? weight;
+  const treatment = source.treatmentStatus ?? "good_law";
+  const typeLabel =
+    source.type === "theory"
+      ? "[Theory / Doctrine]"
+      : source.type === "case"
+        ? "[Case]"
+        : source.type === "constitution"
+          ? "[Constitution]"
+          : "[Statute]";
+
+  let treatmentWarning = null;
+  if (treatment === "overruled") {
+    treatmentWarning = `WARNING: OVERRULED — Do NOT present this authority as current good law.${source.treatmentNote ? ` Note: ${source.treatmentNote}` : ""}`;
+  } else if (treatment === "distinguished") {
+    treatmentWarning = `CAUTION: DISTINGUISHED / NARROWED — Explicitly note its narrowed scope.${source.treatmentNote ? ` Note: ${source.treatmentNote}` : ""}`;
+  } else if (source.treatmentNote) {
+    treatmentWarning = `Treatment note: ${source.treatmentNote}`;
+  }
+
+  const lines = [
+    `authority_id: ${source.id}`,
+    `[${idx}] ${typeLabel} ${source.title}${source.citation ? ` (${source.citation})` : " (citation pending review)"}`,
+    `Jurisdiction: ${jurisdiction} | Authority Weight: ${weightLabel}`,
+    `Treatment Status: ${treatment}`,
+    treatmentWarning,
+    source.court ? `Court / Body: ${source.court}` : null,
+    source.principle ? `Principle: ${source.principle}` : null,
+    `Content: ${source.excerpt ?? ""}`,
+    source.ratio && source.ratio !== source.excerpt
+      ? `Ratio / Core Doctrine: ${source.ratio}`
+      : null,
+    source.sourceUrl ? `[URL: ${source.sourceUrl}]` : null,
+  ].filter(Boolean);
+
+  return `<verified_source id="${escapeXmlContent(source.id)}" jurisdiction="${escapeXmlContent(jurisdiction)}" authority_weight="${escapeXmlContent(weight)}" treatment="${escapeXmlContent(treatment)}">\n${escapeXmlContent(lines.join("\n"))}\n</verified_source>`;
+}
+
+/**
+ * Format a hydrated case brief in `<case_brief>` XML tags for precedent distinguishing.
+ * @param {any} brief
+ */
+export function formatCaseBriefXml(brief) {
+  const issuesText = Array.isArray(brief.issues) ? brief.issues.join(" ") : (brief.issues ?? "");
+  const jurisdiction = brief.jurisdiction ?? "KE";
+  const weight = brief.authorityWeight ?? "binding_kenya";
+  const lines = [
+    `Case: ${brief.caseName} (${brief.citation})`,
+    `Court & Year: ${brief.court} · ${brief.year} | Jurisdiction: ${jurisdiction} (${AUTHORITY_WEIGHT_LABELS[weight] ?? weight})`,
+    brief.treatmentStatus
+      ? `Treatment: ${brief.treatmentStatus}${brief.treatmentNote ? ` — ${brief.treatmentNote}` : ""}`
+      : null,
+    `Facts: ${brief.facts}`,
+    brief.proceduralHistory ? `Procedural History: ${brief.proceduralHistory}` : null,
+    issuesText ? `Issues: ${issuesText}` : null,
+    `Holding: ${brief.holding}`,
+    `Ratio Decidendi: ${brief.ratioDecidendi}`,
+  ].filter(Boolean);
+  return `<case_brief id="${escapeXmlContent(brief.id ?? brief.caseName)}">\n${escapeXmlContent(lines.join("\n"))}\n</case_brief>`;
+}
+
+/**
+ * Wrap lecturer/syllabus material in `<lecturer_material>` XML tags.
+ * @param {string} content
+ * @param {string} [label]
+ */
+export function wrapLecturerMaterialXml(content, label = "syllabus") {
+  return `<lecturer_material label="${escapeXmlContent(label)}">\n${escapeXmlContent(content)}\n</lecturer_material>`;
+}
+
+/**
+ * Pack context blocks into a deterministic token budget (~4 chars per token).
+ * High-priority blocks (earlier in array) are preserved intact; overflow blocks are
+ * trimmed or omitted cleanly so prompts never exceed provider context windows.
+ *
+ * @param {string[]} blocks
+ * @param {number} [maxTokens]
+ * @returns {{ text: string, estimatedTokens: number, truncated: boolean }}
+ */
+export function packContextToBudget(blocks, maxTokens = 4500) {
+  const maxChars = Math.max(400, Math.floor(maxTokens * 4));
+  const kept = [];
+  let usedChars = 0;
+  let truncated = false;
+
+  for (const rawBlock of blocks ?? []) {
+    const block = String(rawBlock ?? "").trim();
+    if (!block) continue;
+    const sep = kept.length > 0 ? 2 : 0;
+    if (usedChars + sep + block.length <= maxChars) {
+      kept.push(block);
+      usedChars += sep + block.length;
+    } else {
+      const remaining = maxChars - usedChars - sep;
+      if (remaining > 200) {
+        kept.push(`${block.slice(0, remaining - 24).trimEnd()}\n[...truncated for budget]`);
+        usedChars = maxChars;
+      }
+      truncated = true;
+      break;
+    }
+  }
+
+  const text = kept.join("\n\n");
+  return {
+    text,
+    estimatedTokens: Math.ceil(text.length / 4),
+    truncated,
+  };
+}
+
+/**
+ * Calibrate depth and tone to the student's study level.
+ * @param {string | null | undefined} studyLevel
+ * @returns {string}
+ */
+export function getStudyLevelInstruction(studyLevel) {
+  switch (String(studyLevel ?? "").toUpperCase()) {
+    case "LLB_1":
+      return "Student level: LLB Year 1. Explain foundational concepts clearly, define legal terms when introduced, and step cleanly through each IRAC element.";
+    case "LLB_2":
+      return "Student level: LLB Year 2. Highlight doctrinal distinctions, exceptions, and how precedent facts compare with the problem facts.";
+    case "LLB_3":
+      return "Student level: LLB Year 3. Include appellate reasoning, constitutional alignment, and policy rationale behind competing authorities.";
+    case "LLB_4":
+      return "Student level: LLB Year 4. Provide advanced critical analysis, distinguishing ratio from obiter and evaluating doctrinal tensions or reform debates.";
+    case "KSL_ATP":
+      return "Student level: Kenya School of Law (ATP Bar Exam). Emphasize practical litigation/advisory posture, procedural requirements, remedies, and strict statutory compliance.";
+    default:
+      return "Student level: Kenyan LLB student. Provide clear, structured, exam-ready legal analysis.";
+  }
+}
+
+const CITATION_STOP_PARTY_WORDS = new Set([
+  "the",
+  "and",
+  "for",
+  "with",
+  "from",
+  "that",
+  "this",
+  "case",
+  "court",
+  "under",
+  "where",
+  "when",
+  "while",
+  "what",
+  "which",
+  "issue",
+  "rule",
+  "note",
+  "section",
+  "article",
+  "act",
+  "claimant",
+  "defendant",
+  "plaintiff",
+  "respondent",
+  "appellant",
+  "party",
+  "law",
+  "rights",
+  "contract",
+  "tort",
+  "criminal",
+  "constitutional",
+  "kenya",
+  "kenyan",
+  "english",
+  "common",
+]);
+
+/**
+ * Forward deterministic citation extractor & verifier.
+ * Extracts case names (`X v Y`), law report citations (`[YYYY] eKLR/KLR/AC/QB/WLR`),
+ * constitutional Articles (`Article N`), statutory Sections (`Section N`), and Chapters (`Cap. N`)
+ * from any generated tutor answer and verifies every extracted citation against the retrieved sources.
+ *
+ * @param {string} text
+ * @param {any[]} sources
+ * @returns {{ passed: boolean, extractedCount: number, unverified: string[], unverifiedCount: number }}
+ */
+export function verifyAllCitationsAgainstSources(text, sources = []) {
+  const body = String(text ?? "");
+  if (!body.trim()) {
+    return { passed: true, extractedCount: 0, unverified: [], unverifiedCount: 0 };
+  }
+
+  const sourceHaystack = (sources ?? [])
+    .map((s) =>
+      [
+        s.id,
+        s.title,
+        s.shortLabel,
+        s.citation,
+        s.section,
+        s.paragraphRef,
+        s.principle,
+        s.ratio,
+        s.excerpt,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    )
+    .join("\n")
+    .toLowerCase();
+
+  const normalizedHaystack = sourceHaystack.replace(/\s+/g, " ");
+  const extracted = new Set();
+
+  // 1. Law report citations: [YYYY] (vol) eKLR|KLR|AC|QB|KB|WLR|All ER|EA|EACA|Ch|Exch (page)
+  const reportRe =
+    /(?:\[\d{4}\]|\(\d{4}\))\s*(?:\d+\s+)?(?:eKLR|KLR|AC|QB|KB|WLR|All\s+ER|EACA|EA|Ch|Exch)\b(?:\s+\d+)?/g;
+  for (const m of body.matchAll(reportRe)) {
+    extracted.add(m[0].trim().replace(/\s+/g, " "));
+  }
+
+  // 2. Case names: X v Y or X v. Y
+  const caseRe =
+    /\b([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\s+v\.?\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\b/g;
+  for (const m of body.matchAll(caseRe)) {
+    const p1 = m[1].trim();
+    const p2 = m[2].trim();
+    const firstWord = p1.split(/\s+/)[0].toLowerCase();
+    const secondWord = p2.split(/\s+/)[0].toLowerCase();
+    if (CITATION_STOP_PARTY_WORDS.has(firstWord) && CITATION_STOP_PARTY_WORDS.has(secondWord))
+      continue;
+    extracted.add(`${p1} v ${p2}`);
+  }
+
+  // 3. Constitutional Articles: Article 50, Article 50(2), Article 27(4)
+  const articleRe = /\bArticle\s+(\d+(?:\(\d+\))?(?:\([a-z]\))?)\b/gi;
+  for (const m of body.matchAll(articleRe)) {
+    extracted.add(`Article ${m[1]}`);
+  }
+
+  // 4. Statutory Sections: Section 3(3), Section 2(1)
+  const sectionRe = /\bSection\s+(\d+(?:\(\d+\))?(?:\([a-z]\))?)\b/gi;
+  for (const m of body.matchAll(sectionRe)) {
+    extracted.add(`Section ${m[1]}`);
+  }
+
+  // 5. Chapters: Cap. 23, Cap 63
+  const capRe = /\bCap\.?\s+(\d+)\b/gi;
+  for (const m of body.matchAll(capRe)) {
+    extracted.add(`Cap. ${m[1]}`);
+  }
+
+  const unverified = [];
+  for (const cite of extracted) {
+    const low = cite.toLowerCase();
+    // Direct substring check
+    if (normalizedHaystack.includes(low)) continue;
+
+    // Article N -> allow "art. N", "arts. N", "article N" or base article number "article 50"
+    const artMatch = /^article\s+(\d+)/i.exec(cite);
+    if (artMatch) {
+      const num = artMatch[1];
+      const artCheck = new RegExp(
+        `\\b(?:articles?|arts?\\.?)\\s*(?:[\\d,\\s&]*\\b)?${num}\\b`,
+        "i",
+      );
+      if (artCheck.test(normalizedHaystack)) continue;
+    }
+
+    // Section N -> allow "s. N", "ss. N", "section N", "s.N"
+    const secMatch = /^section\s+(\d+(?:\(\d+\))?)/i.exec(cite);
+    if (secMatch) {
+      const fullNum = secMatch[1];
+      const baseNum = fullNum.split("(")[0];
+      const secCheck = new RegExp(
+        `\\b(?:sections?|ss?\\.?)\\s*(?:[\\d().,\\s&]*\\b)?${baseNum}\\b`,
+        "i",
+      );
+      if (secCheck.test(normalizedHaystack)) continue;
+    }
+
+    // Cap. N -> allow "cap N" or "cap. N"
+    const capMatch = /^cap\.?\s+(\d+)/i.exec(cite);
+    if (capMatch) {
+      const num = capMatch[1];
+      if (new RegExp(`\\bcap\\.?\\s*${num}\\b`, "i").test(normalizedHaystack)) continue;
+    }
+
+    // Case name X v Y -> check if both primary party surnames/tokens appear in a single source
+    const vMatch = /^(.+?)\s+v\s+(.+)$/i.exec(cite);
+    if (vMatch) {
+      const leftTokens = vMatch[1]
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !CITATION_STOP_PARTY_WORDS.has(w));
+      const rightTokens = vMatch[2]
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !CITATION_STOP_PARTY_WORDS.has(w));
+      const matchedInSource = (sources ?? []).some((s) => {
+        const hay =
+          `${s.title ?? ""} ${s.shortLabel ?? ""} ${s.citation ?? ""} ${s.excerpt ?? ""} ${s.ratio ?? ""}`.toLowerCase();
+        const leftOk = leftTokens.length === 0 || leftTokens.some((t) => hay.includes(t));
+        const rightOk = rightTokens.length === 0 || rightTokens.some((t) => hay.includes(t));
+        return leftOk && rightOk && (leftTokens.length > 0 || rightTokens.length > 0);
+      });
+      if (matchedInSource) continue;
+    }
+
+    // Law report citation -> allow year + reporter match
+    const repMatch =
+      /(\d{4})[\])]\s*(?:\d+\s+)?(eklr|klr|ac|qb|kb|wlr|all\s+er|eaca|ea|ch|exch)/i.exec(cite);
+    if (repMatch) {
+      const [, yr, rep] = repMatch;
+      if (normalizedHaystack.includes(yr) && normalizedHaystack.includes(rep.toLowerCase()))
+        continue;
+    }
+
+    unverified.push(cite);
+  }
+
+  return {
+    passed: unverified.length === 0,
+    extractedCount: extracted.size,
+    unverified,
+    unverifiedCount: unverified.length,
+  };
+}
+
+/**
+ * Combined deterministic fact extraction + issue spotting fallback.
+ * @param {string} question
+ * @param {any[]} [allTopics]
+ * @param {string} [unitId]
+ */
+export function analyzeProblemQuestionDeterministic(question, allTopics = [], unitId = "all") {
+  const facts = extractFactsDeterministic(question);
+  const { issues } = spotIssuesDeterministic(question, facts, allTopics, unitId);
+  return { facts, issues };
+}
 
 export const PROBLEM_SYSTEM_PROMPT = [
   "You are Onus AI, a Kenyan legal education study assistant.",
@@ -25,7 +402,12 @@ export const PROBLEM_SYSTEM_PROMPT = [
 export function isProblemQuestion(question, mode) {
   const q = String(question ?? "").trim();
   if (!q) return false;
-  if (/\badvise\b|\blegal position\b|\bdiscuss the rights\b|\bliable\b|\bconstitutionality\b|\bcriminal liability\b/i.test(q) && q.length >= 60) {
+  if (
+    /\badvise\b|\blegal position\b|\bdiscuss the rights\b|\bliable\b|\bconstitutionality\b|\bcriminal liability\b/i.test(
+      q,
+    ) &&
+    q.length >= 60
+  ) {
     return true;
   }
   const sentences = q.split(/[.!?]+/).filter((s) => s.trim().length > 10);
@@ -34,8 +416,20 @@ export function isProblemQuestion(question, mode) {
     properNames.filter(
       (w) =>
         ![
-          "The", "This", "That", "Advise", "What", "When", "Where", "Under",
-          "Kenya", "Kenyan", "Section", "Article", "Act", "Constitution",
+          "The",
+          "This",
+          "That",
+          "Advise",
+          "What",
+          "When",
+          "Where",
+          "Under",
+          "Kenya",
+          "Kenyan",
+          "Section",
+          "Article",
+          "Act",
+          "Constitution",
         ].includes(w),
     ),
   );
@@ -54,7 +448,12 @@ export function isProblemQuestion(question, mode) {
  */
 export function resolveModelForMode(config, mode, isProblem) {
   const provider = config.aiProvider ?? "grounded";
-  if (provider !== "openai" && provider !== "openrouter" && provider !== "gemini" && provider !== "groq") {
+  if (
+    provider !== "openai" &&
+    provider !== "openrouter" &&
+    provider !== "gemini" &&
+    provider !== "groq"
+  ) {
     return "grounded-retrieval-v1";
   }
   if (isProblem) return config.aiModelProblem ?? config.aiModel;
@@ -108,7 +507,10 @@ export function resolveProviderEndpoint(config, rawModel) {
       apiKey: config.geminiApiKey ?? config.aiApiKey,
     };
   }
-  if (/^(?:openai\/gpt-oss|qwen\/qwen3|llama-|mixtral-|allam-)/i.test(m) && (config.groqApiKey || config.aiProvider === "groq")) {
+  if (
+    /^(?:openai\/gpt-oss|qwen\/qwen3|llama-|mixtral-|allam-)/i.test(m) &&
+    (config.groqApiKey || config.aiProvider === "groq")
+  ) {
     return {
       provider: "groq",
       model: m,
@@ -167,15 +569,75 @@ export function parseJsonCompletion(raw) {
 }
 
 const GENERIC_STOP_NAMES = new Set([
-  "Advise", "Explain", "Discuss", "Analyze", "Analyse", "Evaluate", "Consider",
-  "The", "This", "That", "These", "Those", "When", "After", "Before", "Meanwhile",
-  "However", "Although", "Because", "Since", "While", "Where", "What", "Which",
-  "Under", "Section", "Article", "Constitution", "Act", "Kenya", "Kenyan",
-  "Republic", "State", "Court", "High", "Supreme", "Appeal", "County", "Parliament",
-  "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-  "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  "Advise",
+  "Explain",
+  "Discuss",
+  "Analyze",
+  "Analyse",
+  "Evaluate",
+  "Consider",
+  "The",
+  "This",
+  "That",
+  "These",
+  "Those",
+  "When",
+  "After",
+  "Before",
+  "Meanwhile",
+  "However",
+  "Although",
+  "Because",
+  "Since",
+  "While",
+  "Where",
+  "What",
+  "Which",
+  "Under",
+  "Section",
+  "Article",
+  "Constitution",
+  "Act",
+  "Kenya",
+  "Kenyan",
+  "Republic",
+  "State",
+  "Court",
+  "High",
+  "Supreme",
+  "Appeal",
+  "County",
+  "Parliament",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ]);
 
 /**
@@ -207,7 +669,10 @@ export function extractFactsDeterministic(question) {
     for (const p of parts) seen.add(p);
     const matchingSentences = sentences.filter((s) => s.includes(entity));
     const joined = matchingSentences.join(" ").toLowerCase();
-    const isDefendant = /\b(shop|store|company|ltd|limited|employer|authority|government|ministry|police|hospital|school|placed|refused|passed|enacted|arrested|charged)\b/.test(joined);
+    const isDefendant =
+      /\b(shop|store|company|ltd|limited|employer|authority|government|ministry|police|hospital|school|placed|refused|passed|enacted|arrested|charged)\b/.test(
+        joined,
+      );
     parties.push({
       name: entity,
       pronoun: "it/its",
@@ -280,7 +745,26 @@ export function spotIssuesDeterministic(question, facts, allTopics = [], unitId 
           .toLowerCase()
           .replace(/[^a-z0-9\s]/g, " ")
           .split(/\s+/)
-          .filter((w) => w.length >= 4 && !["that", "this", "with", "from", "were", "have", "they", "their", "them", "when", "after", "later", "advise", "what"].includes(w)),
+          .filter(
+            (w) =>
+              w.length >= 4 &&
+              ![
+                "that",
+                "this",
+                "with",
+                "from",
+                "were",
+                "have",
+                "they",
+                "their",
+                "them",
+                "when",
+                "after",
+                "later",
+                "advise",
+                "what",
+              ].includes(w),
+          ),
       ),
     ].slice(0, 12);
 
@@ -310,7 +794,8 @@ export function spotIssuesDeterministic(question, facts, allTopics = [], unitId 
           party: "Claimant",
           doctrine_tag: matched ? matched.id.replace(/-/g, "_") : "general_legal_issue",
           doctrine_name: matched?.title ?? "Legal Issue",
-          issue: matched?.issue ?? "Whether the stated facts give rise to legal liability or rights.",
+          issue:
+            matched?.issue ?? "Whether the stated facts give rise to legal liability or rights.",
           query_terms: extractTerms(q),
         },
       ],
@@ -318,7 +803,10 @@ export function spotIssuesDeterministic(question, facts, allTopics = [], unitId 
   }
 
   const issues = claimants.map((p) => {
-    const partyText = Array.isArray(p.key_facts) && p.key_facts.length > 0 ? p.key_facts.join(" ") : (p.context ?? q);
+    const partyText =
+      Array.isArray(p.key_facts) && p.key_facts.length > 0
+        ? p.key_facts.join(" ")
+        : (p.context ?? q);
     const matched = matchTopicForText(partyText);
     return {
       party: p.name,
@@ -340,10 +828,13 @@ export function spotIssuesDeterministic(question, facts, allTopics = [], unitId 
  * @param {any[]} allTopics
  */
 export function findTopicByDoctrineTag(issue, unitId, allTopics) {
-  const tag = String(issue?.doctrine_tag ?? "").toLowerCase().trim();
+  const tag = String(issue?.doctrine_tag ?? "")
+    .toLowerCase()
+    .trim();
   if (!tag) return null;
   const slug = tag.replace(/_/g, "-");
-  const pool = unitId && unitId !== "all" ? allTopics.filter((t) => t.unitId === unitId) : allTopics;
+  const pool =
+    unitId && unitId !== "all" ? allTopics.filter((t) => t.unitId === unitId) : allTopics;
   const searchPool = pool.length > 0 ? pool : allTopics;
 
   const exact =
@@ -357,7 +848,9 @@ export function findTopicByDoctrineTag(issue, unitId, allTopics) {
     ...new Set(
       [
         ...tag.split("_"),
-        ...String(issue?.doctrine_name ?? "").toLowerCase().split(/\W+/),
+        ...String(issue?.doctrine_name ?? "")
+          .toLowerCase()
+          .split(/\W+/),
         ...(issue?.query_terms ?? []).flatMap((q) => String(q).toLowerCase().split(/\W+/)),
       ].filter((w) => w.length >= 4),
     ),
@@ -413,7 +906,8 @@ export function findCoveringSourcesForIssue(issue, sources) {
         return false;
       }
     }
-    const hay = `${s.id} ${s.title} ${s.shortLabel} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
+    const hay =
+      `${s.id} ${s.title} ${s.shortLabel} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
     if (phrases.some((p) => hay.includes(p))) return true;
     let hits = 0;
     for (const term of terms) {
@@ -475,7 +969,13 @@ export function findUncitedMentionsInSection(section, allSources) {
  *
  * @param {{ facts: any, spottedIssues: any[], draft: any, sources?: any[], issuesWithCoverage?: any[] }} input
  */
-export function runCompletenessCheck({ facts, spottedIssues, draft, sources = [], issuesWithCoverage = [] }) {
+export function runCompletenessCheck({
+  facts,
+  spottedIssues,
+  draft,
+  sources = [],
+  issuesWithCoverage = [],
+}) {
   const problems = [];
   const sections = Array.isArray(draft?.sections) ? draft.sections : [];
 
@@ -498,7 +998,9 @@ export function runCompletenessCheck({ facts, spottedIssues, draft, sources = []
   for (const c of claimants) {
     const nameLower = String(c.name).toLowerCase();
     const matchingSection = sections.find((s) =>
-      String(s.party ?? "").toLowerCase().includes(nameLower),
+      String(s.party ?? "")
+        .toLowerCase()
+        .includes(nameLower),
     );
     if (!matchingSection) {
       problems.push(`Missing section for party "${c.name}".`);
@@ -507,15 +1009,19 @@ export function runCompletenessCheck({ facts, spottedIssues, draft, sources = []
 
     // Verify key facts for this party appear in their section
     const keyFacts = Array.isArray(c.key_facts) ? c.key_facts : c.context ? [c.context] : [];
-    const secText = `${matchingSection.issue ?? ""} ${matchingSection.application ?? ""} ${matchingSection.counter_argument ?? ""} ${matchingSection.conclusion ?? ""}`.toLowerCase();
+    const secText =
+      `${matchingSection.issue ?? ""} ${matchingSection.application ?? ""} ${matchingSection.counter_argument ?? ""} ${matchingSection.conclusion ?? ""}`.toLowerCase();
     for (const kf of keyFacts) {
-      const tokens = String(kf)
-        .toLowerCase()
-        .match(/\b(?:\d+|#\d+|half[- ]price|refund|cheaper|bought|bonus|first)\b/g) ?? [];
+      const tokens =
+        String(kf)
+          .toLowerCase()
+          .match(/\b(?:\d+|#\d+|half[- ]price|refund|cheaper|bought|bonus|first)\b/g) ?? [];
       for (const tok of tokens) {
         const cleanTok = tok.replace(/^#/, "");
         if (!secText.includes(tok) && !secText.includes(cleanTok)) {
-          problems.push(`Section for "${c.name}" omits key fact token "${tok}" from extracted facts.`);
+          problems.push(
+            `Section for "${c.name}" omits key fact token "${tok}" from extracted facts.`,
+          );
         }
       }
     }
@@ -527,7 +1033,10 @@ export function runCompletenessCheck({ facts, spottedIssues, draft, sources = []
     const mapped = sections.some(
       (s) =>
         (issTag && String(s.doctrine_tag ?? "").toLowerCase() === issTag) ||
-        (issParty && String(s.party ?? "").toLowerCase().includes(issParty)),
+        (issParty &&
+          String(s.party ?? "")
+            .toLowerCase()
+            .includes(issParty)),
     );
     if (!mapped) {
       problems.push(`Spotted issue "${iss.doctrine_tag}" for ${iss.party} is missing from output.`);
@@ -546,14 +1055,21 @@ export function runCompletenessCheck({ facts, spottedIssues, draft, sources = []
     for (const sec of sections) {
       const matchingIssue = issuesWithCoverage.find(
         (i) =>
-          String(i.doctrine_tag ?? "").toLowerCase() === String(sec.doctrine_tag ?? "").toLowerCase() ||
+          String(i.doctrine_tag ?? "").toLowerCase() ===
+            String(sec.doctrine_tag ?? "").toLowerCase() ||
           String(i.party ?? "").toLowerCase() === String(sec.party ?? "").toLowerCase(),
       );
-      if (matchingIssue && Array.isArray(matchingIssue.coveringSources) && matchingIssue.coveringSources.length > 0) {
+      if (
+        matchingIssue &&
+        Array.isArray(matchingIssue.coveringSources) &&
+        matchingIssue.coveringSources.length > 0
+      ) {
         const allowed = new Set(matchingIssue.coveringSources.map((s) => s.id));
         for (const id of sec.authority_ids ?? []) {
           if (!allowed.has(id)) {
-            problems.push(`Section "${sec.party}: ${sec.doctrine}" includes authority "${id}" not retrieved for that issue.`);
+            problems.push(
+              `Section "${sec.party}: ${sec.doctrine}" includes authority "${id}" not retrieved for that issue.`,
+            );
           }
         }
       }
@@ -646,7 +1162,10 @@ export function buildSourceSummaryFallback({ issuesWithCoverage }) {
     }
 
     const summaries = item.coveringSources
-      .map((s) => `- **${s.title}**${s.citation ? ` (${s.citation})` : ""}: ${s.principle ?? s.ratio ?? s.excerpt}`)
+      .map(
+        (s) =>
+          `- **${s.title}**${s.citation ? ` (${s.citation})` : ""}: ${s.principle ?? s.ratio ?? s.excerpt}`,
+      )
       .join("\n");
 
     return {
@@ -657,9 +1176,11 @@ export function buildSourceSummaryFallback({ issuesWithCoverage }) {
       issue: item.issue,
       rule: summaries,
       authority_ids: item.coveringSources.map((s) => s.id),
-      application: "AI unavailable: showing retrieved source summaries only. Could not generate a full IRAC analysis.",
+      application:
+        "AI unavailable: showing retrieved source summaries only. Could not generate a full IRAC analysis.",
       counter_argument: "",
-      conclusion: "Could not generate a full analysis — review the verified sources above with your lecturer.",
+      conclusion:
+        "Could not generate a full analysis — review the verified sources above with your lecturer.",
       confidence: "low",
     };
   });
@@ -728,6 +1249,8 @@ export function renderProblemDraftToMarkdown(draft, sources) {
     );
   }
 
-  blocks.push("_Educational legal study aid only — not a substitute for professional legal advice._");
+  blocks.push(
+    "_Educational legal study aid only — not a substitute for professional legal advice._",
+  );
   return blocks.join("\n\n");
 }

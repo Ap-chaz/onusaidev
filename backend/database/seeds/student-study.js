@@ -22,6 +22,35 @@ const corpusPath = path.join(__dirname, "data", "study-corpus.json");
 const INITIAL_ENDORSEMENTS = ["muruatetu", "giella", "mrao", "pipeplastic"];
 const REVIEWER_LABEL = "Advocate Otieno (Lecturer, University of Nairobi)";
 
+function inferJurisdictionAndWeight(item) {
+  if (item.jurisdiction && item.authorityWeight) {
+    return { jurisdiction: item.jurisdiction, authorityWeight: item.authorityWeight };
+  }
+  const url = String(item.sourceUrl ?? "").toLowerCase();
+  if (item.type === "theory") {
+    return {
+      jurisdiction: item.jurisdiction ?? "COMPARATIVE",
+      authorityWeight: item.authorityWeight ?? "doctrinal_theory",
+    };
+  }
+  if (url.includes("bailii.org") || url.includes("legislation.gov.uk")) {
+    return {
+      jurisdiction: item.jurisdiction ?? "UK",
+      authorityWeight: item.authorityWeight ?? "received_common_law",
+    };
+  }
+  if (url.includes("austlii.edu.au")) {
+    return {
+      jurisdiction: item.jurisdiction ?? "AU",
+      authorityWeight: item.authorityWeight ?? "persuasive_comparative",
+    };
+  }
+  return {
+    jurisdiction: item.jurisdiction ?? "KE",
+    authorityWeight: item.authorityWeight ?? "binding_kenya",
+  };
+}
+
 async function main() {
   const raw = JSON.parse(fs.readFileSync(corpusPath, "utf8"));
   const config = loadEnv();
@@ -57,12 +86,14 @@ async function main() {
     }
 
     for (const s of raw.sources) {
+      const { jurisdiction, authorityWeight } = inferJurisdictionAndWeight(s);
       await pool.execute(
         `INSERT INTO legal_sources
-          (id, title, short_label, unit_id, source_type, citation, court, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, review_status, last_checked_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, title, short_label, unit_id, source_type, citation, court, jurisdiction, authority_weight, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, review_status, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
            title = VALUES(title), short_label = VALUES(short_label), citation = VALUES(citation), court = VALUES(court),
+           jurisdiction = VALUES(jurisdiction), authority_weight = VALUES(authority_weight),
            doc_year = VALUES(doc_year), paragraph_ref = VALUES(paragraph_ref), excerpt = VALUES(excerpt),
            source_url = VALUES(source_url), treatment_status = VALUES(treatment_status),
            treatment_note = VALUES(treatment_note), principle = VALUES(principle),
@@ -76,6 +107,8 @@ async function main() {
           s.type,
           s.citation ?? null,
           s.court ?? null,
+          jurisdiction,
+          authorityWeight,
           Number(s.year ?? 2010),
           s.paragraphRef ?? "",
           s.excerpt,
@@ -93,12 +126,14 @@ async function main() {
     }
 
     for (const b of raw.briefs) {
+      const { jurisdiction, authorityWeight } = inferJurisdictionAndWeight(b);
       await pool.execute(
         `INSERT INTO case_briefs
-          (id, case_name, citation, court, doc_year, unit_id, facts, procedural_history, issues_json, holding, ratio_decidendi, statutes_cited_json, source_url, treatment_status, treatment_note, last_checked_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, case_name, citation, court, jurisdiction, authority_weight, doc_year, unit_id, facts, procedural_history, issues_json, holding, ratio_decidendi, statutes_cited_json, source_url, treatment_status, treatment_note, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
            case_name = VALUES(case_name), citation = VALUES(citation), court = VALUES(court),
+           jurisdiction = VALUES(jurisdiction), authority_weight = VALUES(authority_weight),
            doc_year = VALUES(doc_year), facts = VALUES(facts), procedural_history = VALUES(procedural_history),
            issues_json = VALUES(issues_json), holding = VALUES(holding), ratio_decidendi = VALUES(ratio_decidendi),
            statutes_cited_json = VALUES(statutes_cited_json), source_url = VALUES(source_url),
@@ -109,6 +144,8 @@ async function main() {
           b.caseName,
           b.citation,
           b.court,
+          jurisdiction,
+          authorityWeight,
           Number(b.year ?? 2000),
           b.unitId,
           b.facts,

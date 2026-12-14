@@ -108,7 +108,7 @@ async function setup() {
 }
 
 describe("Reviewed answers workflow", () => {
-  it("serves approved rows with Reviewed by, draft rows with Beta badge, and skips held/needs_fix rows", async () => {
+  it("serves approved rows with Reviewed by, and skips draft/held/needs_fix rows so live RAG runs", async () => {
     const { repos, aiService, student } = await setup();
 
     const qApproved = "What is a unilateral offer in Carlill?";
@@ -161,9 +161,7 @@ describe("Reviewed answers workflow", () => {
       mode: "exam_answer",
       question: qDraft,
     });
-    expect(resDraft.assistantMessage.contentMarkdown).toBe("Draft answer text");
-    expect(resDraft.assistantMessage.verification.reviewStatus).toBe("beta");
-    expect(resDraft.assistantMessage.verification.betaNotice).toBe("Beta: verify with your lecturer");
+    expect(resDraft.assistantMessage.contentMarkdown).not.toBe("Draft answer text");
     expect(resDraft.assistantMessage.verification.reviewedBy).toBeUndefined();
 
     const qHeld = "Explain Carlill and quantum escrow?";

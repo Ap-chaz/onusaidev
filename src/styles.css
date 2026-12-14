@@ -1222,17 +1222,23 @@ select:focus-visible {
 .unit-filter {
   display: flex;
   justify-content: center;
-  gap: 22px;
+  align-items: center;
+  gap: 8px 16px;
   flex-wrap: wrap;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
 }
 .unit-filter button {
   font-size: 12px;
   color: var(--muted-foreground);
-  min-height: 44px;
+  min-height: 34px;
+  padding: 4px 2px;
+  white-space: nowrap;
 }
 .unit-filter button.selected {
   color: var(--foreground);
-  border-bottom: 1px solid var(--foreground);
+  font-weight: 500;
+  border-bottom: 2px solid var(--foreground);
 }
 .tutor-welcome {
   text-align: center;
@@ -3947,10 +3953,13 @@ form label textarea::placeholder {
 .role-switcher button { flex: 1; }
 /* sources */
 .source-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-.treatment, .reviewed-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--border); color: var(--muted-foreground); }
+.treatment, .reviewed-badge, .jurisdiction-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--border); color: var(--muted-foreground); white-space: nowrap; }
 .treatment-followed, .treatment-good_law { color: var(--accent); border-color: var(--accent); }
 .treatment-distinguished { color: var(--foreground); }
 .treatment-overruled { color: var(--foreground); border-style: dashed; border-color: var(--foreground); }
+.jurisdiction-badge.weight-binding_kenya { color: var(--accent); border-color: var(--accent); }
+.jurisdiction-badge.weight-received_common_law { color: var(--foreground); border-color: var(--border); }
+.jurisdiction-badge.weight-persuasive_comparative, .jurisdiction-badge.weight-doctrinal_theory { color: var(--muted-foreground); border-style: dotted; }
 .reviewed-badge { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent); }
 .treatment-note, .source-kind { margin: 2px 0 6px; }
 .source-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }

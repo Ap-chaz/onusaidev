@@ -51,15 +51,20 @@ export interface LegalUnit {
   topics: SyllabusTopic[];
 }
 
+export type AuthorityWeight =
+  "binding_kenya" | "received_common_law" | "persuasive_comparative" | "doctrinal_theory";
+
 export interface SourceCitation {
   id: string;
   index: number;
   title: string;
   shortLabel?: string;
   unitId?: string;
-  type: "case" | "statute" | "constitution" | "theory";
+  type: "case" | "statute" | "constitution" | "theory" | "institution";
   citation: string;
   court?: string;
+  jurisdiction?: string;
+  authorityWeight?: AuthorityWeight | string;
   year?: number;
   paragraphRef?: string;
   excerpt: string;
@@ -139,6 +144,8 @@ export interface CaseBrief {
   caseName: string;
   citation: string;
   court: string;
+  jurisdiction?: string;
+  authorityWeight?: AuthorityWeight | string;
   year: number;
   facts: string;
   proceduralHistory: string;
@@ -160,7 +167,7 @@ export interface CitationGraphNode {
   id: string;
   label: string;
   citation: string;
-  kind: "case" | "statute" | "constitution" | "theory";
+  kind: "case" | "statute" | "constitution" | "theory" | "institution";
   court?: string;
   year?: number;
   treatmentStatus?: TreatmentStatus;
@@ -439,7 +446,7 @@ export interface MpesaPaymentStatus {
 export interface CorpusDocument {
   id: string;
   title: string;
-  type: "case" | "statute" | "constitution" | "theory";
+  type: "case" | "statute" | "constitution" | "theory" | "institution";
   unitId: string;
   citation: string;
   courtOrBody: string;

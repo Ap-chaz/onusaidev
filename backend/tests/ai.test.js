@@ -151,7 +151,8 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
 
     expect(ask.body.data.chatId).toBeTruthy();
     expect(ask.body.data.assistantMessage.verification.verificationStage).toBe("verified");
-    expect(ask.body.data.assistantMessage.verification.reviewedBy).toBe(
+    expect(ask.body.data.assistantMessage.verification.reviewedBy).toBeUndefined();
+    expect(ask.body.data.assistantMessage.sources[0].reviewedBy).toBe(
       "Advocate Grace Otieno (Lecturer)",
     );
     expect(ask.body.data.assistantMessage.sources[0].id).toBe("carlill");
