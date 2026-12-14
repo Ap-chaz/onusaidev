@@ -5156,3 +5156,42 @@ html[data-low-data] {
 .admin-notice { margin: 20px 0; }
 .vault-kpis { margin-top: 20px; }
 .vault-toolbar { margin-top: 20px; }
+
+/* Mobile responsiveness fixes for the tutor home (unit tabs + starter cards). */
+.tutor-home {
+  min-width: 0;
+  overflow-x: clip;
+}
+@container (max-width: 620px) {
+  /* One scrollable tab row instead of a 3-col grid of nowrap labels that overflow. */
+  .unit-filter {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0;
+  }
+  .unit-filter::-webkit-scrollbar {
+    display: none;
+  }
+  .unit-filter button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 8px 2px;
+    min-height: 40px;
+  }
+}
+@container (max-width: 480px) {
+  .suggestion-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .suggestion-card {
+    min-height: 0;
+  }
+}
