@@ -51,6 +51,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-warning: var(--warning);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -88,6 +89,7 @@
   --muted-foreground: oklch(0.554 0.046 257.417);
   --accent: oklch(0.968 0.007 247.896);
   --accent-foreground: oklch(0.208 0.042 265.755);
+  --warning: oklch(0.58 0.14 70);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
@@ -124,6 +126,7 @@
   --muted-foreground: oklch(0.704 0.04 256.788);
   --accent: oklch(0.279 0.041 260.031);
   --accent-foreground: oklch(0.984 0.003 247.858);
+  --warning: oklch(0.8 0.14 80);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(1 0 0 / 10%);
@@ -3955,8 +3958,8 @@ form label textarea::placeholder {
 .source-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .treatment, .reviewed-badge, .jurisdiction-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--border); color: var(--muted-foreground); white-space: nowrap; }
 .treatment-followed, .treatment-good_law { color: var(--accent); border-color: var(--accent); }
-.treatment-distinguished { color: var(--foreground); }
-.treatment-overruled { color: var(--foreground); border-style: dashed; border-color: var(--foreground); }
+.treatment-distinguished { color: var(--warning); border-color: var(--warning); }
+.treatment-overruled { color: var(--destructive); border-style: dashed; border-color: var(--destructive); }
 .jurisdiction-badge.weight-binding_kenya { color: var(--accent); border-color: var(--accent); }
 .jurisdiction-badge.weight-received_common_law { color: var(--foreground); border-color: var(--border); }
 .jurisdiction-badge.weight-persuasive_comparative, .jurisdiction-badge.weight-doctrinal_theory { color: var(--muted-foreground); border-style: dotted; }
@@ -3996,7 +3999,8 @@ form label textarea::placeholder {
 .graph-node strong { font-weight: 500; }
 .graph-node .mono { font-size: 10px; color: var(--muted-foreground); }
 .graph-rel { font-size: 10px; font-weight: 500; color: var(--accent); }
-.graph-rel.rel-overruled { color: var(--foreground); }
+.graph-rel.rel-overruled { color: var(--destructive); }
+.graph-rel.rel-distinguished, .graph-rel.rel-narrowed { color: var(--warning); }
 .graph-empty { padding: 12px; border: 1px dashed var(--border); border-radius: 12px; }
 .graph-summary { margin-top: 20px; padding: 18px; background: var(--paper); border: 1px solid var(--border); border-radius: 16px; }
 @container (min-width: 760px) {

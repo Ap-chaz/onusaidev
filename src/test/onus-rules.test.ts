@@ -57,7 +57,7 @@ describe("Onus source-grounded demo rules", () => {
   });
   it("marks Muruatetu as narrowed rather than plainly good law", () => {
     const a = buildAnswer("Explain Muruatetu", "constitutional", "explain_simply");
-    expect(a.sources[0]?.treatmentStatus).toBe("overruled");
+    expect(a.sources[0]?.treatmentStatus).toBe("distinguished");
     expect(a.contentMarkdown).toContain("2021");
   });
   it("does not present an English case as a Kenyan judgment", () => {
