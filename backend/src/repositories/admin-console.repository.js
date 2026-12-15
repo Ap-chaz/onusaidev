@@ -246,6 +246,12 @@ export function createAdminConsoleRepository(pool) {
       return this.findDocumentById(id);
     },
 
+    /** @param {string} id */
+    async deleteDocument(id) {
+      const [result] = await pool.execute(`DELETE FROM corpus_documents WHERE id = ?`, [id]);
+      return Number(result.affectedRows ?? 0) > 0;
+    },
+
     async listIndexedDocuments() {
       const [rows] = await pool.execute(
         `SELECT id, title, doc_type, unit_id, citation FROM corpus_documents WHERE status = 'indexed'`,

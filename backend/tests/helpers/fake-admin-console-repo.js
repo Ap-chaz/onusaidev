@@ -106,6 +106,10 @@ export function createFakeAdminConsoleRepo({ users, institutions, seed = {} }) {
       return structuredClone(doc);
     },
 
+    async deleteDocument(id) {
+      return documents.delete(id);
+    },
+
     async listIndexedDocuments() {
       return [...documents.values()]
         .filter((d) => d.status === "indexed")

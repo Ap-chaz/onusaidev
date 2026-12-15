@@ -177,12 +177,24 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
         verified: true,
         reviewStatus: "verified",
         treatmentStatus: doc.treatment ?? "good_law",
+        ...(doc.treatmentNote !== undefined && doc.treatmentNote !== null
+          ? { treatmentNote: doc.treatmentNote }
+          : {}),
         lastCheckedAt: doc.lastCheckedAt ?? new Date().toISOString().slice(0, 10),
       };
       const idx = sources.findIndex((s) => s.id === doc.id);
-      if (idx >= 0) sources[idx] = next;
-      else sources.push(next);
-      return withEndorsement(next);
+      if (idx >= 0) {
+        if (doc.treatmentNote === undefined) delete next.treatmentNote;
+        sources[idx] = { ...sources[idx], ...next, ...(doc.treatmentNote === undefined && sources[idx].treatmentNote ? { treatmentNote: sources[idx].treatmentNote } : {}) };
+        if (doc.treatmentNote === null) delete sources[idx].treatmentNote;
+      } else {
+        sources.push(next);
+      }
+      return withEndorsement(sources.find((s) => s.id === doc.id));
+    },
+    async deleteLegalSourceFromDocument(docId) {
+      const idx = sources.findIndex((s) => s.id === docId);
+      if (idx !== -1) sources.splice(idx, 1);
     },
     async getCitationGraph(nodeId) {
       const center = graphNodes.find((n) => n.id === nodeId);

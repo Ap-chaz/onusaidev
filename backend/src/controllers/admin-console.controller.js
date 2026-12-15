@@ -34,6 +34,12 @@ export function createAdminConsoleController({ consoleService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async deleteDocument(req, res) {
+      await consoleService.deleteDocument(req.params.id, actorContext(req));
+      res.status(204).end();
+    },
+
+    /** @type {import("express").RequestHandler} */
     async listSyncLogs(_req, res) {
       res.setHeader("Cache-Control", "no-store");
       res.json({ data: await consoleService.listSyncLogs() });

@@ -434,6 +434,17 @@ export const api = {
       )
     ).data;
   },
+  deleteDocument: async (id: string): Promise<void> => {
+    if (ADMIN_API_LIVE) {
+      await liveJson<void>(`/api/admin/documents/${encodeURIComponent(id)}`, "DELETE");
+      return;
+    }
+    return run<void>(
+      ({ mockApi }) => mockApi.deleteDocument(id),
+      `/api/admin/documents/${encodeURIComponent(id)}`,
+      "DELETE",
+    );
+  },
   getFlags: async (): Promise<FlaggedItem[]> =>
     ADMIN_API_LIVE
       ? (await liveJson<{ data: FlaggedItem[] }>("/api/admin/flags")).data

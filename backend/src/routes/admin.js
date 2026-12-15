@@ -103,6 +103,11 @@ export function adminRouter({ auth, service, consoleService, aiService }) {
       validate({ params: documentIdParamSchema, body: updateDocumentSchema }),
       consoleController.updateDocument,
     );
+    router.delete(
+      "/documents/:id",
+      validate({ params: documentIdParamSchema }),
+      consoleController.deleteDocument,
+    );
 
     router.get("/sync-log", consoleController.listSyncLogs);
 

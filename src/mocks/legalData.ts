@@ -544,6 +544,15 @@ export const mockApi = {
     logAudit(requireUser().fullName, "document.update", doc.title, change);
     return copy(doc);
   },
+  deleteDocument: (id: string) => {
+    requireAdmin();
+    documents ??= load<CorpusDocument[]>("documents", initialDocuments());
+    const doc = documents.find((d) => d.id === id);
+    if (!doc) throw new Error("Document not found.");
+    documents = documents.filter((d) => d.id !== id);
+    save("documents", documents);
+    logAudit(requireUser().fullName, "document.delete", doc.title, `Deleted ${doc.citation}.`);
+  },
   getFlags: () => {
     requireStaff();
     return copy(getFlagList());

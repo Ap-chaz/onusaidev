@@ -193,19 +193,30 @@ export function createAdminConsoleService({
         changeSummary,
       });
 
-      if (
-        updated &&
-        (updated.status === "indexed" || updated.status === "approved") &&
-        typeof repos.study?.upsertLegalSourceFromDocument === "function"
-      ) {
-        await repos.study
-          .upsertLegalSourceFromDocument(updated)
-          .catch((err) =>
+      if (updated) {
+        if (updated.status === "indexed") {
+          if (typeof repos.study?.upsertLegalSourceFromDocument === "function") {
+            const treatmentChanged = "treatment" in updates;
+            await repos.study
+              .upsertLegalSourceFromDocument({
+                ...updated,
+                ...(treatmentChanged ? { treatmentNote: null } : {}),
+              })
+              .catch((err) =>
+                logger.warn(
+                  { err, documentId: updated.id },
+                  "Failed to sync corpus_document into legal_sources",
+                ),
+              );
+          }
+        } else if (typeof repos.study?.deleteLegalSourceFromDocument === "function") {
+          await repos.study.deleteLegalSourceFromDocument(updated.id).catch((err) =>
             logger.warn(
               { err, documentId: updated.id },
-              "Failed to sync corpus_document into legal_sources",
+              "Failed to remove retired corpus_document from legal_sources",
             ),
           );
+        }
       }
 
       await audit({
@@ -216,6 +227,33 @@ export function createAdminConsoleService({
         detail: changeSummary,
       });
       return updated;
+    },
+
+    /**
+     * Delete a corpus document and remove its live legal source row.
+     * @param {string} id
+     * @param {any} context
+     */
+    async deleteDocument(id, context) {
+      const existing = await consoleRepo.findDocumentById(id);
+      if (!existing) throw notFound("Document not found.");
+      await consoleRepo.deleteDocument(id);
+      if (typeof repos.study?.deleteLegalSourceFromDocument === "function") {
+        await repos.study.deleteLegalSourceFromDocument(id).catch((err) =>
+          logger.warn(
+            { err, documentId: id },
+            "Failed to remove deleted corpus_document from legal_sources",
+          ),
+        );
+      }
+      await audit({
+        ...context,
+        action: "document.delete",
+        targetType: "corpus_document",
+        targetId: existing.title,
+        detail: `Deleted ${existing.citation}.`,
+      });
+      return { ok: true };
     },
 
     listSyncLogs() {

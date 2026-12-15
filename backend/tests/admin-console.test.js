@@ -280,6 +280,87 @@ describe("Phase 5A Admin Console API", () => {
     expect(repos._tables.auditLogs.some((a) => a.action === "document.update")).toBe(true);
   });
 
+  it("syncs admin console corpus saves into legal_sources", async () => {
+    const { app, repos, admin } = await build();
+    const cookies = seedSession(repos, admin);
+    const listIds = async () => (await repos.study.listSources()).map((s) => s.id);
+
+    const created = await request(app)
+      .post("/api/admin/documents")
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .send({
+        title: "New Admin Case",
+        type: "case",
+        unitId: "contract",
+        citation: "[2024] eKLR",
+        courtOrBody: "High Court of Kenya",
+        year: 2024,
+        licenceNote: "Kenya Law open judgment",
+      })
+      .expect(201);
+    const id = created.body.data.id;
+
+    // Pending review documents are not written to legal_sources.
+    expect(await listIds()).not.toContain(id);
+
+    // Marking the document indexed writes a verified legal source.
+    await request(app)
+      .patch(`/api/admin/documents/${id}`)
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .send({ status: "indexed" })
+      .expect(200);
+    let source = (await repos.study.listSources()).find((s) => s.id === id);
+    expect(source).toBeTruthy();
+    expect(source.verified).toBe(true);
+    expect(source.reviewStatus).toBe("verified");
+    expect(source.treatmentStatus).toBe("good_law");
+    expect(source.title).toBe("New Admin Case");
+
+    // Add a stale note, then change treatment: status and note stay in step.
+    await repos.study.upsertLegalSourceFromDocument({
+      ...(await repos.adminConsole.findDocumentById(id)),
+      treatmentNote: "Stale note",
+    });
+    await request(app)
+      .patch(`/api/admin/documents/${id}`)
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .send({ treatment: "distinguished" })
+      .expect(200);
+    source = (await repos.study.listSources()).find((s) => s.id === id);
+    expect(source.treatmentStatus).toBe("distinguished");
+    expect(source.treatmentNote).toBeUndefined();
+
+    // Retiring the document removes it from legal_sources.
+    await request(app)
+      .patch(`/api/admin/documents/${id}`)
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .send({ status: "retired" })
+      .expect(200);
+    expect(await listIds()).not.toContain(id);
+
+    // Deleting a document removes it and its legal source row.
+    await request(app)
+      .patch(`/api/admin/documents/${id}`)
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .send({ status: "indexed" })
+      .expect(200);
+    expect(await listIds()).toContain(id);
+    await request(app)
+      .delete(`/api/admin/documents/${id}`)
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .expect(204);
+    expect(await listIds()).not.toContain(id);
+    const docs = await request(app).get("/api/admin/documents").set("Cookie", cookies).expect(200);
+    expect(docs.body.data.map((d) => d.id)).not.toContain(id);
+    expect(repos._tables.auditLogs.some((a) => a.action === "document.delete")).toBe(true);
+  });
+
   it("reviews flags, adds them to evals, and persists evaluation history", async () => {
     const { app, repos, admin, lecturer, flagId } = await build();
     const cookies = seedSession(repos, admin);

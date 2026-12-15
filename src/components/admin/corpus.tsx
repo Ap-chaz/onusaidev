@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, History, Pencil } from "lucide-react";
+import { FileText, History, Pencil, Trash2 } from "lucide-react";
 import { api } from "@/services/api";
 import type { CorpusDocument, TreatmentStatus, UpdateDocumentRequest } from "@/types/api";
 import { TreatmentPill } from "../tutor/source-card";
@@ -11,8 +11,17 @@ const STATUS_LABEL = { indexed: "Indexed", pending_review: "Pending review", ret
 const day = (iso: string) => iso.slice(0, 10);
 
 export function CorpusPanel() {
+  const client = useQueryClient();
   const docs = useQuery({ queryKey: ["documents"], queryFn: api.getDocuments });
   const [q, setQ] = useState("");
+  const [deleting, setDeleting] = useState<CorpusDocument | null>(null);
+  const remove = useMutation({
+    mutationFn: (id: string) => api.deleteDocument(id),
+    onSuccess: () => {
+      setDeleting(null);
+      client.invalidateQueries({ queryKey: ["documents"] });
+    },
+  });
   const [type, setType] = useState("all");
   const [unit, setUnit] = useState("all");
   const [status, setStatus] = useState("all");
@@ -64,6 +73,7 @@ export function CorpusPanel() {
                 <span className="micro">Last checked: {doc.lastCheckedAt}</span>
                 <External href={doc.sourceUrl}>Source</External>
                 <button className="ghost" onClick={() => setEdit(doc)}><Pencil size={14} /> Edit</button>
+                <button className="ghost" onClick={() => setDeleting(doc)}><Trash2 size={14} /> Delete</button>
                 <button className="ghost" aria-expanded={hist === doc.id} onClick={() => setHist(hist === doc.id ? null : doc.id)}><History size={14} /> History ({doc.history?.length ?? 0})</button>
               </div>
               {hist === doc.id && (
@@ -78,6 +88,18 @@ export function CorpusPanel() {
       </div>
       {!list.length && <div className="empty-state"><h2>No documents match</h2><p>Clear a filter, or ingest a new document.</p></div>}
       {edit && <EditDocument doc={edit} onClose={() => setEdit(null)} />}
+      {deleting && (
+        <Modal title="Delete this document?" onClose={() => setDeleting(null)}>
+          <p>Delete {deleting.title} from the corpus and from the tutor's live sources? This cannot be undone.</p>
+          {remove.isError && <p role="alert" className="form-error">{remove.error.message}</p>}
+          <div className="answer-actions">
+            <button className="ghost" type="button" onClick={() => setDeleting(null)}>Cancel</button>
+            <button className="ink-button" type="button" disabled={remove.isPending} onClick={() => remove.mutate(deleting.id)}>
+              {remove.isPending ? "Deleting…" : "Delete document"}
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

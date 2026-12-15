@@ -472,16 +472,19 @@ export function createStudyRepository(pool) {
       const treatmentStatus = doc.treatment ?? "good_law";
       const lastCheckedAt = doc.lastCheckedAt ?? new Date().toISOString().slice(0, 10);
 
+      const hasTreatmentNote = doc.treatmentNote !== undefined;
       await pool.execute(
         `INSERT INTO legal_sources
-          (id, title, short_label, unit_id, source_type, citation, court, jurisdiction, authority_weight, doc_year, paragraph_ref, excerpt, source_url, treatment_status, verified, review_status, last_checked_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'verified', ?)
+          (id, title, short_label, unit_id, source_type, citation, court, jurisdiction, authority_weight, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, verified, review_status, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'verified', ?)
          ON DUPLICATE KEY UPDATE
            title = VALUES(title), short_label = VALUES(short_label), unit_id = VALUES(unit_id),
            source_type = VALUES(source_type), citation = VALUES(citation), court = VALUES(court),
            jurisdiction = VALUES(jurisdiction), authority_weight = VALUES(authority_weight),
            doc_year = VALUES(doc_year), excerpt = VALUES(excerpt), source_url = VALUES(source_url),
-           treatment_status = VALUES(treatment_status), verified = 1, review_status = 'verified',
+           treatment_status = VALUES(treatment_status),
+           treatment_note = IF(?, VALUES(treatment_note), treatment_note),
+           verified = 1, review_status = 'verified',
            last_checked_at = VALUES(last_checked_at)`,
         [
           doc.id,
@@ -498,10 +501,17 @@ export function createStudyRepository(pool) {
           excerpt,
           sourceUrl,
           treatmentStatus,
+          doc.treatmentNote ?? null,
           lastCheckedAt,
+          hasTreatmentNote ? 1 : 0,
         ],
       );
       return this.listSourcesByIds([doc.id]).then((rows) => rows[0] ?? null);
+    },
+
+    /** @param {string} docId */
+    async deleteLegalSourceFromDocument(docId) {
+      await pool.execute(`DELETE FROM legal_sources WHERE id = ?`, [docId]);
     },
 
     /** @param {string} nodeId */
