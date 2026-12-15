@@ -6,6 +6,7 @@ import { api } from "@/services/api";
 import type { StudyGroup } from "@/types/api";
 import { Modal } from "@/components/common";
 import { sourceLookup, useGroupPickers } from "./source-options";
+import { formatEatTime } from "@/lib/time";
 import { GroupDeck } from "./group-deck";
 import { GroupMootSection } from "./group-moot";
 
@@ -142,7 +143,7 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
       <div className="thread">
         {group.messages.map((m) => (
           <div key={m.id} className="thread-msg">
-            <span className="micro">{m.author.toUpperCase()} · {m.createdAt.slice(11, 16)}</span>
+            <span className="micro">{m.author.toUpperCase()} · {formatEatTime(m.createdAt)}</span>
             {m.text && <p>{m.text}</p>}
             {m.sourceId && <AttachedSource id={m.sourceId} />}
           </div>
