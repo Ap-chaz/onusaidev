@@ -15,8 +15,10 @@ import {
   buildEmbeddingText,
   createRetrievalService,
   detectJurisdictions,
+  editDistance,
   extractNamedCaseSides,
   extractStatutoryRefs,
+  fuzzyEqual,
   stem,
   tokenize,
   translateSwahili,
@@ -52,6 +54,37 @@ const src = (o) => ({
   authorityWeight: "binding_kenya",
   treatmentStatus: "good_law",
   ...o,
+});
+
+describe("typo tolerance", () => {
+  it("measures edit distance within a budget", () => {
+    expect(editDistance("carill", "carlill", 2)).toBe(1);
+    expect(editDistance("abc", "xyz", 1)).toBeGreaterThan(1);
+  });
+
+  it("forgives typos in longer words only", () => {
+    expect(fuzzyEqual("carill", "carlill")).toBe(true);
+    expect(fuzzyEqual("cart", "cat")).toBe(false); // short words must match exactly
+    expect(fuzzyEqual("imaginary", "primary")).toBe(false);
+  });
+
+  it("reports which spellings it corrected", async () => {
+    const r = await retrieveReal("Explain Carill vs Carbollic Smoke Ball case");
+    expect(r.retrieval.corrections).toEqual(
+      expect.arrayContaining([{ from: "carill", to: "carlill" }]),
+    );
+  });
+
+  it("still refuses an invented case whose name is not a near-miss of any real one", async () => {
+    for (const q of [
+      "Explain Kamau v Imaginary Holdings",
+      "Explain Zorblax v Quenthrop Industries",
+    ]) {
+      const r = await retrieveReal(q);
+      expect(r.sources).toEqual([]);
+      expect(r.retrieval.reason).toBe("unverifiable_citation");
+    }
+  });
 });
 
 describe("retrieval helpers", () => {
@@ -136,6 +169,11 @@ describe("hybrid retrieval over the real seed corpus", () => {
     ["Marbury v Madison judicial review", "all", ["marbury"]],
     ["Law of Contract Act section 3(3) contracts for land", "contract", ["cap23-s3-3"]],
     ["Explain Origins & Nature of Law", "contract", ["sfl-origins-nature-of-law"]],
+    // Misspelt party names and doctrine words still resolve to the real authority
+    ["Explain Carill vs Carbollic Smoke Ball case", "all", ["carlill"]],
+    ["Explain Donoghue v Stevensen", "all", ["donoghue"]],
+    ["Explain Rylands v Fletchar strict liabilty", "torts", ["rylands"]],
+    ["what is promisory estopel", "contract", ["high-trees", "combe", "century-auto"]],
     // Kiswahili
     [
       "Eleza uzembe katika sheria ya makosa ya madai",

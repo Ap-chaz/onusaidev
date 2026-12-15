@@ -301,6 +301,42 @@ export function extractNamedCaseSides(question) {
 }
 
 /**
+ * Levenshtein distance, giving up (returning max + 1) once it must exceed `max`.
+ * @param {string} a @param {string} b @param {number} max
+ */
+export function editDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const v = Math.min(
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+      cur[j] = v;
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** How many typos to forgive in a word of this length (short words must match exactly). */
+export const typoBudget = (word) =>
+  /\d/.test(word) || word.length < 5 ? 0 : word.length < 9 ? 1 : 2;
+
+/** True when two words are equal or within the typo budget of each other. */
+export function fuzzyEqual(a, b) {
+  if (a === b) return true;
+  const budget = Math.min(typoBudget(a), typoBudget(b));
+  return budget > 0 && editDistance(a, b, budget) <= budget;
+}
+
+/**
  * @param {{
  *   repos: { study?: any },
  *   embeddings?: ReturnType<typeof import("../integrations/embeddings.js").createEmbeddingsClient> | null,
@@ -519,16 +555,54 @@ export function createRetrievalService({
     });
   }
 
-  /** @param {string} question @param {string[]} unknownTokens */
-  function namedCaseUnverifiable(question, allSources) {
+  /**
+   * True when the question names a case ("X v Y") that no source title matches, even allowing
+   * for typos. Genuine cases with misspelt names still resolve; invented ones do not.
+   * @param {string} question
+   * @param {IndexedDoc[]} sourceDocs
+   */
+  function namedCaseUnverifiable(question, sourceDocs) {
     const sides = extractNamedCaseSides(question);
     if (!sides.length) return false;
-    return !allSources.some((s) => {
-      const title = new Set(
-        tokenize(`${s.id} ${s.title} ${s.shortLabel ?? ""} ${s.citation ?? ""}`),
-      );
-      return sides.every((side) => side.some((tok) => title.has(stem(tok))));
+    return !sourceDocs.some((d) =>
+      sides.every((side) =>
+        side.some((tok) => {
+          const t = stem(tok);
+          return d.titleTokens.has(t) || [...d.titleTokens].some((w) => fuzzyEqual(t, w));
+        }),
+      ),
+    );
+  }
+
+  /**
+   * Replace question terms the corpus has never seen by their closest known spelling
+   * ("carill" -> "carlill"). Terms with no near neighbour are left alone so that genuinely
+   * unknown words still count against relevance.
+   * @param {ReturnType<typeof analyseQuestion>} q
+   * @param {Array<Map<string, number>>} dfMaps document-frequency maps of the indexes
+   */
+  function correctTypos(q, dfMaps) {
+    const known = (t) => dfMaps.some((m) => m.has(t));
+    const corrections = [];
+    q.original = q.original.map((term) => {
+      const budget = typoBudget(term);
+      if (!budget || known(term)) return term;
+      let best = null;
+      for (const m of dfMaps) {
+        for (const [cand, df] of m) {
+          const dist = editDistance(term, cand, budget);
+          if (dist > budget) continue;
+          if (!best || dist < best.dist || (dist === best.dist && df > best.df)) {
+            best = { cand, dist, df };
+          }
+        }
+      }
+      if (!best) return term;
+      corrections.push({ from: term, to: best.cand });
+      return best.cand;
     });
+    q.original = [...new Set(q.original)];
+    return corrections;
   }
 
   /** @param {string} question */
@@ -590,9 +664,7 @@ export function createRetrievalService({
       const text = String(question ?? "");
 
       // Honest refusals that need no ranking.
-      if (hasFutureCitation(text) || namedCaseUnverifiable(text, allSources)) {
-        return empty("unverifiable_citation");
-      }
+      if (hasFutureCitation(text)) return empty("unverifiable_citation");
 
       // Socratic/Moot follow-ups ("go on", "next") keep the previous topic.
       const continuation = (mode === "socratic" || mode === "moot") && lastTopicId;
@@ -621,7 +693,9 @@ export function createRetrievalService({
       }
 
       const idx = await ensureIndex(allSources, allTopics);
+      if (namedCaseUnverifiable(text, idx.sourceIndex.docs)) return empty("unverifiable_citation");
       const q = analyseQuestion(effective);
+      const corrections = correctTypos(q, [idx.sourceIndex.df, idx.topicIndex.df]);
       if (!q.original.length && !q.refs.size && !q.citations.size)
         return empty("no_relevant_sources");
 
@@ -892,6 +966,7 @@ export function createRetrievalService({
           crossUnit,
           staleVectors: idx.stale,
           candidates,
+          corrections,
         },
       };
     },
