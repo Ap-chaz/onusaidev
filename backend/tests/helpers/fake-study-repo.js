@@ -273,6 +273,7 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
         unitId: q.unitId,
         type: q.type,
         sourceId: q.sourceId,
+        prompt: q.prompt,
         correctOption: q.key.correct,
         keyPoints: q.key.keyPoints ?? [],
         explanation: q.key.explanation,

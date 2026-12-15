@@ -736,6 +736,7 @@ export function createStudyRepository(pool) {
         unitId: r.unit_id,
         type: r.q_type,
         sourceId: r.source_id,
+        prompt: r.prompt,
         correctOption: r.correct_option,
         keyPoints: parseJson(r.key_points_json, []),
         explanation: r.explanation,

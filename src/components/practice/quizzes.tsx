@@ -73,6 +73,7 @@ export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) =>
           {res && (
             <div className={`quiz-result ${res.correct ? "right" : "wrong"}`} role="status">
               <p>{res.correct ? <Check size={16} /> : <X size={16} />} <strong>{res.correct ? "Correct" : "Not quite"}</strong>{!res.correct && ` — expected: ${res.expected}`}</p>
+              {res.feedback && <p>{res.feedback}</p>}
               <p>{res.explanation}</p>
               <SourceCard source={res.source} />
               <button className="ghost" onClick={next}>{i + 1 < (quiz.data?.length ?? 0) ? "Next question" : "Finish round"}</button>

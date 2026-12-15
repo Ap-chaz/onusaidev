@@ -80,7 +80,11 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
               <span className="micro">OVERALL BAND</span>
               <h2>{r.band}</h2>
               <p className="mono">{r.score} / {r.outOf}</p>
+              {r.overall && <p>{r.overall}</p>}
+              <p className="micro">{r.marking === "ai" ? "Marked by the AI examiner against verified sources" : "Rule-based marking (AI examiner unavailable)"}</p>
             </div>
+            {!!r.strengths?.length && (<><h3>What worked</h3><ul>{r.strengths.map((x, i) => <li key={i}>{x}</li>)}</ul></>)}
+            {!!r.improvements?.length && (<><h3>To improve</h3><ul>{r.improvements.map((x, i) => <li key={i}>{x}</li>)}</ul></>)}
             <ul className="irac-checklist">
               {r.components.map((c) => (
                 <li key={c.key} className={c.met ? "met" : "unmet"}>

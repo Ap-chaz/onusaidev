@@ -214,6 +214,7 @@ export interface QuizSubmissionRequest {
 export interface QuizSubmissionResult {
   questionId: string;
   correct: boolean;
+  feedback?: string;
   explanation: string;
   expected: string;
   source: SourceCitation;
@@ -248,6 +249,11 @@ export interface IracReviewResponse {
   score: number;
   outOf: number;
   components: IracComponent[];
+  /** "ai" when the AI examiner contributed, "deterministic" for rule-based marking only. */
+  marking?: "ai" | "deterministic";
+  strengths?: string[];
+  improvements?: string[];
+  overall?: string;
   missedAuthorities: SourceCitation[];
   modelOutline: string[];
 }
@@ -700,6 +706,7 @@ export interface MootScorecard {
   outOf: number;
   band: string;
   items: MootScoreItem[];
+  coaching?: { strengths: string[]; improvements: string[]; overall: string };
 }
 export interface MootSession {
   id: string;

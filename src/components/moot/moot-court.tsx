@@ -92,6 +92,13 @@ function Arena({ session, onChange }: { session: MootSession; onChange: (s: Moot
               <p className="micro">{i.feedback}</p>
             </div>
           ))}
+          {session.scorecard.coaching && (
+            <div className="moot-score-row">
+              {session.scorecard.coaching.overall && <p>{session.scorecard.coaching.overall}</p>}
+              {session.scorecard.coaching.strengths.map((x, i) => <p key={`s${i}`} className="micro">+ {x}</p>)}
+              {session.scorecard.coaching.improvements.map((x, i) => <p key={`i${i}`} className="micro">− {x}</p>)}
+            </div>
+          )}
         </section>
       )}
       {!done && (

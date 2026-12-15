@@ -80,7 +80,7 @@ function computeStreakDays(datesDesc, todayDate, yesterdayDate) {
  *   now?: () => Date
  * }} deps
  */
-export function createStudyService({ repos, now = () => new Date() }) {
+export function createStudyService({ repos, grader = null, now = () => new Date() }) {
   const studyRepo = repos.study;
 
   /**
@@ -326,9 +326,24 @@ export function createStudyService({ repos, now = () => new Date() }) {
       if (!q) throw notFound("Question not found.");
 
       let correct = false;
+      let feedback = "";
+      const [source] = await studyRepo.listSourcesByIds([q.sourceId]);
+      if (q.type !== "mcq" && grader && (input.answerText ?? "").trim().length > 10) {
+        const graded = await grader.gradeShortAnswer({
+          prompt: q.prompt,
+          answer: input.answerText ?? "",
+          keyPoints: q.keyPoints ?? [],
+          expected: q.expected,
+          sources: source ? [source] : [],
+        });
+        if (graded) {
+          correct = graded.correct;
+          feedback = graded.feedback;
+        }
+      }
       if (q.type === "mcq") {
         correct = input.optionId === q.correctOption;
-      } else {
+      } else if (!feedback) {
         const text = (input.answerText ?? "").toLowerCase();
         const points = q.keyPoints ?? [];
         correct =
@@ -345,10 +360,10 @@ export function createStudyService({ repos, now = () => new Date() }) {
         correct,
       });
 
-      const [source] = await studyRepo.listSourcesByIds([q.sourceId]);
       return {
         questionId: q.id,
         correct,
+        ...(feedback ? { feedback } : {}),
         explanation: q.explanation,
         expected: q.expected,
         source,
@@ -451,22 +466,63 @@ export function createStudyService({ repos, now = () => new Date() }) {
       const score = components.reduce((n, c) => n + c.score, 0);
       const outOf = components.reduce((n, c) => n + c.max, 0);
       const pct = score / outOf;
-      const band =
-        pct >= 0.8
+      const bandFor = (p) =>
+        p >= 0.8
           ? "A — Distinction"
-          : pct >= 0.65
+          : p >= 0.65
             ? "B — Merit"
-            : pct >= 0.5
+            : p >= 0.5
               ? "C — Pass"
               : "D — Needs work";
+      const band = bandFor(pct);
+      const modelOutlineFor = () =>
+        paperKey?.outline ??
+        (matchingTopic?.application
+          ? matchingTopic.application
+              .split(". ")
+              .map((x) => x.trim())
+              .filter(Boolean)
+          : [
+              "Identify the issue.",
+              "State the rule with authority.",
+              "Apply it to the facts.",
+              "Conclude.",
+            ]);
 
       await studyRepo.touchActivity(userId);
+
+      const authoritySources = authorities.map((a) => sourceMap.get(a.sourceId)).filter(Boolean);
+      const ai = grader
+        ? await grader.gradeIrac({
+            questionText: input.questionText,
+            answer: input.answer,
+            sources: authoritySources,
+            deterministic: { score, outOf, band, components },
+          })
+        : null;
+      if (ai) {
+        const aiScore = ai.components.reduce((n, c) => n + c.score, 0);
+        const aiPct = aiScore / outOf;
+        return {
+          band: bandFor(aiPct),
+          score: aiScore,
+          outOf,
+          components: ai.components,
+          marking: "ai",
+          strengths: ai.strengths,
+          improvements: ai.improvements,
+          ...(ai.overall ? { overall: ai.overall } : {}),
+          missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
+          modelOutline: modelOutlineFor(),
+        };
+      }
 
       return {
         band,
         score,
         outOf,
         components,
+        marking: "deterministic",
         missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
         modelOutline:
           paperKey?.outline ??
