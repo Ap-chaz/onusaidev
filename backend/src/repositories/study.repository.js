@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { packVector, unpackVector } from "../integrations/embeddings.js";
+
 /**
  * Safely decode MySQL JSON column values (which mysql2 may return as string or parsed JS value).
  * @template T
@@ -789,6 +791,108 @@ export function createStudyRepository(pool) {
         bench: parseJson(r.bench_json, []),
         counter: parseJson(r.counter_json, []),
       }));
+    },
+
+    // ---- Hybrid retrieval support (migration 018) ---------------------------------------
+
+    /**
+     * All stored vectors for one embedding model (unit-length Float32Array each).
+     * @param {{ model: string }} opts
+     * @returns {Promise<Array<{ kind: "source" | "brief" | "topic", id: string, contentHash: string, vector: Float32Array }>>}
+     */
+    async listEmbeddings({ model }) {
+      const [rows] = await pool.execute(
+        `SELECT ref_kind, ref_id, content_hash, embedding FROM legal_source_embeddings WHERE model = ?`,
+        [model],
+      );
+      return rows.map((r) => ({
+        kind: r.ref_kind,
+        id: r.ref_id,
+        contentHash: r.content_hash,
+        vector: unpackVector(r.embedding),
+      }));
+    },
+
+    /**
+     * Lightweight map of `kind:id` -> content_hash so the CLI can skip unchanged rows.
+     * @param {{ model: string }} opts
+     * @returns {Promise<Map<string, string>>}
+     */
+    async listEmbeddingHashes({ model }) {
+      const [rows] = await pool.execute(
+        `SELECT ref_kind, ref_id, content_hash FROM legal_source_embeddings WHERE model = ?`,
+        [model],
+      );
+      return new Map(rows.map((r) => [`${r.ref_kind}:${r.ref_id}`, r.content_hash]));
+    },
+
+    /**
+     * @param {Array<{ kind: "source" | "brief" | "topic", id: string, model: string, dimensions: number, contentHash: string, vector: Float32Array }>} items
+     */
+    async upsertEmbeddings(items) {
+      for (const it of items) {
+        await pool.execute(
+          `INSERT INTO legal_source_embeddings (ref_kind, ref_id, model, dimensions, content_hash, embedding)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE dimensions = VALUES(dimensions), content_hash = VALUES(content_hash),
+             embedding = VALUES(embedding)`,
+          [it.kind, it.id, it.model, it.dimensions, it.contentHash, packVector(it.vector)],
+        );
+      }
+    },
+
+    /**
+     * Remove vectors whose source row no longer exists.
+     * @param {{ model: string, validKeys: Set<string> }} opts
+     * @returns {Promise<number>} rows removed
+     */
+    async pruneEmbeddings({ model, validKeys }) {
+      const existing = await this.listEmbeddingHashes({ model });
+      let removed = 0;
+      for (const key of existing.keys()) {
+        if (validKeys.has(key)) continue;
+        const [kind, ...rest] = key.split(":");
+        await pool.execute(
+          `DELETE FROM legal_source_embeddings WHERE ref_kind = ? AND ref_id = ? AND model = ?`,
+          [kind, rest.join(":"), model],
+        );
+        removed += 1;
+      }
+      return removed;
+    },
+
+    /**
+     * MySQL FULLTEXT (natural language mode) across sources, case briefs and topics.
+     * @param {{ query: string, unitId?: string | null, limit?: number }} opts
+     * @returns {Promise<Array<{ kind: "source" | "brief" | "topic", id: string, score: number }>>}
+     */
+    async searchFulltext({ query, unitId = null, limit = 20 }) {
+      const q = String(query ?? "")
+        .trim()
+        .slice(0, 500);
+      if (!q) return [];
+      const unitSql = unitId && unitId !== "all" ? " AND unit_id = ?" : "";
+      const unitArgs = unitSql ? [unitId] : [];
+      const cap = Math.max(1, Math.min(Number(limit) || 20, 50));
+      const [rows] = await pool.query(
+        `(SELECT 'source' AS kind, id,
+                 MATCH(title, short_label, citation, principle, ratio, excerpt) AGAINST (? IN NATURAL LANGUAGE MODE) AS score
+            FROM legal_sources
+           WHERE MATCH(title, short_label, citation, principle, ratio, excerpt) AGAINST (? IN NATURAL LANGUAGE MODE)${unitSql})
+         UNION ALL
+         (SELECT 'brief' AS kind, id,
+                 MATCH(case_name, citation, facts, holding, ratio_decidendi) AGAINST (? IN NATURAL LANGUAGE MODE) AS score
+            FROM case_briefs
+           WHERE MATCH(case_name, citation, facts, holding, ratio_decidendi) AGAINST (? IN NATURAL LANGUAGE MODE)${unitSql})
+         UNION ALL
+         (SELECT 'topic' AS kind, id,
+                 MATCH(title, issue, rule_text) AGAINST (? IN NATURAL LANGUAGE MODE) AS score
+            FROM study_topics
+           WHERE MATCH(title, issue, rule_text) AGAINST (? IN NATURAL LANGUAGE MODE)${unitSql})
+         ORDER BY score DESC LIMIT ${cap}`,
+        [q, q, ...unitArgs, q, q, ...unitArgs, q, q, ...unitArgs],
+      );
+      return rows.map((r) => ({ kind: r.kind, id: r.id, score: Number(r.score) }));
     },
 
     /** @param {string} topicId */

@@ -19,7 +19,8 @@
     "db:seed:library": "node database/seeds/library-structure.js",
     "db:seed:admin": "node database/seeds/admin-console.js",
     "db:seed:study": "node database/seeds/student-study.js",
-    "db:seed:lecturer": "node database/seeds/lecturer-portal.js"
+    "db:seed:lecturer": "node database/seeds/lecturer-portal.js",
+    "db:embed:corpus": "node scripts/embed-corpus.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1188.0",

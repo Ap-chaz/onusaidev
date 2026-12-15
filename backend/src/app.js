@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 
 import { createAiProvider } from "./integrations/ai-provider.js";
+import { createEmbeddingsClient } from "./integrations/embeddings.js";
 import { createMalwareScanner } from "./integrations/scanner.js";
 import { createStorageClient } from "./integrations/storage.js";
 import { createAuthMiddleware } from "./middleware/auth.js";
@@ -30,6 +31,7 @@ import { createAuthService } from "./services/auth.service.js";
 import { createBillingService } from "./services/billing.service.js";
 import { createLecturerService } from "./services/lecturer.service.js";
 import { createMaterialService } from "./services/material.service.js";
+import { createRetrievalService } from "./services/retrieval.service.js";
 import { createStudyService } from "./services/study.service.js";
 import { createUserService } from "./services/user.service.js";
 
@@ -71,11 +73,9 @@ function corsOptions(config) {
  */
 export function createApp({ config, logger, checkDatabase, repos, mailer, storage, scanner }) {
   const app = express();
-  const mail =
-    mailer ??
-    ({
-      send: async () => ({ delivered: false }),
-    });
+  const mail = mailer ?? {
+    send: async () => ({ delivered: false }),
+  };
 
   app.disable("x-powered-by");
   app.set("trust proxy", config.trustProxy);
@@ -132,7 +132,9 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   const studyService = createStudyService({ repos });
   const lecturerService = createLecturerService({ repos, logger });
   const aiProvider = createAiProvider({ config, logger });
-  const aiService = createAiService({ repos, aiProvider, logger });
+  const embeddings = createEmbeddingsClient({ config, logger });
+  const retrieval = createRetrievalService({ repos, embeddings, logger });
+  const aiService = createAiService({ repos, aiProvider, logger, retrieval });
   const billingService = createBillingService({
     billingRepo: repos.billing,
     aiRepo: repos.ai,
@@ -150,7 +152,10 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   app.use(healthRouter({ config, checkDatabase }));
   app.use("/api/auth", authRouter({ auth, service: authService, config }));
   app.use("/api/me", meRouter({ auth, service: userService }));
-  app.use("/api/admin", adminRouter({ auth, service: userService, consoleService: adminConsoleService, aiService }));
+  app.use(
+    "/api/admin",
+    adminRouter({ auth, service: userService, consoleService: adminConsoleService, aiService }),
+  );
   app.use("/api/library", libraryRouter({ auth, academicService, materialService }));
   app.use(
     "/api/admin/library",

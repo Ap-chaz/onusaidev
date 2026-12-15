@@ -23,6 +23,8 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
   const offlinePacks = new Map();
   const studiedBriefs = new Map();
   const flashcards = [];
+  /** @type {Map<string, { kind: string, id: string, model: string, dimensions: number, contentHash: string, vector: Float32Array }>} */
+  const embeddingRows = new Map();
   const quizAttempts = [];
   const activityDays = new Map();
   const groups = new Map();
@@ -115,9 +117,7 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       return structuredClone(units.find((u) => u.id === unitId) ?? null);
     },
     async listSources({ unitId } = {}) {
-      return sources
-        .filter((s) => !unitId || s.unitId === unitId)
-        .map(withEndorsement);
+      return sources.filter((s) => !unitId || s.unitId === unitId).map(withEndorsement);
     },
     async listSourcesByIds(ids) {
       const set = new Set(ids);
@@ -172,7 +172,8 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
         year: Number(doc.year ?? new Date().getFullYear()),
         paragraphRef: doc.courtOrBody ?? "Admin corpus",
         excerpt: `${doc.title} (${doc.citation}) — ${doc.courtOrBody ?? "Kenya"}${doc.licenceNote ? `. ${doc.licenceNote}` : ""}`,
-        sourceUrl: doc.sourceUrl || `https://new.kenyalaw.org/search/?q=${encodeURIComponent(doc.title)}`,
+        sourceUrl:
+          doc.sourceUrl || `https://new.kenyalaw.org/search/?q=${encodeURIComponent(doc.title)}`,
         verified: true,
         reviewStatus: "verified",
         treatmentStatus: doc.treatment ?? "good_law",
@@ -202,9 +203,7 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
     },
     async resolveTargetLabel(id) {
       return (
-        sources.find((s) => s.id === id)?.title ??
-        graphNodes.find((n) => n.id === id)?.label ??
-        id
+        sources.find((s) => s.id === id)?.title ?? graphNodes.find((n) => n.id === id)?.label ?? id
       );
     },
     async markBriefStudied(userId, briefId) {
@@ -216,7 +215,9 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       const bmSources = await this.listSourcesByIds(bmIds);
       const packMap = offlinePacks.get(userId);
       return {
-        notes: structuredClone(notes.filter((n) => n.userId === userId)).map(({ userId: _u, ...rest }) => rest),
+        notes: structuredClone(notes.filter((n) => n.userId === userId)).map(
+          ({ userId: _u, ...rest }) => rest,
+        ),
         bookmarks: bmSources,
         offlineSources: [...userMapSet(offlineSources, userId)],
         packs: packMap ? structuredClone([...packMap.values()]) : [],
@@ -290,6 +291,31 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       if (!p) return null;
       return { id: p.id, unitId: p.unitId, authorities: p.key.authorities, outline: p.key.outline };
     },
+    async listEmbeddings({ model }) {
+      return [...embeddingRows.values()]
+        .filter((r) => r.model === model)
+        .map((r) => ({ kind: r.kind, id: r.id, contentHash: r.contentHash, vector: r.vector }));
+    },
+    async listEmbeddingHashes({ model }) {
+      return new Map(
+        [...embeddingRows.values()]
+          .filter((r) => r.model === model)
+          .map((r) => [`${r.kind}:${r.id}`, r.contentHash]),
+      );
+    },
+    async upsertEmbeddings(items) {
+      for (const it of items) embeddingRows.set(`${it.kind}:${it.id}:${it.model}`, { ...it });
+    },
+    async pruneEmbeddings({ model, validKeys }) {
+      let removed = 0;
+      for (const [key, row] of [...embeddingRows]) {
+        if (row.model === model && !validKeys.has(`${row.kind}:${row.id}`)) {
+          embeddingRows.delete(key);
+          removed += 1;
+        }
+      }
+      return removed;
+    },
     async listTopics() {
       return structuredClone(topics);
     },
@@ -333,9 +359,8 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       return {
         casesStudied: studiedBriefs.get(userId)?.size ?? 0,
         attempts: quizAttempts.filter((a) => a.userId === userId),
-        dueFlashcards: flashcards.filter(
-          (c) => c.userId === userId && Date.parse(c.dueAt) <= now,
-        ).length,
+        dueFlashcards: flashcards.filter((c) => c.userId === userId && Date.parse(c.dueAt) <= now)
+          .length,
         activityDates: [...(activityDays.get(userId) ?? [])].sort().reverse(),
       };
     },

@@ -61,6 +61,11 @@ const backendRoot = path.resolve(here, "../..");
  * @property {number} aiTimeoutMootMs
  * @property {number} aiTimeoutCriticMs
  * @property {string} aiBaseUrl
+ * @property {string | null} embeddingApiKey
+ * @property {string | null} embeddingBaseUrl
+ * @property {string | null} embeddingModel
+ * @property {number} embeddingDimensions
+ * @property {number} embeddingTimeoutMs
  * @property {"log" | "brevo"} mailProvider
  * @property {string | null} brevoApiKey
  * @property {string | null} mailFromEmail
@@ -140,6 +145,11 @@ const schema = z.object({
   AI_TIMEOUT_MOOT_MS: z.coerce.number().int().min(5000).max(300_000).default(60_000),
   AI_TIMEOUT_CRITIC_MS: z.coerce.number().int().min(5000).max(300_000).default(45_000),
   AI_BASE_URL: z.string().trim().min(1).optional(),
+  EMBEDDING_API_KEY: z.string().trim().min(1).optional(),
+  EMBEDDING_BASE_URL: z.string().trim().min(1).optional(),
+  EMBEDDING_MODEL: z.string().trim().min(1).optional(),
+  EMBEDDING_DIMENSIONS: z.coerce.number().int().min(64).max(3072).default(768),
+  EMBEDDING_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(4_000),
   MAIL_PROVIDER: z.enum(["log", "brevo"]).default("log"),
   BREVO_API_KEY: z.string().trim().min(1).optional(),
   MAIL_FROM_EMAIL: z.string().trim().email().optional(),
@@ -212,7 +222,9 @@ export function loadEnv(source = process.env) {
 
   const appOrigin = env.APP_ORIGIN.replace(/\/$/, "");
   if (!originPattern.test(appOrigin)) {
-    problems.push(`APP_ORIGIN "${env.APP_ORIGIN}" must be an origin such as https://app.example.com`);
+    problems.push(
+      `APP_ORIGIN "${env.APP_ORIGIN}" must be an origin such as https://app.example.com`,
+    );
   }
 
   const storageDriver = env.STORAGE_DRIVER ?? "local";
@@ -297,6 +309,11 @@ export function loadEnv(source = process.env) {
     aiProvider,
     aiApiKey: env.AI_API_KEY ?? null,
     geminiApiKey: env.GEMINI_API_KEY ?? null,
+    embeddingApiKey: env.EMBEDDING_API_KEY ?? null,
+    embeddingBaseUrl: env.EMBEDDING_BASE_URL ?? null,
+    embeddingModel: env.EMBEDDING_MODEL ?? null,
+    embeddingDimensions: env.EMBEDDING_DIMENSIONS,
+    embeddingTimeoutMs: env.EMBEDDING_TIMEOUT_MS,
     groqApiKey: env.GROQ_API_KEY ?? null,
     aiModel: env.AI_MODEL,
     aiModelSimple: env.AI_MODEL_SIMPLE ?? env.AI_MODEL,
@@ -305,7 +322,9 @@ export function loadEnv(source = process.env) {
     aiModelMoot: env.AI_MODEL_MOOT ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiFallbackModels: env.AI_FALLBACK_MODELS
-      ? env.AI_FALLBACK_MODELS.split(",").map((s) => s.trim()).filter(Boolean)
+      ? env.AI_FALLBACK_MODELS.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
       : aiProvider === "openrouter"
         ? ["openrouter/free"]
         : [],

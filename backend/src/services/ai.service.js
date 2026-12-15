@@ -16,43 +16,7 @@ import {
   verifyAllCitationsAgainstSources,
 } from "../integrations/problem-pipeline.js";
 import { AppError, badRequest, notFound } from "../utils/app-error.js";
-
-const STOPWORDS = new Set([
-  "the",
-  "and",
-  "for",
-  "with",
-  "what",
-  "did",
-  "how",
-  "can",
-  "explain",
-  "under",
-  "kenya",
-  "kenyan",
-  "law",
-  "rule",
-  "case",
-  "court",
-  "state",
-  "that",
-  "this",
-  "from",
-  "about",
-  "does",
-  "when",
-  "where",
-]);
-
-const FICTIONAL_PATTERN = /\b(imaginary|phantom|2099|2088|cryptocurrency taxation)\b/i;
-
-/** @param {string} s */
-const tokenize = (s) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+import { createRetrievalService } from "./retrieval.service.js";
 
 /** @param {string} s */
 const resolveTokens = (s) => s.replace(/\{\{([\w-]+)\}\}/g, (_m, id) => id);
@@ -66,128 +30,6 @@ const firstSentence = (s) => {
 /** @param {string} s */
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** @param {string} text @param {string} tok */
-const hasWord = (text, tok) => new RegExp(`\\b${escapeRe(tok)}\\b`, "i").test(text);
-
-function scoreTopicsAndSources(tokens, unitId, topicsPool, sourcesPool) {
-  let bestTopic = null;
-  let bestTopicScore = 0;
-  for (const t of topicsPool) {
-    const titleHay = `${t.id} ${t.title}`.toLowerCase();
-    const bodyHay = `${t.issue ?? ""} ${t.rule ?? ""}`.toLowerCase();
-    let score = 0;
-    for (const tok of tokens) {
-      if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
-      else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
-    }
-    if (t.unitId === unitId && score > 0) score += 1;
-    if (score > bestTopicScore) {
-      bestTopicScore = score;
-      bestTopic = t;
-    }
-  }
-  if (bestTopicScore < 3) bestTopic = null;
-
-  const scoredSources = sourcesPool
-    .map((s) => {
-      const titleHay = `${s.id} ${s.title} ${s.shortLabel ?? ""}`.toLowerCase();
-      const bodyHay =
-        `${s.citation ?? ""} ${s.principle ?? ""} ${s.ratio ?? ""} ${s.excerpt ?? ""}`.toLowerCase();
-      let score = 0;
-      for (const tok of tokens) {
-        if (hasWord(titleHay, tok)) score += tok.length >= 5 ? 5 : 2;
-        else if (hasWord(bodyHay, tok)) score += tok.length >= 5 ? 2 : 1;
-      }
-      if (s.unitId === unitId && score > 0) score += 1;
-      return { s, score };
-    })
-    .filter((x) => x.score >= 4)
-    .sort((a, b) => b.score - a.score);
-
-  return { bestTopic, bestTopicScore, scoredSources };
-}
-
-/**
- * Retrieve verified Kenyan legal sources and matching syllabus topic for a student
- * question using deterministic keyword & unit matching (zero fabricated citations).
- * Strictly isolates to the selected `unitId` first so units never cross-contaminate.
- *
- * @param {string} question
- * @param {string} unitId
- * @param {any[]} allSources
- * @param {any[]} allTopics
- * @param {string | null} [lastTopicId]
- * @param {string} [mode]
- */
-function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTopicId, mode) {
-  if (FICTIONAL_PATTERN.test(question)) {
-    return { topic: null, sources: [] };
-  }
-
-  const tokens = tokenize(question);
-  if (!tokens.length && (mode === "socratic" || mode === "moot") && lastTopicId) {
-    const prevTopic = allTopics.find((t) => t.id === lastTopicId) ?? null;
-    if (prevTopic) {
-      const prevSources = (prevTopic.sourceIds ?? [])
-        .map((id) => allSources.find((s) => s.id === id))
-        .filter(Boolean)
-        .map((s, idx) => ({ ...s, index: idx + 1 }));
-      return { topic: prevTopic, sources: prevSources };
-    }
-  }
-
-  const hasSpecificUnit = Boolean(unitId && unitId !== "all");
-  const unitTopics = hasSpecificUnit ? allTopics.filter((t) => t.unitId === unitId) : allTopics;
-  const unitSources = hasSpecificUnit ? allSources.filter((s) => s.unitId === unitId) : allSources;
-
-  // 1. Strictly search within the selected unit first
-  let { bestTopic, scoredSources } = scoreTopicsAndSources(tokens, unitId, unitTopics, unitSources);
-
-  // 2. Only fall back across all units if the selected unit had zero matches
-  if (hasSpecificUnit && !bestTopic && scoredSources.length === 0) {
-    const cross = scoreTopicsAndSources(tokens, unitId, allTopics, allSources);
-    bestTopic = cross.bestTopic;
-    scoredSources = cross.scoredSources;
-  }
-
-  if (!bestTopic && (mode === "socratic" || mode === "moot") && lastTopicId) {
-    bestTopic = allTopics.find((t) => t.id === lastTopicId) ?? null;
-  }
-
-  if (bestTopic) {
-    const topicSources = (bestTopic.sourceIds ?? [])
-      .map((id) => allSources.find((s) => s.id === id))
-      .filter(Boolean);
-    const strongDirect = scoredSources
-      .filter((x) => x.score >= 5 && !topicSources.some((ts) => ts.id === x.s.id))
-      .slice(0, 2)
-      .map((x) => x.s);
-    const detectedUnit = bestTopic.unitId ?? strongDirect[0]?.unitId ?? null;
-    const combined = [...strongDirect, ...topicSources].filter(
-      (s) => !detectedUnit || s.unitId === detectedUnit,
-    );
-    if (combined.length > 0) {
-      return {
-        topic: bestTopic,
-        detectedUnitId: detectedUnit,
-        sources: combined.map((s, idx) => ({ ...s, index: idx + 1 })),
-      };
-    }
-  }
-
-  const topSourceUnit = scoredSources[0]?.s?.unitId ?? null;
-  const unitScopedSources = topSourceUnit
-    ? scoredSources.filter((x) => x.s.unitId === topSourceUnit)
-    : scoredSources;
-  return {
-    topic: null,
-    detectedUnitId: topSourceUnit,
-    sources: unitScopedSources.slice(0, 3).map((x, idx) => ({ ...x.s, index: idx + 1 })),
-  };
-}
-
 /**
  * Legal AI Foundation & Solo Moot Court service.
  * Enforces daily rate limits, grounds answers strictly in verified Kenyan sources,
@@ -197,6 +39,7 @@ function retrieveGroundedContext(question, unitId, allSources, allTopics, lastTo
  *   repos: ReturnType<typeof import("../repositories/index.js").createRepositories>,
  *   aiProvider: ReturnType<typeof import("../integrations/ai-provider.js").createAiProvider>,
  *   logger: import("pino").Logger,
+ *   retrieval?: ReturnType<typeof import("./retrieval.service.js").createRetrievalService>,
  *   now?: () => Date
  * }} deps
  */
@@ -261,7 +104,13 @@ function matchConversationalGreeting(question, language = "en") {
   return null;
 }
 
-export function createAiService({ repos, aiProvider, logger, now = () => new Date() }) {
+export function createAiService({
+  repos,
+  aiProvider,
+  logger,
+  retrieval = createRetrievalService({ repos, logger }),
+  now = () => new Date(),
+}) {
   const aiRepo = repos.ai;
   const studyRepo = repos.study;
 
@@ -344,7 +193,13 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
       }
       if (issSources.length === 0) {
         const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
-        const res = retrieveGroundedContext(queryStr, unitId, allSources, allTopics, null, mode);
+        const res = await retrieval.retrieve({
+          question: queryStr,
+          unitId,
+          allSources,
+          allTopics,
+          mode,
+        });
         if (!primaryTopic && res.topic) primaryTopic = res.topic;
         issSources = res.sources;
       }
@@ -740,14 +595,15 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
             .filter(Boolean)
             .map((s, idx) => ({ ...s, index: idx + 1 }));
           if (sources.length === 0) {
-            const fallbackRetrieved = retrieveGroundedContext(
-              input.question,
-              input.unitId,
+            const fallbackRetrieved = await retrieval.retrieve({
+              question: input.question,
+              unitId: input.unitId,
               allSources,
               allTopics,
-              lastAssistant?.topicId ?? null,
-              input.mode,
-            );
+              lastTopicId: lastAssistant?.topicId ?? null,
+              mode: input.mode,
+              history: conversationHistory,
+            });
             sources = fallbackRetrieved.sources;
             topic = fallbackRetrieved.topic;
           }
@@ -832,14 +688,15 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
           }
         }
       } else {
-        const retrieved = retrieveGroundedContext(
-          input.question,
-          input.unitId,
+        const retrieved = await retrieval.retrieve({
+          question: input.question,
+          unitId: input.unitId,
           allSources,
           allTopics,
-          lastAssistant?.topicId ?? null,
-          input.mode,
-        );
+          lastTopicId: lastAssistant?.topicId ?? null,
+          mode: input.mode,
+          history: conversationHistory,
+        });
         topic = retrieved.topic;
         sources = retrieved.sources;
         if ((!input.unitId || input.unitId === "all") && retrieved.detectedUnitId) {
@@ -1062,14 +919,13 @@ export function createAiService({ repos, aiProvider, logger, now = () => new Dat
         };
       }
 
-      const retrieved = retrieveGroundedContext(
-        questionText,
+      const retrieved = await retrieval.retrieve({
+        question: questionText,
         unitId,
         allSources,
         allTopics,
-        null,
         mode,
-      );
+      });
       const sources = retrieved.sources;
       if (!sources.length) {
         return {
