@@ -121,9 +121,17 @@ function mapFlashcardRow(row) {
     back,
     dueAt: toIsoTimestamp(row.due_at),
     intervalDays: Number(row.interval_days ?? 0),
+    easeFactor: Number(row.ease_factor ?? 2.5),
+    repetitions: Number(row.repetitions ?? 0),
+    lapses: Number(row.lapses ?? 0),
   };
+  if (row.last_reviewed_at) card.lastReviewedAt = toIsoTimestamp(row.last_reviewed_at);
+  if (row.first_reviewed_at) card.firstReviewedAt = toIsoTimestamp(row.first_reviewed_at);
+  if (row.content_hash) card.contentHash = row.content_hash;
   if (row.source_id) card.sourceId = row.source_id;
   if (row.is_custom) card.custom = true;
+  if (row.pinned) card.pinned = true;
+  card.createdAt = toIsoTimestamp(row.created_at);
   return card;
 }
 
@@ -946,8 +954,8 @@ export function createStudyRepository(pool) {
     async insertFlashcard(userId, card) {
       await pool.execute(
         `INSERT IGNORE INTO flashcards
-          (user_id, id, unit_id, front, back_ratio, back_section, back_citation, source_id, is_custom, due_at, interval_days)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (user_id, id, unit_id, front, back_ratio, back_section, back_citation, source_id, is_custom, due_at, interval_days, content_hash, pinned)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           userId,
           card.id,
@@ -960,16 +968,71 @@ export function createStudyRepository(pool) {
           card.custom ? 1 : 0,
           new Date(card.dueAt),
           card.intervalDays ?? 0,
+          card.contentHash ?? null,
+          card.pinned || card.custom ? 1 : 0,
         ],
       );
       return this.findFlashcard(userId, card.id);
     },
 
-    /** @param {string} userId @param {string} cardId @param {{ intervalDays: number, dueAt: Date }} schedule */
+    /**
+     * Refresh the text of a corpus-backed card without touching its schedule.
+     * @param {string} userId @param {string} cardId
+     * @param {{ unitId: string, front: string, back: { ratio: string, section?: string, citation: string }, contentHash: string }} c
+     */
+    async updateFlashcardContent(userId, cardId, c) {
+      await pool.execute(
+        `UPDATE flashcards SET unit_id = ?, front = ?, back_ratio = ?, back_section = ?, back_citation = ?, content_hash = ?
+         WHERE user_id = ? AND id = ?`,
+        [
+          c.unitId,
+          c.front,
+          c.back.ratio,
+          c.back.section ?? null,
+          c.back.citation,
+          c.contentHash,
+          userId,
+          cardId,
+        ],
+      );
+    },
+
+    /** @param {string} userId @param {string} cardId */
+    async pinFlashcard(userId, cardId) {
+      await pool.execute(`UPDATE flashcards SET pinned = 1 WHERE user_id = ? AND id = ?`, [
+        userId,
+        cardId,
+      ]);
+    },
+
+    /** @param {string} userId @param {string[]} cardIds */
+    async deleteFlashcards(userId, cardIds) {
+      if (!cardIds.length) return;
+      const marks = cardIds.map(() => "?").join(",");
+      await pool.execute(`DELETE FROM flashcards WHERE user_id = ? AND id IN (${marks})`, [
+        userId,
+        ...cardIds,
+      ]);
+    },
+
+    /** @param {string} userId @param {string} cardId @param {{ intervalDays: number, dueAt: Date, easeFactor?: number, repetitions?: number, lapses?: number, reviewedAt?: Date }} schedule */
     async updateFlashcardSchedule(userId, cardId, schedule) {
       await pool.execute(
-        `UPDATE flashcards SET interval_days = ?, due_at = ? WHERE user_id = ? AND id = ?`,
-        [schedule.intervalDays, schedule.dueAt, userId, cardId],
+        `UPDATE flashcards
+           SET interval_days = ?, due_at = ?, ease_factor = ?, repetitions = ?, lapses = ?,
+               last_reviewed_at = ?, first_reviewed_at = COALESCE(first_reviewed_at, ?)
+         WHERE user_id = ? AND id = ?`,
+        [
+          schedule.intervalDays,
+          schedule.dueAt,
+          schedule.easeFactor ?? 2.5,
+          schedule.repetitions ?? 0,
+          schedule.lapses ?? 0,
+          schedule.reviewedAt ?? new Date(),
+          schedule.reviewedAt ?? new Date(),
+          userId,
+          cardId,
+        ],
       );
       await this.touchActivity(userId);
       return this.findFlashcard(userId, cardId);
@@ -986,12 +1049,11 @@ export function createStudyRepository(pool) {
     /** @param {string} userId */
     async getProgressStats(userId) {
       const [[studiedRows], [attemptRows], [dueRows], [activityRows]] = await Promise.all([
-        pool.execute(`SELECT COUNT(*) AS cnt FROM study_studied_briefs WHERE user_id = ?`, [
-          userId,
-        ]),
+        pool.execute(`SELECT brief_id FROM study_studied_briefs WHERE user_id = ?`, [userId]),
         pool.execute(`SELECT unit_id, is_correct FROM quiz_attempts WHERE user_id = ?`, [userId]),
         pool.execute(
-          `SELECT COUNT(*) AS cnt FROM flashcards WHERE user_id = ? AND due_at <= NOW(3)`,
+          `SELECT COUNT(*) AS cnt FROM flashcards
+            WHERE user_id = ? AND due_at <= NOW(3) AND (last_reviewed_at IS NOT NULL OR interval_days > 0 OR pinned = 1)`,
           [userId],
         ),
         pool.execute(
@@ -1001,7 +1063,8 @@ export function createStudyRepository(pool) {
       ]);
 
       return {
-        casesStudied: Number(studiedRows[0]?.cnt ?? 0),
+        casesStudied: studiedRows.length,
+        studiedBriefIds: studiedRows.map((r) => r.brief_id),
         attempts: attemptRows.map((a) => ({
           unitId: a.unit_id,
           correct: Boolean(a.is_correct),

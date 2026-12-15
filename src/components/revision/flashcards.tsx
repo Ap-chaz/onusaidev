@@ -6,8 +6,9 @@ import type { FlashcardRating } from "@/types/api";
 import { Modal } from "../common";
 
 const RATINGS: { id: FlashcardRating; label: string }[] = [
-  { id: "again", label: "Again <1d" }, { id: "hard", label: "Hard 2d" }, { id: "good", label: "Good 4d" }, { id: "easy", label: "Easy 7d" },
+  { id: "again", label: "Again" }, { id: "hard", label: "Hard" }, { id: "good", label: "Good" }, { id: "easy", label: "Easy" },
 ];
+const gap = (days?: number) => (days === undefined ? "" : days === 0 ? " <10m" : ` ${days}d`);
 export function Flashcards() {
   const cards = useQuery({ queryKey: ["flashcards"], queryFn: api.getFlashcards });
   const [flipped, setFlipped] = useState(false);
@@ -17,12 +18,13 @@ export function Flashcards() {
   const rate = useMutation({ mutationFn: ({ id, r }: { id: string; r: FlashcardRating }) => api.rateFlashcard(id, r), onSuccess: () => { setFlipped(false); refresh(); } });
   const create = useMutation({ mutationFn: api.createFlashcard, onSuccess: () => { setAdding(false); refresh(); } });
   const now = Date.now();
-  const due = (cards.data ?? []).filter((c) => new Date(c.dueAt).getTime() <= now);
+  const due = (cards.data ?? []).filter((c) => !c.queued && new Date(c.dueAt).getTime() <= now);
+  const queuedCount = (cards.data ?? []).filter((c) => c.queued).length;
   const card = due[0];
   return (
     <div className="flash">
       <div className="flash-head">
-        <span className="micro">{due.length} DUE · {cards.data?.length ?? 0} IN DECK</span>
+        <span className="micro">{due.length} DUE · {cards.data?.length ?? 0} IN DECK{queuedCount ? ` · ${queuedCount} MORE NEW CARDS COMING DAILY` : ""}</span>
         <button className="ghost" onClick={() => setAdding(true)}><Plus size={15} /> Create custom card</button>
       </div>
       {cards.isLoading && <p className="micro">Loading deck…</p>}
@@ -48,7 +50,7 @@ export function Flashcards() {
           </button>
           <div className="rating-row" aria-label="Rate your recall">
             {RATINGS.map((r) => (
-              <button key={r.id} className="ghost" disabled={!flipped || rate.isPending} onClick={() => rate.mutate({ id: card.id, r: r.id })}>{r.label}</button>
+              <button key={r.id} className="ghost" disabled={!flipped || rate.isPending} onClick={() => rate.mutate({ id: card.id, r: r.id })}>{r.label}{gap(card.next?.[r.id])}</button>
             ))}
           </div>
           {!flipped && <p className="micro">Flip the card to reveal the answer, then rate how well you recalled it.</p>}

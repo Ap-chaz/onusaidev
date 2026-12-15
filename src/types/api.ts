@@ -162,7 +162,7 @@ export interface CaseBrief {
   citedBy: string[];
 }
 
-export type GraphRelation = "followed" | "distinguished" | "overruled" | "relied_on";
+export type GraphRelation = "followed" | "distinguished" | "narrowed" | "overruled" | "relied_on";
 export interface CitationGraphNode {
   id: string;
   label: string;
@@ -262,6 +262,14 @@ export interface FlashcardItem {
   custom?: boolean;
   dueAt: string;
   intervalDays: number;
+  /** SM-2 study state. Optional because offline snapshots and mocks may omit it. */
+  state?: "new" | "learning" | "review";
+  /** A new card held back by the daily new-card limit for its unit. */
+  queued?: boolean;
+  repetitions?: number;
+  easeFactor?: number;
+  /** Days until the next review for each rating (0 = again in this session). */
+  next?: Record<FlashcardRating, number>;
 }
 export interface CreateFlashcardRequest {
   unitId: string;
@@ -275,6 +283,16 @@ export interface UnitMastery {
   name: string;
   mastery: number;
   weak: boolean;
+  /** "not_started" until the student quizzes, reviews a card or studies a brief in this unit. */
+  status?: "not_started" | "in_progress";
+  signals?: {
+    quizAccuracy: number | null;
+    quizAttempts: number;
+    cardsReviewed: number;
+    cardsTotal: number;
+    briefsStudied: number;
+    briefsTotal: number;
+  };
 }
 export interface RevisionProgressSummary {
   casesStudied: number;
