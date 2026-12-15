@@ -11704,7 +11704,7 @@
       "kind": "case",
       "court": "Supreme Court",
       "year": 2017,
-      "treatmentStatus": "overruled",
+      "treatmentStatus": "distinguished",
       "summary": "Mandatory death sentence for murder is unconstitutional",
       "briefId": "muruatetu"
     },
@@ -11812,7 +11812,7 @@
     {
       "from": "muruatetu-2021",
       "to": "muruatetu",
-      "relation": "overruled"
+      "relation": "narrowed"
     },
     {
       "from": "mrao",
@@ -15021,6 +15021,519 @@
         ],
         "expected": "Take reasonable care to avoid acts you can reasonably foresee would injure your neighbour",
         "explanation": "You must take reasonable care to avoid acts or omissions you can reasonably foresee would injure those so closely affected that they ought to be in contemplation."
+      }
+    },
+    {
+      "id": "q-ls-1",
+      "unitId": "legal-systems",
+      "topic": "Sources of Kenyan law",
+      "type": "mcq",
+      "sourceId": "judicature-cap8",
+      "prompt": "Under s. 3 of the Judicature Act (Cap. 8), African customary law is applied in Kenyan courts subject to which condition?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It must be written down in a statute"
+        },
+        {
+          "id": "b",
+          "text": "It must not be repugnant to justice and morality"
+        },
+        {
+          "id": "c",
+          "text": "It must have been recognised by the Privy Council"
+        },
+        {
+          "id": "d",
+          "text": "It must apply to all communities equally"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "It must not be repugnant to justice and morality",
+        "explanation": "Section 3 lists the Constitution, written laws, English common law and equity, and African customary law; customary law applies only where it is not repugnant to justice and morality."
+      }
+    },
+    {
+      "id": "q-ls-2",
+      "unitId": "legal-systems",
+      "topic": "Statutory interpretation",
+      "type": "mcq",
+      "sourceId": "heydons-case",
+      "prompt": "How many things must a court discern under the Mischief Rule in Heydon's Case (1584)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two"
+        },
+        {
+          "id": "b",
+          "text": "Three"
+        },
+        {
+          "id": "c",
+          "text": "Four"
+        },
+        {
+          "id": "d",
+          "text": "Five"
+        }
+      ],
+      "key": {
+        "correct": "c",
+        "expected": "Four: the earlier common law, the mischief, the remedy Parliament chose, and the true reason for the remedy",
+        "explanation": "Heydon's Case asks what the common law was, what mischief it left unprovided for, what remedy Parliament resolved, and the true reason of that remedy, then construes the Act to suppress the mischief."
+      }
+    },
+    {
+      "id": "q-ls-3",
+      "unitId": "legal-systems",
+      "topic": "Statutory interpretation",
+      "type": "mcq",
+      "sourceId": "smith-v-hughes",
+      "prompt": "In Smith v Hughes [1960], why were women soliciting from windows and a balcony still convicted under the Street Offences Act 1959?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The literal meaning of 'street' includes any building facing it"
+        },
+        {
+          "id": "b",
+          "text": "The Act's aim was to clear the streets of solicitation, so where the soliciting came from did not matter"
+        },
+        {
+          "id": "c",
+          "text": "Parliament had expressly extended the Act to private premises"
+        },
+        {
+          "id": "d",
+          "text": "The court applied the Golden Rule to avoid an absurd acquittal"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "Applying the Mischief Rule, the Act aimed to clean up the streets",
+        "explanation": "Lord Parker CJ applied the Mischief Rule: the Act was meant to let citizens walk the streets free of solicitation, so it made no difference whether it came from the pavement, a doorway or a balcony."
+      }
+    },
+    {
+      "id": "q-ls-4",
+      "unitId": "legal-systems",
+      "topic": "Statutory interpretation",
+      "type": "mcq",
+      "sourceId": "grey-v-pearson",
+      "prompt": "Which rule of interpretation is associated with Lord Wensleydale's statement in Grey v Pearson (1857)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Literal Rule"
+        },
+        {
+          "id": "b",
+          "text": "The Golden Rule"
+        },
+        {
+          "id": "c",
+          "text": "The Mischief Rule"
+        },
+        {
+          "id": "d",
+          "text": "The Purposive Approach"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "The Golden Rule",
+        "explanation": "Grey v Pearson is the source of the Golden Rule: keep the ordinary sense of the words unless that leads to absurdity, repugnance or inconsistency, and then modify it only so far as needed."
+      }
+    },
+    {
+      "id": "q-ls-5",
+      "unitId": "legal-systems",
+      "topic": "Extrinsic aids",
+      "type": "mcq",
+      "sourceId": "pepper-v-hart",
+      "prompt": "When may a court consult Hansard under Pepper v Hart [1993]?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whenever a party asks it to"
+        },
+        {
+          "id": "b",
+          "text": "Only where the legislation is ambiguous, obscure or leads to absurdity and a clear ministerial statement resolves it"
+        },
+        {
+          "id": "c",
+          "text": "Only for statutes passed before 1900"
+        },
+        {
+          "id": "d",
+          "text": "Never, because Parliament's debates are privileged"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "Where the legislation is ambiguous, obscure or absurd and a clear statement by a Minister or Bill promoter resolves it",
+        "explanation": "Lord Browne-Wilkinson allowed reference to clear statements by a Minister or promoter where the text is ambiguous, obscure or leads to absurdity."
+      }
+    },
+    {
+      "id": "q-ls-6",
+      "unitId": "legal-systems",
+      "topic": "Jurisdiction",
+      "type": "mcq",
+      "sourceId": "mv-lillian-s",
+      "prompt": "What is the effect of the Lillian S principle that 'jurisdiction is everything'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A court without jurisdiction may continue only to give directions"
+        },
+        {
+          "id": "b",
+          "text": "Once a court finds it has no jurisdiction it must down its tools, since anything further is a nullity"
+        },
+        {
+          "id": "c",
+          "text": "Jurisdiction may be conferred by the consent of the parties"
+        },
+        {
+          "id": "d",
+          "text": "Jurisdiction objections may be raised only on appeal"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "A court that lacks jurisdiction must down its tools; further steps are a nullity",
+        "explanation": "In Owners of the Motor Vessel Lillian S v Caltex Oil [1989] KLR 1, jurisdiction is a threshold issue to be raised at the earliest opportunity and decided first; if absent, the court has no power to take one more step."
+      }
+    },
+    {
+      "id": "q-ls-7",
+      "unitId": "legal-systems",
+      "topic": "Judicial review",
+      "type": "mcq",
+      "sourceId": "lsm-judicial-review-writs",
+      "prompt": "Which prerogative order restrains a lower court or tribunal from hearing or continuing proceedings beyond its jurisdiction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Certiorari"
+        },
+        {
+          "id": "b",
+          "text": "Mandamus"
+        },
+        {
+          "id": "c",
+          "text": "Prohibition"
+        },
+        {
+          "id": "d",
+          "text": "Habeas corpus"
+        }
+      ],
+      "key": {
+        "correct": "c",
+        "expected": "Prohibition",
+        "explanation": "Prohibition restrains a lower court or tribunal acting beyond its jurisdiction or against natural justice; certiorari quashes a record, mandamus compels a duty, and habeas corpus secures release from unlawful detention."
+      }
+    },
+    {
+      "id": "q-ls-8",
+      "unitId": "legal-systems",
+      "topic": "Trial systems",
+      "type": "mcq",
+      "sourceId": "lsm-adversarial-vs-inquisitorial",
+      "prompt": "Which trial system did Kenya inherit through British colonial rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The inquisitorial system"
+        },
+        {
+          "id": "b",
+          "text": "The adversarial common-law system"
+        },
+        {
+          "id": "c",
+          "text": "A socialist legal system"
+        },
+        {
+          "id": "d",
+          "text": "A system of lay assessors"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "The adversarial common-law system",
+        "explanation": "Kenya inherited the adversarial system, in which the parties drive the case, whereas continental civil-law systems use the inquisitorial model with an investigating judge."
+      }
+    },
+    {
+      "id": "q-ls-9",
+      "unitId": "legal-systems",
+      "topic": "ADR",
+      "type": "short",
+      "sourceId": "cok-art159",
+      "prompt": "Which provision of the Constitution of Kenya, 2010 directs courts to promote alternative dispute resolution, and name two forms it mentions.",
+      "key": {
+        "keyPoints": [
+          "159",
+          "arbitration",
+          "mediation"
+        ],
+        "expected": "Article 159(2)(c): reconciliation, mediation, arbitration and traditional dispute resolution mechanisms",
+        "explanation": "Article 159(2)(c) promotes reconciliation, mediation, arbitration and traditional dispute resolution mechanisms."
+      }
+    },
+    {
+      "id": "q-sf-1",
+      "unitId": "social-foundations",
+      "topic": "Legal positivism",
+      "type": "mcq",
+      "sourceId": "sfl-legal-positivism",
+      "prompt": "Which claim is central to legal positivism?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An unjust law is not law at all"
+        },
+        {
+          "id": "b",
+          "text": "Legal validity depends on recognised social sources, not on moral merit"
+        },
+        {
+          "id": "c",
+          "text": "Law is the prophecy of what courts will do"
+        },
+        {
+          "id": "d",
+          "text": "Law must follow custom and never lead it"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "Law's validity depends on social sources such as statute or precedent, not on its morality",
+        "explanation": "Positivism separates law as it is from law as it ought to be. The other options describe natural law, American realism and Savigny's view."
+      }
+    },
+    {
+      "id": "q-sf-2",
+      "unitId": "social-foundations",
+      "topic": "Natural law",
+      "type": "mcq",
+      "sourceId": "sfl-natural-law-theory",
+      "prompt": "What does 'lex iniusta non est lex' express in natural law thinking?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Customary law outranks statute"
+        },
+        {
+          "id": "b",
+          "text": "An unjust law is not truly law"
+        },
+        {
+          "id": "c",
+          "text": "Law must be written to bind"
+        },
+        {
+          "id": "d",
+          "text": "Courts make law through precedent"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "An unjust law is not truly law",
+        "explanation": "Traditional natural law tests positive law against a higher moral standard; a law that fails it lacks true legal force."
+      }
+    },
+    {
+      "id": "q-sf-3",
+      "unitId": "social-foundations",
+      "topic": "Legal realism",
+      "type": "mcq",
+      "sourceId": "sfl-realism-utilitarianism-historical",
+      "prompt": "How did Oliver Wendell Holmes describe law from the 'bad man' standpoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The command of a sovereign backed by threats"
+        },
+        {
+          "id": "b",
+          "text": "The prophecy of what the courts will do in fact"
+        },
+        {
+          "id": "c",
+          "text": "The union of primary and secondary rules"
+        },
+        {
+          "id": "d",
+          "text": "A hierarchy of norms"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "The prophecy of what the courts will do in fact",
+        "explanation": "Holmes treated law as a practical prediction of court outcomes. Austin gave the command theory, Hart the union of rules, and Kelsen the hierarchy of norms."
+      }
+    },
+    {
+      "id": "q-sf-4",
+      "unitId": "social-foundations",
+      "topic": "Law and social change",
+      "type": "mcq",
+      "sourceId": "sfl-law-social-change",
+      "prompt": "Which thinker argued that law must cautiously follow social change because it codifies developed popular custom?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jeremy Bentham"
+        },
+        {
+          "id": "b",
+          "text": "Friedrich Karl von Savigny"
+        },
+        {
+          "id": "c",
+          "text": "John Austin"
+        },
+        {
+          "id": "d",
+          "text": "Thomas Hobbes"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "Friedrich Karl von Savigny",
+        "explanation": "Savigny treated law as dependent on social change; Bentham held that law should respond to and also stimulate change."
+      }
+    },
+    {
+      "id": "q-sf-5",
+      "unitId": "social-foundations",
+      "topic": "Law and custom",
+      "type": "mcq",
+      "sourceId": "sm-otieno",
+      "prompt": "What did the Court of Appeal decide about burial law in the S.M. Otieno case?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Written law on burial applied to all Kenyans"
+        },
+        {
+          "id": "b",
+          "text": "In the absence of written statute, customary law applied as the personal law, and adopting an urban lifestyle did not displace it"
+        },
+        {
+          "id": "c",
+          "text": "The widow's choice always prevails"
+        },
+        {
+          "id": "d",
+          "text": "Burial disputes lie outside the courts"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "Customary law applied as the complementary personal law, and urban lifestyle did not displace it",
+        "explanation": "The court held that, where no written statute governs burial, African customary law applies under s. 3(2) of the Judicature Act, and a person cannot unilaterally shed it by adopting an urban lifestyle."
+      }
+    },
+    {
+      "id": "q-sf-6",
+      "unitId": "social-foundations",
+      "topic": "Repugnancy clause",
+      "type": "mcq",
+      "sourceId": "gwao-bin-kilimo",
+      "prompt": "What did the colonial judge hold in Gwao bin Kilimo about 'justice and morality' in the repugnancy clause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It meant the standard of the local community"
+        },
+        {
+          "id": "b",
+          "text": "It meant the court's own British standard, a view now cited as cultural imperialism"
+        },
+        {
+          "id": "c",
+          "text": "It meant the standard of international law"
+        },
+        {
+          "id": "d",
+          "text": "It meant the standard in the Bill of Rights"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "The British court's own standard, which is now criticised as cultural imperialism",
+        "explanation": "The judge said the only standard of justice and morality a British court in Africa can apply is its own British standard, a decision now cited to show the cultural bias of the repugnancy clause."
+      }
+    },
+    {
+      "id": "q-sf-7",
+      "unitId": "social-foundations",
+      "topic": "Reception of English law",
+      "type": "mcq",
+      "sourceId": "sfl-nyali",
+      "prompt": "What did Lord Denning say in Nyali Ltd v Attorney-General about applying English common law in Africa?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It must be applied unchanged"
+        },
+        {
+          "id": "b",
+          "text": "It cannot be transplanted like an English oak and must be adapted to local circumstances and custom"
+        },
+        {
+          "id": "c",
+          "text": "It applies only to Europeans"
+        },
+        {
+          "id": "d",
+          "text": "It was abolished at independence"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "It must be adapted to local circumstances and custom",
+        "explanation": "Lord Denning said the common law cannot be transplanted to Africa without careful tending and must be adapted to local circumstances and custom."
+      }
+    },
+    {
+      "id": "q-sf-8",
+      "unitId": "social-foundations",
+      "topic": "Law and custom in Kenya",
+      "type": "mcq",
+      "sourceId": "sfl-law-and-custom-kenya",
+      "prompt": "Under the Constitution of Kenya, 2010, what is the effect of Art. 2(4) on a customary law inconsistent with the Constitution?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is read down but remains valid"
+        },
+        {
+          "id": "b",
+          "text": "It is void to the extent of the inconsistency"
+        },
+        {
+          "id": "c",
+          "text": "It prevails in personal law matters"
+        },
+        {
+          "id": "d",
+          "text": "It is saved by the Judicature Act"
+        }
+      ],
+      "key": {
+        "correct": "b",
+        "expected": "It is void to the extent of the inconsistency",
+        "explanation": "Article 2(4) makes any law, including customary law, that is inconsistent with the Constitution void to the extent of the inconsistency."
       }
     }
   ],
