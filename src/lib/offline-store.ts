@@ -201,3 +201,114 @@ export async function getOfflineSavedLibrary(): Promise<SavedLibrary | null> {
   );
   return record?.value ?? null;
 }
+
+export async function deleteOfflineBrief(id: string): Promise<void> {
+  await withStore(STORE_BRIEFS, "readwrite", (s) => s.delete(id));
+}
+
+export interface OfflineRefreshPlan {
+  updated: CaseBrief[];
+  removedIds: string[];
+  unchangedIds: string[];
+}
+
+/** Fingerprint of the server fields the offline copy shows. */
+export function offlineBriefFingerprint(b: CaseBrief): string {
+  return JSON.stringify([
+    b.caseName,
+    b.citation,
+    b.court,
+    b.year,
+    b.unitId,
+    b.facts,
+    b.proceduralHistory,
+    b.issues,
+    b.holding,
+    b.ratioDecidendi,
+    b.statutesAndCasesCited,
+    b.sourceUrl,
+    b.lastCheckedAt,
+    b.treatmentStatus,
+    b.treatmentNote ?? "",
+    b.reviewedBy ?? "",
+    b.citedAuthorities,
+    b.citedBy,
+  ]);
+}
+
+/** Decide which cached briefs must refresh or be removed because they no longer exist. */
+export function planOfflineBriefRefresh(
+  cached: CaseBrief[],
+  server: CaseBrief[],
+): OfflineRefreshPlan {
+  const serverById = new Map(server.map((b) => [b.id, b]));
+  const plan: OfflineRefreshPlan = { updated: [], removedIds: [], unchangedIds: [] };
+  for (const old of cached) {
+    const fresh = serverById.get(old.id);
+    if (!fresh) {
+      plan.removedIds.push(old.id);
+    } else if (offlineBriefFingerprint(old) !== offlineBriefFingerprint(fresh)) {
+      plan.updated.push(fresh);
+    } else {
+      plan.unchangedIds.push(old.id);
+    }
+  }
+  return plan;
+}
+
+export interface BriefCacheStore {
+  put(brief: CaseBrief): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** Apply a refresh plan to a cache. It never touches notes or other saved data. */
+export async function applyOfflineBriefRefresh(
+  plan: OfflineRefreshPlan,
+  store: BriefCacheStore,
+): Promise<void> {
+  for (const brief of plan.updated) await store.put(brief);
+  for (const id of plan.removedIds) await store.remove(id);
+}
+
+/** Remove cached offline entries whose source is gone from the server. Notes are kept. */
+export function cleanOfflineLibrary(
+  library: SavedLibrary,
+  knownSourceIds: Set<string>,
+): SavedLibrary {
+  return {
+    ...library,
+    notes: library.notes,
+    offlineSources: library.offlineSources.filter((id) => knownSourceIds.has(id)),
+    ...(library.offlineItems
+      ? { offlineItems: library.offlineItems.filter((s) => knownSourceIds.has(s.id)) }
+      : {}),
+  };
+}
+
+/** Refresh the browser offline pack from the latest server briefs and saved library. */
+export async function refreshOfflineCache(
+  serverBriefs: CaseBrief[],
+  library: SavedLibrary,
+): Promise<{ updated: number; removed: number; cleanedSources: number }> {
+  const cached = (await getOfflineBriefs()) ?? [];
+  const plan = planOfflineBriefRefresh(cached, serverBriefs);
+  await applyOfflineBriefRefresh(plan, {
+    put: async (brief) => {
+      await cacheBriefs([brief]);
+    },
+    remove: deleteOfflineBrief,
+  });
+  const known = new Set<string>([
+    ...serverBriefs.map((b) => b.id),
+    ...(library.offlineItems ?? []).map((s) => s.id),
+    ...library.bookmarks.map((s) => s.id),
+  ]);
+  const cachedLibrary = await getOfflineSavedLibrary();
+  let cleanedSources = 0;
+  if (cachedLibrary) {
+    const cleaned = cleanOfflineLibrary(cachedLibrary, known);
+    cleanedSources = cachedLibrary.offlineSources.length - cleaned.offlineSources.length;
+    if (cleanedSources > 0) await cacheSavedLibrary(cleaned);
+  }
+  return { updated: plan.updated.length, removed: plan.removedIds.length, cleanedSources };
+}

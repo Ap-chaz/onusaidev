@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2, FileText, Bookmark } from "lucide-react";
 import { api } from "@/services/api";
 import { libraryApi } from "@/services/library-api";
 import { savedQuery } from "@/lib/onus";
+import { refreshOfflineCache } from "@/lib/offline-store";
 import { categoryLabel } from "@/types/library";
 import { Tabs } from "../layout/tabs";
 import { SourceCard } from "../tutor/source-card";
@@ -34,6 +35,22 @@ export function SavedLibrary() {
   const [target, setTarget] = useState("muruatetu");
   const [body, setBody] = useState("");
   const d = lib.data;
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [serverBriefs, library] = await Promise.all([api.getBriefs(), api.getSavedLibrary()]);
+        if (cancelled) return;
+        await refreshOfflineCache(serverBriefs, library);
+      } catch {
+        // Offline: keep the cached copy as it is.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   return (
     <div>
       <Tabs<Tab> label="Saved library" active={tab} onChange={setTab} tabs={[{ id: "notes", label: `Notes (${d?.notes.length ?? 0})` }, { id: "bookmarks", label: `Bookmarks (${d?.bookmarks.length ?? 0})` }, { id: "library", label: `Academic Library (${vaultSaved.data?.length ?? 0})` }, { id: "offline", label: `Offline (${(d?.packs.length ?? 0) + (d?.offlineSources.length ?? 0)})` }]} />
