@@ -19,6 +19,9 @@ import { createLogger } from "../src/utils/logger.js";
  *   npm run db:embed:corpus              # embed what changed
  *   npm run db:embed:corpus -- --dry-run # report only, no API calls
  *   npm run db:embed:corpus -- --force   # re-embed everything
+ *
+ * Paced at EMBED_MAX_PER_MINUTE texts per minute (default 80) to respect free-tier limits;
+ * 429 responses are retried with waits long enough for the per-minute window to reset.
  */
 
 /**
@@ -27,6 +30,8 @@ import { createLogger } from "../src/utils/logger.js";
  *   embeddings: ReturnType<typeof createEmbeddingsClient>,
  *   force?: boolean,
  *   dryRun?: boolean,
+ *   maxPerMinute?: number,
+ *   sleep?: (ms: number) => Promise<void>,
  *   log?: (msg: string) => void
  * }} opts
  */
@@ -35,6 +40,8 @@ export async function runEmbedCorpus({
   embeddings,
   force = false,
   dryRun = false,
+  maxPerMinute = 0,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   log = () => {},
 }) {
   if (!embeddings.enabled || !embeddings.model) {
@@ -72,9 +79,11 @@ export async function runEmbedCorpus({
   log(`${rows.length} rows, ${pending.length} need embedding (model ${model}).`);
   if (dryRun) return { ...summary, dryRun: true, pending: pending.length };
 
-  const BATCH = 48;
+  // Free API tiers cap requests per minute (and count every text in a batch), so pace the run.
+  const BATCH = maxPerMinute > 0 ? Math.max(1, Math.min(48, Math.floor(maxPerMinute / 2))) : 48;
   for (let i = 0; i < pending.length; i += BATCH) {
     const batch = pending.slice(i, i + BATCH);
+    const startedAt = Date.now();
     const vectors = await embeddings.embedDocuments(batch.map((r) => r.text));
     await studyRepo.upsertEmbeddings(
       batch.map((r, j) => ({
@@ -88,6 +97,10 @@ export async function runEmbedCorpus({
     );
     summary.embedded += batch.length;
     log(`  embedded ${summary.embedded}/${pending.length}`);
+    if (maxPerMinute > 0 && i + BATCH < pending.length) {
+      const minGap = (batch.length / maxPerMinute) * 60_000;
+      await sleep(Math.max(0, minGap - (Date.now() - startedAt)));
+    }
   }
 
   summary.pruned = await studyRepo.pruneEmbeddings({
@@ -111,6 +124,7 @@ async function main() {
       embeddings,
       force: args.has("--force"),
       dryRun: args.has("--dry-run"),
+      maxPerMinute: Number(process.env.EMBED_MAX_PER_MINUTE ?? 80),
       log: (m) => console.log(m),
     });
     console.log(JSON.stringify(result));

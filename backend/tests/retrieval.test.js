@@ -460,6 +460,25 @@ describe("embeddings client", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it("waits out per-minute rate limits when embedding documents, then succeeds", async () => {
+    const responses = [
+      { ok: false, status: 429, text: async () => "quota" },
+      { ok: false, status: 429, text: async () => "quota" },
+      okResponse([[1, 0]]),
+    ];
+    const fetchImpl = vi.fn(async () => responses.shift());
+    const waits = [];
+    const client = createEmbeddingsClient({
+      config: { embeddingApiKey: "k", embeddingDimensions: 2, embeddingTimeoutMs: 1000 },
+      logger,
+      fetchImpl,
+      sleep: async (ms) => waits.push(ms),
+    });
+    const out = await client.embedDocuments(["a"]);
+    expect(out).toHaveLength(1);
+    expect(waits).toEqual([15_000, 30_000]);
+  });
+
   it("returns null instead of throwing, then opens a circuit breaker", async () => {
     let t = 0;
     const fetchImpl = vi.fn(async () => ({ ok: false, status: 500, text: async () => "boom" }));
@@ -526,6 +545,28 @@ describe("embed-corpus script", () => {
 
     const forced = await runEmbedCorpus({ studyRepo: repo, embeddings, force: true });
     expect(forced.embedded).toBe(2);
+  });
+
+  it("paces batches when a per-minute limit is set", async () => {
+    const many = {
+      ...seed,
+      legalSources: Array.from({ length: 5 }, (_, i) =>
+        src({ id: `p${i}`, title: `Paced ${i}`, unitId: "contract", principle: `x${i}` }),
+      ),
+    };
+    const repo = createFakeStudyRepo({ users: [], seed: many });
+    const embeddings = makeEmbeddings();
+    const sleeps = [];
+    const r = await runEmbedCorpus({
+      studyRepo: repo,
+      embeddings,
+      maxPerMinute: 4, // batch size 2
+      sleep: async (ms) => sleeps.push(ms),
+    });
+    expect(r.embedded).toBe(5);
+    expect(embeddings.embedDocuments).toHaveBeenCalledTimes(3);
+    expect(sleeps.length).toBe(2); // between batches, not after the last
+    expect(sleeps.every((ms) => ms > 25_000)).toBe(true);
   });
 
   it("dry-run makes no API calls", async () => {

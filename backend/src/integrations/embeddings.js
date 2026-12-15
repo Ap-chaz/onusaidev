@@ -89,7 +89,13 @@ export function resolveEmbeddingEndpoint(config) {
  *   now?: () => number
  * }} deps
  */
-export function createEmbeddingsClient({ config, logger, fetchImpl = fetch, now = Date.now }) {
+export function createEmbeddingsClient({
+  config,
+  logger,
+  fetchImpl = fetch,
+  now = Date.now,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+}) {
   const endpoint = resolveEmbeddingEndpoint(config);
   const dimensions = config.embeddingDimensions ?? 768;
   const timeoutMs = config.embeddingTimeoutMs ?? 4000;
@@ -150,10 +156,14 @@ export function createEmbeddingsClient({ config, logger, fetchImpl = fetch, now 
             break;
           } catch (err) {
             const status = /** @type {any} */ (err).status;
-            const retryable = status === 429 || (status >= 500 && status < 600) || !status;
+            const rateLimited = status === 429;
+            const retryable = rateLimited || (status >= 500 && status < 600) || !status;
             attempt += 1;
-            if (!retryable || attempt > 3) throw err;
-            await new Promise((r) => setTimeout(r, 750 * 2 ** attempt));
+            // Rate limits are per-minute on free tiers, so wait long enough for the window to reset.
+            if (!retryable || attempt > (rateLimited ? 6 : 3)) throw err;
+            const wait = rateLimited ? Math.min(65_000, 15_000 * attempt) : 750 * 2 ** attempt;
+            logger.warn({ status, attempt, waitMs: wait }, "Embedding request throttled; retrying");
+            await sleep(wait);
           }
         }
       }
