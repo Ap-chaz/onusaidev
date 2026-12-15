@@ -470,6 +470,59 @@ export function createLecturerRepository(pool) {
       };
     },
 
+    /** @param {string} documentId @param {{ sourceFile: string, status: string, chunks: any[] }} input */
+    async replaceDocumentChunks(documentId, { sourceFile, status, chunks }) {
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        await conn.execute(`DELETE FROM lecturer_document_chunks WHERE document_id = ?`, [
+          documentId,
+        ]);
+        for (let i = 0; i < chunks.length; i += 1) {
+          const c = chunks[i];
+          await conn.execute(
+            `INSERT INTO lecturer_document_chunks
+              (id, document_id, source_file, page_number, chunk_order, content, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [
+              randomUUID(),
+              documentId,
+              sourceFile,
+              c.pageNumber ?? 0,
+              c.chunkOrder ?? i,
+              c.content ?? "",
+              c.status ?? status,
+            ],
+          );
+        }
+        await conn.commit();
+      } catch (error) {
+        await conn.rollback();
+        throw error;
+      } finally {
+        conn.release();
+      }
+      return this.listDocumentChunks(documentId);
+    },
+
+    /** @param {string} documentId */
+    async listDocumentChunks(documentId) {
+      const [rows] = await pool.execute(
+        `SELECT id, document_id, source_file, page_number, chunk_order, content, status
+         FROM lecturer_document_chunks WHERE document_id = ? ORDER BY chunk_order ASC`,
+        [documentId],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        documentId: r.document_id,
+        sourceFile: r.source_file,
+        pageNumber: Number(r.page_number),
+        chunkOrder: Number(r.chunk_order),
+        content: r.content,
+        status: r.status,
+      }));
+    },
+
     /** @param {string} id */
     async submitMaterialToAdmin(id) {
       await pool.execute(

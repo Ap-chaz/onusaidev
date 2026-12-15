@@ -266,6 +266,35 @@ describe("Phase 5C Lecturer Portal API", () => {
       .expect(403);
   });
 
+  it("lists corpus chunks for review and blocks students", async () => {
+    const { app, repos, lecturer, student } = await build();
+    await repos.lecturer.replaceDocumentChunks("doc-1", {
+      sourceFile: "notes.pdf",
+      status: "verbatim",
+      chunks: [
+        { pageNumber: 1, chunkOrder: 0, content: "Verbatim page one text." },
+        { pageNumber: 2, chunkOrder: 1, content: "Verbatim page two text." },
+      ],
+    });
+    const cookies = seedSession(repos, lecturer);
+    const res = await request(app)
+      .get("/api/lecturer/documents/doc-1/chunks")
+      .set("Cookie", cookies)
+      .expect(200);
+    expect(res.body.data.map((c) => c.chunkOrder)).toEqual([0, 1]);
+    expect(res.body.data[1]).toMatchObject({
+      pageNumber: 2,
+      sourceFile: "notes.pdf",
+      content: "Verbatim page two text.",
+      status: "verbatim",
+    });
+    const studentCookies = seedSession(repos, student);
+    await request(app)
+      .get("/api/lecturer/documents/doc-1/chunks")
+      .set("Cookie", studentCookies)
+      .expect(403);
+  });
+
   it("redacts emails for opted-out students and manages classes", async () => {
     const { app, repos, lecturer, classId } = await build();
     const cookies = seedSession(repos, lecturer);

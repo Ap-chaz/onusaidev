@@ -84,6 +84,7 @@ export const createMaterialSchema = z
     access: z.enum(["free", "premium"]).default("free"),
     status: z.enum(["draft", "published"]).default("draft"),
     lectureDate: isoDate.optional().or(z.literal("")),
+    corpus: z.boolean().optional(),
   })
   .strict();
 

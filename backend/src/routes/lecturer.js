@@ -109,6 +109,11 @@ export function lecturerRouter({ auth, lecturerService }) {
     controller.reviewBrief,
   );
 
+  router.get(
+    "/documents/:id/chunks",
+    validate({ params: idParamSchema }),
+    controller.listDocumentChunks,
+  );
   router.get("/materials", controller.listMaterials);
   router.post("/materials", validate({ body: addMaterialSchema }), controller.addMaterial);
   router.post(

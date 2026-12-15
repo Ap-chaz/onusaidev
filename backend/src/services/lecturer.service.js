@@ -1,8 +1,32 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import { badRequest, notFound } from "../utils/app-error.js";
+import { chunkPdfPages, extractPdfPages } from "../utils/pdf.js";
 
 const DAY_MS = 86_400_000;
+
+/**
+ * Extract verbatim chunks from an uploaded PDF and store them for review.
+ * Scanned PDFs with no extractable text are stored as a single `needs_ocr` marker.
+ * Chunks are never added to retrieval or embeddings here.
+ *
+ * @param {{ lecRepo: any, documentId: string, sourceFile: string, buffer: Buffer }} input
+ */
+export async function indexPdfForCorpus({ lecRepo, documentId, sourceFile, buffer }) {
+  const pages = extractPdfPages(buffer);
+  const chunks = chunkPdfPages(pages);
+  const status = chunks.length > 0 ? "verbatim" : "needs_ocr";
+  const rows =
+    chunks.length > 0
+      ? chunks
+      : [{ pageNumber: 1, chunkOrder: 0, content: "", status: "needs_ocr" }];
+  const stored = await lecRepo.replaceDocumentChunks(documentId, {
+    sourceFile,
+    status,
+    chunks: rows,
+  });
+  return { documentId, sourceFile, status, chunkCount: chunks.length, chunks: stored };
+}
 
 /** @param {string} unitId */
 function newJoinCode(unitId) {
@@ -433,6 +457,16 @@ export function createLecturerService({ repos, logger, now = () => new Date() })
         title: input.title.trim(),
         uploadedAt: now(),
       });
+    },
+
+    /** @param {{ documentId: string, sourceFile: string, buffer: Buffer }} input */
+    async indexCorpusPdf({ documentId, sourceFile, buffer }) {
+      return indexPdfForCorpus({ lecRepo, documentId, sourceFile, buffer });
+    },
+
+    /** @param {string} documentId */
+    async listDocumentChunks(documentId) {
+      return lecRepo.listDocumentChunks(documentId);
     },
 
     /** @param {string} id @param {any} context */

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 import { AppError, badRequest, notFound } from "../utils/app-error.js";
 import { toMaterialDto } from "../utils/dto.js";
+import { indexPdfForCorpus } from "./lecturer.service.js";
 import { inspectPdfBuffer, sanitizePdfFilename, sha256Buffer } from "../utils/pdf.js";
 
 /**
@@ -434,6 +435,19 @@ export function createMaterialService({
       } catch (error) {
         await storage.deleteObject(fileObject.storageKey);
         throw error;
+      }
+
+      if (body.corpus && typeof repos.lecturer?.replaceDocumentChunks === "function") {
+        try {
+          await indexPdfForCorpus({
+            lecRepo: repos.lecturer,
+            documentId: created.id,
+            sourceFile: fileObject.originalFilename,
+            buffer,
+          });
+        } catch (err) {
+          logger.warn({ err, documentId: created.id }, "Corpus PDF chunk indexing failed");
+        }
       }
 
       await audit({

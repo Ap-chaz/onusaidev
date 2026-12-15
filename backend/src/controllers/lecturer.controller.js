@@ -153,6 +153,12 @@ export function createLecturerController({ lecturerService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async listDocumentChunks(req, res) {
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ data: await lecturerService.listDocumentChunks(req.params.id) });
+    },
+
+    /** @type {import("express").RequestHandler} */
     async sendMaterialToAdmin(req, res) {
       res.json({
         data: await lecturerService.sendMaterialToAdmin(req.params.id, actorContext(req)),

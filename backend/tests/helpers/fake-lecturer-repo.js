@@ -19,6 +19,7 @@ export function createFakeLecturerRepo({ briefEndorsements, seed = {} } = {}) {
   const materials = new Map();
   const announcements = new Map();
   const settings = new Map();
+  const documentChunks = new Map();
 
   const pastPapers = seed.pastPapers ?? [];
   const flags = seed.flags ?? [];
@@ -202,6 +203,24 @@ export function createFakeLecturerRepo({ briefEndorsements, seed = {} } = {}) {
       };
       materials.set(rec.id, rec);
       return structuredClone(rec);
+    },
+    async replaceDocumentChunks(documentId, { sourceFile, status, chunks }) {
+      documentChunks.set(
+        documentId,
+        chunks.map((c, i) => ({
+          id: randomUUID(),
+          documentId,
+          sourceFile,
+          pageNumber: c.pageNumber ?? 0,
+          chunkOrder: c.chunkOrder ?? i,
+          content: c.content ?? "",
+          status: c.status ?? status,
+        })),
+      );
+      return this.listDocumentChunks(documentId);
+    },
+    async listDocumentChunks(documentId) {
+      return structuredClone(documentChunks.get(documentId) ?? []);
     },
     async submitMaterialToAdmin(id) {
       const m = materials.get(id);

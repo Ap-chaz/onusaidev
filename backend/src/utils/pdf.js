@@ -1,4 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
+import { inflateSync } from "node:zlib";
 
 import { safeEqual } from "./crypto.js";
 
@@ -60,6 +61,242 @@ export function sanitizePdfFilename(filename) {
     .trim();
   if (!base) return "document.pdf";
   return /\.pdf$/i.test(base) ? base.slice(0, 200) : `${base.slice(0, 195)}.pdf`;
+}
+
+const STREAM_MAX_CONSECUTIVE_OPS = 200_000;
+
+/** Decode a PDF literal string token, for example `(Hello\\(world\\))`. */
+function decodePdfString(token) {
+  const body = token.slice(1, -1);
+  let out = "";
+  for (let i = 0; i < body.length; i += 1) {
+    const ch = body[i];
+    if (ch !== "\\") {
+      out += ch;
+      continue;
+    }
+    const next = body[i + 1];
+    if (next === undefined) break;
+    if (next === "n") out += "\n";
+    else if (next === "r") out += "\r";
+    else if (next === "t") out += "\t";
+    else if (next === "b") out += "\b";
+    else if (next === "f") out += "\f";
+    else if (next === "\n") {
+      // Line continuation.
+    } else if (/[0-7]/.test(next)) {
+      let oct = next;
+      while (oct.length < 3 && /[0-7]/.test(body[i + 1 + oct.length] ?? "")) {
+        oct += body[i + 1 + oct.length];
+      }
+      out += String.fromCharCode(parseInt(oct, 8));
+      i += oct.length - 1;
+    } else {
+      out += next;
+    }
+    i += 1;
+  }
+  return out;
+}
+
+/** Decode a PDF hex string token, for example `<48656C6C6F>`. */
+function decodePdfHex(token) {
+  const hex = token.slice(1, -1).replace(/[^0-9A-Fa-f]/g, "");
+  let out = "";
+  for (let i = 0; i < hex.length; i += 2) {
+    out += String.fromCharCode(parseInt(hex.slice(i, i + 2).padEnd(2, "0"), 16));
+  }
+  return out;
+}
+
+/** Extract readable text from one PDF content stream. */
+function extractTextFromContent(content) {
+  const lines = [];
+  let line = "";
+  const flushLine = () => {
+    const clean = line.replace(/[ \t\u00a0]+/g, " ").trim();
+    if (clean) lines.push(clean);
+    line = "";
+  };
+  const blocks = content.match(/BT([\s\S]*?)ET/g) ?? [];
+  const tokenRe =
+    /(\((?:\\[\s\S]|[^\\()])*\)|<[0-9A-Fa-f\s]*>)\s*(Tj|'|")|(\[(?:\\.|[^\]\\])*\])\s*TJ|(T\*|Td|TD)/g;
+  for (const block of blocks) {
+    tokenRe.lastIndex = 0;
+    let match;
+    while ((match = tokenRe.exec(block)) !== null) {
+      if (match[1]) {
+        const str = match[1].startsWith("<") ? decodePdfHex(match[1]) : decodePdfString(match[1]);
+        line += str;
+        if (match[2] === "'" || match[2] === '"') flushLine();
+      } else if (match[3]) {
+        const parts = match[3].match(/\((?:\\[\s\S]|[^\\()])*\)|<[0-9A-Fa-f\s]*>/g) ?? [];
+        for (const part of parts) {
+          line += part.startsWith("<") ? decodePdfHex(part) : decodePdfString(part);
+        }
+      } else if (match[4]) {
+        flushLine();
+      }
+    }
+    flushLine();
+  }
+  return lines.join("\n");
+}
+
+/** Decode one PDF stream body into a latin1 string. */
+function decodeStreamBody(header, raw) {
+  if (/\/FlateDecode/.test(header)) {
+    try {
+      return inflateSync(Buffer.from(raw, "latin1")).toString("latin1");
+    } catch {
+      return "";
+    }
+  }
+  return raw;
+}
+
+/**
+ * Extract text from a PDF buffer, page by page. Works on uncompressed and FlateDecode
+ * content streams. Scanned PDFs return pages with empty text.
+ *
+ * @param {Buffer} buffer
+ * @returns {{ pageNumber: number, text: string }[]}
+ */
+export function extractPdfPages(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) return [];
+  const raw = buffer.toString("latin1");
+  const objects = new Map();
+  const objRe = /(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g;
+  let m;
+  while ((m = objRe.exec(raw)) !== null) {
+    objects.set(Number(m[1]), m[2]);
+  }
+  const streamOf = (objNum) => {
+    const body = objects.get(objNum);
+    if (!body) return "";
+    const streamMatch = /stream\r?\n([\s\S]*?)\r?\n?endstream/.exec(body);
+    if (!streamMatch) return "";
+    const header = body.slice(0, streamMatch.index);
+    return decodeStreamBody(header, streamMatch[1]);
+  };
+
+  const pages = [];
+  for (const [num, body] of objects) {
+    if (!/\/Type\s*\/Page\b/.test(body) || /\/Type\s*\/Pages\b/.test(body)) continue;
+    const contentsMatch = /\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/.exec(body);
+    const contentNums = contentsMatch
+      ? [...contentsMatch[1].matchAll(/(\d+)\s+\d+\s+R/g)].map((x) => Number(x[1]))
+      : [];
+    const text = contentNums
+      .map((n) => extractTextFromContent(streamOf(n)))
+      .filter(Boolean)
+      .join("\n");
+    pages.push({ objectNumber: num, text });
+  }
+  pages.sort((a, b) => a.objectNumber - b.objectNumber);
+  if (pages.length > 0) {
+    return pages.map((p, i) => ({ pageNumber: i + 1, text: p.text }));
+  }
+
+  // Fallback: no page tree found, decode every stream that looks like a content stream.
+  const fallback = [];
+  for (const [num] of objects) {
+    const decoded = streamOf(num);
+    if (/\bBT\b/.test(decoded) && /(Tj|TJ)/.test(decoded)) {
+      fallback.push({ objectNumber: num, text: extractTextFromContent(decoded) });
+    }
+  }
+  fallback.sort((a, b) => a.objectNumber - b.objectNumber);
+  return fallback
+    .filter((p) => p.text.trim())
+    .map((p, i) => ({ pageNumber: i + 1, text: p.text }));
+}
+
+/**
+ * Split PDF page text into verbatim chunks of about 800 to 1,200 characters on
+ * paragraph boundaries. Long paragraphs are split on sentence, then word boundaries.
+ *
+ * @param {{ pageNumber: number, text: string }[]} pages
+ * @param {{ minChars?: number, maxChars?: number }} [options]
+ * @returns {{ pageNumber: number, chunkOrder: number, content: string }[]}
+ */
+export function chunkPdfPages(pages, { minChars = 800, maxChars = 1200 } = {}) {
+  const chunks = [];
+  let order = 0;
+
+  const splitLong = (text) => {
+    const pieces = [];
+    let start = 0;
+    while (start < text.length) {
+      let end = Math.min(start + maxChars, text.length);
+      if (end < text.length) {
+        const window = text.slice(start, end);
+        const floor = Math.max(1, Math.floor(maxChars / 2));
+        const sentence = Math.max(window.lastIndexOf(". "), window.lastIndexOf("? "), window.lastIndexOf("! "));
+        if (sentence >= floor) end = start + sentence + 1;
+        else {
+          const space = window.lastIndexOf(" ");
+          if (space >= floor) end = start + space;
+        }
+      }
+      const piece = text.slice(start, end).trim();
+      if (piece) pieces.push(piece);
+      start = end;
+      while (start < text.length && /\s/.test(text[start])) start += 1;
+      if (start >= text.length) break;
+      if (end === start) start += 1;
+    }
+    return pieces;
+  };
+
+  for (const page of pages) {
+    const text = String(page.text ?? "").replace(/\r\n?/g, "\n");
+    if (!text.trim()) continue;
+    const parts = text.split(/(\n\s*\n+)/);
+    let paragraphs = [];
+    for (let i = 0; i < parts.length; i += 2) {
+      const para = parts[i];
+      const sep = parts[i + 1] ?? "\n\n";
+      if (!para.trim()) continue;
+      if (para.trim().length > maxChars) {
+        for (const piece of splitLong(para)) paragraphs.push({ text: piece, sep: "\n\n" });
+      } else {
+        paragraphs.push({ text: para.trim(), sep });
+      }
+    }
+    if (paragraphs.length === 1 && text.includes("\n")) {
+      paragraphs = text
+        .split(/\n+/)
+        .filter((p) => p.trim())
+        .map((p) => ({ text: p.trim(), sep: "\n" }));
+    }
+
+    let current = "";
+    const flush = () => {
+      const content = current.trim();
+      if (content) chunks.push({ pageNumber: page.pageNumber, chunkOrder: order++, content });
+      current = "";
+    };
+    for (const para of paragraphs) {
+      const addition = current ? `${para.sep}${para.text}` : para.text;
+      if (current.trim() && current.length + addition.length > maxChars) {
+        flush();
+        if (para.text.length > maxChars) {
+          for (const piece of splitLong(para.text)) {
+            if (current && current.length + piece.length > maxChars) flush();
+            current = current ? `${current}\n\n${piece}` : piece;
+          }
+          continue;
+        }
+        current = para.text;
+      } else {
+        current += addition;
+      }
+      if (current.length >= maxChars) flush();
+    }
+    flush();
+  }
+  return chunks;
 }
 
 /**
