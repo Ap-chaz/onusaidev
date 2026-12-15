@@ -271,6 +271,10 @@ export function createAiProvider({ config, logger }) {
         if (parsed?.facts && Array.isArray(parsed?.issues) && parsed.issues.length > 0) {
           return { facts: parsed.facts, issues: parsed.issues };
         }
+        logger.warn(
+          { rawPreview: String(raw ?? "").slice(0, 400) },
+          "Problem analysis JSON missing facts or issues; using deterministic fallback",
+        );
         return analyzeProblemQuestionDeterministic(question, allTopics, unitId);
       } catch (err) {
         logger.warn(
@@ -390,6 +394,10 @@ export function createAiProvider({ config, logger }) {
         if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) {
           return { ...parsed, _generationCompleted: true };
         }
+        logger.warn(
+          { model, parsedKeys: parsed && typeof parsed === "object" ? Object.keys(parsed) : null, rawPreview: String(raw ?? "").slice(0, 400) },
+          "Problem answer JSON had no usable sections; returning source summary fallback",
+        );
         return {
           ...buildSourceSummaryFallback({ issuesWithCoverage, sources }),
           _generationCompleted: false,
