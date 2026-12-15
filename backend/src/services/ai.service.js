@@ -252,39 +252,6 @@ export function createAiService({
       deadlineMs: Math.max(Date.now() + 5000, deadlineMs - 14_000),
     });
     let generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
-    // Past Papers only: if the primary model failed or timed out, try the fallback
-    // providers once with the time that is left before giving up on the answer.
-    const isExternalProvider = ["openai", "openrouter", "gemini", "groq"].includes(
-      aiProvider.providerName,
-    );
-    if (!generationCompleted && isExternalProvider && deadlineMs - Date.now() > 8_000) {
-      const fallbackDraft = await aiProvider.generateProblemAnswer({
-        question,
-        unitId,
-        language,
-        facts,
-        issuesWithCoverage,
-        sources,
-        briefs: hydratedBriefs,
-        studyLevel,
-        criticFeedback: reviewerNote ?? undefined,
-        fallbackOnly: true,
-        deadlineMs: Math.max(Date.now() + 4000, deadlineMs - 3_000),
-      });
-      if (fallbackDraft?._generationCompleted !== false && !fallbackDraft?.isFallback) {
-        logger.warn(
-          { question: String(question).slice(0, 120) },
-          "Problem answer completed by a fallback model after primary model failure",
-        );
-        draft = fallbackDraft;
-        generationCompleted = true;
-      } else {
-        logger.warn(
-          { question: String(question).slice(0, 120) },
-          "Fallback problem answer generation did not complete",
-        );
-      }
-    }
     let completeness = runCompletenessCheck({
       facts,
       spottedIssues,
