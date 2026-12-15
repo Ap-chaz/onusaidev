@@ -284,7 +284,7 @@ export function createAiService({
       ]
         .filter(Boolean)
         .join(" ");
-      draft = await aiProvider.generateProblemAnswer({
+      const retryDraft = await aiProvider.generateProblemAnswer({
         question,
         unitId,
         language,
@@ -296,26 +296,34 @@ export function createAiService({
         criticFeedback: feedback,
         deadlineMs: Math.max(Date.now() + 5000, deadlineMs - 10_000),
       });
-      generationCompleted = draft?._generationCompleted !== false && !draft?.isFallback;
-      completeness = runCompletenessCheck({
-        facts,
-        spottedIssues,
-        draft,
-        sources,
-        issuesWithCoverage,
-      });
-      critic =
-        generationCompleted && deadlineMs - Date.now() > 3000
-          ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
-          : {
-              passed: false,
-              criticCompleted: false,
-              problems: ["Time budget reached before critic re-check."],
-              feedback: "",
-              unverifiedFilteredCount: 0,
-            };
-      criticCompleted = Boolean(generationCompleted && critic?.criticCompleted !== false);
-      totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
+      if (retryDraft?._generationCompleted !== false && !retryDraft?.isFallback) {
+        draft = retryDraft;
+        completeness = runCompletenessCheck({
+          facts,
+          spottedIssues,
+          draft,
+          sources,
+          issuesWithCoverage,
+        });
+        critic =
+          deadlineMs - Date.now() > 3000
+            ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+            : {
+                passed: false,
+                criticCompleted: false,
+                problems: ["Time budget reached before critic re-check."],
+                feedback: "",
+                unverifiedFilteredCount: 0,
+              };
+        criticCompleted = Boolean(critic?.criticCompleted !== false);
+        totalUnverifiedFiltered += critic.unverifiedFilteredCount ?? 0;
+      } else {
+        // A failed retry must not discard a completed draft.
+        logger.warn(
+          { question: String(question).slice(0, 120) },
+          "Problem answer retry did not complete; keeping the first draft",
+        );
+      }
     } else if (generationCompleted) {
       runDeterministicCriticChecks({ facts, sources, draft });
     }
