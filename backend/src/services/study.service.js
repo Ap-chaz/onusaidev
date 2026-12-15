@@ -1,9 +1,39 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import { badRequest, forbidden, notFound } from "../utils/app-error.js";
+import { computeUnitMastery } from "../utils/mastery.js";
+import { scheduleSm2 } from "../utils/sm2.js";
 
 const DAY_MS = 86_400_000;
-const RATING_INTERVAL = Object.freeze({ again: 0, hard: 2, good: 4, easy: 7 });
+/** New (never reviewed) cards introduced per unit per day. */
+export const NEW_CARDS_PER_UNIT_PER_DAY = 5;
+const SYNC_TTL_MS = 5 * 60_000;
+const NAIROBI_OFFSET_MS = 3 * 3_600_000;
+
+/** Start of the current Africa/Nairobi day as a UTC timestamp. */
+const nairobiDayStart = (ms) =>
+  Math.floor((ms + NAIROBI_OFFSET_MS) / DAY_MS) * DAY_MS - NAIROBI_OFFSET_MS;
+
+/** @param {any} s a legal_sources row */
+function cardFromSource(s) {
+  const front = s.type === "case" ? s.title : (s.principle ?? s.title);
+  const back = {
+    ratio: s.ratio ?? s.excerpt,
+    ...(s.section ? { section: s.section } : {}),
+    citation: `${s.title}, ${s.citation}`,
+  };
+  const unitId = s.unitId ?? "contract";
+  const contentHash = createHash("sha1")
+    .update(JSON.stringify([unitId, front, back]))
+    .digest("hex")
+    .slice(0, 16);
+  return { id: `card-${s.id}`, unitId, front, back, sourceId: s.id, contentHash };
+}
+
+/** Days until the next review for each rating (0 = same session). */
+const previewDays = (card, rating, t) => scheduleSm2(card, rating, new Date(t)).intervalDays;
+
+const isNewCard = (c) => !c.lastReviewedAt && !(c.repetitions > 0) && !(c.intervalDays > 0);
 
 /** @param {string} s */
 const resolveTokens = (s) => s.replace(/\{\{([\w-]+)\}\}/g, (_m, id) => id);
@@ -50,32 +80,126 @@ function computeStreakDays(datesDesc, todayDate, yesterdayDate) {
  *   now?: () => Date
  * }} deps
  */
-export function createStudyService({ repos, now = () => new Date() }) {
+export function createStudyService({ repos, grader = null, now = () => new Date() }) {
   const studyRepo = repos.study;
 
-  /** @param {string} userId */
-  async function ensureStarterFlashcards(userId) {
-    const count = await studyRepo.countFlashcards(userId);
-    if (count > 0) return;
-    const sources = await studyRepo.listSources();
-    const t0 = now().getTime();
-    for (let i = 0; i < sources.length; i += 1) {
-      const s = sources[i];
-      await studyRepo.insertFlashcard(userId, {
-        id: `card-${s.id}`,
-        unitId: s.unitId ?? "contract",
-        front: s.type === "case" ? s.title : (s.principle ?? s.title),
-        back: {
-          ratio: s.ratio ?? s.excerpt,
-          ...(s.section ? { section: s.section } : {}),
-          citation: `${s.title}, ${s.citation}`,
-        },
-        sourceId: s.id,
-        custom: false,
-        dueAt: new Date(t0 + (i < 8 ? -1 : i - 6) * DAY_MS).toISOString(),
-        intervalDays: 0,
-      });
+  /**
+   * The student asked for these cards: make sure each exists and is in today's deck.
+   * `created` counts cards newly added to the active deck (inserted, or lifted out of the
+   * daily new-card queue); cards already being studied are not counted.
+   */
+  async function addSourcesToDeck(userId, sources) {
+    let created = 0;
+    for (const s of sources) {
+      const want = cardFromSource(s);
+      const have = await studyRepo.findFlashcard(userId, want.id);
+      if (!have) {
+        await studyRepo.insertFlashcard(userId, {
+          ...want,
+          custom: false,
+          pinned: true,
+          dueAt: now().toISOString(),
+          intervalDays: 0,
+        });
+        created += 1;
+      } else if ((await pinIfQueued(userId, have)).created) {
+        created += 1;
+      }
     }
+    return { created };
+  }
+
+  /** Pin a not-yet-started card so it skips the daily limit. */
+  async function pinIfQueued(userId, card) {
+    if (!isNewCard(card) || card.pinned) return { created: 0 };
+    await studyRepo.pinFlashcard(userId, card.id);
+    return { created: 1 };
+  }
+
+  const lastSync = new Map();
+
+  /**
+   * Keep a student's deck in step with the live corpus: add cards for new sources, refresh the
+   * text of changed ones (never their schedule), and drop cards whose source was removed
+   * unless the student has already reviewed them or asked for them.
+   * @param {string} userId @param {{ force?: boolean }} [opts]
+   */
+  async function syncDeck(userId, { force = false } = {}) {
+    const t = now().getTime();
+    if (!force && t - (lastSync.get(userId) ?? 0) < SYNC_TTL_MS) return;
+    const [sources, cards] = await Promise.all([
+      studyRepo.listSources(),
+      studyRepo.listFlashcards(userId),
+    ]);
+    const byId = new Map(cards.map((c) => [c.id, c]));
+    const live = new Set();
+    for (const s of sources) {
+      const want = cardFromSource(s);
+      live.add(want.id);
+      const have = byId.get(want.id);
+      if (!have) {
+        await studyRepo.insertFlashcard(userId, {
+          ...want,
+          custom: false,
+          dueAt: new Date(t).toISOString(),
+          intervalDays: 0,
+        });
+      } else if (!have.custom && have.contentHash !== want.contentHash) {
+        await studyRepo.updateFlashcardContent(userId, want.id, want);
+      }
+    }
+    const orphans = cards
+      .filter((c) => c.sourceId && !c.custom && !live.has(c.id) && c.id.startsWith("card-"))
+      .filter((c) => isNewCard(c) && !c.pinned)
+      .map((c) => c.id);
+    await studyRepo.deleteFlashcards(userId, orphans);
+    lastSync.set(userId, t);
+  }
+  const ensureStarterFlashcards = syncDeck;
+
+  /** Annotate cards with their study state and apply the per-unit daily new-card limit. */
+  function buildQueue(cards) {
+    const t = now().getTime();
+    const dayStart = nairobiDayStart(t);
+    const introducedToday = new Map();
+    for (const c of cards) {
+      if (c.firstReviewedAt && Date.parse(c.firstReviewedAt) >= dayStart) {
+        introducedToday.set(c.unitId, (introducedToday.get(c.unitId) ?? 0) + 1);
+      }
+    }
+    const fresh = cards
+      .filter((c) => isNewCard(c) && !c.pinned)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    const allowed = new Set();
+    const used = new Map();
+    for (const c of fresh) {
+      const left = NEW_CARDS_PER_UNIT_PER_DAY - (introducedToday.get(c.unitId) ?? 0);
+      const taken = used.get(c.unitId) ?? 0;
+      if (taken < left) {
+        allowed.add(c.id);
+        used.set(c.unitId, taken + 1);
+      }
+    }
+    return cards.map((c) => {
+      const isNew = isNewCard(c);
+      const state = isNew
+        ? "new"
+        : c.repetitions >= 2 || c.intervalDays >= 6
+          ? "review"
+          : "learning";
+      const queued = isNew && !c.pinned && !allowed.has(c.id);
+      const {
+        contentHash: _h,
+        createdAt: _c,
+        firstReviewedAt: _f,
+        lastReviewedAt: _l,
+        ...rest
+      } = c;
+      const next = Object.fromEntries(
+        ["again", "hard", "good", "easy"].map((r) => [r, previewDays(c, r, t)]),
+      );
+      return { ...rest, state, queued, next };
+    });
   }
 
   /** @param {string} groupId @param {string} userId */
@@ -202,9 +326,24 @@ export function createStudyService({ repos, now = () => new Date() }) {
       if (!q) throw notFound("Question not found.");
 
       let correct = false;
+      let feedback = "";
+      const [source] = await studyRepo.listSourcesByIds([q.sourceId]);
+      if (q.type !== "mcq" && grader && (input.answerText ?? "").trim().length > 10) {
+        const graded = await grader.gradeShortAnswer({
+          prompt: q.prompt,
+          answer: input.answerText ?? "",
+          keyPoints: q.keyPoints ?? [],
+          expected: q.expected,
+          sources: source ? [source] : [],
+        });
+        if (graded) {
+          correct = graded.correct;
+          feedback = graded.feedback;
+        }
+      }
       if (q.type === "mcq") {
         correct = input.optionId === q.correctOption;
-      } else {
+      } else if (!feedback) {
         const text = (input.answerText ?? "").toLowerCase();
         const points = q.keyPoints ?? [];
         correct =
@@ -221,10 +360,10 @@ export function createStudyService({ repos, now = () => new Date() }) {
         correct,
       });
 
-      const [source] = await studyRepo.listSourcesByIds([q.sourceId]);
       return {
         questionId: q.id,
         correct,
+        ...(feedback ? { feedback } : {}),
         explanation: q.explanation,
         expected: q.expected,
         source,
@@ -327,25 +466,64 @@ export function createStudyService({ repos, now = () => new Date() }) {
       const score = components.reduce((n, c) => n + c.score, 0);
       const outOf = components.reduce((n, c) => n + c.max, 0);
       const pct = score / outOf;
-      const band =
-        pct >= 0.8
+      const bandFor = (p) =>
+        p >= 0.8
           ? "A — Distinction"
-          : pct >= 0.65
+          : p >= 0.65
             ? "B — Merit"
-            : pct >= 0.5
+            : p >= 0.5
               ? "C — Pass"
               : "D — Needs work";
+      const band = bandFor(pct);
+      const modelOutlineFor = () =>
+        paperKey?.outline ??
+        (matchingTopic?.application
+          ? matchingTopic.application
+              .split(". ")
+              .map((x) => x.trim())
+              .filter(Boolean)
+          : [
+              "Identify the issue.",
+              "State the rule with authority.",
+              "Apply it to the facts.",
+              "Conclude.",
+            ]);
 
       await studyRepo.touchActivity(userId);
+
+      const authoritySources = authorities.map((a) => sourceMap.get(a.sourceId)).filter(Boolean);
+      const ai = grader
+        ? await grader.gradeIrac({
+            questionText: input.questionText,
+            answer: input.answer,
+            sources: authoritySources,
+            deterministic: { score, outOf, band, components },
+          })
+        : null;
+      if (ai) {
+        const aiScore = ai.components.reduce((n, c) => n + c.score, 0);
+        const aiPct = aiScore / outOf;
+        return {
+          band: bandFor(aiPct),
+          score: aiScore,
+          outOf,
+          components: ai.components,
+          marking: "ai",
+          strengths: ai.strengths,
+          improvements: ai.improvements,
+          ...(ai.overall ? { overall: ai.overall } : {}),
+          missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
+          modelOutline: modelOutlineFor(),
+        };
+      }
 
       return {
         band,
         score,
         outOf,
         components,
-        missedAuthorities: missed
-          .map((m) => sourceMap.get(m.sourceId))
-          .filter(Boolean),
+        marking: "deterministic",
+        missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
         modelOutline:
           paperKey?.outline ??
           (matchingTopic?.application
@@ -366,29 +544,26 @@ export function createStudyService({ repos, now = () => new Date() }) {
 
     /** @param {string} userId */
     async getFlashcards(userId) {
-      await ensureStarterFlashcards(userId);
-      return studyRepo.listFlashcards(userId);
+      await syncDeck(userId);
+      return buildQueue(await studyRepo.listFlashcards(userId));
     },
 
     /** @param {string} userId @param {string} cardId @param {"again"|"hard"|"good"|"easy"} rating */
     async rateFlashcard(userId, cardId, rating) {
-      await ensureStarterFlashcards(userId);
       const existing = await studyRepo.findFlashcard(userId, cardId);
       if (!existing) throw notFound("Flashcard not found.");
-      const days = RATING_INTERVAL[rating];
-      const dueAt = new Date(
-        now().getTime() + (days === 0 ? 10 * 60_000 : days * DAY_MS),
-      );
-      return studyRepo.updateFlashcardSchedule(userId, cardId, {
-        intervalDays: days,
-        dueAt,
+      const reviewedAt = now();
+      const next = scheduleSm2(existing, rating, reviewedAt);
+      const saved = await studyRepo.updateFlashcardSchedule(userId, cardId, {
+        ...next,
+        reviewedAt,
       });
+      return buildQueue([saved])[0];
     },
 
     /** @param {string} userId @param {{ unitId: string, front: string, ratio: string, section?: string, citation?: string }} input */
     async createFlashcard(userId, input) {
-      await ensureStarterFlashcards(userId);
-      return studyRepo.insertFlashcard(userId, {
+      const card = await studyRepo.insertFlashcard(userId, {
         id: randomUUID(),
         unitId: input.unitId,
         front: input.front.trim(),
@@ -401,68 +576,44 @@ export function createStudyService({ repos, now = () => new Date() }) {
         dueAt: now().toISOString(),
         intervalDays: 0,
       });
+      return buildQueue([card])[0];
     },
 
     /** @param {string} userId @param {{ messageId: string, sourceIds?: string[] }} input */
     async createFlashcardsFromAnswer(userId, input) {
-      await ensureStarterFlashcards(userId);
       let ids = input.sourceIds ?? [];
       if (!ids.length && repos.ai) {
         const msg = await repos.ai.findMessageForUser(input.messageId, userId);
         ids = (msg?.message?.sources ?? []).map((s) => s.id).filter(Boolean);
       }
       if (!ids.length) {
-        throw badRequest(
-          "There are no verified sources in this answer to turn into flashcards.",
-        );
+        throw badRequest("There are no verified sources in this answer to turn into flashcards.");
       }
-      const [sources, existingCards] = await Promise.all([
-        studyRepo.listSourcesByIds(ids),
-        studyRepo.listFlashcards(userId),
-      ]);
-      const existingSources = new Set(existingCards.map((c) => c.sourceId).filter(Boolean));
-      let created = 0;
-      for (const s of sources) {
-        if (existingSources.has(s.id)) continue;
-        await studyRepo.insertFlashcard(userId, {
-          id: `card-${s.id}`,
-          unitId: s.unitId ?? "contract",
-          front: s.type === "case" ? s.title : (s.principle ?? s.title),
-          back: {
-            ratio: s.ratio ?? s.excerpt,
-            ...(s.section ? { section: s.section } : {}),
-            citation: `${s.title}, ${s.citation}`,
-          },
-          sourceId: s.id,
-          custom: false,
-          dueAt: now().toISOString(),
-          intervalDays: 0,
-        });
-        created += 1;
-      }
-      return { created };
+      const sources = await studyRepo.listSourcesByIds(ids);
+      return addSourcesToDeck(userId, sources);
     },
 
     /** @param {string} userId @param {string} briefId */
     async createFlashcardsFromBrief(userId, briefId) {
-      await ensureStarterFlashcards(userId);
       const brief = await studyRepo.findBriefById(briefId);
       if (!brief) throw notFound("Brief not found.");
+      const [src] = await studyRepo.listSourcesByIds([briefId]);
+      if (src) return addSourcesToDeck(userId, [src]);
+      // A brief with no matching source row still gets a card of its own.
       const cardId = `card-${briefId}`;
       const existing = await studyRepo.findFlashcard(userId, cardId);
-      if (existing) return { created: 0 };
-      const [src] = await studyRepo.listSourcesByIds([briefId]);
+      if (existing) return pinIfQueued(userId, existing);
       await studyRepo.insertFlashcard(userId, {
         id: cardId,
         unitId: brief.unitId,
         front: brief.caseName,
         back: {
           ratio: brief.ratioDecidendi,
-          ...(src?.section ? { section: src.section } : {}),
           citation: `${brief.caseName} ${brief.citation}`,
         },
         sourceId: briefId,
         custom: false,
+        pinned: true,
         dueAt: now().toISOString(),
         intervalDays: 0,
       });
@@ -471,11 +622,14 @@ export function createStudyService({ repos, now = () => new Date() }) {
 
     /** @param {string} userId */
     async getProgress(userId) {
-      await ensureStarterFlashcards(userId);
-      const [units, stats] = await Promise.all([
+      await syncDeck(userId);
+      const [units, stats, rawCards, briefs] = await Promise.all([
         studyRepo.listUnits(),
         studyRepo.getProgressStats(userId),
+        studyRepo.listFlashcards(userId),
+        studyRepo.listBriefs(),
       ]);
+      const cards = buildQueue(rawCards);
       const currentMs = now().getTime();
       const today = new Date(currentMs).toISOString().slice(0, 10);
       const yesterday = new Date(currentMs - DAY_MS).toISOString().slice(0, 10);
@@ -483,23 +637,34 @@ export function createStudyService({ repos, now = () => new Date() }) {
       const totalAttempts = stats.attempts.length;
       const correctAttempts = stats.attempts.filter((a) => a.correct).length;
       const quizAccuracy = totalAttempts ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
+      const studied = new Set(stats.studiedBriefIds ?? []);
+      const reviewedById = new Map(rawCards.map((c) => [c.id, c]));
+      const dueFlashcards = cards.filter(
+        (c) => !c.queued && Date.parse(c.dueAt) <= currentMs,
+      ).length;
 
       return {
         casesStudied: stats.casesStudied,
         quizAccuracy,
         streakDays,
-        dueFlashcards: stats.dueFlashcards,
+        dueFlashcards,
         units: units.map((u) => {
-          const mine = stats.attempts.filter((a) => a.unitId === u.id);
-          const acc = mine.length
-            ? (mine.filter((a) => a.correct).length / mine.length) * 100
-            : 50;
-          const mastery = Math.round(mine.length ? 50 * 0.4 + acc * 0.6 : 50);
+          const unitBriefs = briefs.filter((b) => b.unitId === u.id);
+          const m = computeUnitMastery({
+            attempts: stats.attempts.filter((a) => a.unitId === u.id),
+            cards: cards
+              .filter((c) => c.unitId === u.id)
+              .map((c) => ({ ...c, lastReviewedAt: reviewedById.get(c.id)?.lastReviewedAt })),
+            briefsTotal: unitBriefs.length,
+            briefsStudied: unitBriefs.filter((b) => studied.has(b.id)).length,
+          });
           return {
             unitId: u.id,
             name: u.name,
-            mastery,
-            weak: mastery < 55,
+            mastery: m.mastery,
+            weak: m.weak,
+            status: m.status,
+            signals: m.signals,
           };
         }),
       };
@@ -688,7 +853,8 @@ export function createStudyService({ repos, now = () => new Date() }) {
 
       const idx = turns.length;
       const side = idx % 2 === 0 ? "appellant" : "respondent";
-      const seatUserId = (side === "appellant" ? row.seat_appellant : row.seat_respondent) ?? userId;
+      const seatUserId =
+        (side === "appellant" ? row.seat_appellant : row.seat_respondent) ?? userId;
       let body = (input.text ?? "").trim();
 
       if (input.demoDraft) {
@@ -741,7 +907,11 @@ export function createStudyService({ repos, now = () => new Date() }) {
         const topic = await studyRepo.findTopicById(row.problem_id);
         const sources = topic ? await studyRepo.listSourcesByIds(topic.sourceIds ?? []) : [];
         const keys = sources.map(
-          (s) => s.shortLabel.toLowerCase().split(" ")[0]?.replace(/[^a-z0-9]/g, "") ?? "",
+          (s) =>
+            s.shortLabel
+              .toLowerCase()
+              .split(" ")[0]
+              ?.replace(/[^a-z0-9]/g, "") ?? "",
         );
         const score = (side) => {
           const txt = turns
@@ -749,7 +919,10 @@ export function createStudyService({ repos, now = () => new Date() }) {
             .map((t) => (t.body ?? t.text ?? "").toLowerCase())
             .join(" ");
           const cited = keys.filter((k) => k.length > 2 && txt.includes(k)).length;
-          return Math.max(3, Math.min(10, 4 + cited * 2 + Math.min(2, Math.floor(txt.length / 400))));
+          return Math.max(
+            3,
+            Math.min(10, 4 + cited * 2 + Math.min(2, Math.floor(txt.length / 400))),
+          );
         };
         a = score("appellant");
         r = score("respondent");

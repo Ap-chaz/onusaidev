@@ -72,7 +72,15 @@ async function build() {
         level: "LLB",
         description: "Offer, acceptance and consideration.",
         documentCount: 2,
-        topics: [{ id: "c1", unitId: "contract", title: "Consideration", summary: "Consideration", readings: [] }],
+        topics: [
+          {
+            id: "c1",
+            unitId: "contract",
+            title: "Consideration",
+            summary: "Consideration",
+            readings: [],
+          },
+        ],
       },
     ],
     legalSources: [
@@ -132,7 +140,12 @@ async function build() {
       carlill: "Advocate Grace Otieno (Lecturer)",
     },
     graphNodes: [
-      { id: "carlill", label: "Carlill", citation: "[1893] 1 QB 256", summary: "Unilateral offer." },
+      {
+        id: "carlill",
+        label: "Carlill",
+        citation: "[1893] 1 QB 256",
+        summary: "Unilateral offer.",
+      },
       { id: "cap23", label: "Cap. 23", citation: "Cap. 23", summary: "Reception statute." },
     ],
     graphEdges: [{ from: "carlill", to: "cap23", relation: "relied_on" }],
@@ -319,13 +332,19 @@ describe("Phase 5B Student Study API", () => {
       .set(ORIGIN_HEADERS)
       .send({ rating: "good" })
       .expect(200);
-    expect(rated.body.data.intervalDays).toBe(4);
+    expect(rated.body.data.intervalDays).toBe(1);
+    expect(rated.body.data.repetitions).toBe(1);
 
     const custom = await request(app)
       .post("/api/flashcards")
       .set("Cookie", cookies)
       .set(ORIGIN_HEADERS)
-      .send({ unitId: "contract", front: "Offer", ratio: "Clear willingness to contract", citation: "" })
+      .send({
+        unitId: "contract",
+        front: "Offer",
+        ratio: "Clear willingness to contract",
+        citation: "",
+      })
       .expect(201);
     expect(custom.body.data.custom).toBe(true);
 

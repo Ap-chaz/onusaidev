@@ -161,14 +161,14 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
     );
 
     // Turning persisted assistant answer into flashcards works without client sourceIds
-    // (returns 0 because Carlill is already seeded in the student's starter deck, rather than 400)
+    // (Carlill is already in the synced deck but queued, so it is lifted into today's cards)
     const fc = await request(app)
       .post("/api/flashcards/from-answer")
       .set("Cookie", cookiesA)
       .set(ORIGIN_HEADERS)
       .send({ messageId: ask.body.data.assistantMessage.id })
       .expect(200);
-    expect(fc.body.data.created).toBe(0);
+    expect(fc.body.data.created).toBe(1);
 
     // Fictional authority is refused cleanly with zero fabricated citations
     const refused = await request(app)
@@ -284,7 +284,15 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
         unitId: "contract",
         mode: "explain_simply",
         language: "en",
-        sources: [{ id: "carlill", title: "Carlill", citation: "[1893] 1 QB 256", excerpt: "Unilateral offer", sourceUrl: "https://bailii.org" }],
+        sources: [
+          {
+            id: "carlill",
+            title: "Carlill",
+            citation: "[1893] 1 QB 256",
+            excerpt: "Unilateral offer",
+            sourceUrl: "https://bailii.org",
+          },
+        ],
       });
       expect(out.verification.verificationStage).toBe("verified");
       expect(out.verification.note).toContain("meta-llama/llama-3.3-70b-instruct:free");
@@ -310,14 +318,17 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
           type: "theory",
           citation: "CoK 2010, Arts. 2 & 10; Jurisprudence",
           excerpt: "Natural law holds that valid law must conform to universal moral principles.",
-          ratio: "Article 10 national values embed substantive moral standards into supreme positive law.",
+          ratio:
+            "Article 10 national values embed substantive moral standards into supreme positive law.",
           sourceUrl: "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2010-09-03",
         },
       ],
     });
     expect(theoryOut.contentMarkdown).toContain("## Jurisprudential Theory / Doctrine");
     expect(theoryOut.contentMarkdown).toContain("Natural law holds that valid law must conform");
-    expect(theoryOut.contentMarkdown).toContain("Article 10 national values embed substantive moral standards");
+    expect(theoryOut.contentMarkdown).toContain(
+      "Article 10 national values embed substantive moral standards",
+    );
 
     const originalFetch = globalThis.fetch;
     const bodies = [];
@@ -373,7 +384,9 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       expect(userPrompt).toContain("[Case] Carlill v Carbolic Smoke Ball Co");
       expect(userPrompt).toContain("Detailed Carlill facts and £1,000 bank deposit.");
       expect(userPrompt).toContain("Full ratio decidendi explaining serious contractual intent.");
-      expect(userPrompt).toContain("Full brief facts including company and Mrs. Carlill arguments.");
+      expect(userPrompt).toContain(
+        "Full brief facts including company and Mrs. Carlill arguments.",
+      );
       expect(bodies[0]?.messages?.[0]?.content ?? "").toContain("do not over-summarize");
     } finally {
       globalThis.fetch = originalFetch;

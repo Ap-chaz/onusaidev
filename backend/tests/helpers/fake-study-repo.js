@@ -285,6 +285,7 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
         unitId: q.unitId,
         type: q.type,
         sourceId: q.sourceId,
+        prompt: q.prompt,
         correctOption: q.key.correct,
         keyPoints: q.key.keyPoints ?? [],
         explanation: q.key.explanation,
@@ -351,15 +352,47 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
     },
     async insertFlashcard(userId, card) {
       if (!flashcards.some((x) => x.userId === userId && x.id === card.id)) {
-        flashcards.push({ ...structuredClone(card), userId });
+        flashcards.push({
+          easeFactor: 2.5,
+          repetitions: 0,
+          lapses: 0,
+          createdAt: new Date().toISOString(),
+          ...structuredClone(card),
+          pinned: Boolean(card.pinned || card.custom) || undefined,
+          userId,
+        });
       }
       return this.findFlashcard(userId, card.id);
+    },
+    async updateFlashcardContent(userId, cardId, c) {
+      const card = flashcards.find((x) => x.userId === userId && x.id === cardId);
+      if (!card) return;
+      card.unitId = c.unitId;
+      card.front = c.front;
+      card.back = structuredClone(c.back);
+      card.contentHash = c.contentHash;
+    },
+    async pinFlashcard(userId, cardId) {
+      const card = flashcards.find((x) => x.userId === userId && x.id === cardId);
+      if (card) card.pinned = true;
+    },
+    async deleteFlashcards(userId, ids) {
+      for (let i = flashcards.length - 1; i >= 0; i -= 1) {
+        if (flashcards[i].userId === userId && ids.includes(flashcards[i].id))
+          flashcards.splice(i, 1);
+      }
     },
     async updateFlashcardSchedule(userId, cardId, schedule) {
       const c = flashcards.find((x) => x.userId === userId && x.id === cardId);
       if (!c) return null;
       c.intervalDays = schedule.intervalDays;
       c.dueAt = schedule.dueAt.toISOString();
+      c.easeFactor = schedule.easeFactor ?? 2.5;
+      c.repetitions = schedule.repetitions ?? 0;
+      c.lapses = schedule.lapses ?? 0;
+      const at = (schedule.reviewedAt ?? new Date()).toISOString();
+      c.lastReviewedAt = at;
+      c.firstReviewedAt ??= at;
       await this.touchActivity(userId);
       return this.findFlashcard(userId, cardId);
     },
@@ -370,9 +403,14 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       const now = Date.now();
       return {
         casesStudied: studiedBriefs.get(userId)?.size ?? 0,
+        studiedBriefIds: [...(studiedBriefs.get(userId) ?? [])],
         attempts: quizAttempts.filter((a) => a.userId === userId),
-        dueFlashcards: flashcards.filter((c) => c.userId === userId && Date.parse(c.dueAt) <= now)
-          .length,
+        dueFlashcards: flashcards.filter(
+          (c) =>
+            c.userId === userId &&
+            Date.parse(c.dueAt) <= now &&
+            (c.lastReviewedAt || c.intervalDays > 0 || c.pinned),
+        ).length,
         activityDates: [...(activityDays.get(userId) ?? [])].sort().reverse(),
       };
     },

@@ -253,6 +253,31 @@ export function createAiProvider({ config, logger }) {
     pipelineVersion: PIPELINE_VERSION,
     resolveModel: (mode, isProblem = false) => resolveModelForMode(config, mode, isProblem),
 
+    /**
+     * One-shot structured completion for graders. Returns the parsed JSON object, or null when
+     * no external model is configured or the call/parse fails (callers fall back to rules).
+     * @param {{ mode?: string, systemPrompt: string, userPrompt: string, deadlineMs?: number }} input
+     */
+    async completeJson({ mode = "exam_answer", systemPrompt, userPrompt, deadlineMs }) {
+      if (!isExternal || !hasAnyExternalKey) return null;
+      try {
+        const raw = await callExternal({
+          model: resolveModelForMode(config, mode, false),
+          temperature: 0.1,
+          jsonMode: true,
+          attemptTimeoutMs: 20_000,
+          deadlineMs: deadlineMs ?? Date.now() + 40_000,
+          systemPrompt,
+          userPrompt,
+        });
+        const parsed = parseJsonCompletion(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch (err) {
+        logger.warn({ err }, "Structured completion failed; caller will use deterministic marking");
+        return null;
+      }
+    },
+
     async analyzeProblemQuestion(question, allTopics = [], unitId = "all", { deadlineMs } = {}) {
       if (!isExternal || !hasAnyExternalKey) {
         return analyzeProblemQuestionDeterministic(question, allTopics, unitId);

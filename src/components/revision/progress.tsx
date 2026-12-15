@@ -14,16 +14,21 @@ export function Progress() {
       <div className="kpi-strip">{kpis.map(([k, v]) => <div key={k} className="kpi"><span className="micro">{k.toUpperCase()}</span><strong>{v}</strong></div>)}</div>
       <h2 className="section-title">Topic mastery by unit</h2>
       <div className="mastery">
-        {d.units.map((u) => (
-          <div key={u.unitId} className="mastery-row">
-            <div><span>{u.name}</span>{u.weak && <span className="weak-tag">Weak topic</span>}</div>
-            <div className="bar" role="progressbar" aria-valuenow={u.mastery} aria-valuemin={0} aria-valuemax={100} aria-label={`${u.name} mastery`}><span style={{ width: `${u.mastery}%` }} className={u.weak ? "weak" : ""} /></div>
-            <span className="mono">{u.mastery}%</span>
-            {u.weak && <Link className="ghost" to="/app/practice" search={{ tab: "quizzes", unit: u.unitId, paper: "" }}>Revise weak topic</Link>}
-          </div>
-        ))}
+        {d.units.map((u) => {
+          const notStarted = u.status === "not_started";
+          const s = u.signals;
+          return (
+            <div key={u.unitId} className="mastery-row">
+              <div><span>{u.name}</span>{u.weak && <span className="weak-tag">Weak topic</span>}</div>
+              <div className="bar" role="progressbar" aria-valuenow={notStarted ? 0 : u.mastery} aria-valuemin={0} aria-valuemax={100} aria-label={`${u.name} mastery`}><span style={{ width: `${notStarted ? 0 : u.mastery}%` }} className={u.weak ? "weak" : ""} /></div>
+              <span className="mono">{notStarted ? "Not started" : `${u.mastery}%`}</span>
+              {s && !notStarted && <span className="micro">{s.quizAttempts} quiz answers · {s.cardsReviewed}/{s.cardsTotal} cards reviewed · {s.briefsStudied}/{s.briefsTotal} briefs</span>}
+              {u.weak && <Link className="ghost" to="/app/practice" search={{ tab: "quizzes", unit: u.unitId, paper: "" }}>Revise weak topic</Link>}
+            </div>
+          );
+        })}
       </div>
-      <p className="micro">Mastery reflects your logged quiz and revision results.</p>
+      <p className="micro">Mastery combines your quiz accuracy, how well your flashcards are retained, and the case briefs you have studied. A unit shows “Not started” until you do any of these.</p>
     </div>
   );
 }

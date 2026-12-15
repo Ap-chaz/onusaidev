@@ -36,7 +36,13 @@ export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) =>
       </div>
       {quiz.isLoading && <p className="micro">Loading questions…</p>}
       {quiz.isError && <p role="alert" className="form-error">{quiz.error.message}</p>}
-      {quiz.data && !q && (
+      {quiz.data && quiz.data.length === 0 && (
+        <div className="empty-state">
+          <h2>No questions here yet</h2>
+          <p>There are no verified quiz questions for this unit yet. Try another unit, or study this unit&apos;s case briefs in the meantime.</p>
+        </div>
+      )}
+      {quiz.data && quiz.data.length > 0 && !q && (
         <div className="empty-state">
           <h2>Round complete</h2>
           <p>You answered {score.right} of {score.total} correctly. Your accuracy is logged in Revision &amp; Progress.</p>
@@ -67,6 +73,7 @@ export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) =>
           {res && (
             <div className={`quiz-result ${res.correct ? "right" : "wrong"}`} role="status">
               <p>{res.correct ? <Check size={16} /> : <X size={16} />} <strong>{res.correct ? "Correct" : "Not quite"}</strong>{!res.correct && ` — expected: ${res.expected}`}</p>
+              {res.feedback && <p>{res.feedback}</p>}
               <p>{res.explanation}</p>
               <SourceCard source={res.source} />
               <button className="ghost" onClick={next}>{i + 1 < (quiz.data?.length ?? 0) ? "Next question" : "Finish round"}</button>

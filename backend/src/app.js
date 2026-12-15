@@ -32,6 +32,7 @@ import { createBillingService } from "./services/billing.service.js";
 import { createLecturerService } from "./services/lecturer.service.js";
 import { createMaterialService } from "./services/material.service.js";
 import { createRetrievalService } from "./services/retrieval.service.js";
+import { createGradingService } from "./services/grading.service.js";
 import { createStudyService } from "./services/study.service.js";
 import { createUserService } from "./services/user.service.js";
 
@@ -129,12 +130,13 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
     logger,
   });
   const academicService = createAcademicService({ repos, logger });
-  const studyService = createStudyService({ repos });
   const lecturerService = createLecturerService({ repos, logger });
   const aiProvider = createAiProvider({ config, logger });
+  const grader = createGradingService({ aiProvider, logger });
+  const studyService = createStudyService({ repos, grader });
   const embeddings = createEmbeddingsClient({ config, logger });
   const retrieval = createRetrievalService({ repos, embeddings, logger });
-  const aiService = createAiService({ repos, aiProvider, logger, retrieval });
+  const aiService = createAiService({ repos, aiProvider, logger, retrieval, grader });
   const billingService = createBillingService({
     billingRepo: repos.billing,
     aiRepo: repos.ai,

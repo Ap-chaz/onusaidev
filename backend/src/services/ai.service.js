@@ -16,6 +16,7 @@ import {
   verifyAllCitationsAgainstSources,
 } from "../integrations/problem-pipeline.js";
 import { AppError, badRequest, notFound } from "../utils/app-error.js";
+import { createGradingService } from "./grading.service.js";
 import { createRetrievalService } from "./retrieval.service.js";
 
 /** @param {string} s */
@@ -109,6 +110,7 @@ export function createAiService({
   aiProvider,
   logger,
   retrieval = createRetrievalService({ repos, logger }),
+  grader = createGradingService({ aiProvider, logger }),
   now = () => new Date(),
 }) {
   const aiRepo = repos.ai;
@@ -1241,10 +1243,20 @@ export function createAiService({
         const score = items.reduce((x, i) => x + i.score, 0);
         const outOf = items.reduce((x, i) => x + i.max, 0);
         const p = score / outOf;
+        const coaching = await grader.gradeMoot({
+          issue: topic.issue ?? topic.title,
+          side: session.side,
+          submissions: allSubmissions,
+          sources,
+        });
         scorecard = {
           score,
           outOf,
           items,
+          ...(coaching &&
+          (coaching.overall || coaching.strengths.length || coaching.improvements.length)
+            ? { coaching }
+            : {}),
           band:
             p >= 0.8
               ? "A — Distinction"

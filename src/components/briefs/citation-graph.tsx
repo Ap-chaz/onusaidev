@@ -8,7 +8,8 @@ import { TreatmentPill } from "../tutor/source-card";
 const REL: Record<GraphRelation, string> = {
   followed: "Followed",
   distinguished: "Distinguished",
-  overruled: "Narrowed / Overruled",
+  narrowed: "Narrowed",
+  overruled: "Overruled",
   relied_on: "Relied on",
 };
 export const graphQuery = (id: string) => queryOptions({ queryKey: ["graph", id], queryFn: () => api.getCitationGraph(id) });

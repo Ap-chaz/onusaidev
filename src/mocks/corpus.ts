@@ -344,7 +344,7 @@ export const sources: SourceCitation[] = [
     excerpt:
       "The mandatory nature of the death sentence for murder was declared unconstitutional; the death penalty itself was not abolished.",
     sourceUrl: search("Muruatetu 2017"),
-    treatmentStatus: "overruled",
+    treatmentStatus: "distinguished",
     treatmentNote:
       "Narrowed by the Supreme Court's 2021 directions, which confine the decision to murder sentences.",
     principle: "Mandatory death sentence for murder is unconstitutional",
@@ -631,7 +631,7 @@ export const briefs: CaseBrief[] = [
     ],
     sourceUrl: search("Muruatetu 2017"),
     lastCheckedAt: checked,
-    treatmentStatus: "overruled",
+    treatmentStatus: "distinguished",
     treatmentNote: "Narrowed by the Supreme Court's 2021 directions (murder sentences only).",
   }),
   b({
@@ -730,7 +730,7 @@ export const graphNodes: CitationGraphNode[] = [...sources.map(mapNode), ...extr
 export const graphEdges: { from: string; to: string; relation: GraphRelation }[] = [
   { from: "muruatetu", to: "art50-2", relation: "relied_on" },
   { from: "muruatetu", to: "penal204", relation: "relied_on" },
-  { from: "muruatetu-2021", to: "muruatetu", relation: "overruled" },
+  { from: "muruatetu-2021", to: "muruatetu", relation: "narrowed" },
   { from: "mrao", to: "giella", relation: "followed" },
   { from: "giella", to: "cpr-o40", relation: "relied_on" },
   { from: "dunlop", to: "tweddle", relation: "followed" },
