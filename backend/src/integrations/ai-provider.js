@@ -174,10 +174,18 @@ export function createAiProvider({ config, logger }) {
           .slice(-6)
           .map((m) => ({ role: m.role, content: String(m.content).slice(0, 1200) }))
       : [];
-    for (const candidateModel of candidates) {
+    for (let idx = 0; idx < candidates.length; idx += 1) {
+      const candidateModel = candidates[idx];
       const remainingMs = deadlineMs - Date.now();
       if (remainingMs < 1500) break;
-      const perAttemptMs = Math.max(1500, Math.min(attemptTimeoutMs, remainingMs));
+      // Keep time for a fallback candidate so one slow model cannot use the whole budget.
+      const hasUsableFallback = candidates
+        .slice(idx + 1)
+        .some((m) => Boolean(resolveProviderEndpoint(config, m).apiKey));
+      const candidateBudgetMs = hasUsableFallback
+        ? Math.max(1500, Math.floor(remainingMs * 0.6))
+        : remainingMs;
+      const perAttemptMs = Math.max(1500, Math.min(attemptTimeoutMs, candidateBudgetMs));
       const target = resolveProviderEndpoint(config, candidateModel);
       if (!target.apiKey) {
         logger.warn(
