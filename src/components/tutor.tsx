@@ -304,7 +304,26 @@ function renderFormattedText(text: string, keyPrefix: string): ReactNode[] {
   return out;
 }
 
+const LINE_BREAK_RE = /<br\s*\/?>/gi;
+
 function inline(
+  text: string,
+  sources: SourceCitation[],
+  onChip: (id: string) => void,
+  key: string,
+): ReactNode[] {
+  // Models put <br> inside table cells (Markdown has no other way to break a line there).
+  // Render it as a real line break instead of showing the tag as text.
+  if (/<br\s*\/?>/i.test(text)) {
+    return text.split(LINE_BREAK_RE).flatMap((segment, i): ReactNode[] => {
+      const nodes = inlineSegment(segment, sources, onChip, `${key}-br${i}`);
+      return i === 0 ? nodes : [<br key={`${key}-br-${i}`} />, ...nodes];
+    });
+  }
+  return inlineSegment(text, sources, onChip, key);
+}
+
+function inlineSegment(
   text: string,
   sources: SourceCitation[],
   onChip: (id: string) => void,
@@ -348,7 +367,7 @@ function parseTableAlignments(line: string): ("left" | "center" | "right")[] {
   });
 }
 
-function Markdown({
+export function Markdown({
   text,
   sources = [],
   onChip = () => {},
@@ -501,10 +520,12 @@ function Markdown({
   return <div className="answer-prose">{blocks}</div>;
 }
 function stripTokens(text: string, sources: SourceCitation[]) {
-  return text.replace(/\{\{([a-z0-9-]+)\}\}/g, (_m, id: string) => {
-    const s = sources.find((x) => x.id === id);
-    return s ? `[${s.shortLabel ?? s.citation}]` : "";
-  });
+  return text
+    .replace(/\{\{([a-z0-9-]+)\}\}/g, (_m, id: string) => {
+      const s = sources.find((x) => x.id === id);
+      return s ? `[${s.shortLabel ?? s.citation}]` : "";
+    })
+    .replace(LINE_BREAK_RE, "\n");
 }
 function Answer({
   message,
