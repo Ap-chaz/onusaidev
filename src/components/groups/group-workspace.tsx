@@ -1,14 +1,16 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import { api } from "@/services/api";
 import type { StudyGroup } from "@/types/api";
-import { sourceLookup } from "./source-options";
+import { sourceLookup, useGroupPickers } from "./source-options";
 import { GroupDeck } from "./group-deck";
 import { GroupMootSection } from "./group-moot";
 
 export function GroupWorkspace({ group }: { group: StudyGroup }) {
   const client = useQueryClient();
+  const pickers = useGroupPickers();
   const done = () => client.invalidateQueries({ queryKey: ["groups"] });
   const toggle = useMutation({ mutationFn: (rid: string) => api.toggleGroupReading(group.id, rid), onSuccess: done });
   const addReading = useMutation({ mutationFn: (t: string) => api.addGroupReading(group.id, t), onSuccess: done });
@@ -48,10 +50,32 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
         <button className="ghost" disabled={!reading.trim()}>Add</button>
       </form>
       <h3>Shared briefs &amp; annotated notes</h3>
-      <div className="reading-chips">{group.sharedBriefIds.map((id) => <span key={id} className="chip-button">{sourceLookup(id)}</span>)}</div>
-      {group.notes.map((n) => <article className="note-card" key={n.id}><span className="micro">{n.author.toUpperCase()}{n.briefId ? ` · ${sourceLookup(n.briefId)}` : ""}</span><p>{n.text}</p></article>)}
+      <div className="reading-chips">
+        {group.sharedBriefIds.map((id) => (
+          <Link key={id} className="chip-button" to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: id, node: "" }}>{sourceLookup(id)}</Link>
+        ))}
+      </div>
+      {group.notes.map((n) => (
+        <article className="note-card" key={n.id}>
+          <span className="micro">
+            {n.author.toUpperCase()}
+            {n.briefId ? (
+              <>
+                {" · "}
+                <Link to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: n.briefId, node: "" }}>{sourceLookup(n.briefId)}</Link>
+              </>
+            ) : ""}
+          </span>
+          <p>{n.text}</p>
+        </article>
+      ))}
       <form className="note-form" onSubmit={(e) => { e.preventDefault(); note.mutate({ text: noteText, ...(noteBrief ? { brief: noteBrief } : {}) }, { onSuccess: () => setNoteText("") }); }}>
-        <label>Annotate a brief<select value={noteBrief} onChange={(e) => setNoteBrief(e.target.value)}><option value="">No brief</option>{["carlill", "dunlop", "giella", "mrao", "muruatetu", "pipeplastic", "donoghue"].map((id) => <option key={id} value={id}>{sourceLookup(id)}</option>)}</select></label>
+        <label>Annotate a brief
+          <select aria-label="Annotate a brief" value={noteBrief} onChange={(e) => setNoteBrief(e.target.value)}>
+            <option value="">No brief</option>
+            {pickers.briefs.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </label>
         <label>Note<textarea rows={2} value={noteText} onChange={(e) => setNoteText(e.target.value)} /></label>
         <button className="ghost" disabled={!noteText.trim()}>Share note</button>
       </form>
@@ -70,7 +94,12 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
       </div>
       <form className="note-form" onSubmit={(e) => { e.preventDefault(); post.mutate({ text: msg, ...(src ? { src } : {}) }, { onSuccess: () => { setMsg(""); setSrc(""); } }); }}>
         <label>Message<textarea rows={2} value={msg} onChange={(e) => setMsg(e.target.value)} /></label>
-        <label>Attach a verified source card<select value={src} onChange={(e) => setSrc(e.target.value)}><option value="">None</option>{["art50", "art50-2", "cap23", "currie-misa", "roscorla", "carlill", "dunlop", "giella", "mrao", "muruatetu", "donoghue", "caparo", "evidence-s107"].map((id) => <option key={id} value={id}>{sourceLookup(id)}</option>)}</select></label>
+        <label>Attach a verified source card
+          <select aria-label="Attach a verified source card" value={src} onChange={(e) => setSrc(e.target.value)}>
+            <option value="">None</option>
+            {pickers.sources.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </label>
         <button className="ink-button" disabled={post.isPending || (!msg.trim() && !src)}>Post to group</button>
       </form>
       {err && <p role="alert" className="form-error">{err.message}</p>}
@@ -80,7 +109,8 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
 function AttachedSource({ id }: { id: string }) {
   return (
     <div className="attached-source">
-      <span className="verified-badge">VERIFIED SOURCE</span> {sourceLookup(id)}
+      <span className="verified-badge">VERIFIED SOURCE</span>{" "}
+      <Link to="/app/briefs" search={{ tab: "graph", unit: "all", q: "", case: "", node: id }}>{sourceLookup(id)}</Link>
     </div>
   );
 }

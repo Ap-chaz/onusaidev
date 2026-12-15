@@ -8,6 +8,7 @@ import { Modal } from "@/components/common";
 import { usePrefs } from "@/components/prefs";
 import { PageHead } from "@/components/layout/tabs";
 import { GroupWorkspace } from "@/components/groups/group-workspace";
+import { useGroupPickers } from "@/components/groups/source-options";
 
 export const Route = createFileRoute("/app/groups")({
   head: () => pageHead("Study Groups"),
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/app/groups")({
 function Groups() {
   const { t } = usePrefs();
   const groups = useQuery({ queryKey: ["groups"], queryFn: api.getGroups });
+  const pickers = useGroupPickers();
   const client = useQueryClient();
   const [active, setActive] = useState("");
   const [creating, setCreating] = useState(false);
@@ -44,9 +46,14 @@ function Groups() {
         <Modal title="Create a study group" onClose={() => setCreating(false)}>
           <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); create.mutate({ n: String(f.get("name")), u: String(f.get("unit")) }); }}>
             <label>Group name<input name="name" required placeholder="e.g. KU Constitutional Law Circle" /></label>
-            <label>Unit<select name="unit"><option value="torts">Law of Torts</option><option value="contract">Law of Contract</option><option value="social-foundations">Social Foundations of Law</option><option value="constitutional">Constitutional Law</option><option value="legal-systems">Legal Systems and Methods</option></select></label>
+            <label>Unit
+              <select name="unit" aria-label="Unit" required disabled={pickers.units.length === 0}>
+                {pickers.units.length === 0 && <option value="">{pickers.loading ? "Loading units…" : "No units available"}</option>}
+                {pickers.units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+              </select>
+            </label>
             {create.isError && <p role="alert" className="form-error">{create.error.message}</p>}
-            <button className="ink-button" disabled={create.isPending}>{create.isPending ? "Creating…" : "Create group"}</button>
+            <button className="ink-button" disabled={create.isPending || pickers.units.length === 0}>{create.isPending ? "Creating…" : "Create group"}</button>
           </form>
         </Modal>
       )}
