@@ -62,6 +62,10 @@ export const joinGroupSchema = z.object({
   code: z.string().trim().min(1, "Enter an invite code.").max(24),
 });
 
+export const transferGroupOwnerSchema = z.object({
+  memberId: z.string().trim().min(1, "Choose another member to become the owner.").max(64),
+});
+
 export const groupReadingParamSchema = z.object({
   groupId: z.string().trim().min(1).max(36),
   itemId: z.string().trim().min(1).max(36),

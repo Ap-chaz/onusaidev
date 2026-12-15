@@ -448,6 +448,37 @@ export const postGroupMessage = (gid: string, text: string, sourceId?: string) =
     if (!text.trim() && !sourceId) throw new Error("Write a message or attach a source.");
     g.messages.push({ id: newId(), author: "me", text: text.trim(), createdAt: new Date().toISOString(), ...(sourceId ? { sourceId } : {}) });
   });
+export function leaveGroup(gid: string) {
+  requireUser();
+  const all = groupList();
+  const g = all.find((x) => x.id === gid);
+  if (!g) throw new Error("Study group not found.");
+  const mine = g.members.find((m) => m.id === "me");
+  if (mine?.role === "owner" && g.members.length > 1) {
+    throw new Error("Transfer ownership to another member before you leave the group.");
+  }
+  g.members = g.members.filter((m) => m.id !== "me");
+  save("groups", g.members.length ? all : all.filter((x) => x.id !== gid));
+}
+export function deleteGroup(gid: string) {
+  requireUser();
+  const all = groupList();
+  const g = all.find((x) => x.id === gid);
+  if (!g) throw new Error("Study group not found.");
+  if (g.members.find((m) => m.id === "me")?.role !== "owner") {
+    throw new Error("Only the group owner can delete this group.");
+  }
+  save("groups", all.filter((x) => x.id !== gid));
+}
+export const transferGroupOwner = (gid: string, memberId: string) =>
+  mutateGroup(gid, (g) => {
+    const mine = g.members.find((m) => m.id === "me");
+    if (mine?.role !== "owner") throw new Error("Only the group owner can transfer ownership.");
+    const target = g.members.find((m) => m.id === memberId);
+    if (!target || memberId === "me") throw new Error("Choose another member to become the owner.");
+    mine.role = "member";
+    target.role = "owner";
+  });
 
 // ---- Group deck and group moot ----------------------------------------------------------------
 export const addGroupCard = (gid: string, front: string, back: string) =>

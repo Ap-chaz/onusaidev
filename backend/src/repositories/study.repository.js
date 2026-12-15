@@ -1088,6 +1088,45 @@ export function createStudyRepository(pool) {
       return hydrateGroup(g, userId);
     },
 
+    /** @param {string} groupId @param {string} userId */
+    async leaveGroup(groupId, userId) {
+      await pool.execute(
+        `DELETE FROM study_group_members WHERE group_id = ? AND user_id = ?`,
+        [groupId, userId],
+      );
+    },
+
+    /** @param {string} groupId */
+    async deleteGroup(groupId) {
+      await pool.execute(`DELETE FROM study_groups WHERE id = ?`, [groupId]);
+    },
+
+    /** @param {string} groupId @param {string} fromUserId @param {string} toUserId */
+    async transferGroupOwnership(groupId, fromUserId, toUserId) {
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        await conn.execute(
+          `UPDATE study_group_members SET member_role = 'member' WHERE group_id = ? AND user_id = ?`,
+          [groupId, fromUserId],
+        );
+        await conn.execute(
+          `UPDATE study_group_members SET member_role = 'owner' WHERE group_id = ? AND user_id = ?`,
+          [groupId, toUserId],
+        );
+        await conn.execute(`UPDATE study_groups SET owner_id = ? WHERE id = ?`, [
+          toUserId,
+          groupId,
+        ]);
+        await conn.commit();
+      } catch (error) {
+        await conn.rollback();
+        throw error;
+      } finally {
+        conn.release();
+      }
+    },
+
     /** @param {string} groupId @param {string} readingId @param {string} userId */
     async toggleGroupReading(groupId, readingId, userId) {
       const [existing] = await pool.execute(

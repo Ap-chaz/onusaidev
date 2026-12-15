@@ -931,6 +931,43 @@ export const api = {
           "POST",
           { text, sourceId },
         ),
+  leaveGroup: async (groupId: string): Promise<void> => {
+    if (STUDY_API_LIVE) {
+      await liveJson<void>(`/api/groups/${encodeURIComponent(groupId)}/leave`, "POST");
+      return;
+    }
+    return run<void>(
+      ({ study }) => study.leaveGroup(groupId),
+      `/api/groups/${encodeURIComponent(groupId)}/leave`,
+      "POST",
+    );
+  },
+  deleteGroup: async (groupId: string): Promise<void> => {
+    if (STUDY_API_LIVE) {
+      await liveJson<void>(`/api/groups/${encodeURIComponent(groupId)}`, "DELETE");
+      return;
+    }
+    return run<void>(
+      ({ study }) => study.deleteGroup(groupId),
+      `/api/groups/${encodeURIComponent(groupId)}`,
+      "DELETE",
+    );
+  },
+  transferGroupOwner: async (groupId: string, memberId: string): Promise<StudyGroup> =>
+    STUDY_API_LIVE
+      ? (
+          await liveJson<{ data: StudyGroup }>(
+            `/api/groups/${encodeURIComponent(groupId)}/transfer-owner`,
+            "POST",
+            { memberId },
+          )
+        ).data
+      : run<StudyGroup>(
+          ({ study }) => study.transferGroupOwner(groupId, memberId),
+          `/api/groups/${encodeURIComponent(groupId)}/transfer-owner`,
+          "POST",
+          { memberId },
+        ),
   // Lecturer portal v2 (classes, assignments, exams, marking, insights, review, announcements)
   getLecturerOverview: async (): Promise<LecturerOverview> =>
     LECTURER_API_LIVE

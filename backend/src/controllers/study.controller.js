@@ -158,6 +158,29 @@ export function createStudyController({ studyService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async leaveGroup(req, res) {
+      await studyService.leaveGroup(req.user.id, req.params.groupId);
+      res.status(204).end();
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async deleteGroup(req, res) {
+      await studyService.deleteGroup(req.user.id, req.params.groupId);
+      res.status(204).end();
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async transferGroupOwnership(req, res) {
+      res.json({
+        data: await studyService.transferGroupOwnership(
+          req.user.id,
+          req.params.groupId,
+          req.body.memberId,
+        ),
+      });
+    },
+
+    /** @type {import("express").RequestHandler} */
     async toggleGroupReading(req, res) {
       res.json({
         data: await studyService.toggleGroupReading(

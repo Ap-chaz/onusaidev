@@ -435,4 +435,87 @@ describe("Phase 5B Student Study API", () => {
     expect(finished.body.data.moots[0].status).toBe("complete");
     expect(finished.body.data.moots[0].verdict).toBeTruthy();
   });
+
+  it("lets members leave, owners transfer ownership and delete, and removes the last empty group", async () => {
+    const { app, repos, studentA, studentB } = await build();
+    const cookiesA = seedSession(repos, studentA);
+    const cookiesB = seedSession(repos, studentB);
+
+    const created = await request(app)
+      .post("/api/groups")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ name: "Leave Test Circle", unitId: "contract" })
+      .expect(201);
+    const groupId = created.body.data.id;
+    const inviteCode = created.body.data.inviteCode;
+
+    await request(app)
+      .post("/api/groups/join")
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .send({ code: inviteCode })
+      .expect(200);
+
+    // Non-owner cannot delete
+    await request(app)
+      .delete(`/api/groups/${groupId}`)
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .expect(403);
+
+    // Owner with other members must transfer ownership before leaving
+    await request(app)
+      .post(`/api/groups/${groupId}/leave`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(400);
+
+    // Transfer ownership to B, then A can leave
+    const transferred = await request(app)
+      .post(`/api/groups/${groupId}/transfer-owner`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ memberId: studentB.id })
+      .expect(200);
+    expect(transferred.body.data.members.find((m) => m.id === "me")?.role).toBe("member");
+
+    await request(app)
+      .post(`/api/groups/${groupId}/leave`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(204);
+    const listA = await request(app).get("/api/groups").set("Cookie", cookiesA).expect(200);
+    expect(listA.body.data).toHaveLength(0);
+
+    // Last member leaving removes the empty group
+    await request(app)
+      .post(`/api/groups/${groupId}/leave`)
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .expect(204);
+    const listB = await request(app).get("/api/groups").set("Cookie", cookiesB).expect(200);
+    expect(listB.body.data).toHaveLength(0);
+
+    // Owner can delete a group that still has members
+    const second = await request(app)
+      .post("/api/groups")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ name: "Delete Test Circle", unitId: "contract" })
+      .expect(201);
+    await request(app)
+      .post("/api/groups/join")
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .send({ code: second.body.data.inviteCode })
+      .expect(200);
+    await request(app)
+      .delete(`/api/groups/${second.body.data.id}`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(204);
+    const listAfterDelete = await request(app).get("/api/groups").set("Cookie", cookiesB).expect(200);
+    expect(listAfterDelete.body.data).toHaveLength(0);
+  });
 });

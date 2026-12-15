@@ -401,6 +401,23 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       }
       return hydrateGroup(g, userId);
     },
+    async leaveGroup(groupId, userId) {
+      const g = groups.get(groupId);
+      if (!g) return;
+      g.members = g.members.filter((m) => m.userId !== userId);
+      if (!g.members.length) groups.delete(groupId);
+    },
+    async deleteGroup(groupId) {
+      groups.delete(groupId);
+    },
+    async transferGroupOwnership(groupId, fromUserId, toUserId) {
+      const g = groups.get(groupId);
+      if (!g) return;
+      for (const m of g.members) {
+        if (m.userId === fromUserId) m.role = "member";
+        if (m.userId === toUserId) m.role = "owner";
+      }
+    },
     async toggleGroupReading(groupId, readingId, userId) {
       const g = groups.get(groupId);
       const r = g?.reading.find((x) => x.id === readingId);

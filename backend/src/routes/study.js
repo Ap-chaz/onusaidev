@@ -31,6 +31,7 @@ import {
   submitGroupMootTurnSchema,
   submitGroupMootVerdictSchema,
   submitQuizSchema,
+  transferGroupOwnerSchema,
   unitIdParamSchema,
 } from "../validators/study.validator.js";
 
@@ -140,6 +141,24 @@ export function studyRouter({ auth, studyService }) {
   router.get("/groups", reqAuth, controller.getGroups);
   router.post("/groups", reqAuth, validate({ body: createGroupSchema }), controller.createGroup);
   router.post("/groups/join", reqAuth, validate({ body: joinGroupSchema }), controller.joinGroup);
+  router.post(
+    "/groups/:groupId/leave",
+    reqAuth,
+    validate({ params: groupIdParamSchema }),
+    controller.leaveGroup,
+  );
+  router.delete(
+    "/groups/:groupId",
+    reqAuth,
+    validate({ params: groupIdParamSchema }),
+    controller.deleteGroup,
+  );
+  router.post(
+    "/groups/:groupId/transfer-owner",
+    reqAuth,
+    validate({ params: groupIdParamSchema, body: transferGroupOwnerSchema }),
+    controller.transferGroupOwnership,
+  );
   router.put(
     "/groups/:groupId/reading/:itemId",
     reqAuth,

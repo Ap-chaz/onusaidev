@@ -531,6 +531,46 @@ export function createStudyService({ repos, now = () => new Date() }) {
       return joined;
     },
 
+    /** @param {string} userId @param {string} groupId */
+    async leaveGroup(userId, groupId) {
+      const group = await requireGroupMember(groupId, userId);
+      const mine = group.members.find((m) => m.id === "me");
+      const others = group.members.filter((m) => m.id !== "me");
+      if (mine?.role === "owner" && others.length > 0) {
+        throw badRequest("Transfer ownership to another member before you leave the group.");
+      }
+      await studyRepo.leaveGroup(groupId, userId);
+      if (others.length === 0) {
+        await studyRepo.deleteGroup(groupId);
+      }
+    },
+
+    /** @param {string} userId @param {string} groupId */
+    async deleteGroup(userId, groupId) {
+      const group = await requireGroupMember(groupId, userId);
+      const mine = group.members.find((m) => m.id === "me");
+      if (mine?.role !== "owner") {
+        throw forbidden("Only the group owner can delete this group.");
+      }
+      await studyRepo.deleteGroup(groupId);
+    },
+
+    /** @param {string} userId @param {string} groupId @param {string} memberId */
+    async transferGroupOwnership(userId, groupId, memberId) {
+      const group = await requireGroupMember(groupId, userId);
+      const mine = group.members.find((m) => m.id === "me");
+      if (mine?.role !== "owner") {
+        throw forbidden("Only the group owner can transfer ownership.");
+      }
+      if (!memberId || memberId === "me" || memberId === userId) {
+        throw badRequest("Choose another member to become the owner.");
+      }
+      const target = group.members.find((m) => m.id === memberId);
+      if (!target) throw badRequest("That person is not in this group.");
+      await studyRepo.transferGroupOwnership(groupId, userId, memberId);
+      return (await studyRepo.findGroupForMember(groupId, userId)).group;
+    },
+
     /** @param {string} userId @param {string} groupId @param {string} itemId */
     async toggleGroupReading(userId, groupId, itemId) {
       await requireGroupMember(groupId, userId);

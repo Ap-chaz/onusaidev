@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import { api } from "@/services/api";
 import type { StudyGroup } from "@/types/api";
+import { Modal } from "@/components/common";
 import { sourceLookup, useGroupPickers } from "./source-options";
 import { GroupDeck } from "./group-deck";
 import { GroupMootSection } from "./group-moot";
@@ -16,13 +17,20 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
   const addReading = useMutation({ mutationFn: (t: string) => api.addGroupReading(group.id, t), onSuccess: done });
   const note = useMutation({ mutationFn: (v: { text: string; brief?: string }) => api.addGroupNote(group.id, v.text, v.brief), onSuccess: done });
   const post = useMutation({ mutationFn: (v: { text: string; src?: string }) => api.postGroupMessage(group.id, v.text, v.src), onSuccess: done });
+  const leave = useMutation({ mutationFn: () => api.leaveGroup(group.id), onSuccess: done });
+  const remove = useMutation({ mutationFn: () => api.deleteGroup(group.id), onSuccess: done });
+  const transfer = useMutation({ mutationFn: (memberId: string) => api.transferGroupOwner(group.id, memberId), onSuccess: () => { setNewOwner(""); done(); } });
   const [reading, setReading] = useState("");
   const [noteText, setNoteText] = useState("");
   const [noteBrief, setNoteBrief] = useState("");
   const [msg, setMsg] = useState("");
   const [src, setSrc] = useState("");
   const [copied, setCopied] = useState(false);
-  const err = toggle.error ?? addReading.error ?? note.error ?? post.error;
+  const [confirming, setConfirming] = useState<null | "leave" | "delete">(null);
+  const [newOwner, setNewOwner] = useState("");
+  const isOwner = group.members.find((m) => m.id === "me")?.role === "owner";
+  const others = group.members.filter((m) => m.id !== "me");
+  const err = toggle.error ?? addReading.error ?? note.error ?? post.error ?? leave.error ?? remove.error ?? transfer.error;
   return (
     <section className="group-workspace" aria-label={group.name}>
       <header>
@@ -35,6 +43,55 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
         </button>
       </header>
       <div className="member-row">{group.members.map((m) => <span key={m.id} className="neutral-badge">{m.name}{m.role === "owner" ? " · owner" : ""}</span>)}</div>
+      <div className="group-actions inline-form">
+        <button className="ghost" type="button" onClick={() => setConfirming("leave")}>Leave group</button>
+        {isOwner && <button className="ghost" type="button" onClick={() => setConfirming("delete")}>Delete group</button>}
+        {isOwner && others.length > 0 && (
+          <>
+            <select aria-label="New owner" value={newOwner} onChange={(e) => setNewOwner(e.target.value)}>
+              <option value="">Choose a new owner</option>
+              {others.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+            <button className="ghost" type="button" disabled={!newOwner || transfer.isPending} onClick={() => transfer.mutate(newOwner)}>Transfer ownership</button>
+          </>
+        )}
+      </div>
+      {confirming && (
+        <Modal
+          title={confirming === "delete" ? "Delete this study group?" : "Leave this study group?"}
+          onClose={() => setConfirming(null)}
+        >
+          <p>
+            {confirming === "delete"
+              ? "This removes the group for every member. This cannot be undone."
+              : isOwner && others.length > 0
+                ? "Transfer ownership to another member before you leave."
+                : "You will lose access to this group until you join again with the invite code."}
+          </p>
+          <div className="answer-actions">
+            <button className="ghost" type="button" onClick={() => setConfirming(null)}>Cancel</button>
+            {confirming === "delete" ? (
+              <button
+                className="ink-button"
+                type="button"
+                disabled={remove.isPending}
+                onClick={() => remove.mutate(undefined, { onSuccess: () => setConfirming(null) })}
+              >
+                {remove.isPending ? "Deleting…" : "Delete group"}
+              </button>
+            ) : (
+              <button
+                className="ink-button"
+                type="button"
+                disabled={leave.isPending}
+                onClick={() => leave.mutate(undefined, { onSuccess: () => setConfirming(null) })}
+              >
+                {leave.isPending ? "Leaving…" : "Leave group"}
+              </button>
+            )}
+          </div>
+        </Modal>
+      )}
       <h3>Shared reading checklist</h3>
       <ul className="checklist">
         {group.reading.map((r) => (
