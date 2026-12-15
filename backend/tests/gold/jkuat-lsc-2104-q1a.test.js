@@ -38,7 +38,7 @@ function createSeededService(providerOverrides = {}) {
     caseBriefs: corpus.briefs,
   });
   const config = testConfig();
-  const baseProvider = createAiProvider({ config, logger: silentLogger });
+  const baseProvider = createAiProvider({ config, logger: silentLogger() });
   const aiProvider = { ...baseProvider, ...providerOverrides };
   if (
     (providerOverrides.extractFacts || providerOverrides.spotIssues) &&
@@ -46,7 +46,7 @@ function createSeededService(providerOverrides = {}) {
   ) {
     delete aiProvider.analyzeProblemQuestion;
   }
-  const service = createAiService({ repos, aiProvider, logger: silentLogger });
+  const service = createAiService({ repos, aiProvider, logger: silentLogger() });
   const user = { id: "gold-student-1", role: "STUDENT", language: "EN", subscriptionTier: "FREE" };
   return { repos, service, user, config };
 }
@@ -388,6 +388,56 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a & unit-neutral pipeline",
     expect(result.assistantMessage.verification.reasoningCheck).toBe("partial");
     expect(result.assistantMessage.verification.note).toContain("Could not fully verify");
     expect(result.assistantMessage.verification.unverifiedFilteredCount).toBeGreaterThan(0);
+  });
+
+  it("retries Past Papers with fallback providers when the primary draft fails", async () => {
+    const generateCalls = [];
+    const { service, user } = createSeededService({
+      providerName: "gemini",
+      generateProblemAnswer: async (args) => {
+        generateCalls.push(args);
+        if (!args.fallbackOnly) {
+          return { _generationCompleted: false, isFallback: true, sections: [] };
+        }
+        const iss = args.issuesWithCoverage[0] ?? {};
+        return {
+          _generationCompleted: true,
+          sections: [
+            {
+              party: iss.party ?? "Kim",
+              doctrine: iss.doctrine_name ?? "Mere Puff",
+              doctrine_tag: iss.doctrine_tag ?? "mere_puff",
+              covered: Boolean(iss.covered),
+              issue: iss.issue ?? "Issue",
+              rule: "Rule grounded in retrieved sources.",
+              authority_ids: (iss.coveringSources ?? []).map((s) => s.id),
+              application: "Application to the facts.",
+              counter_argument: "",
+              conclusion: "Conclusion.",
+              confidence: "medium",
+            },
+          ],
+        };
+      },
+      verifyProblemDraft: async () => ({
+        passed: false,
+        criticCompleted: false,
+        problems: ["Critic unavailable."],
+        feedback: "",
+        unverifiedFilteredCount: 0,
+      }),
+    });
+
+    const result = await service.askTutor(user, {
+      unitId: "contract",
+      mode: "exam_answer",
+      question: JKUAT_LSC_2104_Q1A,
+    });
+
+    expect(generateCalls.length).toBeGreaterThanOrEqual(2);
+    expect(generateCalls[0].fallbackOnly).toBeFalsy();
+    expect(generateCalls[1].fallbackOnly).toBe(true);
+    expect(result.assistantMessage.verification.note).not.toContain("AI unavailable");
   });
 
   it("retrieves SFL Origins & Nature of Law instead of Contract land-contract and isolates Torts", async () => {

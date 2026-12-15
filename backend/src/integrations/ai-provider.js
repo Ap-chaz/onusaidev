@@ -162,8 +162,24 @@ export function createAiProvider({ config, logger }) {
     jsonMode = false,
     attemptTimeoutMs = Math.min(timeoutMs, 25_000),
     deadlineMs = Date.now() + 65_000,
+    fallbackOnly = false,
   }) {
-    const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
+    const primaryTarget = resolveProviderEndpoint(config, model);
+    const allFallbacks = fallbackModels.filter((m) => m && m !== model);
+    let candidates;
+    if (fallbackOnly) {
+      // Skip the primary provider: it already failed once. Prefer other providers so one
+      // provider outage cannot consume the whole time budget.
+      const withKeys = allFallbacks.filter((m) =>
+        Boolean(resolveProviderEndpoint(config, m).apiKey),
+      );
+      const otherProviders = withKeys.filter(
+        (m) => resolveProviderEndpoint(config, m).provider !== primaryTarget.provider,
+      );
+      candidates = otherProviders.length > 0 ? otherProviders : withKeys;
+    } else {
+      candidates = [model, ...allFallbacks];
+    }
     let lastError = null;
     const safeHistory = Array.isArray(historyMessages)
       ? historyMessages
@@ -183,7 +199,7 @@ export function createAiProvider({ config, logger }) {
         .slice(idx + 1)
         .some((m) => Boolean(resolveProviderEndpoint(config, m).apiKey));
       const candidateBudgetMs = hasUsableFallback
-        ? Math.max(1500, Math.floor(remainingMs * 0.6))
+        ? Math.max(1500, Math.floor(remainingMs * (fallbackOnly ? 0.35 : 0.6)))
         : remainingMs;
       const perAttemptMs = Math.max(1500, Math.min(attemptTimeoutMs, candidateBudgetMs));
       const target = resolveProviderEndpoint(config, candidateModel);
@@ -350,6 +366,7 @@ export function createAiProvider({ config, logger }) {
       studyLevel,
       criticFeedback,
       deadlineMs,
+      fallbackOnly = false,
     }) {
       if (!isExternal || !hasAnyExternalKey) {
         return {
@@ -389,10 +406,11 @@ export function createAiProvider({ config, logger }) {
           model,
           temperature: 0.1,
           jsonMode: true,
-          attemptTimeoutMs: Math.min(problemTimeout, 30_000),
+          attemptTimeoutMs: Math.min(problemTimeout, fallbackOnly ? 20_000 : 30_000),
           deadlineMs: effectiveDeadline,
           systemPrompt,
           userPrompt,
+          fallbackOnly,
         });
         const parsed = parseJsonCompletion(raw);
         if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) {
@@ -404,7 +422,7 @@ export function createAiProvider({ config, logger }) {
         };
       } catch (err) {
         logger.warn(
-          { err },
+          { err, fallbackOnly },
           "External problem answer generation failed; returning source summary fallback",
         );
         return {
