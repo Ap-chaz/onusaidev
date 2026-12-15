@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { api } from "@/services/api";
 import { pageHead } from "@/lib/onus";
@@ -9,6 +9,7 @@ import { usePrefs } from "@/components/prefs";
 import { PageHead } from "@/components/layout/tabs";
 import { GroupWorkspace } from "@/components/groups/group-workspace";
 import { useGroupPickers } from "@/components/groups/source-options";
+import { useGroups } from "@/components/groups/use-group-polling";
 
 export const Route = createFileRoute("/app/groups")({
   head: () => pageHead("Study Groups"),
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/app/groups")({
 });
 function Groups() {
   const { t } = usePrefs();
-  const groups = useQuery({ queryKey: ["groups"], queryFn: api.getGroups });
+  const groups = useGroups();
   const pickers = useGroupPickers();
   const client = useQueryClient();
   const [active, setActive] = useState("");
