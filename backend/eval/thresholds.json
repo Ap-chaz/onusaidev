@@ -1,0 +1,13 @@
+{
+  "_note": "Minimum pass rate per category. Raise these when you fix a gap; never lower them to hide a regression. Known gap: refuse-off-topic (generic English words such as 'best' and 'recipe' can coincide with words inside a legal brief).",
+  "overall": 0.95,
+  "categories": {
+    "named_case": 1,
+    "concept": 1,
+    "typo": 1,
+    "kiswahili": 1,
+    "statute": 1,
+    "treatment": 1,
+    "refusal": 0.8
+  }
+}

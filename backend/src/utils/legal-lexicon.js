@@ -209,6 +209,11 @@ export const SWAHILI_PHRASES = [
   ["mahakama ya rufaa", "court of appeal"],
   ["mahakama ya juu", "supreme court"],
   ["kuvunja mkataba", "breach of contract"],
+  ["haki ya kusikilizwa", "right to a fair hearing"],
+  ["kusikilizwa kwa haki", "fair hearing"],
+  ["amri ya zuio la muda", "interlocutory injunction"],
+  ["zuio la muda", "interlocutory injunction"],
+  ["amri ya zuio", "injunction"],
 ];
 
 export const SWAHILI_TERMS = new Map([
@@ -239,6 +244,9 @@ export const SWAHILI_TERMS = new Map([
   ["urithi", ["succession"]],
   ["ndoa", ["marriage"]],
   ["wajibu", ["obligation", "duty"]],
+  ["zuio", ["injunction"]],
+  ["kusikilizwa", ["hearing"]],
+  ["masharti", ["conditions"]],
 ]);
 
 /**

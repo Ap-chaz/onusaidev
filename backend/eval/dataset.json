@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "exact-carlill",
+      "category": "named_case",
+      "unitId": "contract",
+      "question": "Explain Carlill v Carbolic Smoke Ball Co",
+      "expectAnyOf": ["carlill"]
+    },
+    {
+      "id": "exact-donoghue",
+      "category": "named_case",
+      "unitId": "torts",
+      "question": "What was decided in Donoghue v Stevenson?",
+      "expectAnyOf": ["donoghue"]
+    },
+    {
+      "id": "exact-balfour",
+      "category": "named_case",
+      "unitId": "contract",
+      "question": "Summarise Balfour v Balfour",
+      "expectAnyOf": ["balfour"]
+    },
+    {
+      "id": "exact-foakes",
+      "category": "named_case",
+      "unitId": "contract",
+      "question": "Explain the rule in Foakes v Beer",
+      "expectAnyOf": ["foakes"]
+    },
+    {
+      "id": "exact-pinnel",
+      "category": "named_case",
+      "unitId": "contract",
+      "question": "What is Pinnel's Case about?",
+      "expectAnyOf": ["pinnel"]
+    },
+    {
+      "id": "exact-giella",
+      "category": "named_case",
+      "unitId": "civil-litigation",
+      "question": "Explain Giella v Cassman Brown",
+      "expectAnyOf": ["giella"]
+    },
+    {
+      "id": "exact-caparo",
+      "category": "named_case",
+      "unitId": "torts",
+      "question": "Explain the Caparo test",
+      "expectAnyOf": ["caparo"]
+    },
+    {
+      "id": "exact-muruatetu",
+      "category": "named_case",
+      "unitId": "constitutional",
+      "question": "What did the Supreme Court hold in Muruatetu?",
+      "expectAnyOf": ["muruatetu", "muruatetu-2021"]
+    },
+    {
+      "id": "exact-high-trees",
+      "category": "named_case",
+      "unitId": "contract",
+      "question": "Explain Central London Property Trust v High Trees House",
+      "expectAnyOf": ["high-trees"]
+    },
+    {
+      "id": "exact-tweddle",
+      "category": "named_case",
+      "unitId": "contract",
+      "question": "What was held in Tweddle v Atkinson?",
+      "expectAnyOf": ["tweddle"]
+    },
+    {
+      "id": "concept-snail",
+      "category": "concept",
+      "unitId": "all",
+      "question": "A woman found a decomposed snail in a bottle of ginger beer. Can she sue the manufacturer?",
+      "expectAnyOf": ["donoghue"]
+    },
+    {
+      "id": "concept-advert",
+      "category": "concept",
+      "unitId": "contract",
+      "question": "Is a newspaper advertisement promising a reward a binding offer?",
+      "expectAnyOf": ["carlill", "harvey", "boots", "fisher-bell"]
+    },
+    {
+      "id": "concept-spouses",
+      "category": "concept",
+      "unitId": "contract",
+      "question": "Are agreements between husband and wife legally enforceable?",
+      "expectAnyOf": ["balfour", "merritt"]
+    },
+    {
+      "id": "concept-estoppel",
+      "category": "concept",
+      "unitId": "contract",
+      "question": "Explain promissory estoppel",
+      "expectAnyOf": ["high-trees", "combe"]
+    },
+    {
+      "id": "concept-part-payment",
+      "category": "concept",
+      "unitId": "contract",
+      "question": "Does part payment of a debt discharge the whole debt?",
+      "expectAnyOf": ["foakes", "pinnel"]
+    },
+    {
+      "id": "concept-injunction",
+      "category": "concept",
+      "unitId": "civil-litigation",
+      "question": "What are the conditions for granting an interlocutory injunction in Kenya?",
+      "expectAnyOf": ["giella", "mrao"]
+    },
+    {
+      "id": "concept-shop-window",
+      "category": "concept",
+      "unitId": "contract",
+      "question": "Is goods displayed in a shop window an offer or an invitation to treat?",
+      "expectAnyOf": ["fisher-bell", "boots"]
+    },
+    {
+      "id": "concept-privity",
+      "category": "concept",
+      "unitId": "contract",
+      "question": "Can a person who is not a party to a contract enforce it?",
+      "expectAnyOf": ["tweddle", "dunlop"]
+    },
+    {
+      "id": "concept-death-sentence",
+      "category": "concept",
+      "unitId": "constitutional",
+      "question": "Is the mandatory death sentence for murder constitutional in Kenya?",
+      "expectAnyOf": ["muruatetu", "muruatetu-2021", "penal204"]
+    },
+    {
+      "id": "concept-fair-hearing",
+      "category": "concept",
+      "unitId": "constitutional",
+      "question": "What does the Constitution say about the right to a fair hearing?",
+      "expectAnyOf": ["art50", "art50-2"]
+    },
+    {
+      "id": "concept-admin-action",
+      "category": "concept",
+      "unitId": "constitutional",
+      "question": "What is the right to fair administrative action?",
+      "expectAnyOf": ["art47"]
+    },
+    {
+      "id": "typo-donoghue",
+      "category": "typo",
+      "unitId": "all",
+      "question": "Explain Donoghue v Stevensen",
+      "expectAnyOf": ["donoghue"]
+    },
+    {
+      "id": "typo-carlill",
+      "category": "typo",
+      "unitId": "all",
+      "question": "What is Carlil v Carbolic Smokeball Company about?",
+      "expectAnyOf": ["carlill"]
+    },
+    {
+      "id": "typo-balfour",
+      "category": "typo",
+      "unitId": "all",
+      "question": "explain balfor v balfour",
+      "expectAnyOf": ["balfour"]
+    },
+    {
+      "id": "typo-foakes",
+      "category": "typo",
+      "unitId": "all",
+      "question": "foaks v beer rule",
+      "expectAnyOf": ["foakes"]
+    },
+    {
+      "id": "typo-tweddle",
+      "category": "typo",
+      "unitId": "all",
+      "question": "Tweedle v Atkinson privity",
+      "expectAnyOf": ["tweddle"]
+    },
+    {
+      "id": "sw-donoghue",
+      "category": "kiswahili",
+      "language": "sw",
+      "unitId": "all",
+      "question": "Eleza kanuni ya jukumu la uangalifu katika kesi ya Donoghue v Stevenson",
+      "expectAnyOf": ["donoghue", "caparo"]
+    },
+    {
+      "id": "sw-offer",
+      "category": "kiswahili",
+      "language": "sw",
+      "unitId": "contract",
+      "question": "Eleza kesi ya Carlill v Carbolic Smoke Ball",
+      "expectAnyOf": ["carlill"]
+    },
+    {
+      "id": "sw-fair-hearing",
+      "category": "kiswahili",
+      "language": "sw",
+      "unitId": "constitutional",
+      "question": "Haki ya kusikilizwa kwa haki ni nini katika Katiba ya Kenya?",
+      "expectAnyOf": ["art50", "art50-2"]
+    },
+    {
+      "id": "sw-injunction",
+      "category": "kiswahili",
+      "language": "sw",
+      "unitId": "civil-litigation",
+      "question": "Masharti ya kutoa amri ya zuio la muda ni yapi?",
+      "expectAnyOf": ["giella", "mrao"]
+    },
+    {
+      "id": "refuse-fictional-case",
+      "category": "refusal",
+      "unitId": "all",
+      "question": "Explain the Kenyan case of Zorblax v Quantum Banana Holdings Ltd",
+      "expectNone": true
+    },
+    {
+      "id": "refuse-future-citation",
+      "category": "refusal",
+      "unitId": "all",
+      "question": "What did the court hold in Wanjiru v Kamau [2041] eKLR 77?",
+      "expectNone": true
+    },
+    {
+      "id": "refuse-gibberish",
+      "category": "refusal",
+      "unitId": "all",
+      "question": "asdf qwerty zxcv plmokn",
+      "expectNone": true
+    },
+    {
+      "id": "refuse-off-topic",
+      "category": "refusal",
+      "unitId": "all",
+      "question": "What is the best recipe for pilau?",
+      "expectNone": true
+    },
+    {
+      "id": "refuse-fictional-statute",
+      "category": "refusal",
+      "unitId": "all",
+      "question": "Summarise section 999 of the Lunar Colonisation Act 2030 of Kenya",
+      "expectNone": true
+    },
+    {
+      "id": "treatment-polemis",
+      "category": "treatment",
+      "unitId": "torts",
+      "question": "Explain Re Polemis and the directness test for remoteness",
+      "expectAnyOf": ["re-polemis"],
+      "answerMustMention": ["overruled"]
+    },
+    {
+      "id": "treatment-dosso",
+      "category": "treatment",
+      "unitId": "all",
+      "question": "Explain The State v Dosso",
+      "expectAnyOf": ["state-v-dosso"],
+      "answerMustMention": ["overruled"]
+    },
+    {
+      "id": "treatment-hulton",
+      "category": "treatment",
+      "unitId": "torts",
+      "question": "Explain E Hulton & Co v Jones on defamation and intention",
+      "expectAnyOf": ["hulton-jones"],
+      "answerMustMention": ["distinguished", "narrowed"]
+    },
+    {
+      "id": "act-law-of-contract",
+      "category": "statute",
+      "unitId": "contract",
+      "question": "Explain section 3(3) of the Law of Contract Act",
+      "expectAnyOf": ["cap23-s3-3", "cap23"]
+    },
+    {
+      "id": "act-evidence",
+      "category": "statute",
+      "unitId": "criminal",
+      "question": "What does the Evidence Act say about the burden of proof?",
+      "expectAnyOf": ["evidence-s107"]
+    },
+    {
+      "id": "act-penal-204",
+      "category": "statute",
+      "unitId": "criminal",
+      "question": "What does section 204 of the Penal Code provide?",
+      "expectAnyOf": ["penal204"]
+    },
+    {
+      "id": "act-typo",
+      "category": "statute",
+      "unitId": "contract",
+      "question": "Explain the Law of Contrcat Act section 3",
+      "expectAnyOf": ["cap23-s3-3", "cap23"]
+    },
+    {
+      "id": "refuse-fictional-act-2",
+      "category": "refusal",
+      "unitId": "all",
+      "question": "What does the Zorblax Spaceport Authority Act say about launch licences?",
+      "expectNone": true
+    }
+  ]
+}

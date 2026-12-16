@@ -575,6 +575,47 @@ export function createRetrievalService({
   }
 
   /**
+   * True when the question names a statute ("the X Act") whose distinctive words the corpus has
+   * never seen, even allowing for typos. Real Acts, and misspelt ones, still resolve; invented
+   * ones are refused instead of being answered from loosely related material.
+   * @param {string} question
+   * @param {Array<Map<string, number>>} dfMaps document-frequency maps of the indexes
+   */
+  function namedActUnverifiable(question, dfMaps) {
+    const GENERIC = new Set([
+      "law",
+      "kenya",
+      "kenyan",
+      "republic",
+      "constitution",
+      "section",
+      "article",
+    ]);
+    let unknown = 0;
+    let known = 0;
+    for (const m of String(question ?? "").matchAll(
+      /((?:[A-Z][A-Za-z'-]+[^\S\r\n]+){1,4})Act\b/g,
+    )) {
+      for (const raw of m[1].trim().split(/\s+/)) {
+        const t = stem(raw.toLowerCase());
+        if (t.length < 3 || STOPWORDS.has(t) || GENERIC.has(t)) continue;
+        // One extra edit is forgiven here so a transposition ("contrcat") is not mistaken for an
+        // invented Act; wrongly forgiving only means we fall back to normal retrieval.
+        const base = typoBudget(t);
+        const budget = base && t.length >= 8 ? base + 1 : base;
+        const seen = dfMaps.some(
+          (df) =>
+            df.has(t) ||
+            (budget > 0 && [...df.keys()].some((cand) => editDistance(t, cand, budget) <= budget)),
+        );
+        if (seen) known += 1;
+        else unknown += 1;
+      }
+    }
+    return unknown >= 1 && unknown >= known;
+  }
+
+  /**
    * Replace question terms the corpus has never seen by their closest known spelling
    * ("carill" -> "carlill"). Terms with no near neighbour are left alone so that genuinely
    * unknown words still count against relevance.
@@ -694,6 +735,9 @@ export function createRetrievalService({
 
       const idx = await ensureIndex(allSources, allTopics);
       if (namedCaseUnverifiable(text, idx.sourceIndex.docs)) return empty("unverifiable_citation");
+      if (namedActUnverifiable(text, [idx.sourceIndex.df, idx.topicIndex.df])) {
+        return empty("unverifiable_citation");
+      }
       const q = analyseQuestion(effective);
       const corrections = correctTypos(q, [idx.sourceIndex.df, idx.topicIndex.df]);
       if (!q.original.length && !q.refs.size && !q.citations.size)

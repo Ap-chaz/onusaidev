@@ -131,7 +131,37 @@ function buildGroundedMarkdown(input) {
     md = `## ${lang.clear}\n${rule}\n## ${lang.way}\n${context}\n## ${lang.key}\n${takeaway}`;
   }
 
-  return `${md}\n\n${swa ? DISCLAIMER_SW : DISCLAIMER_EN}`;
+  const treatmentNote = buildTreatmentNote(input.sources, swa);
+  return `${md}${treatmentNote}\n\n${swa ? DISCLAIMER_SW : DISCLAIMER_EN}`;
+}
+
+/**
+ * Short, deterministic warning for authorities that are overruled or narrowed, so the source
+ * summary never presents them as current good law.
+ * @param {any[]} sources
+ * @param {boolean} swa
+ */
+function buildTreatmentNote(sources, swa) {
+  const lines = [];
+  for (const s of sources ?? []) {
+    const label = s.shortLabel ?? s.title;
+    const extra = s.treatmentNote ? ` ${s.treatmentNote}` : "";
+    if (s.treatmentStatus === "overruled") {
+      lines.push(
+        swa
+          ? `- **${label}** ime**batilishwa (overruled)** — usiitumie kama sheria halali ya sasa.${extra}`
+          : `- **${label}** has been **overruled** — do not rely on it as current good law.${extra}`,
+      );
+    } else if (s.treatmentStatus === "distinguished") {
+      lines.push(
+        swa
+          ? `- **${label}** imewekewa mipaka (**distinguished / narrowed**) — angalia wigo wake.${extra}`
+          : `- **${label}** has been **distinguished / narrowed** — check the limits of its scope.${extra}`,
+      );
+    }
+  }
+  if (!lines.length) return "";
+  return `\n\n## ${swa ? "Hadhi ya mamlaka" : "Authority status"}\n${lines.join("\n")}`;
 }
 
 /**

@@ -241,6 +241,7 @@ export function verifyAllCitationsAgainstSources(text, sources = []) {
         s.principle,
         s.ratio,
         s.excerpt,
+        s.treatmentNote,
       ]
         .filter(Boolean)
         .join(" "),
@@ -260,7 +261,7 @@ export function verifyAllCitationsAgainstSources(text, sources = []) {
 
   // 2. Case names: X v Y or X v. Y
   const caseRe =
-    /\b([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\s+v\.?\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,2})\b/g;
+    /\b([A-Z][A-Za-z'-]+(?:[^\S\r\n]+[A-Z][A-Za-z'-]+){0,2})[^\S\r\n]+v\.?[^\S\r\n]+([A-Z][A-Za-z'-]+(?:[^\S\r\n]+[A-Z][A-Za-z'-]+){0,2})\b/g;
   for (const m of body.matchAll(caseRe)) {
     const p1 = m[1].trim();
     const p2 = m[2].trim();
@@ -338,7 +339,7 @@ export function verifyAllCitationsAgainstSources(text, sources = []) {
         .filter((w) => w.length >= 3 && !CITATION_STOP_PARTY_WORDS.has(w));
       const matchedInSource = (sources ?? []).some((s) => {
         const hay =
-          `${s.title ?? ""} ${s.shortLabel ?? ""} ${s.citation ?? ""} ${s.excerpt ?? ""} ${s.ratio ?? ""}`.toLowerCase();
+          `${s.title ?? ""} ${s.shortLabel ?? ""} ${s.citation ?? ""} ${s.excerpt ?? ""} ${s.ratio ?? ""} ${s.treatmentNote ?? ""}`.toLowerCase();
         const leftOk = leftTokens.length === 0 || leftTokens.some((t) => hay.includes(t));
         const rightOk = rightTokens.length === 0 || rightTokens.some((t) => hay.includes(t));
         return leftOk && rightOk && (leftTokens.length > 0 || rightTokens.length > 0);
