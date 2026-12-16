@@ -94,6 +94,9 @@ export interface VerificationSummary {
   betaNotice?: string;
   reviewedBy?: string;
   uncoveredIssues?: string[];
+  /** Statements the claim-level check could not match to their cited source (marked in the text). */
+  unsupportedClaims?: number;
+  claimCheck?: { claimsChecked: number; weakClaims: number; judged: boolean };
 }
 
 export interface ChatMessage {
@@ -124,6 +127,12 @@ export interface AskTutorRequest {
   mode: TutorMode;
   question: string;
   language?: Language;
+}
+
+/** Live callbacks for a streamed answer. The final response replaces any streamed preview. */
+export interface AskTutorStreamHandlers {
+  onStatus?: (stage: string) => void;
+  onDelta?: (text: string) => void;
 }
 
 export interface AskTutorResponse {

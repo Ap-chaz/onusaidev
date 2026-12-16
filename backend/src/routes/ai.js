@@ -36,6 +36,12 @@ export function aiRouter({ auth, aiService }) {
   );
   router.post("/chat/ask", reqAuth, validate({ body: askTutorSchema }), controller.askTutor);
   router.post(
+    "/chat/ask/stream",
+    reqAuth,
+    validate({ body: askTutorSchema }),
+    controller.askTutorStream,
+  );
+  router.post(
     "/chats/:messageId/flag",
     reqAuth,
     validate({ params: messageIdParamSchema, body: flagAnswerSchema }),
@@ -43,12 +49,7 @@ export function aiRouter({ auth, aiService }) {
   );
 
   router.get("/moot/sessions", reqAuth, controller.listMootSessions);
-  router.post(
-    "/moot/sessions",
-    reqAuth,
-    validate({ body: startMootSchema }),
-    controller.startMoot,
-  );
+  router.post("/moot/sessions", reqAuth, validate({ body: startMootSchema }), controller.startMoot);
   router.post(
     "/moot/sessions/:id/rounds",
     reqAuth,

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -175,8 +175,12 @@ export function TutorHome({ prefill }: { prefill: string }) {
     enabled: Boolean(user && !USE_MOCK_API),
   });
   useEffect(() => setQuestion(prefill), [prefill]);
+  const live = useLiveAnswer();
   const ask = useMutation({
-    mutationFn: api.askTutor,
+    mutationFn: (req: Parameters<typeof api.askTutor>[0]) => {
+      live.reset();
+      return api.askTutorStream(req, live.handlers);
+    },
     onSuccess: async (res) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ["chats"] }),
@@ -240,9 +244,11 @@ export function TutorHome({ prefill }: { prefill: string }) {
           </div>
         )}
         {ask.isPending && (
-          <p className="query-status" role="status">
-            Retrieving verified sources and preparing your answer…
-          </p>
+          <LiveAnswer
+            text={live.text}
+            stage={live.stage}
+            fallback="Retrieving verified sources and preparing your answer…"
+          />
         )}
         {ask.isError && (
           <p role="alert" className="form-error">
@@ -365,6 +371,52 @@ function parseTableAlignments(line: string): ("left" | "center" | "right")[] {
     if (c.endsWith(":")) return "right";
     return "left";
   });
+}
+
+/** Live preview state for a streamed answer; the saved answer replaces it when the stream ends. */
+function useLiveAnswer() {
+  const [text, setText] = useState("");
+  const [stage, setStage] = useState("");
+  const reset = useCallback(() => {
+    setText("");
+    setStage("");
+  }, []);
+  const handlers = useMemo(
+    () => ({
+      onDelta: (d: string) => setText((prev) => prev + d),
+      onStatus: (s: string) => {
+        setStage(s);
+        if (s === "writing") setText("");
+      },
+    }),
+    [],
+  );
+  return { text, stage, reset, handlers };
+}
+
+const STAGE_LABELS: Record<string, string> = {
+  searching: "Searching the verified corpus…",
+  writing: "Writing your answer…",
+  checking: "Checking each statement against its source…",
+};
+
+function LiveAnswer({ text, stage, fallback }: { text: string; stage: string; fallback: string }) {
+  if (!text) {
+    return (
+      <p className="query-status" role="status">
+        {STAGE_LABELS[stage] ?? fallback}
+      </p>
+    );
+  }
+  return (
+    <div className="live-answer" aria-busy="true">
+      <p className="query-status" role="status">
+        {STAGE_LABELS[stage] ?? STAGE_LABELS["writing"]} Preview only — the verified answer replaces
+        this.
+      </p>
+      <Markdown text={text} />
+    </div>
+  );
 }
 
 export function Markdown({
@@ -649,6 +701,14 @@ function Answer({
             </span>
           </div>
           <p className="micro demo-verification-note">{message.verification?.note}</p>
+          {(message.verification?.unsupportedClaims ?? 0) > 0 && (
+            <p className="micro demo-verification-note" role="note">
+              {message.verification?.unsupportedClaims} statement
+              {message.verification?.unsupportedClaims === 1 ? "" : "s"} could not be matched to the
+              cited source and {message.verification?.unsupportedClaims === 1 ? "is" : "are"} marked
+              (unverified). Check the original authority.
+            </p>
+          )}
           <Markdown
             text={message.contentMarkdown}
             sources={message.sources ?? []}
@@ -780,8 +840,12 @@ export function Conversation({ id }: { id: string }) {
   const [unit, setUnit] = useState(session.unitId);
   const [mode, setMode] = useState<TutorMode>(session.messages.at(-1)?.mode ?? "explain_simply");
   const client = useQueryClient();
+  const live = useLiveAnswer();
   const mutation = useMutation({
-    mutationFn: api.askTutor,
+    mutationFn: (req: Parameters<typeof api.askTutor>[0]) => {
+      live.reset();
+      return api.askTutorStream(req, live.handlers);
+    },
     onSuccess: async (data) => {
       setQuestion("");
       const detected = data?.assistantMessage?.unitId;
@@ -838,9 +902,11 @@ export function Conversation({ id }: { id: string }) {
           ),
         )}
         {mutation.isPending && (
-          <p role="status" className="query-status">
-            Checking verified sources and preparing your answer…
-          </p>
+          <LiveAnswer
+            text={live.text}
+            stage={live.stage}
+            fallback="Checking verified sources and preparing your answer…"
+          />
         )}
         {mutation.isError && (
           <p className="form-error" role="alert">
