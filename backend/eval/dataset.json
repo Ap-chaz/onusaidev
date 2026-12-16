@@ -308,6 +308,27 @@
       "unitId": "all",
       "question": "What does the Zorblax Spaceport Authority Act say about launch licences?",
       "expectNone": true
+    },
+    {
+      "id": "unit-override-contract-act",
+      "category": "unit_override",
+      "unitId": "constitutional",
+      "question": "Explain the Law of Contract Act section 3",
+      "expectAnyOf": ["cap23-s3-3", "cap23"]
+    },
+    {
+      "id": "unit-override-donoghue",
+      "category": "unit_override",
+      "unitId": "constitutional",
+      "question": "Explain Donoghue v Stevenson",
+      "expectAnyOf": ["donoghue"]
+    },
+    {
+      "id": "unit-override-giella",
+      "category": "unit_override",
+      "unitId": "contract",
+      "question": "What are the Giella v Cassman Brown conditions for an injunction?",
+      "expectAnyOf": ["giella"]
     }
   ]
 }

@@ -8,6 +8,7 @@
     "kiswahili": 1,
     "statute": 1,
     "treatment": 1,
-    "refusal": 0.8
+    "refusal": 0.8,
+    "unit_override": 1
   }
 }

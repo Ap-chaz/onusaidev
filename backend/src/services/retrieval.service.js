@@ -47,6 +47,9 @@ export const DEFAULT_OPTIONS = Object.freeze({
   briefTtlMs: 10 * 60 * 1000,
 });
 
+/** How much stronger an out-of-unit match must be to override the student's selected unit. */
+const UNIT_OVERRIDE_MARGIN = 0.3;
+
 const FIELD_WEIGHTS = { title: 3, mid: 2, body: 1 };
 const BM25_K1 = 1.2;
 // Legal sources vary hugely in length (a one-line statute vs a lecture-note excerpt), so length
@@ -858,14 +861,57 @@ export function createRetrievalService({
       let rankedSources = rank(annotate(srcScores, "source"), "source");
       let rankedTopics = rank(annotate(topScores, "topic"), "topic");
 
+      // Strength of a ranked row as evidence for "this is what the question is about".
+      const quality = (r) =>
+        r
+          ? r.coverage +
+            (r.titleHit ? 0.25 : 0) +
+            (r.exact ? 0.5 : 0) +
+            Math.max(0, r.cosine - opt.semanticFloor)
+          : -1;
+
       // ---- Unit isolation: selected unit first, cross-unit only when it has nothing -----
+      // ... or when another unit holds a clearly stronger match (a student in a Constitutional
+      // Law chat who asks about the Law of Contract Act should get the Act, not a weak local hit).
       let crossUnit = false;
       if (hasUnit) {
         const inUnitSources = rankedSources.filter((r) => r.doc.unitId === unitId);
         const inUnitTopics = rankedTopics.filter((r) => r.doc.unitId === unitId);
         if (inUnitSources.length || inUnitTopics.length) {
-          rankedSources = inUnitSources;
-          rankedTopics = inUnitTopics;
+          const inBest = Math.max(quality(inUnitSources[0]), quality(inUnitTopics[0]));
+          const inBestRow =
+            quality(inUnitSources[0]) >= quality(inUnitTopics[0])
+              ? inUnitSources[0]
+              : inUnitTopics[0];
+          const outSource = rankedSources.find((r) => r.doc.unitId !== unitId);
+          // A named case ("Donoghue v Stevenson") whose title matches an out-of-unit source beats an
+          // in-unit source that merely mentions it.
+          const sides = extractNamedCaseSides(text);
+          const titleMatches = (row) =>
+            Boolean(row) &&
+            sides.length > 0 &&
+            sides.every((side) =>
+              side.some((tok) => {
+                const t = stem(tok);
+                return (
+                  row.doc.titleTokens.has(t) ||
+                  [...row.doc.titleTokens].some((w) => fuzzyEqual(t, w))
+                );
+              }),
+            );
+          const outClearlyBetter =
+            outSource &&
+            !inBestRow?.exact &&
+            ((outSource.strong && quality(outSource) >= inBest + UNIT_OVERRIDE_MARGIN) ||
+              (titleMatches(outSource) && !titleMatches(inBestRow)));
+          if (outClearlyBetter) {
+            crossUnit = true;
+            // The unit boost put the in-unit rows first; the clearly better match leads instead.
+            rankedSources = [outSource, ...rankedSources.filter((r) => r !== outSource)];
+          } else {
+            rankedSources = inUnitSources;
+            rankedTopics = inUnitTopics;
+          }
         } else {
           crossUnit = true;
         }
@@ -875,13 +921,6 @@ export function createRetrievalService({
       // the strongest evidence across sources AND topics pick the unit, so a loosely matching
       // topic cannot drag the answer away from a source that matches the question's title terms.
       if (!hasUnit || crossUnit) {
-        const quality = (r) =>
-          r
-            ? r.coverage +
-              (r.titleHit ? 0.25 : 0) +
-              (r.exact ? 0.5 : 0) +
-              Math.max(0, r.cosine - opt.semanticFloor)
-            : -1;
         const lead =
           quality(rankedSources[0]) >= quality(rankedTopics[0])
             ? rankedSources[0]
