@@ -281,6 +281,10 @@ export const SYNONYM_GROUPS = [
   ["devolution", "county government", "county governments"],
   ["privity", "third party rights", "privity of contract"],
   ["estoppel", "promissory estoppel", "proprietary estoppel"],
+  ["revoke", "revocation", "revoked", "withdraw", "withdrew", "withdrawal of offer"],
+  ["remain open", "keep the offer open", "open until", "stated period", "time limit"],
+  ["counter-offer", "counter offer", "new offer", "original offer"],
+  ["posted", "postal rule", "letter of acceptance", "acceptance by post"],
 ];
 
 /**

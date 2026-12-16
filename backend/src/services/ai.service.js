@@ -19,6 +19,12 @@ import { AppError, badRequest, notFound } from "../utils/app-error.js";
 import { classifyDifficulty } from "../utils/difficulty.js";
 import { createGradingService } from "./grading.service.js";
 import { createGroundingService } from "./grounding.service.js";
+import {
+  detectSupplementaryIssues,
+  pickGraphNeighbours,
+  reportStyleQuery,
+  relatedSourcesForIssue,
+} from "./issue-expansion.js";
 import { createRetrievalService } from "./retrieval.service.js";
 
 /** @param {string} s */
@@ -207,11 +213,77 @@ export function createAiService({
         });
         if (!primaryTopic && res.topic) primaryTopic = res.topic;
         issSources = res.sources;
+      } else {
+        // The topic tag gives the core authorities; a free-text pass also finds neighbours
+        // (e.g. Routledge v Grant for a revocation-before-deadline issue). They join the pool
+        // and are only allowed for this issue if they are relevant to it.
+        const queryStr = `${String(iss.doctrine_tag ?? "").replace(/_/g, " ")} ${iss.issue ?? ""} ${(iss.query_terms ?? []).join(" ")}`;
+        const queries = [queryStr];
+        const styled = reportStyleQuery(iss);
+        if (styled) queries.push(styled);
+        for (const q of queries) {
+          const res = await retrieval.retrieve({
+            question: q,
+            unitId,
+            allSources,
+            allTopics,
+            mode,
+          });
+          for (const s of (res.sources ?? []).slice(0, 3)) {
+            if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
+          }
+        }
       }
       for (const s of issSources) {
         if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
       }
       issuesWithDirect.push({ iss, issSources });
+    }
+
+    // Facts that point to a doctrine the issue spotter skipped (e.g. a counter-offer). Kept only
+    // when the corpus has a source for it, and capped so the answer stays focused.
+    const supplementary = detectSupplementaryIssues(question, spottedIssues).slice(0, 2);
+    for (const sup of supplementary) {
+      const res = await retrieval.retrieve({
+        question: sup.query,
+        unitId,
+        allSources,
+        allTopics,
+        mode,
+      });
+      if (!res.sources.length) continue;
+      for (const s of res.sources.slice(0, 2)) {
+        if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
+      }
+      issuesWithDirect.push({
+        iss: {
+          party: spottedIssues[0]?.party ?? "Claimant",
+          doctrine_tag: sup.doctrine_tag,
+          doctrine_name: sup.doctrine_name,
+          issue: sup.issue,
+          query_terms: [],
+          supplementary: true,
+        },
+        issSources: res.sources.slice(0, 2),
+      });
+    }
+
+    // Citation-graph expansion: authorities one citation away from the retrieved cases.
+    let neighbourIds = new Set();
+    const preCaseIds = [...mergedMap.values()].filter((s) => s.type === "case").map((s) => s.id);
+    if (preCaseIds.length > 0 && typeof studyRepo.findBriefsByIds === "function") {
+      const preBriefs = await studyRepo.findBriefsByIds(preCaseIds).catch(() => []);
+      for (const b of preBriefs) {
+        for (const id of [...(b.citedAuthorities ?? []), ...(b.citedBy ?? [])])
+          neighbourIds.add(id);
+      }
+      const extra = pickGraphNeighbours({
+        briefs: preBriefs,
+        allSources,
+        haveIds: new Set(mergedMap.keys()),
+        issues: issuesWithDirect.map((x) => x.iss),
+      });
+      for (const s of extra) mergedMap.set(s.id, s);
     }
 
     const sources = [...mergedMap.values()].map((s, idx) => ({ ...s, index: idx + 1 }));
@@ -241,7 +313,18 @@ export function createAiService({
             .catch((err) => logger.warn({ err }, "Failed to log corpus gap"));
         }
       }
-      issuesWithCoverage.push({ ...iss, covered, coveringSources: covering });
+      const related = relatedSourcesForIssue({
+        issue: iss,
+        coveringIds: new Set(covering.map((c) => c.id)),
+        pool: sources,
+        neighbourIds,
+      });
+      issuesWithCoverage.push({
+        ...iss,
+        covered,
+        coveringSources: covering,
+        relatedSources: related,
+      });
     }
 
     let draft = await aiProvider.generateProblemAnswer({

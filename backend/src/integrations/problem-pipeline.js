@@ -1060,18 +1060,26 @@ export function runCompletenessCheck({
   // Verify per-issue authority_ids only include sources retrieved for that issue
   if (issuesWithCoverage.length > 0) {
     for (const sec of sections) {
-      const matchingIssue = issuesWithCoverage.find(
-        (i) =>
-          String(i.doctrine_tag ?? "").toLowerCase() ===
-            String(sec.doctrine_tag ?? "").toLowerCase() ||
-          String(i.party ?? "").toLowerCase() === String(sec.party ?? "").toLowerCase(),
-      );
+      // Match by doctrine tag first: several issues can share a party.
+      const matchingIssue =
+        issuesWithCoverage.find(
+          (i) =>
+            String(i.doctrine_tag ?? "").toLowerCase() ===
+            String(sec.doctrine_tag ?? "").toLowerCase(),
+        ) ??
+        issuesWithCoverage.find(
+          (i) => String(i.party ?? "").toLowerCase() === String(sec.party ?? "").toLowerCase(),
+        );
       if (
         matchingIssue &&
         Array.isArray(matchingIssue.coveringSources) &&
         matchingIssue.coveringSources.length > 0
       ) {
-        const allowed = new Set(matchingIssue.coveringSources.map((s) => s.id));
+        const allowed = new Set(
+          [...matchingIssue.coveringSources, ...(matchingIssue.relatedSources ?? [])].map(
+            (s) => s.id,
+          ),
+        );
         for (const id of sec.authority_ids ?? []) {
           if (!allowed.has(id)) {
             problems.push(

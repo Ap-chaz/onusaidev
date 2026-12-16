@@ -487,7 +487,7 @@ export function createAiProvider({ config, logger }) {
         `Unit: ${unitId} | Language: ${language === "sw" ? "Kiswahili" : "English"}`,
         wrapStudentQuestionXml(question),
         `Extracted Facts (apply ALL key_facts for each party; DO NOT alter names, pronouns, amounts, or timing; DO NOT invent facts not stated):\n${JSON.stringify(facts)}`,
-        `Spotted Issues & Coverage (use ONLY allowed_authority_ids for each issue):\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered, allowed_authority_ids: (i.coveringSources ?? []).map((s) => s.id) })))}`,
+        `Spotted Issues & Coverage (use ONLY allowed_authority_ids for each issue):\n${JSON.stringify(issuesWithCoverage.map((i) => ({ party: i.party, doctrine_tag: i.doctrine_tag, doctrine_name: i.doctrine_name, issue: i.issue, covered: i.covered, allowed_authority_ids: [...(i.coveringSources ?? []), ...(i.relatedSources ?? [])].map((s) => s.id) })))}`,
         `Retrieved Verified Sources & Precedent Case Briefs:\n${packedContext.text}`,
         criticFeedback ? `Critic Feedback to Fix:\n${criticFeedback}` : null,
         `Return strict JSON: { sections: [{ party, doctrine, doctrine_tag, covered, issue, rule, authority_ids: string[], application, counter_argument, conclusion, confidence }] }.`,
