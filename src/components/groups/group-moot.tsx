@@ -55,7 +55,7 @@ export function GroupMootSection({ group }: { group: StudyGroup }) {
       )}
       <div ref={listRef}>
         {group.moots.map((m) => (
-          <MootCard key={m.id} group={group} moot={m} onChange={refresh} highlighted={m.id === openedId} />
+          <MootCard key={m.id} group={group} moot={m} onChange={refresh} />
         ))}
       </div>
       {!group.moots.length && <p className="muted">No moots yet.</p>}
@@ -72,7 +72,7 @@ export function GroupMootSection({ group }: { group: StudyGroup }) {
   );
 }
 
-function MootCard({ group, moot, onChange, highlighted }: { group: StudyGroup; moot: Moot; onChange: () => void; highlighted: boolean }) {
+function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; onChange: () => void }) {
   const [text, setText] = useState("");
   const [a, setA] = useState(7);
   const [r, setR] = useState(7);
@@ -105,7 +105,7 @@ function MootCard({ group, moot, onChange, highlighted }: { group: StudyGroup; m
             : "COMPLETE";
   return (
     <article
-      className={`gmoot${open ? " gmoot-open" : ""}${highlighted ? " gmoot-new" : ""}`}
+      className={`gmoot${open ? " gmoot-open" : ""}`}
       data-moot-id={moot.id}
       tabIndex={-1}
       aria-label={moot.title}
