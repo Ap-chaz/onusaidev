@@ -506,6 +506,11 @@ export const startGroupMoot = (gid: string, problemId: string) =>
     const t = topics.find((x) => x.id === problemId);
     if (!t) throw new Error("That moot problem is not in the demo corpus.");
     g.moots = g.moots ?? [];
+    const open = g.moots.find((m) => m.status === "setup" || m.status === "active" || m.status === "judging");
+    if (open) {
+      if (open.problemId === t.id) return;
+      throw new Error("Finish or close the open moot before you start another.");
+    }
     g.moots.unshift({ id: newId(), problemId: t.id, title: t.title, issue: t.issue, seats: {}, turns: [], totalTurns: 4, status: "setup" });
   });
 export const setGroupMootSeat = (gid: string, mid: string, seat: GroupMootSeat, memberId: string) =>

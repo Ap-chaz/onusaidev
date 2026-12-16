@@ -1293,11 +1293,30 @@ export function createStudyRepository(pool) {
 
     /** @param {{ groupId: string, problemId: string, title: string, issue: string, userId: string }} input */
     async startGroupMoot(input) {
-      await pool.execute(
-        `INSERT INTO study_group_moots (id, group_id, problem_id, title, issue, total_turns, status)
-         VALUES (?, ?, ?, ?, ?, 4, 'setup')`,
-        [randomUUID(), input.groupId, input.problemId, input.title, input.issue],
-      );
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        await conn.execute(`SELECT id FROM study_groups WHERE id = ? FOR UPDATE`, [input.groupId]);
+        const [openRows] = await conn.execute(
+          `SELECT id FROM study_group_moots
+           WHERE group_id = ? AND status IN ('setup', 'active', 'judging')
+           LIMIT 1`,
+          [input.groupId],
+        );
+        if (!openRows.length) {
+          await conn.execute(
+            `INSERT INTO study_group_moots (id, group_id, problem_id, title, issue, total_turns, status)
+             VALUES (?, ?, ?, ?, ?, 4, 'setup')`,
+            [randomUUID(), input.groupId, input.problemId, input.title, input.issue],
+          );
+        }
+        await conn.commit();
+      } catch (error) {
+        await conn.rollback();
+        throw error;
+      } finally {
+        conn.release();
+      }
       return (await this.findGroupForMember(input.groupId, input.userId)).group;
     },
 

@@ -798,9 +798,16 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
 
     /** @param {string} userId @param {string} groupId @param {string} problemId */
     async startGroupMoot(userId, groupId, problemId) {
-      await requireGroupMember(groupId, userId);
+      const group = await requireGroupMember(groupId, userId);
       const topic = await studyRepo.findTopicById(problemId);
       if (!topic) throw notFound("Moot problem not found.");
+      const open = group.moots.find(
+        (m) => m.status === "setup" || m.status === "active" || m.status === "judging",
+      );
+      if (open) {
+        if (open.problemId === topic.id) return group;
+        throw badRequest("Finish or close the open moot before you start another.");
+      }
       return studyRepo.startGroupMoot({
         groupId,
         problemId: topic.id,

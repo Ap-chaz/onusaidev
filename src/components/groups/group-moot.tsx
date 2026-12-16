@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/services/api";
 import type { GroupMoot as Moot, GroupMootSeat, StudyGroup } from "@/types/api";
@@ -9,30 +9,70 @@ const SEATS: { id: GroupMootSeat; label: string }[] = [
   { id: "bench", label: "Bench" },
 ];
 
+const isOpenMoot = (m: Moot) => m.status === "setup" || m.status === "active" || m.status === "judging";
+
 export function GroupMootSection({ group }: { group: StudyGroup }) {
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: ["groups"] });
   const problems = useQuery({ queryKey: ["moot-problems"], queryFn: api.getMootProblems });
   const [pick, setPick] = useState("");
-  const start = useMutation({ mutationFn: () => api.startGroupMoot(group.id, pick || (problems.data?.[0]?.id ?? "")), onSuccess: refresh });
+  const [openedId, setOpenedId] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrolledRef = useRef("");
+  const openMoot = group.moots.find(isOpenMoot);
+  const start = useMutation({
+    mutationFn: () => api.startGroupMoot(group.id, pick || (problems.data?.[0]?.id ?? "")),
+    onSuccess: (updated) => {
+      if (updated) {
+        const before = new Set(group.moots.map((m) => m.id));
+        const created = updated.moots.find((m) => !before.has(m.id));
+        if (created) setOpenedId(created.id);
+        client.setQueryData<StudyGroup[]>(["groups"], (old) =>
+          old?.map((g) => (g.id === updated.id ? updated : g)),
+        );
+      }
+      refresh();
+    },
+  });
+
+  useEffect(() => {
+    if (!openedId || scrolledRef.current === openedId) return;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-moot-id="${openedId}"]`);
+    if (!el) return;
+    scrolledRef.current = openedId;
+    el.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    el.focus({ preventScroll: true });
+  }, [openedId, group.moots]);
+
   return (
     <>
       <h3>Group moot</h3>
       <p className="micro">Three seats: appellant, respondent and bench. Two rounds each, then the bench scores. In a group with fewer than three members, one person can hold more than one seat.</p>
-      {group.moots.map((m) => <MootCard key={m.id} group={group} moot={m} onChange={refresh} />)}
+      {openMoot && (
+        <p className="micro gmoot-open-note" role="status">
+          A moot is already open. Begin it or close it before you start another.
+        </p>
+      )}
+      <div ref={listRef}>
+        {group.moots.map((m) => (
+          <MootCard key={m.id} group={group} moot={m} onChange={refresh} highlighted={m.id === openedId} />
+        ))}
+      </div>
       {!group.moots.length && <p className="muted">No moots yet.</p>}
-      <form className="inline-form" onSubmit={(e) => { e.preventDefault(); start.mutate(); }}>
-        <select aria-label="Moot problem" value={pick || (problems.data?.[0]?.id ?? "")} onChange={(e) => setPick(e.target.value)}>
-          {problems.data?.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-        </select>
-        <button className="ghost" disabled={start.isPending || !problems.data}>Start a group moot</button>
-      </form>
+      {!openMoot && (
+        <form className="inline-form" onSubmit={(e) => { e.preventDefault(); start.mutate(); }}>
+          <select aria-label="Moot problem" value={pick || (problems.data?.[0]?.id ?? "")} onChange={(e) => setPick(e.target.value)}>
+            {problems.data?.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+          </select>
+          <button className="ghost" disabled={start.isPending || !problems.data}>{start.isPending ? "Starting…" : "Start a group moot"}</button>
+        </form>
+      )}
       {start.isError && <p role="alert" className="form-error">{start.error.message}</p>}
     </>
   );
 }
 
-function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; onChange: () => void }) {
+function MootCard({ group, moot, onChange, highlighted }: { group: StudyGroup; moot: Moot; onChange: () => void; highlighted: boolean }) {
   const [text, setText] = useState("");
   const [a, setA] = useState(7);
   const [r, setR] = useState(7);
@@ -46,18 +86,33 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
   const next = moot.turns.length % 2 === 0 ? "appellant" : "respondent";
   const speaker = moot.seats[next];
   const mine = speaker === "me";
-  const open = moot.status === "setup" || moot.status === "active" || moot.status === "judging";
+  const open = isOpenMoot(moot);
   const err = seat.error ?? begin.error ?? turn.error ?? verdict.error ?? close.error;
   const closeButton = open ? (
     <button className="ghost" type="button" disabled={close.isPending} onClick={() => close.mutate()}>
       {close.isPending ? "Closing…" : "Close moot"}
     </button>
   ) : null;
+  const statusLabel =
+    moot.status === "setup"
+      ? "OPEN · SETTING UP"
+      : moot.status === "active"
+        ? `OPEN · ROUND ${Math.floor(moot.turns.length / 2) + 1} OF ${moot.totalTurns / 2}`
+        : moot.status === "judging"
+          ? "OPEN · AWAITING BENCH"
+          : moot.status === "closed"
+            ? "CLOSED"
+            : "COMPLETE";
   return (
-    <article className="gmoot" aria-label={moot.title}>
+    <article
+      className={`gmoot${open ? " gmoot-open" : ""}${highlighted ? " gmoot-new" : ""}`}
+      data-moot-id={moot.id}
+      tabIndex={-1}
+      aria-label={moot.title}
+    >
       <header>
         <strong>{moot.title}</strong>
-        <span className="micro">{moot.status === "setup" ? "SETTING UP" : moot.status === "active" ? `ROUND ${Math.floor(moot.turns.length / 2) + 1} OF ${moot.totalTurns / 2}` : moot.status === "judging" ? "AWAITING BENCH" : moot.status === "closed" ? "CLOSED" : "COMPLETE"}</span>
+        <span className="micro">{statusLabel}</span>
       </header>
       <p className="micro">Issue: {moot.issue}</p>
       <div className="gmoot-seats">
@@ -74,7 +129,7 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
       </div>
       {moot.status === "setup" && (
         <div className="moot-actions">
-          <button className="ink-button" disabled={begin.isPending} onClick={() => begin.mutate()}>Begin moot</button>
+          <button className="ink-button" disabled={begin.isPending} onClick={() => begin.mutate()}>{begin.isPending ? "Beginning…" : "Begin moot"}</button>
           {closeButton}
         </div>
       )}

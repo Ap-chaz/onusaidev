@@ -161,6 +161,17 @@ async function build() {
         bench: ["Are there exceptions in Kenyan law?", "Did the promisor request the act?"],
         counter: ["Counsel submits the repair was requested impliedly."],
       },
+      {
+        id: "unilateral-offer",
+        title: "Unilateral offers & Carlill",
+        unitId: "contract",
+        sourceIds: ["carlill"],
+        issue: "Whether an advertisement constitutes a binding unilateral offer.",
+        rule: "An advertisement showing clear intent to be bound may be accepted by performance (Carlill).",
+        application: "Check whether conditions were stated and performed.",
+        bench: ["Was notice of acceptance waived?", "What showed serious intent?"],
+        counter: ["Counsel argues the advert was a mere puff, not an offer."],
+      },
     ],
     quizQuestions: [
       {
@@ -540,6 +551,54 @@ describe("Phase 5B Student Study API", () => {
       .set(ORIGIN_HEADERS)
       .expect(400);
     expect(closeComplete.body.message).toBe("This moot is already complete.");
+  });
+
+  it("keeps one open group moot and returns the existing moot on a repeated start", async () => {
+    const { app, repos, studentA } = await build();
+    const cookiesA = seedSession(repos, studentA);
+
+    const created = await request(app)
+      .post("/api/groups")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ name: "Single Open Moot Circle", unitId: "contract" })
+      .expect(201);
+    const groupId = created.body.data.id;
+
+    const first = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId: "consideration" })
+      .expect(201);
+    expect(first.body.data.moots).toHaveLength(1);
+    const openId = first.body.data.moots[0].id;
+
+    const repeated = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId: "consideration" })
+      .expect(201);
+    expect(repeated.body.data.moots).toHaveLength(1);
+    expect(repeated.body.data.moots[0].id).toBe(openId);
+
+    const second = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId: "unilateral-offer" })
+      .expect(400);
+    expect(second.body.message).toBe("Finish or close the open moot before you start another.");
+
+    const listed = await request(app)
+      .get("/api/groups")
+      .set("Cookie", cookiesA)
+      .expect(200);
+    const group = listed.body.data.find((g) => g.id === groupId);
+    expect(group.moots).toHaveLength(1);
+    expect(group.moots[0].id).toBe(openId);
+    expect(group.moots[0].status).toBe("setup");
   });
 
   it("lets members leave, owners transfer ownership and delete, and removes the last empty group", async () => {
