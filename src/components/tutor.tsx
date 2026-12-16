@@ -642,7 +642,7 @@ function Answer({
         <div className="refusal">
           <ShieldQuestion size={28} />
           <h2>Not found in verified Kenyan sources</h2>
-          <p>{message.contentMarkdown}</p>
+          <p>{message.contentMarkdown.replace(/(^|\s)_([^_]+)_(?=\s|$)/g, "$1$2")}</p>
           <p className="muted">
             Onus AI won’t fabricate a case name, statutory section, or holding. We only cite
             verified statutes and decisions from the Onus AI legal corpus.
