@@ -30,6 +30,47 @@ export function createAiController({ aiService }) {
       res.json({ data: await aiService.askTutor(req.user, req.body) });
     },
 
+    /**
+     * Server-sent events twin of askTutor. Events: status, delta, final, error.
+     * Errors raised before the first event still use the normal JSON error response.
+     * @type {import("express").RequestHandler}
+     */
+    async askTutorStream(req, res, next) {
+      let started = false;
+      let closed = false;
+      res.on("close", () => {
+        closed = true;
+      });
+      const start = () => {
+        if (started) return;
+        started = true;
+        res.status(200);
+        res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache, no-transform");
+        res.setHeader("Connection", "keep-alive");
+        res.setHeader("X-Accel-Buffering", "no");
+        res.flushHeaders?.();
+      };
+      const send = (event, data) => {
+        if (closed) return;
+        start();
+        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      };
+      try {
+        await aiService.askTutor(req.user, req.body, {
+          onEvent: (e) => send(e.type, e.type === "final" ? { data: e.data } : e.data),
+        });
+        if (started) res.end();
+      } catch (err) {
+        if (!started) return next(err);
+        send("error", {
+          code: err?.code ?? "STREAM_FAILED",
+          message: err?.message ?? "The answer stream failed.",
+        });
+        res.end();
+      }
+    },
+
     /** @type {import("express").RequestHandler} */
     async flagAnswer(req, res) {
       res.status(201).json({

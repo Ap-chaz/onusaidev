@@ -135,6 +135,51 @@ function buildGroundedMarkdown(input) {
 }
 
 /**
+ * Read an OpenAI-compatible server-sent-event chat stream, calling `onDelta(text)` per chunk.
+ * @param {Response} res
+ * @param {(text: string) => void} onDelta
+ * @returns {Promise<{ text: string, started: boolean }>}
+ */
+export async function readChatCompletionStream(res, onDelta) {
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let text = "";
+  let started = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let nl;
+      while ((nl = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (!data || data === "[DONE]") continue;
+        let delta = "";
+        try {
+          delta = JSON.parse(data)?.choices?.[0]?.delta?.content ?? "";
+        } catch {
+          continue;
+        }
+        if (delta) {
+          text += delta;
+          started = true;
+          onDelta(delta);
+        }
+      }
+    }
+  } catch (err) {
+    const wrapped = err instanceof Error ? err : new Error(String(err));
+    wrapped.streamStarted = started;
+    throw wrapped;
+  }
+  return { text, started };
+}
+
+/**
  * Clean AI model-provider abstraction. Uses deterministic grounded retrieval by
  * default (`AI_PROVIDER=grounded`) and supports an external OpenAI-compatible
  * endpoint (`AI_PROVIDER=openai`) strictly constrained to retrieved sources.
@@ -162,6 +207,7 @@ export function createAiProvider({ config, logger }) {
     jsonMode = false,
     attemptTimeoutMs = Math.min(timeoutMs, 25_000),
     deadlineMs = Date.now() + 65_000,
+    onDelta = null,
   }) {
     const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
     let lastError = null;
@@ -211,6 +257,7 @@ export function createAiProvider({ config, logger }) {
             { role: "user", content: userPrompt },
           ],
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+          ...(onDelta ? { stream: true } : {}),
         };
         const res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
           method: "POST",
@@ -231,12 +278,20 @@ export function createAiProvider({ config, logger }) {
           );
           throw new Error(`Provider ${target.provider} returned HTTP ${res.status}`);
         }
+        if (onDelta) {
+          const streamed = await readChatCompletionStream(res, onDelta);
+          const text = streamed.text.trim();
+          if (!text) throw new Error(`Empty completion returned by ${target.provider}.`);
+          return text;
+        }
         const json = await res.json();
         const text = json?.choices?.[0]?.message?.content?.trim();
         if (!text) throw new Error(`Empty completion returned by ${target.provider}.`);
         return text;
       } catch (err) {
         lastError = err;
+        // Once text has reached the student we cannot silently switch to another model.
+        if (err?.streamStarted) break;
         logger.warn(
           { err, provider: target.provider, model: target.model },
           "AI model candidate failed; trying next fallback",
@@ -251,7 +306,8 @@ export function createAiProvider({ config, logger }) {
     modelName,
     promptVersion: PROMPT_VERSION,
     pipelineVersion: PIPELINE_VERSION,
-    resolveModel: (mode, isProblem = false) => resolveModelForMode(config, mode, isProblem),
+    resolveModel: (mode, isProblem = false, tier = "standard") =>
+      resolveModelForMode(config, mode, isProblem, tier),
 
     /**
      * One-shot structured completion for graders. Returns the parsed JSON object, or null when
@@ -539,7 +595,12 @@ export function createAiProvider({ config, logger }) {
       }
 
       if (isExternal && hasAnyExternalKey) {
-        const activeModel = resolveModelForMode(config, input.mode, false);
+        const activeModel = resolveModelForMode(
+          config,
+          input.mode,
+          false,
+          input.difficulty ?? "standard",
+        );
         const contextBlocks = input.sources.map((s, i) => formatSourceBlockXml(s, i + 1));
 
         if (input.brief) {
@@ -600,6 +661,7 @@ export function createAiProvider({ config, logger }) {
             userPrompt: userMsg,
             historyMessages: input.conversationHistory ?? [],
             attemptTimeoutMs: simpleTimeout,
+            onDelta: typeof input.onDelta === "function" ? input.onDelta : null,
           });
 
           const citeCheck = verifyAllCitationsAgainstSources(text, input.sources);
