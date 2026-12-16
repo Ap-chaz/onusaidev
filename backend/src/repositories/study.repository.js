@@ -1348,6 +1348,15 @@ export function createStudyRepository(pool) {
       return (await this.findGroupForMember(groupId, viewerId)).group;
     },
 
+    /** @param {string} groupId @param {string} mootId @param {string} viewerId */
+    async closeGroupMoot(groupId, mootId, viewerId) {
+      await pool.execute(
+        `UPDATE study_group_moots SET status = 'closed' WHERE id = ? AND group_id = ? AND status IN ('setup', 'active', 'judging')`,
+        [mootId, groupId],
+      );
+      return (await this.findGroupForMember(groupId, viewerId)).group;
+    },
+
     /** @param {{ groupId: string, mootId: string, turnNumber: number, side: string, authorId: string, body: string, benchQuestion: string, demoDraft: boolean, nextStatus: string, viewerId: string }} input */
     async addGroupMootTurn(input) {
       const conn = await pool.getConnection();

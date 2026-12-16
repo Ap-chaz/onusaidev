@@ -28,7 +28,7 @@ function Groups() {
   const list = groups.data ?? [];
   const current = list.find((g) => g.id === active) ?? list[0];
   return (
-    <div className="page-content wide">
+    <div className="page-content wide groups-page">
       <PageHead eyebrow="STUDY TOGETHER" title={t("groups.heading")} desc="Share readings, briefs and verified sources with your cohort." right={<button className="ghost" onClick={() => setCreating(true)}><Plus size={16} /> Create Study Group</button>} />
       <form className="inline-form" onSubmit={(e) => { e.preventDefault(); join.mutate(code); }}>
         <input aria-label="Invite code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Join with an invite code (try ONUS-L3X9)" />

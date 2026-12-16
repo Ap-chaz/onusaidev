@@ -700,6 +700,19 @@ export const api = {
           `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/begin`,
           "POST",
         ),
+  closeGroupMoot: async (groupId: string, mootId: string): Promise<StudyGroup> =>
+    STUDY_API_LIVE
+      ? (
+          await liveJson<{ data: StudyGroup }>(
+            `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/close`,
+            "POST",
+          )
+        ).data
+      : run<StudyGroup>(
+          ({ study }) => study.closeGroupMoot(groupId, mootId),
+          `/api/groups/${encodeURIComponent(groupId)}/moots/${encodeURIComponent(mootId)}/close`,
+          "POST",
+        ),
   submitGroupMootTurn: async (
     groupId: string,
     mootId: string,

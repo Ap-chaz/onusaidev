@@ -214,6 +214,12 @@ export function studyRouter({ auth, studyService }) {
     controller.beginGroupMoot,
   );
   router.post(
+    "/groups/:groupId/moots/:mootId/close",
+    reqAuth,
+    validate({ params: groupMootParamSchema }),
+    controller.closeGroupMoot,
+  );
+  router.post(
     "/groups/:groupId/moots/:mootId/turns",
     reqAuth,
     validate({ params: groupMootParamSchema, body: submitGroupMootTurnSchema }),

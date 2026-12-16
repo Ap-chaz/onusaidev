@@ -839,6 +839,20 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
       return studyRepo.beginGroupMoot(groupId, mootId, userId);
     },
 
+    /** @param {string} userId @param {string} groupId @param {string} mootId */
+    async closeGroupMoot(userId, groupId, mootId) {
+      await requireGroupMember(groupId, userId);
+      const mootData = await studyRepo.findGroupMootRow(groupId, mootId);
+      if (!mootData) throw notFound("Group moot not found.");
+      if (mootData.row.status === "complete") {
+        throw badRequest("This moot is already complete.");
+      }
+      if (mootData.row.status === "closed") {
+        throw badRequest("This moot is already closed.");
+      }
+      return studyRepo.closeGroupMoot(groupId, mootId, userId);
+    },
+
     /** @param {string} userId @param {string} groupId @param {string} mootId @param {{ text?: string, demoDraft?: boolean }} input */
     async submitGroupMootTurn(userId, groupId, mootId, input) {
       await requireGroupMember(groupId, userId);

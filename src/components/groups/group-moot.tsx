@@ -42,15 +42,22 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
   const begin = useMutation({ mutationFn: () => api.beginGroupMoot(group.id, moot.id), onSuccess: onChange });
   const turn = useMutation({ mutationFn: () => api.submitGroupMootTurn(group.id, moot.id, text, false), onSuccess: () => { setText(""); onChange(); } });
   const verdict = useMutation({ mutationFn: () => api.submitGroupMootVerdict(group.id, moot.id, a, r, comment, false), onSuccess: onChange });
+  const close = useMutation({ mutationFn: () => api.closeGroupMoot(group.id, moot.id), onSuccess: onChange });
   const next = moot.turns.length % 2 === 0 ? "appellant" : "respondent";
   const speaker = moot.seats[next];
   const mine = speaker === "me";
-  const err = seat.error ?? begin.error ?? turn.error ?? verdict.error;
+  const open = moot.status === "setup" || moot.status === "active" || moot.status === "judging";
+  const err = seat.error ?? begin.error ?? turn.error ?? verdict.error ?? close.error;
+  const closeButton = open ? (
+    <button className="ghost" type="button" disabled={close.isPending} onClick={() => close.mutate()}>
+      {close.isPending ? "Closing…" : "Close moot"}
+    </button>
+  ) : null;
   return (
     <article className="gmoot" aria-label={moot.title}>
       <header>
         <strong>{moot.title}</strong>
-        <span className="micro">{moot.status === "setup" ? "SETTING UP" : moot.status === "active" ? `ROUND ${Math.floor(moot.turns.length / 2) + 1} OF ${moot.totalTurns / 2}` : moot.status === "judging" ? "AWAITING BENCH" : "COMPLETE"}</span>
+        <span className="micro">{moot.status === "setup" ? "SETTING UP" : moot.status === "active" ? `ROUND ${Math.floor(moot.turns.length / 2) + 1} OF ${moot.totalTurns / 2}` : moot.status === "judging" ? "AWAITING BENCH" : moot.status === "closed" ? "CLOSED" : "COMPLETE"}</span>
       </header>
       <p className="micro">Issue: {moot.issue}</p>
       <div className="gmoot-seats">
@@ -65,7 +72,12 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           </label>
         ))}
       </div>
-      {moot.status === "setup" && <button className="ink-button" disabled={begin.isPending} onClick={() => begin.mutate()}>Begin moot</button>}
+      {moot.status === "setup" && (
+        <div className="moot-actions">
+          <button className="ink-button" disabled={begin.isPending} onClick={() => begin.mutate()}>Begin moot</button>
+          {closeButton}
+        </div>
+      )}
       {moot.turns.map((t) => (
         <section key={t.n} className="moot-round" aria-label={`Submission ${t.n}`}>
           <p className="micro">{t.side.toUpperCase()} · {name(t.authorId).toUpperCase()}</p>
@@ -80,6 +92,7 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           {mine && <textarea rows={5} aria-label="Your submission" value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />}
           <div className="moot-actions">
             {mine && <button className="ink-button" disabled={turn.isPending}>Submit to the bench</button>}
+            {closeButton}
           </div>
         </form>
       )}
@@ -95,6 +108,7 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           )}
           <div className="moot-actions">
             {moot.seats.bench === "me" && <button className="ink-button" disabled={verdict.isPending}>Deliver verdict</button>}
+            {closeButton}
           </div>
         </form>
       )}

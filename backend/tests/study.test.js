@@ -455,6 +455,93 @@ describe("Phase 5B Student Study API", () => {
     expect(finished.body.data.moots[0].verdict).toBeTruthy();
   });
 
+  it("closes open group moots and rejects already closed or complete moots", async () => {
+    const { app, repos, studentA, studentB } = await build();
+    const cookiesA = seedSession(repos, studentA);
+    const cookiesB = seedSession(repos, studentB);
+
+    const created = await request(app)
+      .post("/api/groups")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ name: "Close Moot Circle", unitId: "contract" })
+      .expect(201);
+    const groupId = created.body.data.id;
+
+    const openMoot = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId: "consideration" })
+      .expect(201);
+    const openId = openMoot.body.data.moots[0].id;
+
+    // Non-members cannot close a moot.
+    await request(app)
+      .post(`/api/groups/${groupId}/moots/${openId}/close`)
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .expect(403);
+
+    const closed = await request(app)
+      .post(`/api/groups/${groupId}/moots/${openId}/close`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(200);
+    expect(closed.body.data.moots.find((m) => m.id === openId)?.status).toBe("closed");
+
+    // A closed moot cannot be closed again.
+    const closedAgain = await request(app)
+      .post(`/api/groups/${groupId}/moots/${openId}/close`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(400);
+    expect(closedAgain.body.message).toBe("This moot is already closed.");
+
+    // Complete a second moot, then try to close it.
+    const second = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId: "consideration" })
+      .expect(201);
+    const completeId = second.body.data.moots[0].id;
+    for (const seat of ["appellant", "respondent", "bench"]) {
+      await request(app)
+        .put(`/api/groups/${groupId}/moots/${completeId}/seats`)
+        .set("Cookie", cookiesA)
+        .set(ORIGIN_HEADERS)
+        .send({ seat, memberId: "me" })
+        .expect(200);
+    }
+    await request(app)
+      .post(`/api/groups/${groupId}/moots/${completeId}/begin`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(200);
+    for (let i = 0; i < 4; i += 1) {
+      await request(app)
+        .post(`/api/groups/${groupId}/moots/${completeId}/turns`)
+        .set("Cookie", cookiesA)
+        .set(ORIGIN_HEADERS)
+        .send({ demoDraft: true })
+        .expect(201);
+    }
+    await request(app)
+      .post(`/api/groups/${groupId}/moots/${completeId}/verdict`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ appellantScore: 0, respondentScore: 0, comment: "", demoDraft: true })
+      .expect(200);
+
+    const closeComplete = await request(app)
+      .post(`/api/groups/${groupId}/moots/${completeId}/close`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(400);
+    expect(closeComplete.body.message).toBe("This moot is already complete.");
+  });
+
   it("lets members leave, owners transfer ownership and delete, and removes the last empty group", async () => {
     const { app, repos, studentA, studentB } = await build();
     const cookiesA = seedSession(repos, studentA);

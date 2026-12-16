@@ -262,6 +262,13 @@ export function createStudyController({ studyService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async closeGroupMoot(req, res) {
+      res.json({
+        data: await studyService.closeGroupMoot(req.user.id, req.params.groupId, req.params.mootId),
+      });
+    },
+
+    /** @type {import("express").RequestHandler} */
     async submitGroupMootTurn(req, res) {
       res.status(201).json({
         data: await studyService.submitGroupMootTurn(

@@ -573,6 +573,12 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       m.status = "active";
       return hydrateGroup(g, viewerId);
     },
+    async closeGroupMoot(groupId, mootId, viewerId) {
+      const g = groups.get(groupId);
+      const m = g.moots.find((x) => x.id === mootId);
+      m.status = "closed";
+      return hydrateGroup(g, viewerId);
+    },
     async addGroupMootTurn(input) {
       const g = groups.get(input.groupId);
       const m = g.moots.find((x) => x.id === input.mootId);

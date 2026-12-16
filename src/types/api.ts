@@ -378,7 +378,7 @@ export interface GroupMoot {
   seats: Partial<Record<GroupMootSeat, string>>;
   turns: GroupMootTurn[];
   totalTurns: number;
-  status: "setup" | "active" | "judging" | "complete";
+  status: "setup" | "active" | "judging" | "complete" | "closed";
   verdict?: GroupMootVerdict;
 }
 export interface StudyGroup {

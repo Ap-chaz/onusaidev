@@ -522,6 +522,13 @@ export const beginGroupMoot = (gid: string, mid: string) =>
     if (!m.seats.appellant || !m.seats.respondent || !m.seats.bench) throw new Error("Fill the appellant, respondent and bench seats first.");
     m.status = "active";
   });
+export const closeGroupMoot = (gid: string, mid: string) =>
+  mutateGroup(gid, (g) => {
+    const m = findMoot(g, mid);
+    if (m.status === "complete") throw new Error("This moot is already complete.");
+    if (m.status === "closed") throw new Error("This moot is already closed.");
+    m.status = "closed";
+  });
 export const submitGroupMootTurn = (gid: string, mid: string, text: string, demoDraft = false) =>
   mutateGroup(gid, (g) => {
     const m = findMoot(g, mid);

@@ -93,6 +93,7 @@ vi.mock("@/services/api", () => ({
     addGroupCard: vi.fn(),
     reviewGroupCard: vi.fn(),
     startGroupMoot: vi.fn(),
+    closeGroupMoot: vi.fn(),
   },
 }));
 
