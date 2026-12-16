@@ -446,7 +446,7 @@ export function isProblemQuestion(question, mode) {
  * @param {boolean} isProblem
  * @returns {string}
  */
-export function resolveModelForMode(config, mode, isProblem) {
+export function resolveModelForMode(config, mode, isProblem, tier = "standard") {
   const provider = config.aiProvider ?? "grounded";
   if (
     provider !== "openai" &&
@@ -457,8 +457,14 @@ export function resolveModelForMode(config, mode, isProblem) {
     return "grounded-retrieval-v1";
   }
   if (isProblem) return config.aiModelProblem ?? config.aiModel;
-  if (mode === "exam_answer") return config.aiModelIrac ?? config.aiModel;
   if (mode === "moot") return config.aiModelMoot ?? config.aiModel;
+  // Difficulty routing: a hard question gets the strong model, an easy definition the cheap one.
+  const routing = config.aiModelRouting !== false;
+  if (routing && tier === "complex") {
+    return config.aiModelIrac ?? config.aiModelProblem ?? config.aiModel;
+  }
+  if (routing && tier === "simple") return config.aiModelSimple ?? config.aiModel;
+  if (mode === "exam_answer") return config.aiModelIrac ?? config.aiModel;
   return config.aiModelSimple ?? config.aiModel;
 }
 

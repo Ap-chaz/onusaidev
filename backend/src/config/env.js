@@ -52,6 +52,7 @@ const backendRoot = path.resolve(here, "../..");
  * @property {string} aiModelProblem
  * @property {string} aiModelIrac
  * @property {string} aiModelMoot
+ * @property {boolean} aiModelRouting
  * @property {string} aiCriticModel
  * @property {string[]} aiFallbackModels
  * @property {number} aiTimeoutMs
@@ -136,6 +137,7 @@ const schema = z.object({
   AI_MODEL_PROBLEM: z.string().trim().min(1).optional(),
   AI_MODEL_IRAC: z.string().trim().min(1).optional(),
   AI_MODEL_MOOT: z.string().trim().min(1).optional(),
+  AI_MODEL_ROUTING: z.enum(["on", "off"]).default("on"),
   AI_CRITIC_MODEL: z.string().trim().min(1).optional(),
   AI_FALLBACK_MODELS: z.string().trim().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().min(5000).max(300_000).default(90_000),
@@ -320,6 +322,7 @@ export function loadEnv(source = process.env) {
     aiModelProblem: env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiModelIrac: env.AI_MODEL_IRAC ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiModelMoot: env.AI_MODEL_MOOT ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiModelRouting: env.AI_MODEL_ROUTING !== "off",
     aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiFallbackModels: env.AI_FALLBACK_MODELS
       ? env.AI_FALLBACK_MODELS.split(",")

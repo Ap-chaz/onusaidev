@@ -15,6 +15,6 @@ export function formatEatTime(value: string | Date): string {
   for (const part of EAT_FORMATTER.formatToParts(date)) {
     if (part.type !== "literal") parts[part.type] = part.value;
   }
-  const hour = parts.hour === "24" ? "00" : (parts.hour ?? "00");
-  return `${parts.day ?? ""} ${parts.month ?? ""}, ${hour}:${parts.minute ?? "00"}`;
+  const hour = parts["hour"] === "24" ? "00" : (parts["hour"] ?? "00");
+  return `${parts["day"] ?? ""} ${parts["month"] ?? ""}, ${hour}:${parts["minute"] ?? "00"}`;
 }

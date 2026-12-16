@@ -127,6 +127,48 @@ async function build() {
 }
 
 describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
+  it("streams an answer over SSE and ends with the persisted final message", async () => {
+    const { app, repos, studentA } = await build();
+    const cookies = seedSession(repos, studentA);
+    const res = await request(app)
+      .post("/api/chat/ask/stream")
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .buffer(true)
+      .parse((r, cb) => {
+        let data = "";
+        r.setEncoding("utf8");
+        r.on("data", (c) => (data += c));
+        r.on("end", () => cb(null, data));
+      })
+      .send({
+        unitId: "contract",
+        mode: "explain_simply",
+        question: "Explain unilateral offers in Carlill v Carbolic Smoke Ball Co",
+      })
+      .expect(200);
+    expect(res.headers["content-type"]).toContain("text/event-stream");
+    expect(res.headers["x-accel-buffering"]).toBe("no");
+    const events = [...String(res.body).matchAll(/event: (\w+)\ndata: (.*)\n\n/g)].map((m) => ({
+      type: m[1],
+      data: JSON.parse(m[2]),
+    }));
+    expect(events.at(-1).type).toBe("final");
+    expect(events.at(-1).data.data.assistantMessage.sources[0].id).toBe("carlill");
+    expect(events.some((e) => e.type === "status")).toBe(true);
+  });
+
+  it("returns normal JSON errors from the stream route before streaming starts", async () => {
+    const { app, repos, studentA } = await build();
+    const cookies = seedSession(repos, studentA);
+    await request(app)
+      .post("/api/chat/ask/stream")
+      .set("Cookie", cookies)
+      .set(ORIGIN_HEADERS)
+      .send({ unitId: "contract", mode: "explain_simply", question: "x", chatId: randomUUID() })
+      .expect(404);
+  });
+
   it("requires authentication on chat and moot routes", async () => {
     const { app } = await build();
     await request(app).get("/api/chats").expect(401);

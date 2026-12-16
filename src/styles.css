@@ -5204,3 +5204,8 @@ html[data-low-data] {
     min-height: 0;
   }
 }
+
+.live-answer {
+  padding: 4px 0 16px;
+  opacity: 0.85;
+}

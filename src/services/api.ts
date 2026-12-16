@@ -1,4 +1,10 @@
-import { API_BASE_URL, API_CONFIGURED, liveJson, readApiError } from "@/services/http";
+import {
+  API_BASE_URL,
+  API_CONFIGURED,
+  liveFetch,
+  liveJson,
+  readApiError,
+} from "@/services/http";
 import {
   cacheBriefs,
   cacheSavedLibrary,
@@ -12,6 +18,7 @@ import {
 } from "@/lib/offline-store";
 import type {
   AskTutorRequest,
+  AskTutorStreamHandlers,
   AskTutorResponse,
   BillingPlan,
   CaseBrief,
@@ -366,6 +373,59 @@ export const api = {
     AI_API_LIVE
       ? (await liveJson<{ data: AskTutorResponse }>("/api/chat/ask", "POST", data)).data
       : run<AskTutorResponse>(({ mockApi }) => mockApi.askTutor(data), "/api/chat/ask", "POST", data),
+  /**
+   * Streamed variant of askTutor (server-sent events). Text arrives through onDelta as a live
+   * preview; the returned response is the persisted, verified answer and replaces the preview.
+   * Falls back to the plain request when streaming is unavailable.
+   */
+  askTutorStream: async (
+    data: AskTutorRequest,
+    handlers: AskTutorStreamHandlers = {},
+  ): Promise<AskTutorResponse> => {
+    if (!AI_API_LIVE) return api.askTutor(data);
+    const response = await liveFetch("/api/chat/ask/stream", "POST", data);
+    if (!response.ok) throw await readApiError(response);
+    if (!response.body) return api.askTutor(data);
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let final: AskTutorResponse | null = null;
+    const handle = (event: string, payload: string) => {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(payload);
+      } catch {
+        return;
+      }
+      const body = parsed as {
+        stage?: string;
+        text?: string;
+        message?: string;
+        data?: AskTutorResponse;
+      };
+      if (event === "status" && body.stage) handlers.onStatus?.(body.stage);
+      else if (event === "delta" && body.text) handlers.onDelta?.(body.text);
+      else if (event === "final" && body.data) final = body.data;
+      else if (event === "error") {
+        throw new Error(body.message ?? "The answer stream failed. Please try again.");
+      }
+    };
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let split: number;
+      while ((split = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, split);
+        buffer = buffer.slice(split + 2);
+        const event = /^event: (.+)$/m.exec(block)?.[1] ?? "message";
+        const payload = /^data: (.*)$/m.exec(block)?.[1];
+        if (payload) handle(event, payload);
+      }
+    }
+    if (!final) throw new Error("The answer stream ended early. Please try again.");
+    return final;
+  },
   flagAnswer: async (data: FlagAnswerRequest): Promise<FlaggedItem> =>
     AI_API_LIVE
       ? (
