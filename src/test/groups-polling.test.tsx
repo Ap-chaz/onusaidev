@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { StudyGroup } from "@/types/api";
@@ -64,7 +64,9 @@ describe("Study group live updates", () => {
     expect(screen.queryByText("New message")).not.toBeInTheDocument();
     expect(getGroups).toHaveBeenCalledTimes(1);
 
-    await vi.advanceTimersByTimeAsync(12_000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(12_000);
+    });
     await vi.waitFor(() => expect(screen.getByText("New message")).toBeInTheDocument());
     expect(getGroups).toHaveBeenCalledTimes(2);
   });
@@ -82,7 +84,9 @@ describe("Study group live updates", () => {
     );
     await vi.waitFor(() => expect(screen.getByText("First message")).toBeInTheDocument());
     expect(getGroups).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(30_000);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
     expect(getGroups).toHaveBeenCalledTimes(1);
     vi.restoreAllMocks();
   });

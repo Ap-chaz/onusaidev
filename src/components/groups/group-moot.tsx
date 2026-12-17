@@ -64,7 +64,7 @@ export function GroupMootSection({ group }: { group: StudyGroup }) {
           <select aria-label="Moot problem" value={pick || (problems.data?.[0]?.id ?? "")} onChange={(e) => setPick(e.target.value)}>
             {problems.data?.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
-          <button className="ghost" disabled={start.isPending || !problems.data}>{start.isPending ? "Starting…" : "Start a group moot"}</button>
+          <button className="ghost" disabled={start.isPending || !problems.data?.length}>{start.isPending ? "Starting…" : "Start a group moot"}</button>
         </form>
       )}
       {start.isError && <p role="alert" className="form-error">{start.error.message}</p>}
@@ -93,11 +93,13 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
       {close.isPending ? "Closing…" : "Close moot"}
     </button>
   ) : null;
+  const totalRounds = Math.max(1, Math.ceil(moot.totalTurns / 2));
+  const currentRound = Math.min(totalRounds, Math.floor(moot.turns.length / 2) + 1);
   const statusLabel =
     moot.status === "setup"
       ? "OPEN · SETTING UP"
       : moot.status === "active"
-        ? `OPEN · ROUND ${Math.floor(moot.turns.length / 2) + 1} OF ${moot.totalTurns / 2}`
+        ? `OPEN · ROUND ${currentRound} OF ${totalRounds}`
         : moot.status === "judging"
           ? "OPEN · AWAITING BENCH"
           : moot.status === "closed"
@@ -146,7 +148,7 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           <p className="micro">NEXT: {next.toUpperCase()} · {name(speaker).toUpperCase()}</p>
           {mine && <textarea rows={5} aria-label="Your submission" value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />}
           <div className="moot-actions">
-            {mine && <button className="ink-button" disabled={turn.isPending}>Submit to the bench</button>}
+            {mine && <button className="ink-button" disabled={turn.isPending || !text.trim()}>Submit to the bench</button>}
             {closeButton}
           </div>
         </form>
@@ -156,13 +158,13 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           <p className="micro">BENCH: {name(moot.seats.bench).toUpperCase()}</p>
           {moot.seats.bench === "me" && (
             <>
-              <label>Appellant score (0–10)<input type="number" min={0} max={10} value={a} onChange={(e) => setA(Number(e.target.value))} /></label>
-              <label>Respondent score (0–10)<input type="number" min={0} max={10} value={r} onChange={(e) => setR(Number(e.target.value))} /></label>
+              <label>Appellant score (0–10)<input type="number" min={0} max={10} value={a} onChange={(e) => setA(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
+              <label>Respondent score (0–10)<input type="number" min={0} max={10} value={r} onChange={(e) => setR(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
               <label>Comment for the advocates<textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
             </>
           )}
           <div className="moot-actions">
-            {moot.seats.bench === "me" && <button className="ink-button" disabled={verdict.isPending}>Deliver verdict</button>}
+            {moot.seats.bench === "me" && <button className="ink-button" disabled={verdict.isPending || !comment.trim()}>Deliver verdict</button>}
             {closeButton}
           </div>
         </form>

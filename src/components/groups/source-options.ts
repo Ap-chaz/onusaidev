@@ -34,10 +34,13 @@ export function useGroupPickers() {
   }
   const sources: GroupPickerOption[] = [...sourceLabels].map(([id, label]) => ({ id, label }));
   const units: GroupPickerOption[] = (unitsQuery.data ?? []).map((u) => ({ id: u.id, label: u.name }));
+  const unitLabels = new Map(units.map((u) => [u.id, u.label]));
   return {
     units,
     briefs,
     sources,
+    labelFor: (id: string) => sourceLabels.get(id) ?? sourceLookup(id),
+    unitName: (id: string) => unitLabels.get(id) ?? id.toUpperCase(),
     loading: unitsQuery.isLoading || briefsQuery.isLoading,
   };
 }

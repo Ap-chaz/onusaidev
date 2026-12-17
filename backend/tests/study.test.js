@@ -683,4 +683,87 @@ describe("Phase 5B Student Study API", () => {
     const listAfterDelete = await request(app).get("/api/groups").set("Cookie", cookiesB).expect(200);
     expect(listAfterDelete.body.data).toHaveLength(0);
   });
+
+  it("blocks reopening closed moots, rejects missing reading toggles, and clears setup seats when a member leaves", async () => {
+    const { app, repos, studentA, studentB } = await build();
+    const cookiesA = seedSession(repos, studentA);
+    const cookiesB = seedSession(repos, studentB);
+
+    const created = await request(app)
+      .post("/api/groups")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ name: "Audit Circle", unitId: "contract" })
+      .expect(201);
+    const groupId = created.body.data.id;
+
+    await request(app)
+      .post("/api/groups/join")
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .send({ code: created.body.data.inviteCode })
+      .expect(200);
+
+    // Toggling a non-existent reading returns 404
+    await request(app)
+      .put(`/api/groups/${groupId}/reading/does-not-exist`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(404);
+
+    // Start moot, seat studentB as respondent, then studentB leaves -> seat is cleared
+    const mootRes = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId: "consideration" })
+      .expect(201);
+    const mootId = mootRes.body.data.moots[0].id;
+
+    await request(app)
+      .put(`/api/groups/${groupId}/moots/${mootId}/seats`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ seat: "appellant", memberId: "me" })
+      .expect(200);
+    await request(app)
+      .put(`/api/groups/${groupId}/moots/${mootId}/seats`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ seat: "respondent", memberId: studentB.id })
+      .expect(200);
+    await request(app)
+      .put(`/api/groups/${groupId}/moots/${mootId}/seats`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ seat: "bench", memberId: "me" })
+      .expect(200);
+
+    await request(app)
+      .post(`/api/groups/${groupId}/leave`)
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .expect(204);
+
+    const afterLeave = await request(app).get("/api/groups").set("Cookie", cookiesA).expect(200);
+    expect(afterLeave.body.data[0].moots[0].seats.respondent).toBeUndefined();
+
+    // Fill respondent with A, close the moot, then attempt to begin -> rejected with 400
+    await request(app)
+      .put(`/api/groups/${groupId}/moots/${mootId}/seats`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ seat: "respondent", memberId: "me" })
+      .expect(200);
+    await request(app)
+      .post(`/api/groups/${groupId}/moots/${mootId}/close`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(200);
+    await request(app)
+      .post(`/api/groups/${groupId}/moots/${mootId}/begin`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(400);
+  });
 });

@@ -1164,10 +1164,28 @@ export function createStudyRepository(pool) {
 
     /** @param {string} groupId @param {string} userId */
     async leaveGroup(groupId, userId) {
-      await pool.execute(
-        `DELETE FROM study_group_members WHERE group_id = ? AND user_id = ?`,
-        [groupId, userId],
-      );
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        await conn.execute(
+          `DELETE FROM study_group_members WHERE group_id = ? AND user_id = ?`,
+          [groupId, userId],
+        );
+        await conn.execute(
+          `UPDATE study_group_moots
+           SET seat_appellant = IF(seat_appellant = ?, NULL, seat_appellant),
+               seat_respondent = IF(seat_respondent = ?, NULL, seat_respondent),
+               seat_bench = IF(seat_bench = ?, NULL, seat_bench)
+           WHERE group_id = ? AND status = 'setup'`,
+          [userId, userId, userId, groupId],
+        );
+        await conn.commit();
+      } catch (error) {
+        await conn.rollback();
+        throw error;
+      } finally {
+        conn.release();
+      }
     },
 
     /** @param {string} groupId */
@@ -1203,6 +1221,11 @@ export function createStudyRepository(pool) {
 
     /** @param {string} groupId @param {string} readingId @param {string} userId */
     async toggleGroupReading(groupId, readingId, userId) {
+      const [readingRows] = await pool.execute(
+        `SELECT id FROM study_group_readings WHERE id = ? AND group_id = ? LIMIT 1`,
+        [readingId, groupId],
+      );
+      if (!readingRows.length) return null;
       const [existing] = await pool.execute(
         `SELECT 1 FROM study_group_reading_done WHERE reading_id = ? AND user_id = ? LIMIT 1`,
         [readingId, userId],
@@ -1214,9 +1237,8 @@ export function createStudyRepository(pool) {
         );
       } else {
         await pool.execute(
-          `INSERT IGNORE INTO study_group_reading_done (reading_id, user_id)
-           SELECT id, ? FROM study_group_readings WHERE id = ? AND group_id = ?`,
-          [userId, readingId, groupId],
+          `INSERT IGNORE INTO study_group_reading_done (reading_id, user_id) VALUES (?, ?)`,
+          [readingId, userId],
         );
       }
       return (await this.findGroupForMember(groupId, userId)).group;
@@ -1361,7 +1383,7 @@ export function createStudyRepository(pool) {
     /** @param {string} groupId @param {string} mootId @param {string} viewerId */
     async beginGroupMoot(groupId, mootId, viewerId) {
       await pool.execute(
-        `UPDATE study_group_moots SET status = 'active' WHERE id = ? AND group_id = ?`,
+        `UPDATE study_group_moots SET status = 'active' WHERE id = ? AND group_id = ? AND status = 'setup'`,
         [mootId, groupId],
       );
       return (await this.findGroupForMember(groupId, viewerId)).group;

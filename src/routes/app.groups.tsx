@@ -29,8 +29,8 @@ function Groups() {
   const current = list.find((g) => g.id === active) ?? list[0];
   return (
     <div className="page-content wide groups-page">
-      <PageHead eyebrow="STUDY TOGETHER" title={t("groups.heading")} desc="Share readings, briefs and verified sources with your cohort." right={<button className="ghost" onClick={() => setCreating(true)}><Plus size={16} /> Create Study Group</button>} />
-      <form className="inline-form" onSubmit={(e) => { e.preventDefault(); join.mutate(code); }}>
+      <PageHead eyebrow="STUDY TOGETHER" title={t("groups.heading")} desc="Share readings, briefs and verified sources with your cohort." right={<button className="ghost" onClick={() => { create.reset(); setCreating(true); }}><Plus size={16} /> Create Study Group</button>} />
+      <form className="inline-form" onSubmit={(e) => { e.preventDefault(); const clean = code.trim(); if (clean) join.mutate(clean); }}>
         <input aria-label="Invite code" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Join with an invite code (try ONUS-L3X9)" />
         <button className="ghost" disabled={!code.trim() || join.isPending}>Join</button>
       </form>
@@ -41,7 +41,7 @@ function Groups() {
         <nav className="group-list" aria-label="Your groups">
           {list.map((g) => <button key={g.id} className={g.id === current?.id ? "selected" : ""} onClick={() => setActive(g.id)}>{g.name}<span className="micro">{g.members.length} members</span></button>)}
         </nav>
-        {current ? <GroupWorkspace group={current} /> : !groups.isLoading && <div className="empty-state"><h2>No study groups yet</h2><p>Create one or join with an invite code.</p></div>}
+        {current ? <GroupWorkspace key={current.id} group={current} /> : !groups.isLoading && <div className="empty-state"><h2>No study groups yet</h2><p>Create one or join with an invite code.</p></div>}
       </div>
       {creating && (
         <Modal title="Create a study group" onClose={() => setCreating(false)}>

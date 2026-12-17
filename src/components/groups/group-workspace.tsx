@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import { api } from "@/services/api";
 import type { StudyGroup } from "@/types/api";
 import { Modal } from "@/components/common";
-import { sourceLookup, useGroupPickers } from "./source-options";
+import { useGroupPickers } from "./source-options";
 import { formatEatTime } from "@/lib/time";
 import { GroupDeck } from "./group-deck";
 import { GroupMootSection } from "./group-moot";
@@ -29,15 +29,21 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState<null | "leave" | "delete">(null);
   const [newOwner, setNewOwner] = useState("");
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   const isOwner = group.members.find((m) => m.id === "me")?.role === "owner";
   const others = group.members.filter((m) => m.id !== "me");
+  const mustTransferBeforeLeaving = isOwner && others.length > 0;
   const err = toggle.error ?? addReading.error ?? note.error ?? post.error ?? leave.error ?? remove.error ?? transfer.error;
   return (
     <section className="group-workspace" aria-label={group.name}>
       <header>
         <div>
           <h2>{group.name}</h2>
-          <span className="micro">{group.members.length} MEMBERS · {group.unitId.toUpperCase()}</span>
+          <span className="micro">{group.members.length} MEMBERS · {pickers.unitName(group.unitId).toUpperCase()}</span>
         </div>
         <button className="ghost" onClick={async () => { try { await navigator.clipboard.writeText(group.inviteCode); setCopied(true); } catch { setCopied(false); } }}>
           {copied ? <Check size={15} /> : <Copy size={15} />} Invite code: <span className="mono">{group.inviteCode}</span>
@@ -84,20 +90,23 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
               <button
                 className="ink-button"
                 type="button"
-                disabled={leave.isPending}
+                disabled={leave.isPending || mustTransferBeforeLeaving}
                 onClick={() => leave.mutate(undefined, { onSuccess: () => setConfirming(null) })}
               >
                 {leave.isPending ? "Leaving…" : "Leave group"}
               </button>
             )}
           </div>
+          {(leave.error ?? remove.error) && (
+            <p role="alert" className="form-error">{(leave.error ?? remove.error)?.message}</p>
+          )}
         </Modal>
       )}
       <h3>Shared reading checklist</h3>
       <ul className="checklist">
         {group.reading.map((r) => (
           <li key={r.id}>
-            <label><input type="checkbox" checked={r.doneBy.includes("me")} onChange={() => toggle.mutate(r.id)} /> {r.title}</label>
+            <label><input type="checkbox" disabled={toggle.isPending} checked={r.doneBy.includes("me")} onChange={() => toggle.mutate(r.id)} /> {r.title}</label>
             <span className="micro">{r.doneBy.length}/{group.members.length} done</span>
           </li>
         ))}
@@ -105,12 +114,12 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
       </ul>
       <form className="inline-form" onSubmit={(e) => { e.preventDefault(); addReading.mutate(reading, { onSuccess: () => setReading("") }); }}>
         <input aria-label="Add a reading" value={reading} onChange={(e) => setReading(e.target.value)} placeholder="Add a reading to the checklist" />
-        <button className="ghost" disabled={!reading.trim()}>Add</button>
+        <button className="ghost" disabled={addReading.isPending || !reading.trim()}>{addReading.isPending ? "Adding…" : "Add"}</button>
       </form>
       <h3>Shared briefs &amp; annotated notes</h3>
       <div className="reading-chips">
         {group.sharedBriefIds.map((id) => (
-          <Link key={id} className="chip-button" to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: id, node: "" }}>{sourceLookup(id)}</Link>
+          <Link key={id} className="chip-button" to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: id, node: "" }}>{pickers.labelFor(id)}</Link>
         ))}
       </div>
       {group.notes.map((n) => (
@@ -120,7 +129,7 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
             {n.briefId ? (
               <>
                 {" · "}
-                <Link to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: n.briefId, node: "" }}>{sourceLookup(n.briefId)}</Link>
+                <Link to="/app/briefs" search={{ tab: "briefs", unit: "all", q: "", case: n.briefId, node: "" }}>{pickers.labelFor(n.briefId)}</Link>
               </>
             ) : ""}
           </span>
@@ -135,7 +144,7 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
           </select>
         </label>
         <label>Note<textarea rows={2} value={noteText} onChange={(e) => setNoteText(e.target.value)} /></label>
-        <button className="ghost" disabled={!noteText.trim()}>Share note</button>
+        <button className="ghost" disabled={note.isPending || !noteText.trim()}>{note.isPending ? "Sharing…" : "Share note"}</button>
       </form>
       <GroupDeck group={group} />
       <GroupMootSection group={group} />
@@ -145,7 +154,7 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
           <div key={m.id} className="thread-msg">
             <span className="micro">{m.author.toUpperCase()} · {formatEatTime(m.createdAt)}</span>
             {m.text && <p>{m.text}</p>}
-            {m.sourceId && <AttachedSource id={m.sourceId} />}
+            {m.sourceId && <AttachedSource id={m.sourceId} label={pickers.labelFor(m.sourceId)} />}
           </div>
         ))}
         {!group.messages.length && <p className="muted">Start the discussion. Attach a verified source card to back up a point.</p>}
@@ -164,11 +173,11 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
     </section>
   );
 }
-function AttachedSource({ id }: { id: string }) {
+function AttachedSource({ id, label }: { id: string; label: string }) {
   return (
     <div className="attached-source">
       <span className="verified-badge">VERIFIED SOURCE</span>{" "}
-      <Link to="/app/briefs" search={{ tab: "graph", unit: "all", q: "", case: "", node: id }}>{sourceLookup(id)}</Link>
+      <Link to="/app/briefs" search={{ tab: "graph", unit: "all", q: "", case: "", node: id }}>{label}</Link>
     </div>
   );
 }

@@ -739,7 +739,9 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
     /** @param {string} userId @param {string} groupId @param {string} itemId */
     async toggleGroupReading(userId, groupId, itemId) {
       await requireGroupMember(groupId, userId);
-      return studyRepo.toggleGroupReading(groupId, itemId, userId);
+      const updated = await studyRepo.toggleGroupReading(groupId, itemId, userId);
+      if (!updated) throw notFound("Reading item not found.");
+      return updated;
     },
 
     /** @param {string} userId @param {string} groupId @param {string} title */
@@ -840,6 +842,9 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
       const mootData = await studyRepo.findGroupMootRow(groupId, mootId);
       if (!mootData) throw notFound("Group moot not found.");
       const { row } = mootData;
+      if (row.status !== "setup") {
+        throw badRequest("This moot has already started or ended.");
+      }
       if (!row.seat_appellant || !row.seat_respondent || !row.seat_bench) {
         throw badRequest("Fill the appellant, respondent and bench seats first.");
       }

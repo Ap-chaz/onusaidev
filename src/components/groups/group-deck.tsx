@@ -11,6 +11,7 @@ export function GroupDeck({ group }: { group: StudyGroup }) {
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [queue, setQueue] = useState<GroupCard[] | null>(null);
+  const [reviewTotal, setReviewTotal] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const name = (id: string) => group.members.find((m) => m.id === id)?.name ?? "Member";
   const missed = (c: GroupCard) => c.missedBy.length;
@@ -27,7 +28,7 @@ export function GroupDeck({ group }: { group: StudyGroup }) {
       <h3>Shared flashcard deck</h3>
       {queue && card ? (
         <div className="gdeck-review" aria-live="polite">
-          <p className="micro">CARD {group.deck.length - queue.length + 1} OF {group.deck.length}</p>
+          <p className="micro">CARD {Math.max(1, reviewTotal - queue.length + 1)} OF {reviewTotal}</p>
           <button className="gdeck-card" onClick={() => setFlipped((f) => !f)} aria-label={flipped ? "Show question" : "Show answer"}>
             <span className="micro">{flipped ? "ANSWER" : "QUESTION"} · tap to flip</span>
             <strong>{flipped ? card.back : card.front}</strong>
@@ -42,7 +43,7 @@ export function GroupDeck({ group }: { group: StudyGroup }) {
         <>
           <div className="gdeck-head">
             <p className="micro">{group.deck.length} CARDS · SORTED BY MOST MISSED BY THE GROUP</p>
-            <button className="ghost" disabled={!group.deck.length} onClick={() => { setQueue(ranked); setFlipped(false); }}>Review deck</button>
+            <button className="ghost" disabled={!group.deck.length} onClick={() => { setQueue(ranked); setReviewTotal(ranked.length); setFlipped(false); }}>Review deck</button>
           </div>
           <ul className="gdeck-list">
             {ranked.map((c) => (

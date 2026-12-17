@@ -455,6 +455,13 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       const g = groups.get(groupId);
       if (!g) return;
       g.members = g.members.filter((m) => m.userId !== userId);
+      for (const m of g.moots) {
+        if (m.status === "setup") {
+          if (m.seats.appellant === userId) delete m.seats.appellant;
+          if (m.seats.respondent === userId) delete m.seats.respondent;
+          if (m.seats.bench === userId) delete m.seats.bench;
+        }
+      }
       if (!g.members.length) groups.delete(groupId);
     },
     async deleteGroup(groupId) {
@@ -471,11 +478,10 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
     async toggleGroupReading(groupId, readingId, userId) {
       const g = groups.get(groupId);
       const r = g?.reading.find((x) => x.id === readingId);
-      if (r) {
-        r.doneBy = r.doneBy.includes(userId)
-          ? r.doneBy.filter((x) => x !== userId)
-          : [...r.doneBy, userId];
-      }
+      if (!r) return null;
+      r.doneBy = r.doneBy.includes(userId)
+        ? r.doneBy.filter((x) => x !== userId)
+        : [...r.doneBy, userId];
       return hydrateGroup(g, userId);
     },
     async addGroupReading(groupId, title, userId) {
