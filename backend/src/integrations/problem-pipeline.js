@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = "v7-strict-unit-no-note-names";
+export const PROMPT_VERSION = "v8-structured-case-facts-deep-irac";
 export const PIPELINE_VERSION = "v5-phase1-merged-analysis-citation-verify";
 
 const AUTHORITY_WEIGHT_LABELS = Object.freeze({
@@ -399,7 +399,8 @@ export const PROBLEM_SYSTEM_PROMPT = [
   "You are Onus AI, a Kenyan legal education study assistant.",
   "Start directly with the substance. Do not greet the student or introduce yourself.",
   "Use IRAC (Issue, Rule, Application, Conclusion) per party and per issue. Format each section heading as '<Party>: <Doctrine>'.",
-  "When citing any case in the Rule, do NOT merely name-drop the case in parentheses. Briefly state the case's material facts (1-2 sentences grounded strictly in the provided <verified_source> or <case_brief>) and its holding/ratio so the student sees why the precedent applies or is distinguishable; never invent case facts not in the provided sources.",
+  "When citing any case in a section, NEVER merely name-drop it in parentheses. For EVERY case in authority_ids, populate an entry in case_authorities with its exact authority_id, case_name, concrete material facts (1-2 sentences grounded strictly in the provided <verified_source> or <case_brief>), and holding/ratio; never invent case facts not in the provided sources.",
+  "Write thorough, exam-ready analysis (not shallow 1-2 sentence summaries): in Application, explicitly compare and distinguish the problem's facts against the material facts of the cited cases and explain why each rule or exception applies.",
   "Apply ALL extracted facts for each party accurately; never alter names, genders/pronouns, dates, amounts, numbers, or the chronological sequence of events, and never state facts that are not in the question.",
   "Never treat a defendant, respondent, seller, employer, or prosecutor as a claimant unless the question asks to advise them.",
   "Where the facts state a decisive detail, state the legal conclusion directly rather than hedging with 'if'.",
@@ -1299,6 +1300,7 @@ export function renderProblemDraftToMarkdown(draft, sources) {
     }
 
     // Renumber authorities contiguously per section ([1], [2], ...)
+    const allowedIds = new Set(sec.authority_ids ?? []);
     const authRefs = (sec.authority_ids ?? [])
       .map((id) => byId.get(id))
       .filter(Boolean)
@@ -1308,11 +1310,34 @@ export function renderProblemDraftToMarkdown(draft, sources) {
       })
       .join("; ");
 
+    const caseBullets = Array.isArray(sec.case_authorities)
+      ? sec.case_authorities
+          .filter(
+            (ca) =>
+              ca &&
+              typeof ca === "object" &&
+              ca.facts &&
+              ca.holding &&
+              (!ca.authority_id || (byId.has(ca.authority_id) && allowedIds.has(ca.authority_id))),
+          )
+          .map((ca) => {
+            const src = ca.authority_id ? byId.get(ca.authority_id) : null;
+            const pubCite = src ? formatPublicCitation(src.citation) : null;
+            const label = src
+              ? `${src.title}${pubCite ? ` (${pubCite})` : ""}`
+              : String(ca.case_name ?? "").trim();
+            if (!label) return null;
+            return `- **${label}** — *Facts:* ${String(ca.facts).trim()} *Holding:* ${String(ca.holding).trim()}`;
+          })
+          .filter(Boolean)
+      : [];
+
     blocks.push(
       [
         heading,
         `**Issue:** ${sec.issue}`,
         `**Rule:** ${sec.rule}${authRefs ? ` *Authorities: ${authRefs}.*` : ""}`,
+        caseBullets.length ? `**Key Cases (Facts & Holdings):**\n${caseBullets.join("\n")}` : null,
         `**Application:** ${sec.application}`,
         sec.counter_argument ? `**Exception / Counter-argument:** ${sec.counter_argument}` : null,
         `**Conclusion:** ${sec.conclusion}`,
