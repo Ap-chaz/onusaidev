@@ -30,6 +30,21 @@ export function wrapStudentQuestionXml(question) {
   return `<student_question>\n${escapeXmlContent(question)}\n</student_question>`;
 }
 
+const INTERNAL_NOTE_CITATION_RE =
+  /\b(JKUAT|Kabarak|UoN|Githii\s+Mweru|P\.?\s*Muchangi|Lecture\s+Notes|Course\s+Notes)\b/i;
+
+/**
+ * Omit internal university/lecturer note references from public citations shown
+ * to the LLM or rendered in student answers.
+ * @param {string | null | undefined} citation
+ * @returns {string | null}
+ */
+export function formatPublicCitation(citation) {
+  const clean = String(citation ?? "").trim();
+  if (!clean || INTERNAL_NOTE_CITATION_RE.test(clean)) return null;
+  return clean;
+}
+
 /**
  * Format a single legal source as a `<verified_source>` XML block including
  * jurisdiction, authorityWeight, treatmentStatus, and treatmentNote.
@@ -60,9 +75,10 @@ export function formatSourceBlockXml(source, index) {
     treatmentWarning = `Treatment note: ${source.treatmentNote}`;
   }
 
+  const publicCitation = formatPublicCitation(source.citation);
   const lines = [
     `authority_id: ${source.id}`,
-    `[${idx}] ${typeLabel} ${source.title}${source.citation ? ` (${source.citation})` : " (citation pending review)"}`,
+    `[${idx}] ${typeLabel} ${source.title}${publicCitation ? ` (${publicCitation})` : ""}`,
     `Jurisdiction: ${jurisdiction} | Authority Weight: ${weightLabel}`,
     `Treatment Status: ${treatment}`,
     treatmentWarning,
@@ -404,10 +420,15 @@ export const PROBLEM_SYSTEM_PROMPT = [
  * @returns {boolean}
  */
 export function isProblemQuestion(question, mode) {
-  const q = String(question ?? "").trim();
+  const raw = String(question ?? "").trim();
+  if (!raw) return false;
+  // Strip Past-Paper Bank framing prefix so exam codes ("CLS 102 (Aug 2024)") aren't mistaken for parties/sentences
+  const q = raw
+    .replace(/^Explain the law behind this problem question:\s*[^.]+\.\s*/i, "")
+    .trim();
   if (!q) return false;
   if (
-    /\badvise\b|\blegal position\b|\bdiscuss the rights\b|\bliable\b|\bconstitutionality\b|\bcriminal liability\b/i.test(
+    /\badvise\b|\blegal position\b|\bdiscuss the rights\b|\bliable\b|\bconstitutionality of\b|\bcriminal liability\b/i.test(
       q,
     ) &&
     q.length >= 60
@@ -428,17 +449,37 @@ export function isProblemQuestion(question, mode) {
           "When",
           "Where",
           "Under",
+          "Use",
+          "Discuss",
+          "Explain",
+          "Evaluate",
+          "Critically",
           "Kenya",
           "Kenyan",
+          "Parliament",
           "Section",
           "Article",
           "Act",
           "Constitution",
+          "Constitutional",
+          "Court",
+          "High",
+          "Supreme",
+          "Republic",
+          "State",
+          "County",
+          "Law",
+          "Legal",
+          "Natural",
+          "Theory",
+          "Theories",
         ].includes(w),
     ),
   );
   if (sentences.length >= 3 && uniqueNames.size >= 2) return true;
-  if (mode === "exam_answer" && q.length >= 140 && sentences.length >= 2) return true;
+  if (mode === "exam_answer" && q.length >= 140 && sentences.length >= 2 && uniqueNames.size >= 1) {
+    return true;
+  }
   return false;
 }
 
@@ -1191,10 +1232,10 @@ export function buildSourceSummaryFallback({ issuesWithCoverage }) {
     }
 
     const summaries = item.coveringSources
-      .map(
-        (s) =>
-          `- **${s.title}**${s.citation ? ` (${s.citation})` : ""}: ${s.principle ?? s.ratio ?? s.excerpt}`,
-      )
+      .map((s) => {
+        const pubCite = formatPublicCitation(s.citation);
+        return `- **${s.title}**${pubCite ? ` (${pubCite})` : ""}: ${s.principle ?? s.ratio ?? s.excerpt}`;
+      })
       .join("\n");
 
     return {
@@ -1261,7 +1302,10 @@ export function renderProblemDraftToMarkdown(draft, sources) {
     const authRefs = (sec.authority_ids ?? [])
       .map((id) => byId.get(id))
       .filter(Boolean)
-      .map((s, idx) => `[${idx + 1}] ${s.title}${s.citation ? ` (${s.citation})` : ""}`)
+      .map((s, idx) => {
+        const pubCite = formatPublicCitation(s.citation);
+        return `[${idx + 1}] ${s.title}${pubCite ? ` (${pubCite})` : ""}`;
+      })
       .join("; ");
 
     blocks.push(
