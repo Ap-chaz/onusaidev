@@ -248,6 +248,21 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
     expect(hello.body.data.assistantMessage.contentMarkdown).toContain("Onus AI");
     expect(hello.body.data.assistantMessage.sources).toEqual([]);
 
+    // Meta/conversational questions about Onus itself reply naturally without triggering not_found
+    const meta = await request(app)
+      .post("/api/chat/ask")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({
+        unitId: "contract",
+        mode: "explain_simply",
+        question: "How accurate are you?",
+      })
+      .expect(200);
+    expect(meta.body.data.assistantMessage.verification.verificationStage).toBe("verified");
+    expect(meta.body.data.assistantMessage.contentMarkdown).toContain("Onus");
+    expect(meta.body.data.assistantMessage.sources).toEqual([]);
+
     // Flagging marks the message and creates an open flag record
     const flagged = await request(app)
       .post(`/api/chats/${ask.body.data.assistantMessage.id}/flag`)

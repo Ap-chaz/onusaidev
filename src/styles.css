@@ -4113,7 +4113,7 @@ html[data-low-data] *, html[data-low-data] *::before, html[data-low-data] *::aft
 html[data-low-data] .flash-card { transition: none; }
 
 /* Moot court */
-.moot-layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:2rem}
+.moot-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:2rem;align-items:start}
 .moot-setup,.moot-arena form{display:grid;gap:1rem;max-width:640px}
 .moot-side{border:0;padding:0;display:flex;gap:.5rem;flex-wrap:wrap}
 .moot-head{display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
@@ -4125,12 +4125,16 @@ html[data-low-data] .flash-card { transition: none; }
 .moot-score-row{display:grid;grid-template-columns:1fr auto;gap:.125rem .5rem;padding:.375rem 0}
 .moot-score-row p{grid-column:1 / -1;margin:0}
 .moot-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
-.moot-history{display:grid;gap:.25rem;align-content:start}
-.moot-history-row{display:flex;align-items:center;justify-content:space-between;gap:.25rem}
-@media (max-width:900px){.moot-layout{grid-template-columns:1fr}}
+.moot-history{display:grid;gap:.5rem;align-content:start;min-width:0}
+.moot-history-row{display:flex;align-items:stretch;gap:.45rem;min-width:0}
+.moot-history-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.2rem;text-align:left;white-space:normal;height:auto;padding:.65rem .85rem}
+.moot-history-btn.active{border-color:var(--accent,#016a71);background:rgba(1,106,113,.06)}
+.moot-history-title{font-weight:500;line-height:1.35;color:var(--ink,#18181b);word-break:break-word}
+.moot-history-meta{white-space:nowrap;line-height:1.2}
+.moot-history-del{flex-shrink:0;padding:.55rem .65rem;align-self:stretch;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:1024px){.moot-layout{grid-template-columns:1fr}}
 .moot-round p.micro,.moot-score p.micro{margin:.75rem 0 .125rem}
 .moot-round p.micro:first-child,.moot-score p.micro:first-child{margin-top:0}
-.moot-history-row>button:first-child{flex:1;text-align:left;white-space:normal;height:auto;padding:.5rem .75rem}
 .moot-arena>.ghost,.moot-layout>div>.ghost{margin-bottom:1rem}
 
 .group-list button.selected .micro { color: inherit; opacity: 0.85; }

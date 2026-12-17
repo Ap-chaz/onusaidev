@@ -756,5 +756,72 @@ export function createAiProvider({ config, logger }) {
         },
       };
     },
+
+    /**
+     * Natural conversational reply for non-legal meta questions (e.g. "How accurate are you?",
+     * "How should I revise for my exams?", "Which units do you cover?"). Never states legal rules
+     * or cites authorities outside the verified corpus.
+     * @param {{ question: string, language?: "en"|"sw", history?: Array<{ role: string, content: string }>, onDelta?: (chunk: string) => void }} input
+     */
+    async generateConversationalReply(input) {
+      const isSw = input.language === "sw";
+      const fallback = isSw
+        ? "Mimi ni **Onus AI**, msaidizi wa masomo ya sheria ya Kenya. Majibu yangu ya kisheria yanategemea tu sheria, katiba, na kesi zilizothibitishwa kwenye hifadhidata yetu — nikikosa chanzo kilichothibitishwa, nitakuambia badala ya kubuni. Thibitisha kila mara na sheria halisi au mhadhiri wako. Niulize mada yoyote ya sheria, kesi, au swali la mtihani tuanze!"
+        : "I'm **Onus AI**, a source-grounded Kenyan law study assistant. For legal questions, I only cite verified statutes, cases, and doctrines from the Onus corpus — and if a source isn't in the corpus yet, I say so rather than inventing citations. Still, always double-check primary authorities and your lecturer's guidance. Ask me about any Kenyan legal topic, case brief, or exam problem question whenever you're ready!";
+
+      if (isExternal && hasAnyExternalKey) {
+        const activeModel = resolveModelForMode(config, "explain_simply", false, "simple");
+        const systemPrompt = [
+          "You are Onus AI, a warm, honest, and concise Kenyan legal education study assistant built for LLB and KSL students.",
+          "The student is asking a conversational or meta question (about Onus, its accuracy, how it works, study strategy, or casual chat) — NOT a substantive legal question.",
+          "Respond naturally and helpfully in 2 to 5 concise sentences (or short bullets where helpful).",
+          "Be transparent about how Onus works: legal answers are strictly grounded in a curated Kenyan legal corpus (Constitution of Kenya 2010, Kenyan statutes, Kenyan and received English common law cases, and LLB syllabus doctrines), citations are checked against that corpus, and Onus refuses rather than fabricating a case or section when a source is missing. Always encourage verifying with primary authorities and lecturers.",
+          "Onus covers Kenyan LLB units including Law of Contract, Law of Torts, Constitutional Law, Social Foundations of Law, and Legal Systems and Methods, with modes for Explain Simply, Exam Answer (IRAC), Case Brief, Socratic Mode, and Moot Court.",
+          "CRITICAL SAFETY RULE: Do NOT state substantive legal rules, case holdings, or statutory citations in this conversational reply. If the student wants a legal rule, case brief, or IRAC analysis, invite them to ask that legal question directly so Onus can retrieve verified Kenyan sources.",
+          `Respond in ${isSw ? "Kiswahili" : "English"}.`,
+        ].join(" ");
+
+        const historyTurns = Array.isArray(input.history)
+          ? input.history
+              .slice(-4)
+              .map(
+                (m) =>
+                  `${m.role === "assistant" ? "Onus" : "Student"}: ${String(m.content ?? "").slice(0, 300)}`,
+              )
+              .join("\n")
+          : "";
+        const userPrompt = [
+          historyTurns ? `Recent conversation:\n${historyTurns}\n` : "",
+          `<student_message>${input.question}</student_message>`,
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        try {
+          const text = await callExternal({
+            model: activeModel,
+            temperature: 0.4,
+            attemptTimeoutMs: 18_000,
+            deadlineMs: Date.now() + 30_000,
+            systemPrompt,
+            userPrompt,
+            onDelta: input.onDelta,
+          });
+          if (text && text.trim()) {
+            return {
+              contentMarkdown: text.trim(),
+              modelUsed: activeModel,
+            };
+          }
+        } catch (err) {
+          logger.warn({ err }, "Conversational reply failed; returning built-in response");
+        }
+      }
+
+      return {
+        contentMarkdown: fallback,
+        modelUsed: "conversational-fallback",
+      };
+    },
   };
 }

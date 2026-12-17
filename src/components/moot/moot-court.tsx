@@ -137,8 +137,28 @@ export function MootCourt() {
         {sessions.data?.length === 0 && <p className="micro">None yet.</p>}
         {sessions.data?.map((s) => (
           <div key={s.id} className="moot-history-row">
-            <button className="ghost" onClick={() => setActive(s)}>{s.title}<span className="micro"> · {s.side} · {s.status === "complete" ? s.scorecard?.band.split(" ")[0] : `${s.rounds.length}/${s.totalRounds}`}</span></button>
-            <button className="ghost" aria-label="Delete moot" onClick={() => { del.mutate(s.id); if (active?.id === s.id) setActive(null); }}><Trash2 size={14} /></button>
+            <button
+              className={`ghost moot-history-btn${active?.id === s.id ? " active" : ""}`}
+              onClick={() => setActive(s)}
+            >
+              <span className="moot-history-title">{s.title}</span>
+              <span className="micro moot-history-meta">
+                {s.side === "appellant" ? "Appellant" : "Respondent"} ·{" "}
+                {s.status === "complete"
+                  ? (s.scorecard?.band.split(" ")[0] ?? "Complete")
+                  : `${s.rounds.length}/${s.totalRounds} rounds`}
+              </span>
+            </button>
+            <button
+              className="ghost moot-history-del"
+              aria-label="Delete moot"
+              onClick={() => {
+                del.mutate(s.id);
+                if (active?.id === s.id) setActive(null);
+              }}
+            >
+              <Trash2 size={14} />
+            </button>
           </div>
         ))}
       </aside>

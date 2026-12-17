@@ -56,7 +56,21 @@ const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
  * }} deps
  */
 const LEGAL_KEYWORD_GUARD =
-  /\b(contract|tort|tortious|murder|manslaughter|constitution|constitutional|article|section|cap|act|statute|case|law|legal|advise|liability|negligence|offer|acceptance|consideration|privity|estoppel|muruatetu|carlill|donoghue|sfl|jurisprudence|positivism|natural law|court|appeal|remedy|damages|crime|criminal)\b/i;
+  /\b(contract|tort|tortious|murder|manslaughter|constitution|constitutional|article|section|cap|act|statute|case|law|legal|advise|liability|negligence|offer|acceptance|consideration|privity|estoppel|muruatetu|carlill|donoghue|sfl|jurisprudence|positivism|natural law|court|appeal|remedy|damages|crime|criminal|precedent|ratio|holding|judgment|plaintiff|defendant|claimant|appellant|respondent|parliament|judiciary|equity|trust|succession|evidence|defamation|trespass|nuisance|battery|assault|breach|frustration|misrepresentation|duress|illegality|bill of rights|devolution|separation of powers|rule of law|grundnorm|utilitarianism)\b/i;
+
+const CASE_OR_STATUTE_GUARD =
+  /(?:\b[A-Z][a-z]+\s+v\.?\s+[A-Z][a-z]+|\[\d{4}\]\s*(?:eKLR|KLR|QB|AC|WLR|EA|All\s*ER)|\b(?:s|sec|art|cap)\.?\s*\d+|\b(?:19|20)\d{2}\b)/;
+
+const CONVERSATIONAL_META_SIGNAL =
+  /\b(you|your|yourself|onus|this app|this platform|bot|assistant|tutor|accurate|accuracy|reliable|reliability|trust|hallucinat|chatgpt|claude|gemini|offline|units|subjects|modes|how do i study|study tips|exam tips|prepare for|revise|revision|stressed|tired|overwhelmed|joke|chat|talk to me|who made|who built|alvan)\b/i;
+
+function isConversationalOrMetaQuestion(question, mode = "explain_simply") {
+  const raw = String(question ?? "").trim();
+  if (!raw || raw.length > 220) return false;
+  if (LEGAL_KEYWORD_GUARD.test(raw) || CASE_OR_STATUTE_GUARD.test(raw)) return false;
+  if (isProblemQuestion(raw, mode)) return false;
+  return CONVERSATIONAL_META_SIGNAL.test(raw);
+}
 
 function matchConversationalGreeting(question, language = "en") {
   const raw = String(question ?? "").trim();
@@ -569,6 +583,67 @@ export function createAiService({
           reviewStatus: "reviewed",
           reviewedBy: "Onus AI",
           note: "Conversational greeting — no legal authority lookup required.",
+        },
+      };
+      await aiRepo.saveTutorTurn({
+        chatId,
+        isNew: !existingChat,
+        userId: user.id,
+        title: input.question.slice(0, 55),
+        unitId: input.unitId,
+        userMessage,
+        assistantMessage,
+      });
+      return { chatId, userMessage, assistantMessage };
+    }
+
+    if (isConversationalOrMetaQuestion(input.question, input.mode)) {
+      emit({ type: "status", data: { stage: "writing" } });
+      const convoHistory = existingChat
+        ? existingChat.messages.slice(-4).map((m) => ({ role: m.role, content: m.contentMarkdown }))
+        : [];
+      const convo =
+        typeof aiProvider.generateConversationalReply === "function"
+          ? await aiProvider.generateConversationalReply({
+              question: input.question,
+              language,
+              history: convoHistory,
+              onDelta: (chunk) => emit({ type: "delta", data: { text: chunk } }),
+            })
+          : {
+              contentMarkdown:
+                "I'm **Onus AI**, a source-grounded Kenyan law study assistant. Ask me about any Kenyan statute, case, or problem question and I'll ground my answer in verified sources.",
+            };
+
+      const ts = now().toISOString();
+      const chatId = existingChat?.id ?? randomUUID();
+      const userMessage = {
+        id: randomUUID(),
+        role: "user",
+        contentMarkdown: input.question,
+        mode: input.mode,
+        unitId: input.unitId,
+        language,
+        createdAt: ts,
+      };
+      const assistantMessage = {
+        id: randomUUID(),
+        role: "assistant",
+        mode: input.mode,
+        unitId: input.unitId,
+        language,
+        createdAt: ts,
+        contentMarkdown: convo.contentMarkdown,
+        sources: [],
+        verification: {
+          verificationStage: "verified",
+          citationsVerified: true,
+          reasoningCheck: "not_run",
+          verifiedCount: 0,
+          unverifiedFilteredCount: 0,
+          reviewStatus: "reviewed",
+          reviewedBy: "Onus AI",
+          note: "General conversation — no legal authority lookup required.",
         },
       };
       await aiRepo.saveTutorTurn({
