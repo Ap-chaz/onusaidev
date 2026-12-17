@@ -1,7 +1,12 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { sanitizePdfFilename, signStorageToken, verifyStorageToken } from "../utils/pdf.js";
@@ -65,6 +70,24 @@ export function createStorageClient({ config, logger }) {
       const target = resolveSafeLocalPath(config.privateStorageDir, key);
       await mkdir(path.dirname(target), { recursive: true });
       await writeFile(target, buffer);
+    },
+
+    /**
+     * Read a stored object's bytes (used to index existing PDFs). Returns null if missing.
+     *
+     * @param {string} key
+     * @returns {Promise<Buffer | null>}
+     */
+    async readObject(key) {
+      try {
+        if (isR2 && s3) {
+          const res = await s3.send(new GetObjectCommand({ Bucket: config.r2Bucket, Key: key }));
+          return Buffer.from(await res.Body.transformToByteArray());
+        }
+        return await readFile(resolveSafeLocalPath(config.privateStorageDir, key));
+      } catch {
+        return null;
+      }
     },
 
     /**
