@@ -289,7 +289,7 @@ export function createAiProvider({ config, logger }) {
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
           ...(onDelta ? { stream: true } : {}),
         };
-        const res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+        let res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
           method: "POST",
           headers,
           body: JSON.stringify(body),
@@ -297,16 +297,41 @@ export function createAiProvider({ config, logger }) {
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
-          logger.warn(
-            {
-              provider: target.provider,
-              model: target.model,
-              status: res.status,
-              detail: errText.slice(0, 400),
-            },
-            "External AI provider returned non-OK status",
-          );
-          throw new Error(`Provider ${target.provider} returned HTTP ${res.status}`);
+          // Groq and some OpenAI-compatible models reject complex nested schemas under
+          // strict response_format: json_object; retry once without it and let parseJsonCompletion extract JSON.
+          if (res.status === 400 && jsonMode && /json_validate_failed/i.test(errText)) {
+            const { response_format: _rf, ...retryBody } = body;
+            res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify(retryBody),
+              signal: AbortSignal.timeout(Math.max(1500, deadlineMs - Date.now())),
+            });
+            if (!res.ok) {
+              const retryErr = await res.text().catch(() => "");
+              logger.warn(
+                {
+                  provider: target.provider,
+                  model: target.model,
+                  status: res.status,
+                  detail: retryErr.slice(0, 400),
+                },
+                "External AI provider returned non-OK status",
+              );
+              throw new Error(`Provider ${target.provider} returned HTTP ${res.status}`);
+            }
+          } else {
+            logger.warn(
+              {
+                provider: target.provider,
+                model: target.model,
+                status: res.status,
+                detail: errText.slice(0, 400),
+              },
+              "External AI provider returned non-OK status",
+            );
+            throw new Error(`Provider ${target.provider} returned HTTP ${res.status}`);
+          }
         }
         if (onDelta) {
           const streamed = await readChatCompletionStream(res, onDelta);
