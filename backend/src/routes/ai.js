@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { createAiController } from "../controllers/ai.controller.js";
+import { createRateLimiter, userRateLimitMiddleware } from "../middleware/rate-limit.js";
 import { validate } from "../middleware/validate.js";
 import {
   askTutorSchema,
@@ -25,6 +26,14 @@ export function aiRouter({ auth, aiService }) {
   const router = Router();
   const controller = createAiController({ aiService });
   const reqAuth = auth.requireAuth;
+  const chatBurst = userRateLimitMiddleware(
+    createRateLimiter({ windowMs: 60_000, max: 12 }),
+    "chat",
+  );
+  const mootBurst = userRateLimitMiddleware(
+    createRateLimiter({ windowMs: 60_000, max: 10 }),
+    "moot",
+  );
 
   router.get("/chats", reqAuth, controller.listChats);
   router.get("/chats/:id", reqAuth, validate({ params: chatIdParamSchema }), controller.getChat);
@@ -34,10 +43,17 @@ export function aiRouter({ auth, aiService }) {
     validate({ params: chatIdParamSchema }),
     controller.deleteChat,
   );
-  router.post("/chat/ask", reqAuth, validate({ body: askTutorSchema }), controller.askTutor);
+  router.post(
+    "/chat/ask",
+    reqAuth,
+    chatBurst,
+    validate({ body: askTutorSchema }),
+    controller.askTutor,
+  );
   router.post(
     "/chat/ask/stream",
     reqAuth,
+    chatBurst,
     validate({ body: askTutorSchema }),
     controller.askTutorStream,
   );
@@ -53,6 +69,7 @@ export function aiRouter({ auth, aiService }) {
   router.post(
     "/moot/sessions/:id/rounds",
     reqAuth,
+    mootBurst,
     validate({ params: mootSessionIdParamSchema, body: submitMootRoundSchema }),
     controller.submitMootRound,
   );

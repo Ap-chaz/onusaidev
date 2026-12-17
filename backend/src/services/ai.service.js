@@ -150,6 +150,48 @@ export function createAiService({
 }) {
   const aiRepo = repos.ai;
   const studyRepo = repos.study;
+  /** @type {Map<string, number>} */
+  const inFlightQueries = new Map();
+
+  /**
+   * Reserve a daily quota slot synchronously before any async AI call so concurrent
+   * parallel requests cannot race past the daily cap (OWASP API4 TOCTOU protection).
+   *
+   * @param {any} user
+   * @returns {Promise<() => void>}
+   */
+  async function reserveDailyQuota(user) {
+    if (user.role === "ADMIN" || !repos.adminConsole) return () => {};
+    const reserved = (inFlightQueries.get(user.id) ?? 0) + 1;
+    inFlightQueries.set(user.id, reserved);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      const cur = inFlightQueries.get(user.id) ?? 0;
+      if (cur <= 1) inFlightQueries.delete(user.id);
+      else inFlightQueries.set(user.id, cur - 1);
+    };
+    try {
+      const [settings, usedToday] = await Promise.all([
+        repos.adminConsole.getUsageSettings(),
+        aiRepo.getUserQueriesToday(user.id),
+      ]);
+      const limit = resolveDailyTutorLimit(user, settings);
+      if (limit !== null && usedToday + reserved > limit) {
+        release();
+        throw new AppError(
+          429,
+          "DAILY_LIMIT_REACHED",
+          `You have reached your daily tutor query limit (${limit}). Upgrade or try again tomorrow.`,
+        );
+      }
+      return release;
+    } catch (err) {
+      release();
+      throw err;
+    }
+  }
 
   /**
    * Compute a lightweight deterministic fingerprint of the current legal_sources corpus
@@ -616,64 +658,72 @@ export function createAiService({
     );
 
     if (isConversationalOrMetaQuestion(input.question, input.mode, prevWasConversational)) {
-      emit({ type: "status", data: { stage: "writing" } });
-      const convoHistory = existingChat
-        ? existingChat.messages.slice(-4).map((m) => ({ role: m.role, content: m.contentMarkdown }))
-        : [];
-      const convo =
-        typeof aiProvider.generateConversationalReply === "function"
-          ? await aiProvider.generateConversationalReply({
-              question: input.question,
-              language,
-              history: convoHistory,
-              onDelta: (chunk) => emit({ type: "delta", data: { text: chunk } }),
-            })
-          : {
-              contentMarkdown:
-                "I'm **Onus AI**, a source-grounded Kenyan law study assistant. Ask me about any Kenyan statute, case, or problem question and I'll ground my answer in verified sources.",
-            };
+      const releaseQuota = await reserveDailyQuota(user);
+      try {
+        emit({ type: "status", data: { stage: "writing" } });
+        const convoHistory = existingChat
+          ? existingChat.messages.slice(-4).map((m) => ({ role: m.role, content: m.contentMarkdown }))
+          : [];
+        const convo =
+          typeof aiProvider.generateConversationalReply === "function"
+            ? await aiProvider.generateConversationalReply({
+                question: input.question,
+                language,
+                history: convoHistory,
+                onDelta: (chunk) => emit({ type: "delta", data: { text: chunk } }),
+              })
+            : {
+                contentMarkdown:
+                  "I'm **Onus AI**, a source-grounded Kenyan law study assistant. Ask me about any Kenyan statute, case, or problem question and I'll ground my answer in verified sources.",
+              };
 
-      const ts = now().toISOString();
-      const chatId = existingChat?.id ?? randomUUID();
-      const userMessage = {
-        id: randomUUID(),
-        role: "user",
-        contentMarkdown: input.question,
-        mode: input.mode,
-        unitId: input.unitId,
-        language,
-        createdAt: ts,
-      };
-      const assistantMessage = {
-        id: randomUUID(),
-        role: "assistant",
-        mode: input.mode,
-        unitId: input.unitId,
-        language,
-        createdAt: ts,
-        contentMarkdown: convo.contentMarkdown,
-        sources: [],
-        verification: {
-          verificationStage: "verified",
-          citationsVerified: true,
-          reasoningCheck: "not_run",
-          verifiedCount: 0,
-          unverifiedFilteredCount: 0,
-          reviewStatus: "reviewed",
-          reviewedBy: "Onus AI",
-          note: "General conversation — no legal authority lookup required.",
-        },
-      };
-      await aiRepo.saveTutorTurn({
-        chatId,
-        isNew: !existingChat,
-        userId: user.id,
-        title: input.question.slice(0, 55),
-        unitId: input.unitId,
-        userMessage,
-        assistantMessage,
-      });
-      return { chatId, userMessage, assistantMessage };
+        const ts = now().toISOString();
+        const chatId = existingChat?.id ?? randomUUID();
+        const userMessage = {
+          id: randomUUID(),
+          role: "user",
+          contentMarkdown: input.question,
+          mode: input.mode,
+          unitId: input.unitId,
+          language,
+          createdAt: ts,
+        };
+        const assistantMessage = {
+          id: randomUUID(),
+          role: "assistant",
+          mode: input.mode,
+          unitId: input.unitId,
+          language,
+          createdAt: ts,
+          contentMarkdown: convo.contentMarkdown,
+          sources: [],
+          verification: {
+            verificationStage: "verified",
+            citationsVerified: true,
+            reasoningCheck: "not_run",
+            verifiedCount: 0,
+            unverifiedFilteredCount: 0,
+            reviewStatus: "reviewed",
+            reviewedBy: "Onus AI",
+            note: "General conversation — no legal authority lookup required.",
+          },
+        };
+        await aiRepo.saveTutorTurn({
+          chatId,
+          isNew: !existingChat,
+          userId: user.id,
+          title: input.question.slice(0, 55),
+          unitId: input.unitId,
+          userMessage,
+          assistantMessage,
+        });
+        await aiRepo
+          .recordQueryUsage({ userId: user.id, cached: false, spendKes: 0 })
+          .catch((err) => logger.warn({ err }, "Usage counter update failed"));
+        return { chatId, userMessage, assistantMessage };
+      } finally {
+        releaseQuota();
+      }
     }
 
     // 3. Check pre-written reviewed_answers by normalized question hash BEFORE quota or AI call
@@ -764,20 +814,9 @@ export function createAiService({
     }
 
     // Enforce daily usage limit from Admin Console `usage_settings` for non-admins
-    if (user.role !== "ADMIN" && repos.adminConsole) {
-      const [settings, usedToday] = await Promise.all([
-        repos.adminConsole.getUsageSettings(),
-        aiRepo.getUserQueriesToday(user.id),
-      ]);
-      const limit = resolveDailyTutorLimit(user, settings);
-      if (limit !== null && usedToday >= limit) {
-        throw new AppError(
-          429,
-          "DAILY_LIMIT_REACHED",
-          `You have reached your daily tutor query limit (${limit}). Upgrade or try again tomorrow.`,
-        );
-      }
-    }
+    // with synchronous in-flight reservation to prevent parallel-request race bypasses.
+    const releaseQuota = await reserveDailyQuota(user);
+    try {
 
     const lastAssistant = existingChat
       ? [...existingChat.messages].reverse().find((m) => m.role === "assistant")
@@ -1161,6 +1200,9 @@ export function createAiService({
     ]);
 
     return { chatId, userMessage, assistantMessage };
+    } finally {
+      releaseQuota();
+    }
   }
 
   return {

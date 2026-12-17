@@ -332,6 +332,37 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       .set(ORIGIN_HEADERS)
       .send({ unitId: "contract", mode: "explain_simply", question: "Explain Roscorla" })
       .expect(429);
+
+    // Conversational meta questions also cannot bypass the daily limit
+    await request(app)
+      .post("/api/chat/ask")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ unitId: "all", mode: "explain_simply", question: "How accurate are you?" })
+      .expect(429);
+  });
+
+  it("blocks concurrent parallel requests from racing past the daily quota", async () => {
+    const { app, repos, studentA } = await build();
+    const cookiesA = seedSession(repos, studentA);
+
+    await repos.adminConsole.updateUsageSettings({ studentDailyLimit: 2 });
+
+    const results = await Promise.all(
+      [1, 2, 3, 4].map((n) =>
+        request(app)
+          .post("/api/chat/ask")
+          .set("Cookie", cookiesA)
+          .set(ORIGIN_HEADERS)
+          .send({
+            unitId: "contract",
+            mode: "explain_simply",
+            question: `Explain Carlill question ${n}`,
+          }),
+      ),
+    );
+    const statuses = results.map((r) => r.status).sort();
+    expect(statuses).toEqual([200, 200, 429, 429]);
   });
 
   it("supports external OpenAI-compatible and OpenRouter providers cleanly via abstraction", async () => {

@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { createStudyController } from "../controllers/study.controller.js";
+import { createRateLimiter, userRateLimitMiddleware } from "../middleware/rate-limit.js";
 import { validate } from "../middleware/validate.js";
 import {
   addGroupCardSchema,
@@ -50,6 +51,14 @@ export function studyRouter({ auth, studyService }) {
   const router = Router();
   const controller = createStudyController({ studyService });
   const reqAuth = auth.requireAuth;
+  const iracBurst = userRateLimitMiddleware(
+    createRateLimiter({ windowMs: 60_000, max: 8 }),
+    "irac",
+  );
+  const quizBurst = userRateLimitMiddleware(
+    createRateLimiter({ windowMs: 60_000, max: 20 }),
+    "quiz",
+  );
 
   // Reference curriculum, case briefs & citation graph
   router.get("/units", reqAuth, controller.listUnits);
@@ -106,9 +115,21 @@ export function studyRouter({ auth, studyService }) {
 
   // Practice Lab: quizzes, past papers & deterministic IRAC review
   router.get("/quizzes", reqAuth, validate({ query: quizQuerySchema }), controller.getQuiz);
-  router.post("/quizzes/submit", reqAuth, validate({ body: submitQuizSchema }), controller.submitQuiz);
+  router.post(
+    "/quizzes/submit",
+    reqAuth,
+    quizBurst,
+    validate({ body: submitQuizSchema }),
+    controller.submitQuiz,
+  );
   router.get("/past-papers", reqAuth, controller.getPastPapers);
-  router.post("/irac/review", reqAuth, validate({ body: reviewIracSchema }), controller.reviewIrac);
+  router.post(
+    "/irac/review",
+    reqAuth,
+    iracBurst,
+    validate({ body: reviewIracSchema }),
+    controller.reviewIrac,
+  );
   router.get("/irac/attempts", reqAuth, controller.getIracAttempts);
   router.delete(
     "/irac/attempts/:id",

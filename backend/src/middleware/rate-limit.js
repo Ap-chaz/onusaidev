@@ -19,6 +19,11 @@ export function createRateLimiter({ windowMs, max, now = () => Date.now() }) {
      */
     hit(key) {
       const time = now();
+      if (buckets.size > 5000) {
+        for (const [k, b] of buckets) {
+          if (b.resetAt <= time) buckets.delete(k);
+        }
+      }
       const bucket = buckets.get(key);
       if (!bucket || bucket.resetAt <= time) {
         buckets.set(key, { count: 1, resetAt: time + windowMs });
@@ -58,6 +63,30 @@ export function rateLimitMiddleware(limiter) {
     const email = typeof req.body?.email === "string" ? req.body.email.toLowerCase() : "";
     try {
       limiter.hit(`${req.ip ?? "unknown"}|${email}`);
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+/**
+ * Per-user burst rate limiter for expensive AI / grading endpoints (OWASP API4).
+ * Admins bypass burst limits; keys by authenticated user ID (or IP fallback).
+ *
+ * @param {ReturnType<typeof createRateLimiter>} limiter
+ * @param {string} scope
+ * @returns {import("express").RequestHandler}
+ */
+export function userRateLimitMiddleware(limiter, scope) {
+  return (req, _res, next) => {
+    if (req.user?.role === "ADMIN") {
+      next();
+      return;
+    }
+    const actor = req.user?.id ?? req.ip ?? "unknown";
+    try {
+      limiter.hit(`${scope}|${actor}`);
       next();
     } catch (error) {
       next(error);
