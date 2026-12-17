@@ -5296,6 +5296,14 @@ html[data-low-data] {
   border-radius: 10px;
 }
 @media (max-width: 767px) {
+  .composer-right {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .composer-right > select {
+    margin-right: auto;
+    max-width: calc(100% - 108px);
+  }
   .composer-right .voice-mic-btn {
     width: 44px;
     height: 44px;
