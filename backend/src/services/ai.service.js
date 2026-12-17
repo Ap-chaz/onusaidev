@@ -24,6 +24,7 @@ import {
   detectSupplementaryIssues,
   pickGraphNeighbours,
   reportStyleQuery,
+  issuesNeedingBoost,
   sanitizeProblemAnalysis,
   relatedSourcesForIssue,
 } from "./issue-expansion.js";
@@ -280,6 +281,21 @@ export function createAiService({
       });
     }
 
+    // A spotted issue the facts clearly raise but that found no sources: try the doctrine's own query.
+    for (const { entry, query } of issuesNeedingBoost(question, issuesWithDirect)) {
+      const res = await retrieval.retrieve({
+        question: query,
+        unitId,
+        allSources,
+        allTopics,
+        mode,
+      });
+      const picked = (res.sources ?? []).slice(0, 2);
+      if (!picked.length) continue;
+      entry.issSources = picked;
+      for (const s of picked) if (!mergedMap.has(s.id)) mergedMap.set(s.id, s);
+    }
+
     // Citation-graph expansion: authorities one citation away from the retrieved cases.
     let neighbourIds = new Set();
     const preCaseIds = [...mergedMap.values()].filter((s) => s.type === "case").map((s) => s.id);
@@ -340,6 +356,19 @@ export function createAiService({
     }
 
     onStage("drafting");
+    logger.info?.(
+      {
+        issues: issuesWithCoverage.map((i) => ({
+          tag: i.doctrine_tag,
+          party: i.party,
+          covered: i.covered,
+          covering: (i.coveringSources ?? []).map((c) => c.id),
+        })),
+        parties: (facts?.parties ?? []).map((p) => `${p.name}:${p.role}`),
+        sourceCount: sources.length,
+      },
+      "Problem pipeline coverage",
+    );
     let draft = await aiProvider.generateProblemAnswer({
       question,
       unitId,

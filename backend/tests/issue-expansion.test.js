@@ -203,10 +203,7 @@ describe("sanitizeProblemAnalysis", () => {
     expect(out.facts.parties.map((p) => p.name)).toEqual(["Jim", "Philip", "Garrett"]);
     expect(out.facts.parties.find((p) => p.name === "Garrett").role).toBe("witness");
     expect(out.facts.parties.find((p) => p.name === "Jim").role).toBe("buyer");
-    expect(out.issues.map((i) => i.doctrine_tag)).toEqual([
-      "revocation_via_third_party",
-      "sfl_jurisprudence_schools",
-    ]);
+    expect(out.issues.map((i) => i.doctrine_tag)).toEqual(["revocation_via_third_party"]);
   });
 
   it("recognises real party names", () => {
@@ -277,5 +274,45 @@ describe("sanitizeProblemAnalysis: advising the seller", () => {
       issuesWithCoverage: [],
     });
     expect(JSON.stringify(res)).not.toMatch(/improperly treated as a claimant/);
+  });
+});
+
+import { issuesNeedingBoost } from "../src/services/issue-expansion.js";
+
+describe("issuesNeedingBoost and organisation names", () => {
+  it("finds a spotted advertisement issue that has no sources", () => {
+    const entries = [
+      {
+        iss: { doctrine_tag: "counter_offer", issue: "Counter-offer" },
+        issSources: [{ id: "hyde" }],
+      },
+      {
+        iss: {
+          doctrine_tag: "advertisement_offer",
+          issue: "Whether Philip's advertisement was an offer",
+        },
+        issSources: [],
+      },
+    ];
+    const out = issuesNeedingBoost("Philip advertised his house for Kshs. 3,700,000.", entries);
+    expect(out).toHaveLength(1);
+    expect(out[0].entry).toBe(entries[1]);
+    expect(out[0].query).toMatch(/Partridge/);
+  });
+
+  it("does nothing when the issue already has sources or the facts do not raise it", () => {
+    const covered = [
+      { iss: { issue: "advertisement" }, issSources: [{ id: "partridge-v-crittenden" }] },
+    ];
+    expect(issuesNeedingBoost("Philip advertised his house.", covered)).toEqual([]);
+    expect(
+      issuesNeedingBoost("Jim posted a letter.", [{ iss: { issue: "advert" }, issSources: [] }]),
+    ).toEqual([]);
+  });
+
+  it("does not treat a campus or exam header as a party", () => {
+    expect(isRealPartyName("Karen Campus")).toBe(false);
+    expect(isRealPartyName("JKUAT")).toBe(false);
+    expect(isRealPartyName("Garrett")).toBe(true);
   });
 });
