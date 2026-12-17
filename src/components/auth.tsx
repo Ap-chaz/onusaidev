@@ -198,13 +198,15 @@ export function AuthScreen({
                   <option value="LLB_1">LLB Year 1</option>
                 </select>
               </label>
-              <label className="checkbox-label">
-                <input type="checkbox" name="dpa" required />{" "}
+              <div className="checkbox-label">
+                <input id="dpa-consent" type="checkbox" name="dpa" required />{" "}
                 <span>
-                  I consent to my study data being processed as described in the{" "}
+                  <label htmlFor="dpa-consent">
+                    I consent to my study data being processed as described in the{" "}
+                  </label>
                   <Link to="/privacy">Kenya Data Protection Act 2019 Privacy Notice</Link>.
                 </span>
-              </label>
+              </div>
               <label className="checkbox-label">
                 <input type="checkbox" name="aid" required />{" "}
                 <span>I acknowledge that Onus AI is a study aid, not legal advice.</span>

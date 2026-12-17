@@ -1,32 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, BookOpen, Building2, Check, ChevronRight, FileText, Gavel, GraduationCap, Landmark, Menu, Scale, X } from "lucide-react";
-import botanical from "@/assets/onus-conservatory.asset.json";
 import { Mark, Disclaimer } from "@/components/common";
 import { useAuth } from "@/components/auth";
 import { pageHead } from "@/lib/onus";
-/** The conservatory art is a Lovable-hosted asset that only resolves inside Lovable. Elsewhere
- * (Vercel, local) it 404s, so fall back to the bundled botanical illustration. */
 function BotanicalImg({ loading, fetchPriority, fallback = true }: { loading?: "lazy"; fetchPriority?: "high"; fallback?: boolean }) {
-  const ref = useRef<HTMLImageElement>(null);
-  const [src, setSrc] = useState(botanical.url);
-  useEffect(() => {
-    const el = ref.current;
-    if (el && el.complete && el.naturalWidth === 0) setSrc("/onus-botanical.svg");
-  }, []);
-  const failed = src !== botanical.url;
-  if (failed && !fallback) return null;
+  if (!fallback) return null;
   return (
     <img
-      ref={ref}
-      className={failed ? "is-fallback" : undefined}
-      src={src}
+      className="is-fallback"
+      src="/onus-botanical.svg"
       alt=""
       width={1672}
       height={941}
       loading={loading}
       fetchPriority={fetchPriority}
-      onError={() => setSrc("/onus-botanical.svg")}
     />
   );
 }

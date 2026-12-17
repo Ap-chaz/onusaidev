@@ -10,22 +10,27 @@ export function LegalNotice({ privacy }: { privacy: boolean }) {
       <span className="eyebrow">A THOUGHTFUL START</span>
       <h1>{privacy ? "Privacy & Data Notice" : "Terms — Study Aid Only"}</h1>
       <p className="form-notice">
-        Study-aid notice for Onus AI. Confirm your institution&apos;s academic integrity policy and
-        applicable data-protection disclosures for your deployment.
+        {privacy
+          ? "Onus AI is operated by AlvanInc (onusai.dev@gmail.com) in accordance with the Kenya Data Protection Act, 2019."
+          : "Onus AI is an educational legal study aid for Kenyan LLB and KSL students — not legal advice."}
       </p>
       {privacy ? (
         <>
           <h2>How your data is handled</h2>
           <p>
-            Onus AI stores your account profile, saved library items, notes, flashcards, study
-            queries, and audit records on the connected backend service. Do not enter confidential
-            client facts or sensitive personal data into tutor prompts.
+            Onus AI stores your account profile, saved library items, notes, flashcards, IRAC
+            attempts, study queries, and security audit records on our hosted backend solely to
+            deliver and secure your study workspace. Do not enter confidential client facts or
+            sensitive personal data into tutor prompts.
           </p>
           <h2>Kenya Data Protection Act 2019</h2>
           <p>
-            You can export your stored data or permanently delete your account from Settings. Ensure
-            your organisation&apos;s published privacy policy identifies the data controller, lawful
-            basis, retention periods, and privacy contact before public launch.
+            <strong>Data Controller:</strong> AlvanInc (
+            <a href="mailto:onusai.dev@gmail.com">onusai.dev@gmail.com</a>).{" "}
+            <strong>Lawful basis:</strong> your explicit consent at sign-up and performance of the
+            study service. <strong>Retention:</strong> your study records are retained while your
+            account is active and erased upon account deletion. You can export all of your stored
+            data or permanently delete your account at any time from Settings.
           </p>
         </>
       ) : (
