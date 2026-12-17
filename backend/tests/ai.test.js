@@ -263,6 +263,21 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
     expect(meta.body.data.assistantMessage.contentMarkdown).toContain("Onus");
     expect(meta.body.data.assistantMessage.sources).toEqual([]);
 
+    // Follow-up in a conversational thread stays conversational instead of matching random cases
+    const metaFollowUp = await request(app)
+      .post("/api/chat/ask")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({
+        chatId: meta.body.data.chatId,
+        unitId: "all",
+        mode: "explain_simply",
+        question: "What's his name?",
+      })
+      .expect(200);
+    expect(metaFollowUp.body.data.assistantMessage.verification.verificationStage).toBe("verified");
+    expect(metaFollowUp.body.data.assistantMessage.sources).toEqual([]);
+
     // Flagging marks the message and creates an open flag record
     const flagged = await request(app)
       .post(`/api/chats/${ask.body.data.assistantMessage.id}/flag`)

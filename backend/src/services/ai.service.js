@@ -64,11 +64,16 @@ const CASE_OR_STATUTE_GUARD =
 const CONVERSATIONAL_META_SIGNAL =
   /\b(you|your|yourself|onus|this app|this platform|bot|assistant|tutor|accurate|accuracy|reliable|reliability|trust|hallucinat|chatgpt|claude|gemini|offline|units|subjects|modes|how do i study|study tips|exam tips|prepare for|revise|revision|stressed|tired|overwhelmed|joke|chat|talk to me|who made|who built|alvan)\b/i;
 
-function isConversationalOrMetaQuestion(question, mode = "explain_simply") {
+function isConversationalOrMetaQuestion(
+  question,
+  mode = "explain_simply",
+  lastAssistantWasConversational = false,
+) {
   const raw = String(question ?? "").trim();
   if (!raw || raw.length > 220) return false;
   if (LEGAL_KEYWORD_GUARD.test(raw) || CASE_OR_STATUTE_GUARD.test(raw)) return false;
   if (isProblemQuestion(raw, mode)) return false;
+  if (lastAssistantWasConversational && raw.length <= 120) return true;
   return CONVERSATIONAL_META_SIGNAL.test(raw);
 }
 
@@ -597,7 +602,16 @@ export function createAiService({
       return { chatId, userMessage, assistantMessage };
     }
 
-    if (isConversationalOrMetaQuestion(input.question, input.mode)) {
+    const prevAssistant = existingChat
+      ? [...existingChat.messages].reverse().find((m) => m.role === "assistant")
+      : null;
+    const prevWasConversational = Boolean(
+      prevAssistant &&
+        (prevAssistant.sources?.length ?? 0) === 0 &&
+        prevAssistant.verification?.verificationStage === "verified",
+    );
+
+    if (isConversationalOrMetaQuestion(input.question, input.mode, prevWasConversational)) {
       emit({ type: "status", data: { stage: "writing" } });
       const convoHistory = existingChat
         ? existingChat.messages.slice(-4).map((m) => ({ role: m.role, content: m.contentMarkdown }))
