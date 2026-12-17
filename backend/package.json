@@ -22,6 +22,7 @@
     "db:seed:study": "node database/seeds/student-study.js",
     "db:seed:lecturer": "node database/seeds/lecturer-portal.js",
     "db:embed:corpus": "node scripts/embed-corpus.js",
+    "db:unapprove:answers": "node scripts/unapprove-reviewed-answers.js",
     "db:index:notes": "node scripts/index-course-notes.js",
     "db:corpus:health": "node scripts/corpus-health.js",
     "eval": "node eval/run.js",
