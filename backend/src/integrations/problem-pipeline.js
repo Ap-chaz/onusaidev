@@ -1000,7 +1000,11 @@ export function runCompletenessCheck({
   }
 
   const claimants = (facts?.parties ?? []).filter(
-    (p) => p.role !== "seller" && p.role !== "defendant" && p.role !== "respondent",
+    (p) =>
+      p.role !== "seller" &&
+      p.role !== "defendant" &&
+      p.role !== "respondent" &&
+      p.role !== "witness",
   );
   for (const c of claimants) {
     const nameLower = String(c.name).toLowerCase();
@@ -1022,8 +1026,10 @@ export function runCompletenessCheck({
       const tokens =
         String(kf)
           .toLowerCase()
-          .match(/\b(?:\d+|#\d+|half[- ]price|refund|cheaper|bought|bonus|first)\b/g) ?? [];
+          .match(/\b(?:\d+|#\d+|half[- ]price|refund|cheaper|bonus)\b/g) ?? [];
       for (const tok of tokens) {
+        // Years and one- or two-digit numbers (days, dates, "1") are not facts a section must repeat.
+        if (/^\d{1,2}$/.test(tok) || /^(?:19|20)\d{2}$/.test(tok)) continue;
         const cleanTok = tok.replace(/^#/, "");
         if (!secText.includes(tok) && !secText.includes(cleanTok)) {
           problems.push(
@@ -1037,6 +1043,11 @@ export function runCompletenessCheck({
   for (const iss of spottedIssues ?? []) {
     const issParty = String(iss.party ?? "").toLowerCase();
     const issTag = String(iss.doctrine_tag ?? "").toLowerCase();
+    // An issue with no covering authority is reported as a corpus gap, not as a missing section.
+    const cov = issuesWithCoverage.find(
+      (i) => String(i.doctrine_tag ?? "").toLowerCase() === issTag,
+    );
+    if (cov && cov.covered === false) continue;
     const mapped = sections.some(
       (s) =>
         (issTag && String(s.doctrine_tag ?? "").toLowerCase() === issTag) ||

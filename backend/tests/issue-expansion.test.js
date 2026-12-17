@@ -172,3 +172,75 @@ describe("per-issue authority check", () => {
     expect(r.problems.join(" ")).not.toMatch(/not retrieved for that issue/);
   });
 });
+
+import { sanitizeProblemAnalysis, isRealPartyName } from "../src/services/issue-expansion.js";
+import { runCompletenessCheck as runCheck } from "../src/integrations/problem-pipeline.js";
+
+describe("sanitizeProblemAnalysis", () => {
+  const facts = {
+    parties: [
+      {
+        name: "Jim",
+        role: "buyer",
+        key_facts: ["posted acceptance on Wednesday 2026", "offered Ksh 3,670,000"],
+      },
+      { name: "Philip", role: "seller", key_facts: [] },
+      { name: "Garrett", role: "claimant", key_facts: ["told Jim the house was sold"] },
+      { name: "On Monday Philip", role: "claimant", key_facts: [] },
+      { name: "Ksh", role: "claimant", key_facts: [] },
+      { name: "You", role: "claimant", key_facts: [] },
+    ],
+  };
+  const issues = [
+    { party: "Jim", doctrine_tag: "revocation_via_third_party" },
+    { party: "Karen Campus", doctrine_tag: "sfl_jurisprudence_schools" },
+    { party: "Jim", doctrine_tag: "general_legal_issue" },
+    { party: "You", doctrine_tag: "const_t_integrity" },
+  ];
+
+  it("drops invented parties and generic issues, and demotes bystanders", () => {
+    const out = sanitizeProblemAnalysis(facts, issues);
+    expect(out.facts.parties.map((p) => p.name)).toEqual(["Jim", "Philip", "Garrett"]);
+    expect(out.facts.parties.find((p) => p.name === "Garrett").role).toBe("witness");
+    expect(out.facts.parties.find((p) => p.name === "Jim").role).toBe("buyer");
+    expect(out.issues.map((i) => i.doctrine_tag)).toEqual([
+      "revocation_via_third_party",
+      "sfl_jurisprudence_schools",
+    ]);
+  });
+
+  it("recognises real party names", () => {
+    expect(isRealPartyName("Jim")).toBe(true);
+    expect(isRealPartyName("Mary Wanjiku")).toBe(true);
+    expect(isRealPartyName("On Monday Philip")).toBe(false);
+    expect(isRealPartyName("Kshs. 3,680,500")).toBe(false);
+  });
+
+  it("no longer fails the completeness check on bystanders, trivial numbers or gap issues", () => {
+    const { facts: f, issues: iss } = sanitizeProblemAnalysis(facts, issues.slice(0, 1));
+    const draft = {
+      sections: [
+        {
+          party: "Jim",
+          doctrine_tag: "revocation_via_third_party",
+          issue: "Whether the offer was revoked.",
+          application:
+            "Jim posted acceptance on Wednesday after learning of the sale; he had offered Ksh 3,670,000.",
+          counter_argument: "",
+          conclusion: "Revoked.",
+          authority_ids: [],
+        },
+      ],
+    };
+    const res = runCheck({
+      facts: f,
+      spottedIssues: iss,
+      draft,
+      sources: [],
+      issuesWithCoverage: [],
+    });
+    expect(res.problems ?? res).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/Missing section/)]),
+    );
+  });
+});
