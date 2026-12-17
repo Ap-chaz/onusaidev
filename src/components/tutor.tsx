@@ -329,29 +329,40 @@ function inline(
   return inlineSegment(text, sources, onChip, key);
 }
 
+/**
+ * Citation chips are inserted where a case name was, which can split an italic span like
+ * `*{{case}}*` and leave literal asterisks. Chips are already styled, so drop the emphasis
+ * markers around any single-asterisk span that contains one (bold `**` is left alone).
+ */
+export function stripEmphasisAroundChips(text: string): string {
+  return text.replace(/(?<!\*)\*(?!\*)([^*\n]*\{\{[a-z0-9-]+\}\}[^*\n]*)(?<!\*)\*(?!\*)/g, "$1");
+}
+
 function inlineSegment(
   text: string,
   sources: SourceCitation[],
   onChip: (id: string) => void,
   key: string,
 ): ReactNode[] {
-  return text.split(/(\{\{[a-z0-9-]+\}\})/g).flatMap((part, i): ReactNode[] => {
-    if (!part) return [];
-    const m = /^\{\{([a-z0-9-]+)\}\}$/.exec(part);
-    if (!m) return renderFormattedText(part, `${key}-${i}`);
-    const src = sources.find((x) => x.id === m[1]);
-    return src
-      ? [
-          <button
-            key={`${key}-${i}`}
-            className="citation-chip inline"
-            onClick={() => onChip(src.id)}
-          >
-            [{src.shortLabel ?? src.citation}]
-          </button>,
-        ]
-      : [];
-  });
+  return stripEmphasisAroundChips(text)
+    .split(/(\{\{[a-z0-9-]+\}\})/g)
+    .flatMap((part, i): ReactNode[] => {
+      if (!part) return [];
+      const m = /^\{\{([a-z0-9-]+)\}\}$/.exec(part);
+      if (!m) return renderFormattedText(part, `${key}-${i}`);
+      const src = sources.find((x) => x.id === m[1]);
+      return src
+        ? [
+            <button
+              key={`${key}-${i}`}
+              className="citation-chip inline"
+              onClick={() => onChip(src.id)}
+            >
+              [{src.shortLabel ?? src.citation}]
+            </button>,
+          ]
+        : [];
+    });
 }
 function parseTableRow(line: string): string[] {
   const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
