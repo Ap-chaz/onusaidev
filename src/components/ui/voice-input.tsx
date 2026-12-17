@@ -53,11 +53,13 @@ export function VoiceMicButton({
   disabled = false,
   className = "",
   label = "Dictate with voice",
+  iconSize = 16,
 }: {
   onTranscript: (text: string) => void;
   disabled?: boolean;
   className?: string;
   label?: string;
+  iconSize?: number;
 }) {
   const { lang } = usePrefs();
   const [supported, setSupported] = useState(false);
@@ -149,7 +151,7 @@ export function VoiceMicButton({
       title={errorMsg || (listening ? "Listening… click to stop" : "Voice to text")}
       onClick={toggle}
     >
-      {listening ? <MicOff size={15} /> : <Mic size={15} />}
+      {listening ? <MicOff size={iconSize} /> : <Mic size={iconSize} />}
     </button>
   );
 }

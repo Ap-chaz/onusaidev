@@ -5283,10 +5283,26 @@ html[data-low-data] {
   border-radius: 999px;
   border: 1px solid var(--border, #e5e0d6);
   background: var(--surface, #fff);
-  color: var(--muted, #57534e);
+  color: var(--ink, #18181b);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.composer-right .voice-mic-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+}
+@media (max-width: 767px) {
+  .composer-right .voice-mic-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+  }
 }
 .voice-mic-btn:hover:not(:disabled) {
   color: var(--accent, #016a71);

@@ -106,6 +106,7 @@ export function Composer({
           </select>
           <VoiceMicButton
             disabled={busy}
+            iconSize={20}
             label="Dictate your question"
             onTranscript={(spoken) => setQuestion(appendTranscript(question, spoken))}
           />
