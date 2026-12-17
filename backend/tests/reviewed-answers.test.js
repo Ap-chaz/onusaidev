@@ -312,8 +312,25 @@ describe("Reviewed answers workflow", () => {
       .post("/api/admin/reviewed-answers/bulk-approve")
       .set(ORIGIN_HEADERS)
       .set("Cookie", adminCookie)
-      .send({ unitId: "contract", status: "draft", confirmed: true });
+      .send({ unitId: "contract", status: "draft", confirmed: true, expectedCount: 1 });
     expect(bulkRes.status).toBe(200);
     expect(bulkRes.body.approvedCount).toBe(1);
+
+    // Undo the last bulk approval: puts the batch back to draft
+    const undo = await request(app)
+      .post("/api/admin/reviewed-answers/bulk-approve/revert")
+      .set(ORIGIN_HEADERS)
+      .set("Cookie", adminCookie);
+    expect(undo.status).toBe(200);
+    expect(undo.body.revertedCount).toBe(1);
+
+    // A stale count is refused and approves nothing
+    const stale = await request(app)
+      .post("/api/admin/reviewed-answers/bulk-approve")
+      .set(ORIGIN_HEADERS)
+      .set("Cookie", adminCookie)
+      .send({ unitId: "contract", status: "draft", confirmed: true, expectedCount: 99 });
+    expect(stale.status).toBe(409);
+    expect(stale.body.error?.message ?? stale.body.message).toMatch(/Nothing was approved/);
   });
 });

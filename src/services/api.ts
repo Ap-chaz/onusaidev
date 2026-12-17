@@ -1,10 +1,4 @@
-import {
-  API_BASE_URL,
-  API_CONFIGURED,
-  liveFetch,
-  liveJson,
-  readApiError,
-} from "@/services/http";
+import { API_BASE_URL, API_CONFIGURED, liveFetch, liveJson, readApiError } from "@/services/http";
 import {
   cacheBriefs,
   cacheSavedLibrary,
@@ -96,15 +90,11 @@ export const USE_MOCK_API =
   !import.meta.env.PROD && import.meta.env["VITE_USE_MOCK_API"] === "true";
 /** Auth alone can call the Express service while the rest of the app stays on demo data. */
 export const AUTH_API_LIVE =
-  import.meta.env.PROD ||
-  import.meta.env["VITE_AUTH_API_MODE"] === "live" ||
-  !USE_MOCK_API;
+  import.meta.env.PROD || import.meta.env["VITE_AUTH_API_MODE"] === "live" || !USE_MOCK_API;
 /** Admin Console & Staff Flag Queue can call Express while study modules stay on demo data. */
-export const ADMIN_API_LIVE =
-  import.meta.env["VITE_ADMIN_API_MODE"] === "live" || !USE_MOCK_API;
+export const ADMIN_API_LIVE = import.meta.env["VITE_ADMIN_API_MODE"] === "live" || !USE_MOCK_API;
 /** Student Study Modules (briefs, saved shelf, flashcards, practice, groups) call Express. */
-export const STUDY_API_LIVE =
-  import.meta.env["VITE_STUDY_API_MODE"] === "live" || !USE_MOCK_API;
+export const STUDY_API_LIVE = import.meta.env["VITE_STUDY_API_MODE"] === "live" || !USE_MOCK_API;
 /** Lecturer Portal (classes, assignments, exams, marking, insights, reviews) calls Express. */
 export const LECTURER_API_LIVE =
   import.meta.env["VITE_LECTURER_API_MODE"] === "live" || !USE_MOCK_API;
@@ -223,7 +213,8 @@ async function withSyncedUser(profile: UserProfile): Promise<UserProfile> {
 
 export const api = {
   me: async (): Promise<UserProfile | null> => {
-    if (!AUTH_API_LIVE) return run<UserProfile | null>(({ mockApi }) => mockApi.me(), "/api/auth/me");
+    if (!AUTH_API_LIVE)
+      return run<UserProfile | null>(({ mockApi }) => mockApi.me(), "/api/auth/me");
     if (!API_CONFIGURED) return null;
     const response = await fetch(`${API_BASE_URL}/api/auth/me`, { credentials: "include" });
     if (response.status === 401) {
@@ -244,7 +235,12 @@ export const api = {
   },
   register: async (data: RegisterRequest): Promise<UserProfile> => {
     if (!AUTH_API_LIVE)
-      return run<UserProfile>(({ mockApi }) => mockApi.register(data), "/api/auth/register", "POST", data);
+      return run<UserProfile>(
+        ({ mockApi }) => mockApi.register(data),
+        "/api/auth/register",
+        "POST",
+        data,
+      );
     // The Express service validates strictly: send only the fields it accepts.
     await liveJson<{ user: BackendUserDto }>("/api/auth/register", "POST", {
       fullName: data.fullName,
@@ -327,7 +323,8 @@ export const api = {
     return run<UserProfile>(({ mockApi }) => mockApi.switchRole(role), "/api/auth/me");
   },
   logout: async () => {
-    if (!AUTH_API_LIVE) return run<void>(({ mockApi }) => mockApi.logout(), "/api/auth/logout", "POST");
+    if (!AUTH_API_LIVE)
+      return run<void>(({ mockApi }) => mockApi.logout(), "/api/auth/logout", "POST");
     await liveJson<{ ok: boolean }>("/api/auth/logout", "POST");
     if (USE_MOCK_API) {
       const { syncLiveSessionUser } = await loadMocks();
@@ -364,15 +361,27 @@ export const api = {
   getChat: async (id: string): Promise<ChatSession> =>
     AI_API_LIVE
       ? (await liveJson<{ data: ChatSession }>(`/api/chats/${encodeURIComponent(id)}`)).data
-      : run<ChatSession>(({ mockApi }) => mockApi.getChat(id), `/api/chats/${encodeURIComponent(id)}`),
+      : run<ChatSession>(
+          ({ mockApi }) => mockApi.getChat(id),
+          `/api/chats/${encodeURIComponent(id)}`,
+        ),
   deleteChat: async (id: string): Promise<void> =>
     AI_API_LIVE
       ? liveJson<void>(`/api/chats/${encodeURIComponent(id)}`, "DELETE")
-      : run<void>(({ mockApi }) => mockApi.deleteChat(id), `/api/chats/${encodeURIComponent(id)}`, "DELETE"),
+      : run<void>(
+          ({ mockApi }) => mockApi.deleteChat(id),
+          `/api/chats/${encodeURIComponent(id)}`,
+          "DELETE",
+        ),
   askTutor: async (data: AskTutorRequest): Promise<AskTutorResponse> =>
     AI_API_LIVE
       ? (await liveJson<{ data: AskTutorResponse }>("/api/chat/ask", "POST", data)).data
-      : run<AskTutorResponse>(({ mockApi }) => mockApi.askTutor(data), "/api/chat/ask", "POST", data),
+      : run<AskTutorResponse>(
+          ({ mockApi }) => mockApi.askTutor(data),
+          "/api/chat/ask",
+          "POST",
+          data,
+        ),
   /**
    * Streamed variant of askTutor (server-sent events). Text arrives through onDelta as a live
    * preview; the returned response is the persisted, verified answer and replaces the preview.
@@ -442,7 +451,8 @@ export const api = {
           data,
         ),
   getBriefs: async (): Promise<CaseBrief[]> => {
-    if (!STUDY_API_LIVE) return run<CaseBrief[]>(({ mockApi }) => mockApi.getBriefs(), "/api/briefs");
+    if (!STUDY_API_LIVE)
+      return run<CaseBrief[]>(({ mockApi }) => mockApi.getBriefs(), "/api/briefs");
     try {
       const briefs = (await liveJson<{ data: CaseBrief[] }>("/api/briefs")).data;
       void cacheBriefs(briefs);
@@ -454,9 +464,14 @@ export const api = {
     }
   },
   getBrief: async (id: string): Promise<CaseBrief> => {
-    if (!STUDY_API_LIVE) return run<CaseBrief>(({ mockApi }) => mockApi.getBrief(id), `/api/briefs/${encodeURIComponent(id)}`);
+    if (!STUDY_API_LIVE)
+      return run<CaseBrief>(
+        ({ mockApi }) => mockApi.getBrief(id),
+        `/api/briefs/${encodeURIComponent(id)}`,
+      );
     try {
-      const brief = (await liveJson<{ data: CaseBrief }>(`/api/briefs/${encodeURIComponent(id)}`)).data;
+      const brief = (await liveJson<{ data: CaseBrief }>(`/api/briefs/${encodeURIComponent(id)}`))
+        .data;
       void cacheBriefs([brief]);
       return brief;
     } catch (err) {
@@ -472,7 +487,12 @@ export const api = {
   addDocument: async (data: DocumentMetadataRequest): Promise<CorpusDocument> =>
     ADMIN_API_LIVE
       ? (await liveJson<{ data: CorpusDocument }>("/api/admin/documents", "POST", data)).data
-      : run<CorpusDocument>(({ mockApi }) => mockApi.addDocument(data), "/api/admin/documents", "POST", data),
+      : run<CorpusDocument>(
+          ({ mockApi }) => mockApi.addDocument(data),
+          "/api/admin/documents",
+          "POST",
+          data,
+        ),
   updateDocument: async (id: string, patch: UpdateDocumentRequest): Promise<CorpusDocument> => {
     if (!ADMIN_API_LIVE) {
       return run<CorpusDocument>(
@@ -537,7 +557,12 @@ export const api = {
         ),
   updateProfile: async (data: UpdateProfileRequest): Promise<UserProfile> => {
     if (!AUTH_API_LIVE)
-      return run<UserProfile>(({ mockApi }) => mockApi.updateProfile(data), "/api/me", "PATCH", data);
+      return run<UserProfile>(
+        ({ mockApi }) => mockApi.updateProfile(data),
+        "/api/me",
+        "PATCH",
+        data,
+      );
     // `institution` has no column in Phase 3 and would be rejected by the strict schema.
     const patch: BackendProfilePatch = {};
     if (data.fullName !== undefined) patch.fullName = data.fullName;
@@ -560,10 +585,15 @@ export const api = {
       await liveJson<{ ok: boolean }>(`/api/briefs/${encodeURIComponent(id)}/studied`, "POST");
       return;
     }
-    return run<void>(({ study }) => study.markStudied(id), `/api/briefs/${encodeURIComponent(id)}/studied`, "POST");
+    return run<void>(
+      ({ study }) => study.markStudied(id),
+      `/api/briefs/${encodeURIComponent(id)}/studied`,
+      "POST",
+    );
   },
   getSavedLibrary: async (): Promise<SavedLibrary> => {
-    if (!STUDY_API_LIVE) return run<SavedLibrary>(({ study }) => study.getSavedLibrary(), "/api/library");
+    if (!STUDY_API_LIVE)
+      return run<SavedLibrary>(({ study }) => study.getSavedLibrary(), "/api/library");
     try {
       const library = (await liveJson<{ data: SavedLibrary }>("/api/library")).data;
       void cacheSavedLibrary(library);
@@ -615,7 +645,11 @@ export const api = {
   deleteNote: async (id: string): Promise<void> =>
     STUDY_API_LIVE
       ? liveJson<void>(`/api/library/notes/${encodeURIComponent(id)}`, "DELETE")
-      : run<void>(({ study }) => study.deleteNote(id), `/api/library/notes/${encodeURIComponent(id)}`, "DELETE"),
+      : run<void>(
+          ({ study }) => study.deleteNote(id),
+          `/api/library/notes/${encodeURIComponent(id)}`,
+          "DELETE",
+        ),
   downloadOfflinePack: async (unitId: string): Promise<OfflinePack> => {
     if (!STUDY_API_LIVE) {
       return run<OfflinePack>(
@@ -673,7 +707,12 @@ export const api = {
   submitQuiz: async (data: QuizSubmissionRequest): Promise<QuizSubmissionResult> =>
     STUDY_API_LIVE
       ? (await liveJson<{ data: QuizSubmissionResult }>("/api/quizzes/submit", "POST", data)).data
-      : run<QuizSubmissionResult>(({ study }) => study.submitQuiz(data), "/api/quizzes/submit", "POST", data),
+      : run<QuizSubmissionResult>(
+          ({ study }) => study.submitQuiz(data),
+          "/api/quizzes/submit",
+          "POST",
+          data,
+        ),
   getPastPapers: async (): Promise<PastPaperQuestion[]> =>
     STUDY_API_LIVE
       ? (await liveJson<{ data: PastPaperQuestion[] }>("/api/past-papers")).data
@@ -681,7 +720,12 @@ export const api = {
   reviewIrac: async (data: IracReviewRequest): Promise<IracReviewResponse> =>
     STUDY_API_LIVE
       ? (await liveJson<{ data: IracReviewResponse }>("/api/irac/review", "POST", data)).data
-      : run<IracReviewResponse>(({ study }) => study.reviewIrac(data), "/api/irac/review", "POST", data),
+      : run<IracReviewResponse>(
+          ({ study }) => study.reviewIrac(data),
+          "/api/irac/review",
+          "POST",
+          data,
+        ),
   addGroupCard: async (groupId: string, front: string, back: string): Promise<StudyGroup> =>
     STUDY_API_LIVE
       ? (
@@ -697,7 +741,11 @@ export const api = {
           "POST",
           { front, back },
         ),
-  reviewGroupCard: async (groupId: string, cardId: string, correct: boolean): Promise<StudyGroup> =>
+  reviewGroupCard: async (
+    groupId: string,
+    cardId: string,
+    correct: boolean,
+  ): Promise<StudyGroup> =>
     STUDY_API_LIVE
       ? (
           await liveJson<{ data: StudyGroup }>(
@@ -840,10 +888,15 @@ export const api = {
             side,
           })
         ).data
-      : run<MootSession>(({ study }) => study.startMoot(problemId, side), "/api/moot/sessions", "POST", {
-          problemId,
-          side,
-        }),
+      : run<MootSession>(
+          ({ study }) => study.startMoot(problemId, side),
+          "/api/moot/sessions",
+          "POST",
+          {
+            problemId,
+            side,
+          },
+        ),
   submitMootRound: async (data: MootSubmitRequest): Promise<MootSession> =>
     AI_API_LIVE
       ? (
@@ -890,7 +943,12 @@ export const api = {
   createFlashcard: async (data: CreateFlashcardRequest): Promise<FlashcardItem> =>
     STUDY_API_LIVE
       ? (await liveJson<{ data: FlashcardItem }>("/api/flashcards", "POST", data)).data
-      : run<FlashcardItem>(({ study }) => study.createFlashcard(data), "/api/flashcards", "POST", data),
+      : run<FlashcardItem>(
+          ({ study }) => study.createFlashcard(data),
+          "/api/flashcards",
+          "POST",
+          data,
+        ),
   flashcardsFromAnswer: async (messageId: string): Promise<{ created: number }> => {
     if (!STUDY_API_LIVE) {
       return run<{ created: number }>(
@@ -1105,10 +1163,11 @@ export const api = {
   getLecturerAssignments: async (): Promise<LecturerAssignment[]> =>
     LECTURER_API_LIVE
       ? (await liveJson<{ data: LecturerAssignment[] }>("/api/lecturer/v2/assignments")).data
-      : run<LecturerAssignment[]>(({ lec }) => lec.getLecturerAssignments(), "/api/lecturer/v2/assignments"),
-  saveLecturerAssignment: async (
-    d: SaveLecturerAssignmentRequest,
-  ): Promise<LecturerAssignment> =>
+      : run<LecturerAssignment[]>(
+          ({ lec }) => lec.getLecturerAssignments(),
+          "/api/lecturer/v2/assignments",
+        ),
+  saveLecturerAssignment: async (d: SaveLecturerAssignmentRequest): Promise<LecturerAssignment> =>
     LECTURER_API_LIVE
       ? (
           await liveJson<{ data: LecturerAssignment }>(
@@ -1165,7 +1224,12 @@ export const api = {
     LECTURER_API_LIVE
       ? (await liveJson<{ data: LecturerExam }>("/api/lecturer/exams", d.id ? "PUT" : "POST", d))
           .data
-      : run<LecturerExam>(({ lec }) => lec.saveExam(d), "/api/lecturer/exams", d.id ? "PUT" : "POST", d),
+      : run<LecturerExam>(
+          ({ lec }) => lec.saveExam(d),
+          "/api/lecturer/exams",
+          d.id ? "PUT" : "POST",
+          d,
+        ),
   releaseExam: async (id: string): Promise<LecturerExam> =>
     LECTURER_API_LIVE
       ? (
@@ -1191,10 +1255,7 @@ export const api = {
     LECTURER_API_LIVE
       ? (await liveJson<{ data: MarkingSubmission[] }>("/api/lecturer/submissions")).data
       : run<MarkingSubmission[]>(({ lec }) => lec.getSubmissions(), "/api/lecturer/submissions"),
-  markSubmission: async (
-    id: string,
-    d: MarkSubmissionRequest,
-  ): Promise<MarkingSubmission> =>
+  markSubmission: async (id: string, d: MarkSubmissionRequest): Promise<MarkingSubmission> =>
     LECTURER_API_LIVE
       ? (
           await liveJson<{ data: MarkingSubmission }>(
@@ -1288,7 +1349,12 @@ export const api = {
   createAnnouncement: async (d: CreateAnnouncementRequest): Promise<Announcement> =>
     LECTURER_API_LIVE
       ? (await liveJson<{ data: Announcement }>("/api/lecturer/announcements", "POST", d)).data
-      : run<Announcement>(({ lec }) => lec.createAnnouncement(d), "/api/lecturer/announcements", "POST", d),
+      : run<Announcement>(
+          ({ lec }) => lec.createAnnouncement(d),
+          "/api/lecturer/announcements",
+          "POST",
+          d,
+        ),
   deleteAnnouncement: async (id: string): Promise<void> =>
     LECTURER_API_LIVE
       ? liveJson<void>(`/api/lecturer/announcements/${encodeURIComponent(id)}`, "DELETE")
@@ -1304,7 +1370,12 @@ export const api = {
   saveLecturerSettings: async (d: LecturerSettings): Promise<LecturerSettings> =>
     LECTURER_API_LIVE
       ? (await liveJson<{ data: LecturerSettings }>("/api/lecturer/settings", "PUT", d)).data
-      : run<LecturerSettings>(({ lec }) => lec.saveLecturerSettings(d), "/api/lecturer/settings", "PUT", d),
+      : run<LecturerSettings>(
+          ({ lec }) => lec.saveLecturerSettings(d),
+          "/api/lecturer/settings",
+          "PUT",
+          d,
+        ),
   // Lecturer portal
   getAssignments: () =>
     run<GroupAssignment[]>(({ study }) => study.getAssignments(), "/api/lecturer/assignments"),
@@ -1315,7 +1386,8 @@ export const api = {
       "POST",
       data,
     ),
-  getAnalytics: () => run<LecturerAnalytics>(({ study }) => study.getAnalytics(), "/api/lecturer/analytics"),
+  getAnalytics: () =>
+    run<LecturerAnalytics>(({ study }) => study.getAnalytics(), "/api/lecturer/analytics"),
   endorseBrief: (id: string, endorsed: boolean) =>
     run<unknown>(
       ({ study }) => study.endorseBrief(id, endorsed),
@@ -1333,7 +1405,12 @@ export const api = {
   initiateStk: async (data: MpesaCheckoutRequest): Promise<MpesaPaymentStatus> =>
     !USE_MOCK_API
       ? (await liveJson<{ data: MpesaPaymentStatus }>("/api/billing/mpesa/stk", "POST", data)).data
-      : run<MpesaPaymentStatus>(({ study }) => study.initiateStk(data), "/api/billing/mpesa/stk", "POST", data),
+      : run<MpesaPaymentStatus>(
+          ({ study }) => study.initiateStk(data),
+          "/api/billing/mpesa/stk",
+          "POST",
+          data,
+        ),
   getStkStatus: async (checkoutId: string): Promise<MpesaPaymentStatus> =>
     !USE_MOCK_API
       ? (
@@ -1438,13 +1515,7 @@ export const api = {
       : run<UsageSettings>(({ study }) => study.getUsageSettings(), "/api/admin/usage/settings"),
   updateUsageSettings: async (patch: Partial<UsageSettings>): Promise<UsageSettings> =>
     ADMIN_API_LIVE
-      ? (
-          await liveJson<{ data: UsageSettings }>(
-            "/api/admin/usage/settings",
-            "PATCH",
-            patch,
-          )
-        ).data
+      ? (await liveJson<{ data: UsageSettings }>("/api/admin/usage/settings", "PATCH", patch)).data
       : run<UsageSettings>(
           ({ study }) => study.updateUsageSettings(patch),
           "/api/admin/usage/settings",
@@ -1579,12 +1650,16 @@ export const api = {
   bulkApproveReviewedAnswers: async (
     unitId: string,
     status: string,
+    expectedCount: number,
   ): Promise<{ approvedCount: number }> =>
     liveJson("/api/admin/reviewed-answers/bulk-approve", "POST", {
       unitId,
       status,
       confirmed: true,
+      expectedCount,
     }),
+  revertLastBulkApproval: async (): Promise<{ revertedCount: number }> =>
+    liveJson("/api/admin/reviewed-answers/bulk-approve/revert", "POST", {}),
   getCorpusSuggestions: async (): Promise<CorpusSuggestionItem[]> => {
     if (!AUTH_API_LIVE) return [];
     const res = await liveJson<{ items: CorpusSuggestionItem[] }>("/api/admin/corpus-suggestions");

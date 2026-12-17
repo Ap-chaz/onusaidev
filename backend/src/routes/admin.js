@@ -165,11 +165,16 @@ export function adminRouter({ auth, service, consoleService, aiService }) {
         res.json(await aiService.bulkApproveReviewedAnswers({ ...req.body, actor: req.user }));
       },
     );
+    router.post("/reviewed-answers/bulk-approve/revert", async (_req, res) => {
+      res.json(await aiService.revertLastBulkApproval());
+    });
     router.post(
       "/reviewed-answers/:id/approve",
       validate({ params: reviewedAnswerIdParamSchema }),
       async (req, res) => {
-        res.json({ item: await aiService.approveReviewedAnswer({ id: req.params.id, actor: req.user }) });
+        res.json({
+          item: await aiService.approveReviewedAnswer({ id: req.params.id, actor: req.user }),
+        });
       },
     );
     router.post(
