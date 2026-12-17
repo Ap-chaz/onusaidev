@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createAiProvider } from "../src/integrations/ai-provider.js";
 import {
+  PROBLEM_SYSTEM_PROMPT,
   escapeXmlContent,
   formatCaseBriefXml,
   formatSourceBlockXml,
@@ -100,6 +101,8 @@ describe("Phase 1 Guardrails, Multi-Jurisdiction, Caching & Outage Resilience", 
 
     expect(getStudyLevelInstruction("LLB_1")).toContain("LLB Year 1");
     expect(getStudyLevelInstruction("KSL_ATP")).toContain("Kenya School of Law");
+    expect(PROBLEM_SYSTEM_PROMPT).toContain("material facts");
+    expect(PROBLEM_SYSTEM_PROMPT).toContain("never invent case facts");
   });
 
   it("runs analyzeProblemQuestion in a single merged LLM call and falls back deterministically on failure", async () => {

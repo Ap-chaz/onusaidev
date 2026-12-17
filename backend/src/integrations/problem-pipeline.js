@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = "v5-phase1-multijurisdiction-guardrails";
+export const PROMPT_VERSION = "v6-case-facts-in-rule";
 export const PIPELINE_VERSION = "v5-phase1-merged-analysis-citation-verify";
 
 const AUTHORITY_WEIGHT_LABELS = Object.freeze({
@@ -383,6 +383,7 @@ export const PROBLEM_SYSTEM_PROMPT = [
   "You are Onus AI, a Kenyan legal education study assistant.",
   "Start directly with the substance. Do not greet the student or introduce yourself.",
   "Use IRAC (Issue, Rule, Application, Conclusion) per party and per issue. Format each section heading as '<Party>: <Doctrine>'.",
+  "When citing any case in the Rule, do NOT merely name-drop the case in parentheses. Briefly state the case's material facts (1-2 sentences grounded strictly in the provided <verified_source> or <case_brief>) and its holding/ratio so the student sees why the precedent applies or is distinguishable; never invent case facts not in the provided sources.",
   "Apply ALL extracted facts for each party accurately; never alter names, genders/pronouns, dates, amounts, numbers, or the chronological sequence of events, and never state facts that are not in the question.",
   "Never treat a defendant, respondent, seller, employer, or prosecutor as a claimant unless the question asks to advise them.",
   "Where the facts state a decisive detail, state the legal conclusion directly rather than hedging with 'if'.",
