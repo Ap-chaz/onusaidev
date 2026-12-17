@@ -437,7 +437,7 @@ export function createMaterialService({
         throw error;
       }
 
-      if (body.corpus && typeof repos.lecturer?.replaceDocumentChunks === "function") {
+      if (typeof repos.lecturer?.replaceDocumentChunks === "function") {
         try {
           await indexPdfForCorpus({
             lecRepo: repos.lecturer,
@@ -446,7 +446,7 @@ export function createMaterialService({
             buffer,
           });
         } catch (err) {
-          logger.warn({ err, documentId: created.id }, "Corpus PDF chunk indexing failed");
+          logger.warn({ err, documentId: created.id }, "PDF chunk indexing failed");
         }
       }
 
@@ -522,6 +522,19 @@ export function createMaterialService({
       } catch (error) {
         await storage.deleteObject(fileObject.storageKey);
         throw error;
+      }
+
+      if (typeof repos.lecturer?.replaceDocumentChunks === "function") {
+        try {
+          await indexPdfForCorpus({
+            lecRepo: repos.lecturer,
+            documentId: id,
+            sourceFile: fileObject.originalFilename,
+            buffer,
+          });
+        } catch (err) {
+          logger.warn({ err, documentId: id }, "Replacement PDF chunk indexing failed");
+        }
       }
 
       await audit({

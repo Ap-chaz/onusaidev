@@ -839,6 +839,7 @@ export function createAiService({
     let topic = null;
     let effectiveUnitId = input.unitId;
     let sources = [];
+    let courseNotes = [];
     let generated = null;
     let cachedHit = null;
 
@@ -1030,18 +1031,42 @@ export function createAiService({
           ? await studyRepo.findBriefById(sources[0].id)
           : null;
 
+      // Retrieve matching excerpts from uploaded lecturer/course PDF notes BEFORE generation
+      // so Onus can draw on newly uploaded daily notes alongside the verified corpus.
+      try {
+        const studyUnit =
+          effectiveUnitId && effectiveUnitId !== "all" && typeof studyRepo?.findUnitById === "function"
+            ? await studyRepo.findUnitById(effectiveUnitId)
+            : null;
+        courseNotes = await retrieveCourseNotes({
+          lecturerRepo: repos.lecturer,
+          studyUnit,
+          question: input.question,
+          max: 4,
+          fallbackAllUnits: true,
+        });
+      } catch (err) {
+        logger.warn({ err }, "Course notes lookup failed");
+      }
+
+      const lecturerMaterials = courseNotes.map(
+        (n) =>
+          `${n.title}${n.lectureDate ? ` (${n.lectureDate})` : ""}${n.page ? `, p. ${n.page}` : ""}:\n${n.text}`,
+      );
+
       // Route by difficulty before the cache key, because the key includes the model.
       difficulty = classifyDifficulty({
         question: input.question,
         mode: input.mode,
         problemMode: false,
-        sourcesCount: sources.length,
+        sourcesCount: sources.length + courseNotes.length,
       });
       if (typeof aiProvider.resolveModel === "function") {
         activeModel = aiProvider.resolveModel(input.mode, false, difficulty);
       }
 
       const sortedSourceIds = sources.map((s) => s.id).sort();
+      const sortedNoteIds = courseNotes.map((n) => n.id).sort();
       const normalizedQuestion = input.question.trim().toLowerCase().replace(/\s+/g, " ");
       const cacheKey = createHash("sha256")
         .update(
@@ -1054,6 +1079,7 @@ export function createAiService({
             studyLevel,
             question: normalizedQuestion,
             sourceIds: sortedSourceIds,
+            noteIds: sortedNoteIds,
             topicId: lastAssistant?.topicId ?? null,
             historyHash,
             corpusVersion,
@@ -1063,7 +1089,7 @@ export function createAiService({
         )
         .digest("hex");
 
-      if (sources.length > 0 && typeof aiRepo.findCachedAnswer === "function") {
+      if ((sources.length > 0 || courseNotes.length > 0) && typeof aiRepo.findCachedAnswer === "function") {
         cachedHit = await aiRepo.findCachedAnswer(cacheKey).catch((err) => {
           logger.warn({ err }, "AI answer cache lookup failed");
           return null;
@@ -1081,6 +1107,7 @@ export function createAiService({
           sources,
           topic,
           brief,
+          lecturerMaterials,
           conversationHistory,
           studyLevel,
           difficulty,
@@ -1121,20 +1148,22 @@ export function createAiService({
     const latencyMs = Math.max(1, Date.now() - startedMs);
     const verification = generated.verification;
 
-    // Lecturer notes live in their own channel: shown beside the answer, never cited as law.
-    let courseNotes = [];
-    try {
-      const studyUnit =
-        typeof studyRepo?.findUnitById === "function"
-          ? await studyRepo.findUnitById(effectiveUnitId)
-          : null;
-      courseNotes = await retrieveCourseNotes({
-        lecturerRepo: repos.lecturer,
-        studyUnit,
-        question: input.question,
-      });
-    } catch (err) {
-      logger.warn({ err }, "Course notes lookup failed");
+    // For problem-pipeline turns (where courseNotes wasn't populated above), still look up matching course notes.
+    if (courseNotes.length === 0) {
+      try {
+        const studyUnit =
+          effectiveUnitId && effectiveUnitId !== "all" && typeof studyRepo?.findUnitById === "function"
+            ? await studyRepo.findUnitById(effectiveUnitId)
+            : null;
+        courseNotes = await retrieveCourseNotes({
+          lecturerRepo: repos.lecturer,
+          studyUnit,
+          question: input.question,
+          fallbackAllUnits: true,
+        });
+      } catch (err) {
+        logger.warn({ err }, "Course notes lookup failed");
+      }
     }
 
     const ts = now().toISOString();

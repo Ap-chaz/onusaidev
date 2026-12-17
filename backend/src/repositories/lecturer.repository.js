@@ -513,20 +513,28 @@ export function createLecturerRepository(pool) {
     async findCourseNoteChunks({ unitCode, unitName, limit = 600 }) {
       const code = String(unitCode ?? "").trim().toLowerCase();
       const name = String(unitName ?? "").trim().toLowerCase();
-      if (!code && !name) return [];
-      const [rows] = await pool.execute(
-        `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
-                m.title AS material_title, m.lecture_date
-         FROM lecturer_document_chunks c
-         JOIN materials m ON m.id = c.document_id
-         JOIN units u ON u.id = m.unit_id
-         WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
-           AND c.status = 'verbatim' AND c.content <> ''
-           AND (LOWER(u.code) = ? OR LOWER(u.title) = ?)
-         ORDER BY m.lecture_date ASC, c.document_id ASC, c.chunk_order ASC
-         LIMIT ${Number(limit) | 0}`,
-        [code || "\u0000", name || "\u0000"],
-      );
+      const hasUnitFilter = Boolean(code || name);
+      const sql = hasUnitFilter
+        ? `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
+                  m.title AS material_title, m.lecture_date
+           FROM lecturer_document_chunks c
+           JOIN materials m ON m.id = c.document_id
+           JOIN units u ON u.id = m.unit_id
+           WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
+             AND c.status = 'verbatim' AND c.content <> ''
+             AND (LOWER(u.code) = ? OR LOWER(u.title) = ?)
+           ORDER BY m.lecture_date DESC, c.document_id ASC, c.chunk_order ASC
+           LIMIT ${Number(limit) | 0}`
+        : `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
+                  m.title AS material_title, m.lecture_date
+           FROM lecturer_document_chunks c
+           JOIN materials m ON m.id = c.document_id
+           WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
+             AND c.status = 'verbatim' AND c.content <> ''
+           ORDER BY m.lecture_date DESC, c.document_id ASC, c.chunk_order ASC
+           LIMIT ${Number(limit) | 0}`;
+      const params = hasUnitFilter ? [code || "\u0000", name || "\u0000"] : [];
+      const [rows] = await pool.execute(sql, params);
       return rows.map((r) => ({
         id: r.id,
         documentId: r.document_id,

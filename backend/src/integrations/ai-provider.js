@@ -634,7 +634,10 @@ export function createAiProvider({ config, logger }) {
      * }} input
      */
     async generateTutorAnswer(input) {
-      if (!input.sources.length) {
+      const hasLecturerMaterials =
+        Array.isArray(input.lecturerMaterials) &&
+        input.lecturerMaterials.some((m) => m && String(m).trim());
+      if (!input.sources.length && !hasLecturerMaterials) {
         return {
           contentMarkdown: `I couldn't verify a source for that in the current Kenyan law corpus.\n\n${input.language === "sw" ? DISCLAIMER_SW : DISCLAIMER_EN}`,
           verification: {
@@ -688,7 +691,7 @@ export function createAiProvider({ config, logger }) {
         const systemPrompt = [
           "You are Onus AI, a Kenyan legal education study assistant.",
           "Start directly with the substance. Do not greet the student, do not introduce yourself, and do not say 'I am happy to help'.",
-          "Cite ONLY the verified authorities (statutes, case law, constitutional provisions) AND jurisprudential theories/doctrines provided in <verified_source> blocks below.",
+          "Cite ONLY the verified authorities (statutes, case law, constitutional provisions), jurisprudential theories/doctrines provided in <verified_source> blocks, and uploaded course notes provided in <lecturer_material> blocks below. If the provided blocks do NOT actually cover the specific concept or theory asked by the student, state honestly that it is not covered in the current corpus or uploaded notes — NEVER invent or substitute an unrelated theory from outside memory.",
           "Give a thorough, well-structured, exam-ready explanation using all relevant facts, arguments, reasoning, principles, and nuances from the provided sources — do not over-summarize. Whenever you cite a case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding instead of merely name-dropping it. Never fabricate cases, statutes, citations, or facts.",
           "Never mention or attribute law to university lecture-note titles or internal corpus labels (NEVER write 'according to JKUAT notes', 'as noted in the JKUAT Legal Systems & Methods notes', 'Kabarak notes', 'Githii Mweru's notes', or 'the provided notes state'). State the legal principles, constitutional articles, statutes, and cases directly as authoritative Kenyan law.",
           "Respect jurisdiction and authority weight (Binding Kenyan Authority vs Received Common Law vs Persuasive Comparative Authority vs Doctrinal Theory). Never present an OVERRULED authority as good law, and clearly flag DISTINGUISHED / NARROWED limitations.",
@@ -739,7 +742,9 @@ export function createAiProvider({ config, logger }) {
               unverifiedFilteredCount: citeCheck.unverifiedCount,
               reviewStatus: "unreviewed",
               note: citeCheck.passed
-                ? `Generated with ${activeModel} grounded strictly in ${input.sources.length} verified Kenyan source(s).`
+                ? input.sources.length > 0
+                  ? `Generated with ${activeModel} grounded strictly in ${input.sources.length} verified Kenyan source(s)${hasLecturerMaterials ? " and uploaded course notes" : ""}.`
+                  : `Generated with ${activeModel} grounded in uploaded course notes.`
                 : `Generated with ${activeModel}; ${citeCheck.unverifiedCount} citation(s) (${citeCheck.unverified.join(", ")}) could not be matched to the retrieved sources.`,
             },
           };
@@ -766,18 +771,30 @@ export function createAiProvider({ config, logger }) {
         }
       }
 
-      const groundedMd = buildGroundedMarkdown(input);
+      const groundedMd =
+        input.sources.length > 0
+          ? buildGroundedMarkdown(input)
+          : [
+              "### From Uploaded Course Notes",
+              "",
+              ...(input.lecturerMaterials ?? []).map((m) => `- ${String(m).trim()}`),
+              "",
+              input.language === "sw" ? DISCLAIMER_SW : DISCLAIMER_EN,
+            ].join("\n");
       const citeCheck = verifyAllCitationsAgainstSources(groundedMd, input.sources);
       return {
         contentMarkdown: groundedMd,
         verification: {
-          verificationStage: citeCheck.passed ? "verified" : "partial",
+          verificationStage: citeCheck.passed || hasLecturerMaterials ? "verified" : "partial",
           citationsVerified: citeCheck.passed,
           reasoningCheck: "not_run",
           verifiedCount: input.sources.length,
           unverifiedFilteredCount: citeCheck.unverifiedCount,
           reviewStatus: "unreviewed",
-          note: "Grounded retrieval from verified Kenyan sources (no external generative model configured).",
+          note:
+            input.sources.length > 0
+              ? "Grounded retrieval from verified Kenyan sources (no external generative model configured)."
+              : "Grounded in uploaded course notes.",
         },
       };
     },
