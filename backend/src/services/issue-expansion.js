@@ -222,12 +222,13 @@ export function reportStyleQuery(issue) {
 
 const GENERIC_TAGS = new Set(["general_legal_issue", "general", "other", "unknown"]);
 const JUNK_PARTY = /^(on|in|at|by|to|you|your|ksh|kshs|kes|the|a|an|his|her|their)\b|\d/i;
+const ORG_WORDS = /\b(campus|university|college|school|exam|cat|jkuat|faculty|department)\b/i;
 
 /** True when a "party" is a real person or entity name, not a fragment like "On Monday Philip". */
 export function isRealPartyName(name) {
   const n = String(name ?? "").trim();
   if (n.length < 2 || n.split(/\s+/).length > 4) return false;
-  return !JUNK_PARTY.test(n);
+  return !JUNK_PARTY.test(n) && !ORG_WORDS.test(n);
 }
 
 /**
@@ -264,4 +265,29 @@ export function sanitizeProblemAnalysis(facts, issues) {
       return isOpponent || hasIssue ? p : { ...p, role: "witness" };
     });
   return { facts: { ...(facts ?? {}), parties }, issues: keptIssues };
+}
+
+/**
+ * A spotted issue can name a doctrine the facts clearly raise (e.g. an advertisement) yet end up with
+ * no sources, and the supplementary step skips it because "an issue already covers it". Find those so
+ * the doctrine's own query can be run for them.
+ *
+ * @param {string} question
+ * @param {Array<{ iss: any, issSources: any[] }>} entries
+ */
+export function issuesNeedingBoost(question, entries) {
+  const q = String(question ?? "");
+  const out = [];
+  for (const d of DETECTORS) {
+    if (!d.test(q)) continue;
+    const entry = entries.find(
+      (e) =>
+        (e.issSources?.length ?? 0) === 0 &&
+        d.covers.test(
+          `${e.iss.doctrine_tag ?? ""} ${e.iss.doctrine_name ?? ""} ${e.iss.issue ?? ""}`,
+        ),
+    );
+    if (entry) out.push({ entry, query: d.query });
+  }
+  return out;
 }
