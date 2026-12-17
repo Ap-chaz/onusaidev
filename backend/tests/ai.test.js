@@ -278,6 +278,20 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
     expect(metaFollowUp.body.data.assistantMessage.verification.verificationStage).toBe("verified");
     expect(metaFollowUp.body.data.assistantMessage.sources).toEqual([]);
 
+    // Follow-up asking to simplify a legal answer MUST stay grounded (not hijacked by conversational mode)
+    const simplifyFollowUp = await request(app)
+      .post("/api/chat/ask")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({
+        chatId: ask.body.data.chatId,
+        unitId: "contract",
+        mode: "explain_simply",
+        question: "Can you simplify kindly",
+      })
+      .expect(200);
+    expect(simplifyFollowUp.body.data.assistantMessage.sources.length).toBeGreaterThan(0);
+
     // Flagging marks the message and creates an open flag record
     const flagged = await request(app)
       .post(`/api/chats/${ask.body.data.assistantMessage.id}/flag`)
@@ -296,7 +310,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       .set("Cookie", cookiesA)
       .expect(200);
     expect(chat.body.data.messages[1].flagged).toBe(true);
-    expect(repos.ai._evalRecords.length).toBe(2);
+    expect(repos.ai._evalRecords.length).toBe(3);
   });
 
   it("enforces student daily query limit from usage_settings", async () => {

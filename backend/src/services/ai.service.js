@@ -56,13 +56,16 @@ const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
  * }} deps
  */
 const LEGAL_KEYWORD_GUARD =
-  /\b(contract|tort|tortious|murder|manslaughter|constitution|constitutional|article|section|cap|act|statute|case|law|legal|advise|liability|negligence|offer|acceptance|consideration|privity|estoppel|muruatetu|carlill|donoghue|sfl|jurisprudence|positivism|natural law|court|appeal|remedy|damages|crime|criminal|precedent|ratio|holding|judgment|plaintiff|defendant|claimant|appellant|respondent|parliament|judiciary|equity|trust|succession|evidence|defamation|trespass|nuisance|battery|assault|breach|frustration|misrepresentation|duress|illegality|bill of rights|devolution|separation of powers|rule of law|grundnorm|utilitarianism)\b/i;
+  /\b(contract|tort|tortious|murder|manslaughter|constitution|constitutional|article|section|cap|act|statute|case|law|legal|advise|liability|negligence|offer|acceptance|consideration|privity|estoppel|muruatetu|carlill|donoghue|sfl|jurisprudence|positivism|natural law|court|appeal|remedy|damages|crime|criminal|precedent|ratio|holding|judgment|plaintiff|defendant|claimant|appellant|respondent|parliament|judiciary|legislature|executive|equity|trust|succession|evidence|defamation|trespass|nuisance|battery|assault|breach|frustration|misrepresentation|duress|illegality|bill of rights|devolution|sovereignty|separation of powers?|checks and balances|judicial review|rule of law|grundnorm|utilitarianism)\b/i;
 
 const CASE_OR_STATUTE_GUARD =
   /(?:\b[A-Z][a-z]+\s+v\.?\s+[A-Z][a-z]+|\[\d{4}\]\s*(?:eKLR|KLR|QB|AC|WLR|EA|All\s*ER)|\b(?:s|sec|art|cap)\.?\s*\d+|\b(?:19|20)\d{2}\b)/;
 
+const LEGAL_FOLLOWUP_GUARD =
+  /\b(simplify|simpler|explain|summarize|summarise|elaborate|break\s+down|clarify|expand|shorter|in\s+simple\s+terms|give\s+(?:me\s+)?examples?|irac)\b/i;
+
 const CONVERSATIONAL_META_SIGNAL =
-  /\b(you|your|yourself|onus|this app|this platform|bot|assistant|tutor|accurate|accuracy|reliable|reliability|trust|hallucinat|chatgpt|claude|gemini|offline|units|subjects|modes|how do i study|study tips|exam tips|prepare for|revise|revision|stressed|tired|overwhelmed|joke|chat|talk to me|who made|who built|alvan)\b/i;
+  /(?:\b(?:who\s+(?:created|built|made)\s+you|how\s+accurate\s+are\s+you|can\s+i\s+trust\s+(?:you|your)|are\s+you\s+(?:accurate|reliable|better)|how\s+do\s+you\s+work|what\s+are\s+you|tell\s+me\s+about\s+yourself|onus|this\s+app|this\s+platform|chatbot|hallucinat|chatgpt|claude|gemini|work\s+offline|which\s+units|what\s+units|which\s+subjects|how\s+do\s+i\s+study|study\s+tips|exam\s+tips|prepare\s+for\s+my\s+(?:exam|cat)|stressed|overwhelmed|tell\s+me\s+a\s+joke|who\s+made|who\s+built|alvan)\b)/i;
 
 function isConversationalOrMetaQuestion(
   question,
@@ -72,6 +75,7 @@ function isConversationalOrMetaQuestion(
   const raw = String(question ?? "").trim();
   if (!raw || raw.length > 220) return false;
   if (LEGAL_KEYWORD_GUARD.test(raw) || CASE_OR_STATUTE_GUARD.test(raw)) return false;
+  if (LEGAL_FOLLOWUP_GUARD.test(raw)) return false;
   if (isProblemQuestion(raw, mode)) return false;
   if (lastAssistantWasConversational && raw.length <= 120) return true;
   return CONVERSATIONAL_META_SIGNAL.test(raw);
@@ -955,6 +959,21 @@ export function createAiService({
       });
       topic = retrieved.topic;
       sources = retrieved.sources;
+      if (sources.length === 0 && LEGAL_FOLLOWUP_GUARD.test(input.question) && existingChat) {
+        const lastGrounded = [...existingChat.messages]
+          .reverse()
+          .find((m) => m.role === "assistant" && Array.isArray(m.sources) && m.sources.length > 0);
+        if (lastGrounded) {
+          const sourceById = new Map(allSources.map((s) => [s.id, s]));
+          sources = lastGrounded.sources
+            .map((s) => sourceById.get(s.id) ?? s)
+            .filter(Boolean)
+            .map((s, idx) => ({ ...s, index: idx + 1 }));
+          if (lastGrounded.unitId && lastGrounded.unitId !== "all") {
+            effectiveUnitId = lastGrounded.unitId;
+          }
+        }
+      }
       if ((!input.unitId || input.unitId === "all") && retrieved.detectedUnitId) {
         effectiveUnitId = retrieved.detectedUnitId;
       } else if (
