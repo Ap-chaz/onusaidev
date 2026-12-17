@@ -408,11 +408,12 @@ export const api = {
       }
       const body = parsed as {
         stage?: string;
+        detail?: string;
         text?: string;
         message?: string;
         data?: AskTutorResponse;
       };
-      if (event === "status" && body.stage) handlers.onStatus?.(body.stage);
+      if (event === "status" && body.stage) handlers.onStatus?.(body.stage, body.detail);
       else if (event === "delta" && body.text) handlers.onDelta?.(body.text);
       else if (event === "final" && body.data) final = body.data;
       else if (event === "error") {

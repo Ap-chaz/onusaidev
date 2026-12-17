@@ -247,6 +247,7 @@ export function TutorHome({ prefill }: { prefill: string }) {
           <LiveAnswer
             text={live.text}
             stage={live.stage}
+            detail={live.detail}
             fallback="Retrieving verified sources and preparing your answer…"
           />
         )}
@@ -388,34 +389,66 @@ function parseTableAlignments(line: string): ("left" | "center" | "right")[] {
 function useLiveAnswer() {
   const [text, setText] = useState("");
   const [stage, setStage] = useState("");
+  const [detail, setDetail] = useState("");
   const reset = useCallback(() => {
     setText("");
     setStage("");
+    setDetail("");
   }, []);
   const handlers = useMemo(
     () => ({
       onDelta: (d: string) => setText((prev) => prev + d),
-      onStatus: (s: string) => {
+      onStatus: (s: string, d?: string) => {
         setStage(s);
+        setDetail(d ?? "");
         if (s === "writing") setText("");
       },
     }),
     [],
   );
-  return { text, stage, reset, handlers };
+  return { text, stage, detail, reset, handlers };
 }
 
 const STAGE_LABELS: Record<string, string> = {
+  analysing: "Reading your question and spotting the legal issues…",
+  researching: "Finding the authorities for each issue…",
   searching: "Searching the verified corpus…",
+  drafting: "Drafting your answer…",
   writing: "Writing your answer…",
+  revising: "Improving the draft after checking it…",
   checking: "Checking each statement against its source…",
 };
 
-function LiveAnswer({ text, stage, fallback }: { text: string; stage: string; fallback: string }) {
+/** Seconds since mount, so a long problem answer visibly keeps moving. */
+function useElapsedSeconds(): number {
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setSecs((n) => n + 1), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  return secs;
+}
+
+function LiveAnswer({
+  text,
+  stage,
+  detail = "",
+  fallback,
+}: {
+  text: string;
+  stage: string;
+  detail?: string;
+  fallback: string;
+}) {
+  const secs = useElapsedSeconds();
+  const label = STAGE_LABELS[stage] ?? fallback;
+  const timer = secs >= 3 ? ` (${secs}s)` : "";
   if (!text) {
     return (
       <p className="query-status" role="status">
-        {STAGE_LABELS[stage] ?? fallback}
+        {label}
+        {detail ? ` ${detail}.` : ""}
+        {timer}
       </p>
     );
   }
@@ -423,7 +456,7 @@ function LiveAnswer({ text, stage, fallback }: { text: string; stage: string; fa
     <div className="live-answer" aria-busy="true">
       <p className="query-status" role="status">
         {STAGE_LABELS[stage] ?? STAGE_LABELS["writing"]} Preview only — the verified answer replaces
-        this.
+        this.{timer}
       </p>
       <Markdown text={text} />
     </div>
@@ -935,6 +968,7 @@ export function Conversation({ id }: { id: string }) {
           <LiveAnswer
             text={live.text}
             stage={live.stage}
+            detail={live.detail}
             fallback="Checking verified sources and preparing your answer…"
           />
         )}
