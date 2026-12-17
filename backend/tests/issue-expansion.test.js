@@ -244,3 +244,38 @@ describe("sanitizeProblemAnalysis", () => {
     );
   });
 });
+
+describe("sanitizeProblemAnalysis: advising the seller", () => {
+  it("treats a seller as a subject when issues were spotted for them", () => {
+    const out = sanitizeProblemAnalysis(
+      {
+        parties: [
+          { name: "Mary", role: "seller", key_facts: [] },
+          { name: "Byrne", role: "buyer", key_facts: [] },
+        ],
+      },
+      [{ party: "Mary", doctrine_tag: "revocation_of_offer" }],
+    );
+    expect(out.facts.parties.find((p) => p.name === "Mary").role).toBe("claimant");
+    const draft = {
+      sections: [
+        {
+          party: "Mary",
+          doctrine_tag: "revocation_of_offer",
+          issue: "x",
+          application: "y",
+          conclusion: "z",
+          authority_ids: [],
+        },
+      ],
+    };
+    const res = runCheck({
+      facts: out.facts,
+      spottedIssues: out.issues,
+      draft,
+      sources: [],
+      issuesWithCoverage: [],
+    });
+    expect(JSON.stringify(res)).not.toMatch(/improperly treated as a claimant/);
+  });
+});
