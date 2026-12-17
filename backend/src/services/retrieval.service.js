@@ -902,7 +902,7 @@ export function createRetrievalService({
           const outClearlyBetter =
             outSource &&
             !inBestRow?.exact &&
-            ((outSource.strong && quality(outSource) >= inBest + UNIT_OVERRIDE_MARGIN) ||
+            ((outSource.exact && quality(outSource) >= inBest + UNIT_OVERRIDE_MARGIN) ||
               (titleMatches(outSource) && !titleMatches(inBestRow)));
           if (outClearlyBetter) {
             crossUnit = true;

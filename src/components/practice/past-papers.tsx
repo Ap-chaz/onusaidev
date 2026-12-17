@@ -28,7 +28,7 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
             <p>{p.question}</p>
             <div className="answer-actions">
               <button className="ghost" onClick={() => onAttempt(p.id)}>Attempt in IRAC Marker</button>
-              <Link className="ghost" to="/app" search={{ q: `Explain the law behind this problem question: ${p.title}. ${p.question}` }}>Ask Onus to Explain</Link>
+              <Link className="ghost" to="/app" search={{ q: `Explain the law behind this problem question: ${p.title}. ${p.question}`, unit: p.unitId }}>Ask Onus to Explain</Link>
             </div>
           </article>
         ))}

@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = "v6-case-facts-in-rule";
+export const PROMPT_VERSION = "v7-strict-unit-no-note-names";
 export const PIPELINE_VERSION = "v5-phase1-merged-analysis-citation-verify";
 
 const AUTHORITY_WEIGHT_LABELS = Object.freeze({
@@ -390,6 +390,7 @@ export const PROBLEM_SYSTEM_PROMPT = [
   "Where the retrieved sources state an exception or a counter-argument, state the exception or counter-argument explicitly and identify which specific facts would decide it.",
   "List ONLY the authority_ids from that issue's allowed_authority_ids that are actually used in that section. Every case or statute named in a section's text MUST appear in that section's authority_ids.",
   "Do not add generic 'key doctrinal points' lists. No filler.",
+  "Never attribute legal principles to internal study-note titles, university lecture notes, or corpus labels (NEVER write 'according to JKUAT notes', 'as noted in the JKUAT Legal Systems & Methods notes', 'Kabarak notes', 'Githii Mweru's notes', or 'the provided notes state'). State legal principles, constitutional articles, statutes, and cases directly as authoritative Kenyan law.",
   "Kenyan context: cite Kenyan statutes, constitutional provisions, and case law ONLY as they appear in the provided retrieved sources (note English common law via s.2(1) Law of Contract Act (Cap. 23) only when contract law is at issue and that statute is in the retrieved sources).",
   "Cite ONLY authorities present in the provided retrieved sources using their exact authority_id. Never invent cases, citations, or statutory sections. If an issue is not covered by any retrieved source, output covered=false and do not state a confident legal conclusion.",
   "Respond strictly with valid JSON matching the requested schema.",

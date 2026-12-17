@@ -210,6 +210,13 @@ describe("hybrid retrieval over the real seed corpus", () => {
     const r = await retrieveReal("Explain duty of care and breach in negligence", "torts");
     expect(r.sources.length).toBeGreaterThan(0);
     expect(r.sources.every((s) => s.unitId === "torts")).toBe(true);
+
+    const con = await retrieveReal(
+      "Explain how it is possible to end up with a 'constitution without constitutionalism' and suggest five specific provisions to include in a draft constitution to prevent this.",
+      "constitutional",
+    );
+    expect(con.sources.length).toBeGreaterThan(0);
+    expect(con.sources.every((s) => s.unitId === "constitutional")).toBe(true);
   });
 
   it("uses the previous student turn for a bare follow-up", async () => {

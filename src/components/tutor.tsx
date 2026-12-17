@@ -159,12 +159,21 @@ const suggestions = [
     unit: "constitutional",
   },
 ];
-export function TutorHome({ prefill }: { prefill: string }) {
+export function TutorHome({
+  prefill,
+  initialUnit,
+}: {
+  prefill: string;
+  initialUnit?: string | undefined;
+}) {
   const { user } = useAuth();
   const { data: units } = useSuspenseQuery(unitQuery);
   const { t, lang } = usePrefs();
-  const [unit, setUnit] = useState(/article 50/i.test(prefill) ? "constitutional" : "all");
-  const [filter, setFilter] = useState("all");
+  const resolvedInitialUnit = initialUnit && UNIT_ORDER.has(initialUnit) ? initialUnit : undefined;
+  const [unit, setUnit] = useState(
+    resolvedInitialUnit ?? (/article 50/i.test(prefill) ? "constitutional" : "all"),
+  );
+  const [filter, setFilter] = useState(resolvedInitialUnit ?? "all");
   const [mode, setMode] = useState<TutorMode>("explain_simply");
   const [question, setQuestion] = useState(prefill);
   const navigate = useNavigate();
@@ -175,6 +184,12 @@ export function TutorHome({ prefill }: { prefill: string }) {
     enabled: Boolean(user && !USE_MOCK_API),
   });
   useEffect(() => setQuestion(prefill), [prefill]);
+  useEffect(() => {
+    if (resolvedInitialUnit) {
+      setUnit(resolvedInitialUnit);
+      setFilter(resolvedInitialUnit);
+    }
+  }, [resolvedInitialUnit]);
   const live = useLiveAnswer();
   const ask = useMutation({
     mutationFn: (req: Parameters<typeof api.askTutor>[0]) => {
