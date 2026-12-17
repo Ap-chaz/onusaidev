@@ -5288,12 +5288,13 @@ html[data-low-data] {
   flex-shrink: 0;
   transition: background 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
-.composer-right .voice-mic-btn {
+.composer-right .voice-mic-btn,
+.composer-right .send-button {
   width: 40px;
   height: 40px;
   min-width: 40px;
   min-height: 40px;
-  border-radius: 10px;
+  border-radius: 999px;
 }
 @media (max-width: 767px) {
   .composer-right {
@@ -5304,12 +5305,13 @@ html[data-low-data] {
     margin-right: auto;
     max-width: calc(100% - 108px);
   }
-  .composer-right .voice-mic-btn {
+  .composer-right .voice-mic-btn,
+  .composer-right .send-button {
     width: 44px;
     height: 44px;
     min-width: 44px;
     min-height: 44px;
-    border-radius: 12px;
+    border-radius: 999px;
   }
 }
 .voice-mic-btn:hover:not(:disabled) {
