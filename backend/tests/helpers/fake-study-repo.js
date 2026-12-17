@@ -26,6 +26,7 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
   /** @type {Map<string, { kind: string, id: string, model: string, dimensions: number, contentHash: string, vector: Float32Array }>} */
   const embeddingRows = new Map();
   const quizAttempts = [];
+  const iracAttempts = [];
   const activityDays = new Map();
   const groups = new Map();
 
@@ -398,6 +399,36 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
     },
     async touchActivity(userId) {
       userMapSet(activityDays, userId).add(new Date().toISOString().slice(0, 10));
+    },
+    async saveIracAttempt(entry) {
+      const record = {
+        id: entry.id,
+        userId: entry.userId,
+        ...(entry.paperId ? { paperId: entry.paperId } : {}),
+        unitId: entry.unitId,
+        questionText: entry.questionText,
+        answerText: entry.answerText,
+        band: entry.band,
+        score: entry.score,
+        outOf: entry.outOf,
+        review: structuredClone(entry.review),
+        createdAt: new Date().toISOString(),
+      };
+      iracAttempts.unshift(record);
+      const { userId: _uid, ...dto } = record;
+      return structuredClone(dto);
+    },
+    async listIracAttempts(userId) {
+      return iracAttempts
+        .filter((a) => a.userId === userId)
+        .slice(0, 50)
+        .map(({ userId: _uid, ...dto }) => structuredClone(dto));
+    },
+    async deleteIracAttempt(userId, attemptId) {
+      const idx = iracAttempts.findIndex((a) => a.id === attemptId && a.userId === userId);
+      if (idx < 0) return false;
+      iracAttempts.splice(idx, 1);
+      return true;
     },
     async getProgressStats(userId) {
       const now = Date.now();

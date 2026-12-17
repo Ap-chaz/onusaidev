@@ -106,6 +106,18 @@ export function createStudyController({ studyService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async getIracAttempts(req, res) {
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ data: await studyService.listIracAttempts(req.user.id) });
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async deleteIracAttempt(req, res) {
+      await studyService.deleteIracAttempt(req.user.id, req.params.id);
+      res.status(204).end();
+    },
+
+    /** @type {import("express").RequestHandler} */
     async getFlashcards(req, res) {
       res.setHeader("Cache-Control", "no-store");
       res.json({ data: await studyService.getFlashcards(req.user.id) });

@@ -39,6 +39,7 @@ import type {
   FlashcardItem,
   FlashcardRating,
   GroupAssignment,
+  IracAttempt,
   IracReviewRequest,
   IracReviewResponse,
   LecturerAnalytics,
@@ -727,6 +728,15 @@ export const api = {
           "POST",
           data,
         ),
+  getIracAttempts: async (): Promise<IracAttempt[]> =>
+    STUDY_API_LIVE
+      ? (await liveJson<{ data: IracAttempt[] }>("/api/irac/attempts")).data
+      : [],
+  deleteIracAttempt: async (id: string): Promise<void> => {
+    if (STUDY_API_LIVE) {
+      await liveJson(`/api/irac/attempts/${encodeURIComponent(id)}`, "DELETE");
+    }
+  },
   addGroupCard: async (groupId: string, front: string, back: string): Promise<StudyGroup> =>
     STUDY_API_LIVE
       ? (

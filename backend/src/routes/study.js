@@ -108,6 +108,13 @@ export function studyRouter({ auth, studyService }) {
   router.post("/quizzes/submit", reqAuth, validate({ body: submitQuizSchema }), controller.submitQuiz);
   router.get("/past-papers", reqAuth, controller.getPastPapers);
   router.post("/irac/review", reqAuth, validate({ body: reviewIracSchema }), controller.reviewIrac);
+  router.get("/irac/attempts", reqAuth, controller.getIracAttempts);
+  router.delete(
+    "/irac/attempts/:id",
+    reqAuth,
+    validate({ params: noteIdParamSchema }),
+    controller.deleteIracAttempt,
+  );
 
   // Revision & Flashcards
   router.get("/flashcards", reqAuth, controller.getFlashcards);

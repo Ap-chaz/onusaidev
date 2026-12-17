@@ -1057,6 +1057,70 @@ export function createStudyRepository(pool) {
       );
     },
 
+    /** @param {{ id: string, userId: string, paperId?: string | null, unitId: string, questionText: string, answerText: string, band: string, score: number, outOf: number, review: Record<string, unknown> }} entry */
+    async saveIracAttempt(entry) {
+      const createdAt = new Date();
+      await pool.execute(
+        `INSERT INTO irac_attempts
+          (id, user_id, paper_id, unit_id, question_text, answer_text, band, score, out_of, review_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          entry.id,
+          entry.userId,
+          entry.paperId ?? null,
+          entry.unitId,
+          entry.questionText,
+          entry.answerText,
+          entry.band,
+          entry.score,
+          entry.outOf,
+          JSON.stringify(entry.review),
+          createdAt,
+        ],
+      );
+      return {
+        id: entry.id,
+        ...(entry.paperId ? { paperId: entry.paperId } : {}),
+        unitId: entry.unitId,
+        questionText: entry.questionText,
+        answerText: entry.answerText,
+        band: entry.band,
+        score: entry.score,
+        outOf: entry.outOf,
+        review: entry.review,
+        createdAt: createdAt.toISOString(),
+      };
+    },
+
+    /** @param {string} userId */
+    async listIracAttempts(userId) {
+      const [rows] = await pool.execute(
+        `SELECT * FROM irac_attempts WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`,
+        [userId],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        ...(r.paper_id ? { paperId: r.paper_id } : {}),
+        unitId: r.unit_id,
+        questionText: r.question_text,
+        answerText: r.answer_text,
+        band: r.band,
+        score: Number(r.score),
+        outOf: Number(r.out_of),
+        review: parseJson(r.review_json, {}),
+        createdAt: toIsoTimestamp(r.created_at),
+      }));
+    },
+
+    /** @param {string} userId @param {string} attemptId */
+    async deleteIracAttempt(userId, attemptId) {
+      const [res] = await pool.execute(
+        `DELETE FROM irac_attempts WHERE id = ? AND user_id = ?`,
+        [attemptId, userId],
+      );
+      return Number(res.affectedRows ?? 0) > 0;
+    },
+
     /** @param {string} userId */
     async getProgressStats(userId) {
       const [[studiedRows], [attemptRows], [dueRows], [activityRows]] = await Promise.all([

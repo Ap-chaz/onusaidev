@@ -766,4 +766,49 @@ describe("Phase 5B Student Study API", () => {
       .set(ORIGIN_HEADERS)
       .expect(400);
   });
+
+  it("saves IRAC practice attempts per student, lists them, and allows deletion", async () => {
+    const { app, repos, studentA, studentB } = await build();
+    const cookiesA = seedSession(repos, studentA);
+    const cookiesB = seedSession(repos, studentB);
+
+    const marked = await request(app)
+      .post("/api/irac/review")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({
+        unitId: "contract",
+        questionText: "Advise Mary on whether a promise made after work was completed is binding.",
+        answer:
+          "The issue is whether the promise is supported by consideration. Under Roscorla v Thomas, past consideration is not good consideration. Applying this to the facts, the promise came after the work was already finished. Therefore, it is not enforceable.",
+      })
+      .expect(200);
+    expect(marked.body.data.attemptId).toBeTruthy();
+
+    const listA = await request(app).get("/api/irac/attempts").set("Cookie", cookiesA).expect(200);
+    expect(listA.body.data).toHaveLength(1);
+    expect(listA.body.data[0].id).toBe(marked.body.data.attemptId);
+    expect(listA.body.data[0].answerText).toContain("Roscorla v Thomas");
+
+    // Isolated from student B
+    const listB = await request(app).get("/api/irac/attempts").set("Cookie", cookiesB).expect(200);
+    expect(listB.body.data).toHaveLength(0);
+
+    // Student B cannot delete Student A's attempt
+    await request(app)
+      .delete(`/api/irac/attempts/${marked.body.data.attemptId}`)
+      .set("Cookie", cookiesB)
+      .set(ORIGIN_HEADERS)
+      .expect(404);
+
+    // Student A can delete their own attempt
+    await request(app)
+      .delete(`/api/irac/attempts/${marked.body.data.attemptId}`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(204);
+
+    const listAfter = await request(app).get("/api/irac/attempts").set("Cookie", cookiesA).expect(200);
+    expect(listAfter.body.data).toHaveLength(0);
+  });
 });

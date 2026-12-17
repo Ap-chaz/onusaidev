@@ -264,6 +264,7 @@ export interface IracComponent {
   feedback: string;
 }
 export interface IracReviewResponse {
+  attemptId?: string;
   band: string;
   score: number;
   outOf: number;
@@ -275,6 +276,18 @@ export interface IracReviewResponse {
   overall?: string;
   missedAuthorities: SourceCitation[];
   modelOutline: string[];
+}
+export interface IracAttempt {
+  id: string;
+  paperId?: string;
+  unitId: string;
+  questionText: string;
+  answerText: string;
+  band: string;
+  score: number;
+  outOf: number;
+  review: IracReviewResponse;
+  createdAt: string;
 }
 
 export type FlashcardRating = "again" | "hard" | "good" | "easy";

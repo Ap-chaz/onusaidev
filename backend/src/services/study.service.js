@@ -500,10 +500,11 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
             deterministic: { score, outOf, band, components },
           })
         : null;
+      let result;
       if (ai) {
         const aiScore = ai.components.reduce((n, c) => n + c.score, 0);
         const aiPct = aiScore / outOf;
-        return {
+        result = {
           band: bandFor(aiPct),
           score: aiScore,
           outOf,
@@ -515,29 +516,63 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
           missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
           modelOutline: modelOutlineFor(),
         };
+      } else {
+        result = {
+          band,
+          score,
+          outOf,
+          components,
+          marking: "deterministic",
+          missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
+          modelOutline:
+            paperKey?.outline ??
+            (matchingTopic?.application
+              ? matchingTopic.application
+                  .split(". ")
+                  .map((x) => x.trim())
+                  .filter(Boolean)
+              : [
+                  "Identify the issue.",
+                  "State the rule with authority.",
+                  "Apply it to the facts.",
+                  "Conclude.",
+                ]),
+        };
       }
 
-      return {
-        band,
-        score,
-        outOf,
-        components,
-        marking: "deterministic",
-        missedAuthorities: missed.map((m) => sourceMap.get(m.sourceId)).filter(Boolean),
-        modelOutline:
-          paperKey?.outline ??
-          (matchingTopic?.application
-            ? matchingTopic.application
-                .split(". ")
-                .map((x) => x.trim())
-                .filter(Boolean)
-            : [
-                "Identify the issue.",
-                "State the rule with authority.",
-                "Apply it to the facts.",
-                "Conclude.",
-              ]),
-      };
+      if (typeof studyRepo.saveIracAttempt === "function") {
+        const attemptId = randomUUID();
+        await studyRepo.saveIracAttempt({
+          id: attemptId,
+          userId,
+          paperId: input.paperId ?? null,
+          unitId: input.unitId,
+          questionText: input.questionText.trim(),
+          answerText: input.answer.trim(),
+          band: result.band,
+          score: result.score,
+          outOf: result.outOf,
+          review: result,
+        });
+        return { ...result, attemptId };
+      }
+
+      return result;
+    },
+
+    /** @param {string} userId */
+    listIracAttempts(userId) {
+      if (typeof studyRepo.listIracAttempts !== "function") return Promise.resolve([]);
+      return studyRepo.listIracAttempts(userId);
+    },
+
+    /** @param {string} userId @param {string} attemptId */
+    async deleteIracAttempt(userId, attemptId) {
+      if (typeof studyRepo.deleteIracAttempt !== "function") {
+        throw notFound("IRAC attempt not found.");
+      }
+      const deleted = await studyRepo.deleteIracAttempt(userId, attemptId);
+      if (!deleted) throw notFound("IRAC attempt not found.");
     },
 
     // ---- Flashcards & Revision Progress -------------------------------------------------------

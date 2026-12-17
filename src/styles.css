@@ -5149,6 +5149,12 @@ html[data-low-data] {
 .paper-card label input:not([type="checkbox"]), .paper-card label select, .paper-card label textarea { border: 1px solid var(--border); background: var(--background); border-radius: 8px; min-height: 44px; padding: 10px 12px; width: 100%; font-size: 13px; color: var(--foreground); }
 .paper-card .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .paper-card .admin-filters .ink-button, .paper-card .admin-filters .ghost { width: auto; }
+.irac-history { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.irac-attempt-list { display: grid; gap: 12px; margin-top: 12px; }
+.irac-attempt-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.irac-attempt-card.active { border-color: var(--accent); }
+.irac-attempt-card h4 { margin: 4px 0 6px; font-size: 14px; font-weight: 500; }
+.irac-attempt-card p { margin: 0; font-size: 13px; }
 .treatment { white-space: nowrap; flex: none; }
 .document-heading .neutral-badge { white-space: nowrap; flex: none; }
 [aria-label="Academic Library sections"] button { flex: 1; justify-content: center; }
