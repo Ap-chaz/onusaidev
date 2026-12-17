@@ -13,7 +13,7 @@ export const briefQuery = queryOptions({
 export const chatQuery = queryOptions({ queryKey: ["chats"], queryFn: api.getChats });
 export const sessionQuery = (id: string) =>
   queryOptions({ queryKey: ["chat", id], queryFn: () => api.getChat(id) });
-const SITE_ORIGIN = "https://onusai.dpdns.org";
+const SITE_ORIGIN = "https://onusai.co.ke";
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
 
 export function pageHead(

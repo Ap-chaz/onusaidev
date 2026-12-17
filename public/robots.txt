@@ -19,4 +19,4 @@ User-agent: *
 Allow: /
 Disallow: /app/
 
-Sitemap: https://onusai.dpdns.org/sitemap.xml
+Sitemap: https://onusai.co.ke/sitemap.xml

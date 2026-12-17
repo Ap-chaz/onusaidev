@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       "A calmer way to study Kenyan law. Source-grounded explanations and case briefs for LLB and KSL students.",
       "/",
     ),
-    links: [{ rel: "canonical", href: "https://onusai.dpdns.org/" }],
+    links: [{ rel: "canonical", href: "https://onusai.co.ke/" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/")({
           "@type": "WebSite",
           name: "Onus AI",
           alternateName: ["Onus", "OnusAi"],
-          url: "https://onusai.dpdns.org/",
+          url: "https://onusai.co.ke/",
         }),
       },
     ],
