@@ -33,4 +33,21 @@ describe("Markdown table cells", () => {
     expect(container.textContent).not.toContain("<br");
     expect(container.querySelectorAll("br")).toHaveLength(1);
   });
+
+  it("renders spaceless asterisk bullets cleanly without breaking italic paragraphs", () => {
+    const sample = [
+      "*Facts* – After the 2018 Handshake, the BBI Bill proposed 74 amendments.",
+      "*The Bill was promoted as a popular initiative under Article 257.",
+      "*Petitioners challenged the Bill on two grounds:",
+    ].join("\n");
+    const { container } = render(<Markdown text={sample} />);
+    expect(container.querySelector("p em")?.textContent).toBe("Facts");
+    const items = [...container.querySelectorAll("ul li")].map((el) => el.textContent);
+    expect(items).toEqual([
+      "The Bill was promoted as a popular initiative under Article 257.",
+      "Petitioners challenged the Bill on two grounds:",
+    ]);
+    expect(container.textContent).not.toContain("*The Bill");
+    expect(container.textContent).not.toContain("*Petitioners");
+  });
 });

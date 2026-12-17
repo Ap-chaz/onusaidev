@@ -595,11 +595,21 @@ export function Markdown({
       continue;
     }
 
-    if (/^[-*]\s+/.test(trimmed)) {
+    const isBulletLine = (line: string) => {
+      if (/^(?:[-*]\s+|•\s*)/.test(line)) return true;
+      if (/^\*(?![*\s])/.test(line)) {
+        const rest = line.slice(1).replace(/\*\*[^*]+\*\*/g, "");
+        return !rest.includes("*");
+      }
+      return false;
+    };
+    const stripBullet = (line: string) => line.replace(/^(?:[-*]\s+|•\s*|\*(?![*\s]))/, "");
+
+    if (isBulletLine(trimmed)) {
       const items: string[] = [];
       const start = i;
-      while (i < lines.length && /^[-*]\s+/.test((lines[i] ?? "").trim())) {
-        items.push((lines[i] ?? "").trim().replace(/^[-*]\s+/, ""));
+      while (i < lines.length && isBulletLine((lines[i] ?? "").trim())) {
+        items.push(stripBullet((lines[i] ?? "").trim()));
         i += 1;
       }
       blocks.push(
