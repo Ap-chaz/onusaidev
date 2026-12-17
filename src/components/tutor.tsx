@@ -162,9 +162,11 @@ const suggestions = [
 export function TutorHome({
   prefill,
   initialUnit,
+  initialMode,
 }: {
   prefill: string;
   initialUnit?: string | undefined;
+  initialMode?: TutorMode | undefined;
 }) {
   const { user } = useAuth();
   const { data: units } = useSuspenseQuery(unitQuery);
@@ -174,7 +176,7 @@ export function TutorHome({
     resolvedInitialUnit ?? (/article 50/i.test(prefill) ? "constitutional" : "all"),
   );
   const [filter, setFilter] = useState(resolvedInitialUnit ?? "all");
-  const [mode, setMode] = useState<TutorMode>("explain_simply");
+  const [mode, setMode] = useState<TutorMode>(initialMode ?? "explain_simply");
   const [question, setQuestion] = useState(prefill);
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -190,6 +192,9 @@ export function TutorHome({
       setFilter(resolvedInitialUnit);
     }
   }, [resolvedInitialUnit]);
+  useEffect(() => {
+    if (initialMode) setMode(initialMode);
+  }, [initialMode]);
   const live = useLiveAnswer();
   const ask = useMutation({
     mutationFn: (req: Parameters<typeof api.askTutor>[0]) => {

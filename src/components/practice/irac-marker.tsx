@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Trash2, X } from "lucide-react";
+import { Check, Sparkles, Trash2, X } from "lucide-react";
 import { api } from "@/services/api";
 import { formatEatTime } from "@/lib/time";
 import type { IracAttempt } from "@/types/api";
@@ -176,8 +177,23 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
                   {r.missedAuthorities.map((s) => <SourceCard key={s.id} source={s} />)}
                 </>
               )}
-              <h3>Improved model outline</h3>
+              <h3>Marking scheme outline</h3>
               <ol className="model-outline">{r.modelOutline.map((o, i) => <li key={i}>{o}</li>)}</ol>
+              {questionText.trim() && (
+                <div className="answer-actions">
+                  <Link
+                    className="ghost"
+                    to="/app"
+                    search={{
+                      q: paper ? `${paper.title}. ${paper.question}` : questionText.trim(),
+                      unit: paper?.unitId ?? viewing?.unitId ?? unit,
+                      mode: "exam_answer",
+                    }}
+                  >
+                    <Sparkles size={14} /> Generate full model IRAC answer
+                  </Link>
+                </div>
+              )}
             </>
           )}
         </div>
