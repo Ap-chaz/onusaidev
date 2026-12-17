@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { api } from "@/services/api";
 import { formatEatTime } from "@/lib/time";
 import type { GroupMoot as Moot, GroupMootSeat, StudyGroup } from "@/types/api";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 const SEATS: { id: GroupMootSeat; label: string }[] = [
   { id: "appellant", label: "Appellant" },
@@ -192,7 +193,16 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
       {moot.status === "active" && (
         <form onSubmit={(e) => { e.preventDefault(); turn.mutate(); }} className="gmoot-turn">
           <p className="micro">NEXT: {next.toUpperCase()} · {name(speaker).toUpperCase()}</p>
-          {mine && <textarea rows={5} aria-label="Your submission" value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />}
+          {mine && (
+            <div className="voice-field">
+              <textarea rows={5} aria-label="Your submission" value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />
+              <VoiceMicButton
+                disabled={turn.isPending}
+                label="Dictate group moot submission"
+                onTranscript={(spoken) => setText((prev) => appendTranscript(prev, spoken))}
+              />
+            </div>
+          )}
           <div className="moot-actions">
             {mine && <button className="ink-button" disabled={turn.isPending || !text.trim()}>Submit to the bench</button>}
             {closeButton}
@@ -206,7 +216,17 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
             <>
               <label>Appellant score (0–10)<input type="number" min={0} max={10} value={a} onChange={(e) => setA(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
               <label>Respondent score (0–10)<input type="number" min={0} max={10} value={r} onChange={(e) => setR(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} /></label>
-              <label>Comment for the advocates<textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
+              <label>
+                Comment for the advocates
+                <div className="voice-field">
+                  <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
+                  <VoiceMicButton
+                    disabled={verdict.isPending}
+                    label="Dictate bench comment"
+                    onTranscript={(spoken) => setComment((prev) => appendTranscript(prev, spoken))}
+                  />
+                </div>
+              </label>
             </>
           )}
           <div className="moot-actions">

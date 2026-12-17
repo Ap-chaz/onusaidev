@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Circle, Timer, Trash2 } from "lucide-react";
 import { api } from "@/services/api";
 import type { MootSession, MootSide } from "@/types/api";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -105,7 +106,14 @@ function Arena({ session, onChange }: { session: MootSession; onChange: (s: Moot
         <form onSubmit={(e) => { e.preventDefault(); submit.mutate(); }}>
           <label>
             {last ? `Reply to the bench: “${last.benchQuestion}”` : "Your opening submission"}
-            <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />
+            <div className="voice-field">
+              <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="May it please the court…" />
+              <VoiceMicButton
+                disabled={submit.isPending}
+                label="Dictate moot submission"
+                onTranscript={(spoken) => setText((prev) => appendTranscript(prev, spoken))}
+              />
+            </div>
           </label>
           {submit.isError && <p role="alert" className="form-error">{submit.error.message}</p>}
           <div className="moot-actions">

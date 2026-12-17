@@ -9,6 +9,7 @@ import { refreshOfflineCache } from "@/lib/offline-store";
 import { categoryLabel } from "@/types/library";
 import { Tabs } from "../layout/tabs";
 import { SourceCard } from "../tutor/source-card";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 type Tab = "notes" | "bookmarks" | "library" | "offline";
 export function SavedLibrary() {
@@ -63,7 +64,17 @@ export function SavedLibrary() {
               <label>Attach to<select value={target} onChange={(e) => setTarget(e.target.value)}>
                 {[["muruatetu", "Muruatetu [2017]"], ["giella", "Giella v Cassman Brown"], ["carlill", "Carlill v Carbolic Smoke Ball"], ["dunlop", "Dunlop v Selfridge"], ["art50", "Constitution, Art. 50"], ["cap23", "Law of Contract Act, s.2(1)"], ["evidence-s107", "Evidence Act, s.107"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select></label>
-              <label>Your note<textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What do you want to remember?" /></label>
+              <label>
+                Your note
+                <div className="voice-field">
+                  <textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What do you want to remember?" />
+                  <VoiceMicButton
+                    disabled={add.isPending}
+                    label="Dictate note"
+                    onTranscript={(spoken) => setBody((prev) => appendTranscript(prev, spoken))}
+                  />
+                </div>
+              </label>
               <button className="ink-button" disabled={add.isPending || !body.trim()}>Save note</button>
               {add.isError && <p role="alert" className="form-error">{add.error.message}</p>}
             </form>

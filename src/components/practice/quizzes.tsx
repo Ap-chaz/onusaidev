@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
 import { api } from "@/services/api";
 import { SourceCard } from "../tutor/source-card";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 const UNITS = [
   { id: "all", label: "All units" }, { id: "torts", label: "Torts" }, { id: "contract", label: "Contract" },
@@ -62,7 +63,14 @@ export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) =>
               ))}
             </div>
           ) : (
-            <textarea rows={4} value={text} disabled={!!res} onChange={(e) => setText(e.target.value)} placeholder="Answer in one or two sentences…" />
+            <div className="voice-field">
+              <textarea rows={4} value={text} disabled={!!res} onChange={(e) => setText(e.target.value)} placeholder="Answer in one or two sentences…" />
+              <VoiceMicButton
+                disabled={!!res}
+                label="Dictate quiz answer"
+                onTranscript={(spoken) => setText((prev) => appendTranscript(prev, spoken))}
+              />
+            </div>
           )}
           {!res && (
             <button className="ink-button" disabled={submit.isPending || (q.type === "mcq" ? !pick : text.trim().length < 5)} onClick={() => submit.mutate({ questionId: q.id, ...(q.type === "mcq" ? { optionId: pick } : { answerText: text }) })}>

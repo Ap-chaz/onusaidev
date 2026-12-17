@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/services/api";
 import type { GroupCard, StudyGroup } from "@/types/api";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 export function GroupDeck({ group }: { group: StudyGroup }) {
   const client = useQueryClient();
@@ -60,7 +61,17 @@ export function GroupDeck({ group }: { group: StudyGroup }) {
       )}
       <form className="note-form" onSubmit={(e) => { e.preventDefault(); add.mutate({ f: front, b: back }, { onSuccess: () => { setFront(""); setBack(""); } }); }}>
         <label>Question<input value={front} onChange={(e) => setFront(e.target.value)} placeholder="e.g. What did Pao On v Lau Yiu Long decide?" /></label>
-        <label>Answer<textarea rows={2} value={back} onChange={(e) => setBack(e.target.value)} /></label>
+        <label>
+          Answer
+          <div className="voice-field">
+            <textarea rows={2} value={back} onChange={(e) => setBack(e.target.value)} />
+            <VoiceMicButton
+              disabled={add.isPending}
+              label="Dictate flashcard answer"
+              onTranscript={(spoken) => setBack((prev) => appendTranscript(prev, spoken))}
+            />
+          </div>
+        </label>
         <button className="ghost" disabled={add.isPending || !front.trim() || !back.trim()}>Add to group deck</button>
       </form>
       {(add.error ?? review.error) && <p role="alert" className="form-error">{(add.error ?? review.error)?.message}</p>}

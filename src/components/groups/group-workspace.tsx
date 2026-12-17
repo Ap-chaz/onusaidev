@@ -9,6 +9,7 @@ import { useGroupPickers } from "./source-options";
 import { formatEatTime } from "@/lib/time";
 import { GroupDeck } from "./group-deck";
 import { GroupMootSection } from "./group-moot";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 export function GroupWorkspace({ group }: { group: StudyGroup }) {
   const client = useQueryClient();
@@ -143,7 +144,17 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
             {pickers.briefs.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
         </label>
-        <label>Note<textarea rows={2} value={noteText} onChange={(e) => setNoteText(e.target.value)} /></label>
+        <label>
+          Note
+          <div className="voice-field">
+            <textarea rows={2} value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+            <VoiceMicButton
+              disabled={note.isPending}
+              label="Dictate group note"
+              onTranscript={(spoken) => setNoteText((prev) => appendTranscript(prev, spoken))}
+            />
+          </div>
+        </label>
         <button className="ghost" disabled={note.isPending || !noteText.trim()}>{note.isPending ? "Sharing…" : "Share note"}</button>
       </form>
       <GroupDeck group={group} />
@@ -160,7 +171,17 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
         {!group.messages.length && <p className="muted">Start the discussion. Attach a verified source card to back up a point.</p>}
       </div>
       <form className="note-form" onSubmit={(e) => { e.preventDefault(); post.mutate({ text: msg, ...(src ? { src } : {}) }, { onSuccess: () => { setMsg(""); setSrc(""); } }); }}>
-        <label>Message<textarea rows={2} value={msg} onChange={(e) => setMsg(e.target.value)} /></label>
+        <label>
+          Message
+          <div className="voice-field">
+            <textarea rows={2} value={msg} onChange={(e) => setMsg(e.target.value)} />
+            <VoiceMicButton
+              disabled={post.isPending}
+              label="Dictate group message"
+              onTranscript={(spoken) => setMsg((prev) => appendTranscript(prev, spoken))}
+            />
+          </div>
+        </label>
         <label>Attach a verified source card
           <select aria-label="Attach a verified source card" value={src} onChange={(e) => setSrc(e.target.value)}>
             <option value="">None</option>

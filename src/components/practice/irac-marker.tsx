@@ -6,6 +6,7 @@ import { api } from "@/services/api";
 import { formatEatTime } from "@/lib/time";
 import type { IracAttempt } from "@/types/api";
 import { SourceCard } from "../tutor/source-card";
+import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 const UNITS = [
   ["torts", "Law of Torts"], ["contract", "Law of Contract"], ["social-foundations", "Social Foundations of Law"],
@@ -104,15 +105,24 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
             <>
               <label>
                 Your problem question
-                <textarea
-                  rows={4}
-                  value={custom}
-                  onChange={(e) => {
-                    setCustom(e.target.value);
-                    if (viewing) setViewing(null);
-                  }}
-                  placeholder="Paste or type a problem question…"
-                />
+                <div className="voice-field">
+                  <textarea
+                    rows={4}
+                    value={custom}
+                    onChange={(e) => {
+                      setCustom(e.target.value);
+                      if (viewing) setViewing(null);
+                    }}
+                    placeholder="Paste or type a problem question…"
+                  />
+                  <VoiceMicButton
+                    label="Dictate problem question"
+                    onTranscript={(spoken) => {
+                      setCustom((prev) => appendTranscript(prev, spoken));
+                      if (viewing) setViewing(null);
+                    }}
+                  />
+                </div>
               </label>
               <label>
                 Unit
@@ -124,7 +134,13 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
           )}
           <label>
             Your answer (Issue, Rule, Application, Conclusion)
-            <textarea className="irac-editor" rows={12} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="The issue is whether…" />
+            <div className="voice-field">
+              <textarea className="irac-editor" rows={12} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="The issue is whether…" />
+              <VoiceMicButton
+                label="Dictate IRAC answer"
+                onTranscript={(spoken) => setAnswer((prev) => appendTranscript(prev, spoken))}
+              />
+            </div>
           </label>
           <div className="answer-actions">
             <button

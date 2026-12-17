@@ -20,6 +20,7 @@ import { useAuth } from "./auth";
 import { Mark, Modal } from "./common";
 import { usePrefs } from "./prefs";
 import { ReviewedBadge, SourceCard } from "./tutor/source-card";
+import { appendTranscript, VoiceMicButton } from "./ui/voice-input";
 
 const UNIT_OPTIONS = [
   { id: "all", name: "Auto-detect Unit" },
@@ -103,6 +104,11 @@ export function Composer({
               </option>
             ))}
           </select>
+          <VoiceMicButton
+            disabled={busy}
+            label="Dictate your question"
+            onTranscript={(spoken) => setQuestion(appendTranscript(question, spoken))}
+          />
           <button
             className="send-button"
             aria-label="Send question"
@@ -901,12 +907,18 @@ function Answer({
             </label>
             <label>
               Your notes
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Which part should we review?"
-                rows={4}
-              />
+              <div className="voice-field">
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Which part should we review?"
+                  rows={4}
+                />
+                <VoiceMicButton
+                  label="Dictate flag notes"
+                  onTranscript={(spoken) => setNotes((prev) => appendTranscript(prev, spoken))}
+                />
+              </div>
             </label>
             <p className="micro">Question: {question}</p>
             {mutation.isError && (
