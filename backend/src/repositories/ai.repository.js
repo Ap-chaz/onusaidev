@@ -539,10 +539,9 @@ export function createAiRepository(pool) {
 
     /** @param {string} id */
     async getReviewedAnswerById(id) {
-      const [rows] = await pool.execute(
-        `SELECT * FROM reviewed_answers WHERE id = ? LIMIT 1`,
-        [id],
-      );
+      const [rows] = await pool.execute(`SELECT * FROM reviewed_answers WHERE id = ? LIMIT 1`, [
+        id,
+      ]);
       return rows[0] ? mapReviewedAnswerRow(rows[0]) : null;
     },
 
@@ -611,7 +610,7 @@ export function createAiRepository(pool) {
     async approveReviewedAnswer({ id, approvedBy }) {
       await pool.execute(
         `UPDATE reviewed_answers
-         SET status = 'approved', approved_by = ?, approved_at = NOW(3)
+         SET status = 'approved', approved_by = ?, approved_at = NOW(3), approval_batch_id = NULL
          WHERE id = ?`,
         [approvedBy, id],
       );
@@ -631,7 +630,14 @@ export function createAiRepository(pool) {
       await pool.execute(
         `INSERT INTO corpus_suggestions (id, question_id, unit_id, doctrine_topic, note, created_by)
          VALUES (?, ?, ?, ?, ?, ?)`,
-        [randomUUID(), row.questionId, row.unitId, doctrineTopic ?? null, reviewerNote, createdBy ?? null],
+        [
+          randomUUID(),
+          row.questionId,
+          row.unitId,
+          doctrineTopic ?? null,
+          reviewerNote,
+          createdBy ?? null,
+        ],
       );
       return this.getReviewedAnswerById(id);
     },
@@ -662,10 +668,50 @@ export function createAiRepository(pool) {
       return this.getReviewedAnswerById(input.id);
     },
 
-    /** @param {{ unitId?: string, status?: string, approvedBy: string }} input */
-    async bulkApproveReviewedAnswers({ unitId, status, approvedBy }) {
+    /** How many answers a bulk approval with these filters would change. */
+    async countBulkApprovable({ unitId, status }) {
       const clauses = [];
-      const params = [approvedBy];
+      const params = [];
+      if (unitId && unitId !== "all") {
+        clauses.push("unit_id = ?");
+        params.push(unitId);
+      }
+      if (status && status !== "all") {
+        clauses.push("status = ?");
+        params.push(status);
+      } else {
+        clauses.push("status != 'approved'");
+      }
+      const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+      const [rows] = await pool.execute(
+        `SELECT COUNT(*) AS n FROM reviewed_answers ${where}`,
+        params,
+      );
+      return Number(rows[0]?.n ?? 0);
+    },
+
+    /** Put the most recent bulk approval back to draft. Single approvals are never touched. */
+    async revertLastBulkApproval() {
+      const [rows] = await pool.execute(
+        `SELECT approval_batch_id FROM reviewed_answers
+         WHERE status = 'approved' AND approval_batch_id IS NOT NULL
+         ORDER BY approved_at DESC LIMIT 1`,
+      );
+      const batchId = rows[0]?.approval_batch_id;
+      if (!batchId) return { revertedCount: 0, batchId: null };
+      const [res] = await pool.execute(
+        `UPDATE reviewed_answers
+         SET status = 'draft', approved_by = NULL, approved_at = NULL, approval_batch_id = NULL
+         WHERE approval_batch_id = ? AND status = 'approved'`,
+        [batchId],
+      );
+      return { revertedCount: Number(res.affectedRows ?? 0), batchId };
+    },
+
+    /** @param {{ unitId?: string, status?: string, approvedBy: string, batchId?: string }} input */
+    async bulkApproveReviewedAnswers({ unitId, status, approvedBy, batchId = null }) {
+      const clauses = [];
+      const params = [approvedBy, batchId];
       if (unitId && unitId !== "all") {
         clauses.push("unit_id = ?");
         params.push(unitId);
@@ -678,7 +724,7 @@ export function createAiRepository(pool) {
       }
       const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
       const [res] = await pool.execute(
-        `UPDATE reviewed_answers SET status = 'approved', approved_by = ?, approved_at = NOW(3) ${where}`,
+        `UPDATE reviewed_answers SET status = 'approved', approved_by = ?, approved_at = NOW(3), approval_batch_id = ? ${where}`,
         params,
       );
       return Number(res.affectedRows ?? 0);

@@ -62,9 +62,7 @@ export function createFakeAiRepo({ flags = [] } = {}) {
         if (c.userId !== userId) continue;
         const idx = c.messages.findIndex((m) => m.id === messageId);
         if (idx !== -1) {
-          const prevUser = [...c.messages.slice(0, idx)]
-            .reverse()
-            .find((m) => m.role === "user");
+          const prevUser = [...c.messages.slice(0, idx)].reverse().find((m) => m.role === "user");
           return {
             message: structuredClone(c.messages[idx]),
             question: prevUser?.contentMarkdown ?? "",
@@ -213,7 +211,11 @@ export function createFakeAiRepo({ flags = [] } = {}) {
 
     async listReviewedAnswers(filter = {}) {
       return [...reviewedAnswers.values()]
-        .filter((r) => (!filter.unitId || filter.unitId === "all" || r.unitId === filter.unitId) && (!filter.status || filter.status === "all" || r.status === filter.status))
+        .filter(
+          (r) =>
+            (!filter.unitId || filter.unitId === "all" || r.unitId === filter.unitId) &&
+            (!filter.status || filter.status === "all" || r.status === filter.status),
+        )
         .map((r) => structuredClone(r));
     },
 
@@ -253,6 +255,7 @@ export function createFakeAiRepo({ flags = [] } = {}) {
       row.status = "approved";
       row.approvedBy = approvedBy;
       row.approvedAt = new Date().toISOString();
+      row.approvalBatchId = null;
       row.updatedAt = row.approvedAt;
       return structuredClone(row);
     },
@@ -293,7 +296,36 @@ export function createFakeAiRepo({ flags = [] } = {}) {
       return structuredClone(row);
     },
 
-    async bulkApproveReviewedAnswers({ unitId, status, approvedBy }) {
+    async countBulkApprovable({ unitId, status }) {
+      let n = 0;
+      for (const row of reviewedAnswers.values()) {
+        if (unitId && unitId !== "all" && row.unitId !== unitId) continue;
+        if (status && status !== "all" && row.status !== status) continue;
+        if ((!status || status === "all") && row.status === "approved") continue;
+        n += 1;
+      }
+      return n;
+    },
+
+    async revertLastBulkApproval() {
+      const batched = [...reviewedAnswers.values()]
+        .filter((r) => r.status === "approved" && r.approvalBatchId)
+        .sort((a, b) => String(b.approvedAt).localeCompare(String(a.approvedAt)));
+      const batchId = batched[0]?.approvalBatchId ?? null;
+      if (!batchId) return { revertedCount: 0, batchId: null };
+      let revertedCount = 0;
+      for (const row of reviewedAnswers.values()) {
+        if (row.approvalBatchId !== batchId || row.status !== "approved") continue;
+        row.status = "draft";
+        row.approvedBy = null;
+        row.approvedAt = null;
+        row.approvalBatchId = null;
+        revertedCount += 1;
+      }
+      return { revertedCount, batchId };
+    },
+
+    async bulkApproveReviewedAnswers({ unitId, status, approvedBy, batchId = null }) {
       let count = 0;
       const nowIso = new Date().toISOString();
       for (const row of reviewedAnswers.values()) {
@@ -303,6 +335,7 @@ export function createFakeAiRepo({ flags = [] } = {}) {
         row.status = "approved";
         row.approvedBy = approvedBy;
         row.approvedAt = nowIso;
+        row.approvalBatchId = batchId;
         row.updatedAt = nowIso;
         count += 1;
       }

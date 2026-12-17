@@ -112,10 +112,30 @@ export function ReviewedAnswersPanel() {
     },
   });
 
+  const [bulkTarget, setBulkTarget] = useState<number | null>(null);
+  const [bulkTyped, setBulkTyped] = useState("");
+
   const bulkApprove = useMutation({
-    mutationFn: () => api.bulkApproveReviewedAnswers(unit, status === "all" ? "draft" : status),
+    mutationFn: (expectedCount: number) =>
+      api.bulkApproveReviewedAnswers(unit, status === "all" ? "draft" : status, expectedCount),
     onSuccess: async (res) => {
-      setNotice(`Approved ${res.approvedCount} answer(s) in filtered list.`);
+      setNotice(
+        `Approved ${res.approvedCount} answer(s). You can undo this with “Undo last bulk approval”.`,
+      );
+      setBulkTarget(null);
+      setBulkTyped("");
+      await invalidate();
+    },
+  });
+
+  const undoBulk = useMutation({
+    mutationFn: () => api.revertLastBulkApproval(),
+    onSuccess: async (res) => {
+      setNotice(
+        res.revertedCount > 0
+          ? `Put ${res.revertedCount} answer(s) back to draft.`
+          : "No bulk approval to undo.",
+      );
       await invalidate();
     },
   });
@@ -129,15 +149,12 @@ export function ReviewedAnswersPanel() {
 
   function handleBulkApprove() {
     const targetCount =
-      status === "all" ? items.filter((x) => x.status !== "approved").length : items.length;
+      (status === "all" ? "draft" : status) === "draft"
+        ? items.filter((x) => x.status === "draft").length
+        : items.filter((x) => x.status === status).length;
     if (!targetCount) return;
-    if (
-      window.confirm(
-        `Approve ${targetCount} answer${targetCount === 1 ? "" : "s"} in the current filtered list?`,
-      )
-    ) {
-      bulkApprove.mutate();
-    }
+    setBulkTyped("");
+    setBulkTarget(targetCount);
   }
 
   return (
@@ -183,13 +200,65 @@ export function ReviewedAnswersPanel() {
           >
             <Check size={14} /> Bulk approve filtered
           </button>
+          <button
+            type="button"
+            className="ghost"
+            disabled={undoBulk.isPending}
+            onClick={() => {
+              if (window.confirm("Put the most recent bulk approval back to draft?"))
+                undoBulk.mutate();
+            }}
+          >
+            Undo last bulk approval
+          </button>
         </div>
       </div>
 
+      {bulkTarget !== null && (
+        <div role="alertdialog" aria-label="Confirm bulk approval" className="bulk-confirm">
+          <p>
+            <strong>
+              You are about to mark {bulkTarget} AI-drafted answer{bulkTarget === 1 ? "" : "s"} as
+              reviewed.
+            </strong>{" "}
+            Students will see them labelled as reviewed by you. Only do this if you have read them.
+          </p>
+          <label>
+            Type APPROVE to confirm
+            <input
+              value={bulkTyped}
+              onChange={(e) => setBulkTyped(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button
+              type="button"
+              className="ghost"
+              disabled={bulkTyped.trim() !== "APPROVE" || bulkApprove.isPending}
+              onClick={() => bulkApprove.mutate(bulkTarget)}
+            >
+              Approve {bulkTarget}
+            </button>
+            <button type="button" className="ghost" onClick={() => setBulkTarget(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       {notice && <p className="micro">{notice}</p>}
-      {(approve.isError || flag.isError || redraft.isError || bulkApprove.isError) && (
+      {(approve.isError ||
+        flag.isError ||
+        redraft.isError ||
+        bulkApprove.isError ||
+        undoBulk.isError) && (
         <p role="alert" className="form-error">
-          {(approve.error ?? flag.error ?? redraft.error ?? bulkApprove.error)?.message}
+          {
+            (approve.error ?? flag.error ?? redraft.error ?? bulkApprove.error ?? undoBulk.error)
+              ?.message
+          }
         </p>
       )}
 
@@ -209,7 +278,15 @@ export function ReviewedAnswersPanel() {
             alignItems: "start",
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "540px", overflowY: "auto" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+              maxHeight: "540px",
+              overflowY: "auto",
+            }}
+          >
             {items.map((item) => (
               <button
                 key={item.id}
@@ -222,7 +299,9 @@ export function ReviewedAnswersPanel() {
                 onClick={() => setSelectedId(item.id)}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
-                  <span className="micro">{item.unitId.toUpperCase()} · {item.questionId}</span>
+                  <span className="micro">
+                    {item.unitId.toUpperCase()} · {item.questionId}
+                  </span>
                   <span className="treatment">{item.status}</span>
                 </div>
                 <p style={{ margin: "6px 0 0", fontSize: "14px" }}>
@@ -235,7 +314,14 @@ export function ReviewedAnswersPanel() {
 
           {current && (
             <article className="settings-card" style={{ margin: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "8px",
+                }}
+              >
                 <span className="micro">
                   {current.unitId.toUpperCase()} · {current.questionId} · Model: {current.modelUsed}
                 </span>
@@ -319,11 +405,7 @@ export function ReviewedAnswersPanel() {
                 >
                   <Check size={15} /> Approve
                 </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  onClick={() => setFlagOpen((v) => !v)}
-                >
+                <button type="button" className="ghost" onClick={() => setFlagOpen((v) => !v)}>
                   <Flag size={15} /> Flag as wrong
                 </button>
                 {(current.status === "needs_fix" || current.reviewerNote) && (
@@ -331,7 +413,9 @@ export function ReviewedAnswersPanel() {
                     type="button"
                     className="ghost"
                     disabled={redraft.isPending}
-                    onClick={() => redraft.mutate({ id: current.id, note: correction || undefined })}
+                    onClick={() =>
+                      redraft.mutate({ id: current.id, note: correction || undefined })
+                    }
                   >
                     <RefreshCw size={15} /> Redraft with my correction
                   </button>
@@ -340,10 +424,19 @@ export function ReviewedAnswersPanel() {
 
               {flagOpen && (
                 <form
-                  style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "8px" }}
+                  style={{
+                    marginTop: "12px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
                   onSubmit={(e) => {
                     e.preventDefault();
-                    flag.mutate({ id: current.id, note: correction, topic: doctrineTopic || undefined });
+                    flag.mutate({
+                      id: current.id,
+                      note: correction,
+                      topic: doctrineTopic || undefined,
+                    });
                   }}
                 >
                   <label>

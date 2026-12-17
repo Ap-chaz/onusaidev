@@ -16,7 +16,7 @@ import {
   runDeterministicCriticChecks,
   verifyAllCitationsAgainstSources,
 } from "../integrations/problem-pipeline.js";
-import { AppError, badRequest, notFound } from "../utils/app-error.js";
+import { AppError, badRequest, conflict, notFound } from "../utils/app-error.js";
 import { classifyDifficulty } from "../utils/difficulty.js";
 import { createGradingService } from "./grading.service.js";
 import { createGroundingService } from "./grounding.service.js";
@@ -1220,10 +1220,26 @@ export function createAiService({
       });
     },
 
-    async bulkApproveReviewedAnswers({ unitId = "all", status = "all", actor }) {
+    async bulkApproveReviewedAnswers({ unitId = "all", status = "all", expectedCount, actor }) {
       const approvedBy = actor.fullName || actor.email || "Admin";
-      const approvedCount = await aiRepo.bulkApproveReviewedAnswers({ unitId, status, approvedBy });
-      return { approvedCount };
+      const actual = await aiRepo.countBulkApprovable({ unitId, status });
+      if (actual !== expectedCount) {
+        throw conflict(
+          `The list changed: ${actual} answer(s) would be approved, not ${expectedCount}. Nothing was approved. Refresh and confirm again.`,
+        );
+      }
+      const batchId = randomUUID();
+      const approvedCount = await aiRepo.bulkApproveReviewedAnswers({
+        unitId,
+        status,
+        approvedBy,
+        batchId,
+      });
+      return { approvedCount, batchId };
+    },
+
+    async revertLastBulkApproval() {
+      return aiRepo.revertLastBulkApproval();
     },
 
     async exportNeedsFixCsv() {

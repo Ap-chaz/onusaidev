@@ -124,4 +124,5 @@ export const bulkApproveReviewedAnswersSchema = z.object({
   unitId: z.string().trim().min(1).max(64).default("all"),
   status: z.enum(["all", "draft", "needs_fix", "held"]).default("draft"),
   confirmed: z.literal(true),
+  expectedCount: z.number().int().min(1).max(100000),
 });
