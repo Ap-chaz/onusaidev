@@ -173,10 +173,12 @@ export function createAiService({
     reviewerNote = null,
     logGaps = true,
     totalBudgetMs = 68_000,
+    onStage = () => {},
   }) {
     const deadlineMs = Date.now() + totalBudgetMs;
     let facts;
     let spottedIssues;
+    onStage("analysing");
     if (typeof aiProvider.analyzeProblemQuestion === "function") {
       const analyzed = await aiProvider.analyzeProblemQuestion(question, allTopics, unitId, {
         deadlineMs,
@@ -192,6 +194,12 @@ export function createAiService({
     }
 
     ({ facts, issues: spottedIssues } = sanitizeProblemAnalysis(facts, spottedIssues));
+    onStage(
+      "researching",
+      spottedIssues.length
+        ? `Found ${spottedIssues.length} issue${spottedIssues.length === 1 ? "" : "s"}`
+        : undefined,
+    );
 
     const mergedMap = new Map();
     const issuesWithDirect = [];
@@ -331,6 +339,7 @@ export function createAiService({
       });
     }
 
+    onStage("drafting");
     let draft = await aiProvider.generateProblemAnswer({
       question,
       unitId,
@@ -351,6 +360,7 @@ export function createAiService({
       sources,
       issuesWithCoverage,
     });
+    onStage("checking");
     let critic =
       generationCompleted && deadlineMs - Date.now() > 4000
         ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
@@ -376,6 +386,7 @@ export function createAiService({
       ]
         .filter(Boolean)
         .join(" ");
+      onStage("revising");
       const retryDraft = await aiProvider.generateProblemAnswer({
         question,
         unitId,
@@ -735,6 +746,8 @@ export function createAiService({
           allTopics,
           studyLevel,
           logGaps: true,
+          onStage: (stage, detail) =>
+            emit({ type: "status", data: { stage, ...(detail ? { detail } : {}) } }),
         });
         topic = pipe.primaryTopic;
         sources = pipe.sources;

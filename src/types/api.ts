@@ -141,7 +141,7 @@ export interface AskTutorRequest {
 
 /** Live callbacks for a streamed answer. The final response replaces any streamed preview. */
 export interface AskTutorStreamHandlers {
-  onStatus?: (stage: string) => void;
+  onStatus?: (stage: string, detail?: string) => void;
   onDelta?: (text: string) => void;
 }
 

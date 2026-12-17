@@ -61,3 +61,18 @@ describe("askTutorStream", () => {
     await expect(api.askTutorStream(req)).rejects.toThrow(/ended early/);
   });
 });
+
+describe("stream status details", () => {
+  it("passes the optional detail to onStatus", async () => {
+    const final = { chatId: "c", userMessage: { id: "u" }, assistantMessage: { id: "a" } };
+    const api = await load(
+      sse([
+        'event: status\ndata: {"stage":"researching","detail":"Found 3 issues"}\n\n',
+        `event: final\ndata: ${JSON.stringify({ data: final })}\n\n`,
+      ]),
+    );
+    const seen: Array<[string, string | undefined]> = [];
+    await api.askTutorStream(req, { onStatus: (s, d) => seen.push([s, d]) });
+    expect(seen).toEqual([["researching", "Found 3 issues"]]);
+  });
+});
