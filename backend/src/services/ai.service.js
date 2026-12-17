@@ -798,6 +798,13 @@ export function createAiService({
         const isFallback = !pipe.generationCompleted;
         const totalUnverified = pipe.totalUnverifiedFiltered + forwardCiteCheck.unverifiedCount;
 
+        if (!pipe.passedAll && pipe.allGaps?.length) {
+          logger?.info?.(
+            { unitId: effectiveUnitId, gaps: pipe.allGaps },
+            "Problem pipeline reasoning check partial",
+          );
+        }
+
         const verification = {
           verificationStage,
           citationsVerified,
@@ -812,11 +819,11 @@ export function createAiService({
           note: isFallback
             ? "AI unavailable: showing a source summary only."
             : !pipe.criticCompleted
-              ? "Reasoning check was not run (critic did not complete)."
+              ? "Reasoning check was not run — verify the cited authorities with your lecturer."
               : !forwardCiteCheck.passed
-                ? `Unverified citation(s) detected: ${forwardCiteCheck.unverified.join(", ")}.`
+                ? "Some cited authorities could not be matched to the verified corpus — verify them with your lecturer."
                 : !pipe.passedAll
-                  ? `Could not fully verify reasoning (${pipe.allGaps.join("; ") || "check failed"}).`
+                  ? "Could not fully verify every step of this reasoning — double-check the cited authorities and facts with your lecturer."
                   : hasGaps
                     ? `Citations ${citationsVerified ? "verified" : "pending review"} (${sources.length} sources); ${pipe.uncoveredIssues.length} issue(s) not covered by the verified corpus yet.`
                     : `Reasoning check passed across ${sources.length} source(s)${hasPendingReviewSources ? " (includes Beta sources pending manual review)" : ""}.`,
