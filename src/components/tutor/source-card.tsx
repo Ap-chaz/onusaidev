@@ -21,6 +21,16 @@ const TREATMENT: Record<TreatmentStatus, string> = {
   good_law: "Good law",
 };
 
+const INTERNAL_NOTE_CITATION_RE =
+  /\b(?:jkuat|kabarak|githii\s+mweru|muchangi|gpr\s*\d+|lsc\s*\d+|llb\s*[i1-4]+\s*notes|law\s+of\s+tort\s+notes|constitutional\s+law\s*\d*\s*notes|study\s+notes)\b/i;
+
+function formatPublicCitation(citation?: string | null): string {
+  const raw = (citation ?? "").trim();
+  if (!raw) return "Citation pending review";
+  if (INTERNAL_NOTE_CITATION_RE.test(raw)) return "Kenyan LLB Doctrinal Authority";
+  return raw;
+}
+
 const WEIGHT_LABELS: Record<string, string> = {
   binding_kenya: "Binding (KE)",
   received_common_law: "Received Common Law",
@@ -124,7 +134,7 @@ export function SourceCard({
       </div>
       {source.treatmentNote && <p className="micro treatment-note">{source.treatmentNote}</p>}
       <p className="source-meta mono">
-        {source.citation ?? "Citation pending review"} ·{" "}
+        {formatPublicCitation(source.citation)} ·{" "}
         {source.court ??
           (source.type === "theory"
             ? "Legal Theory & Jurisprudence"
