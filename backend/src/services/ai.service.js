@@ -24,6 +24,7 @@ import {
   detectSupplementaryIssues,
   pickGraphNeighbours,
   reportStyleQuery,
+  sanitizeProblemAnalysis,
   relatedSourcesForIssue,
 } from "./issue-expansion.js";
 import { createRetrievalService } from "./retrieval.service.js";
@@ -189,6 +190,8 @@ export function createAiService({
       });
       spottedIssues = Array.isArray(spotted?.issues) ? spotted.issues : [];
     }
+
+    ({ facts, issues: spottedIssues } = sanitizeProblemAnalysis(facts, spottedIssues));
 
     const mergedMap = new Map();
     const issuesWithDirect = [];

@@ -219,3 +219,46 @@ export function reportStyleQuery(issue) {
   const extra = REPORT_STYLE.filter(([re]) => re.test(text)).map(([, q]) => q);
   return extra.length ? extra.join(" ") : null;
 }
+
+const GENERIC_TAGS = new Set(["general_legal_issue", "general", "other", "unknown"]);
+const JUNK_PARTY = /^(on|in|at|by|to|you|your|ksh|kshs|kes|the|a|an|his|her|their)\b|\d/i;
+
+/** True when a "party" is a real person or entity name, not a fragment like "On Monday Philip". */
+export function isRealPartyName(name) {
+  const n = String(name ?? "").trim();
+  if (n.length < 2 || n.split(/\s+/).length > 4) return false;
+  return !JUNK_PARTY.test(n);
+}
+
+/**
+ * The fact-extraction and issue-spotting models sometimes invent parties ("On Monday Philip",
+ * "Ksh", "You") and off-topic issues. Those then make the completeness check demand sections that
+ * make no sense. Keep real parties, demote bystanders to "witness" (kept in the facts, not required
+ * to have a section), and drop issues that name a junk party or carry a generic tag.
+ */
+export function sanitizeProblemAnalysis(facts, issues) {
+  const keptIssues = (issues ?? []).filter(
+    (i) =>
+      isRealPartyName(i.party) && !GENERIC_TAGS.has(String(i.doctrine_tag ?? "").toLowerCase()),
+  );
+  const issueParties = new Set(
+    keptIssues.map((i) =>
+      String(i.party ?? "")
+        .trim()
+        .toLowerCase(),
+    ),
+  );
+  const parties = (facts?.parties ?? [])
+    .filter((p) => isRealPartyName(p.name))
+    .map((p) => {
+      const role = String(p.role ?? "").toLowerCase();
+      const isOpponent = ["seller", "defendant", "respondent"].includes(role);
+      const hasIssue = issueParties.has(
+        String(p.name ?? "")
+          .trim()
+          .toLowerCase(),
+      );
+      return isOpponent || hasIssue ? p : { ...p, role: "witness" };
+    });
+  return { facts: { ...(facts ?? {}), parties }, issues: keptIssues };
+}
