@@ -258,6 +258,9 @@ export function sanitizeProblemAnalysis(facts, issues) {
           .trim()
           .toLowerCase(),
       );
+      // The spotter only names an issue for a seller/defendant when the question asks to advise
+      // them, so such a party is a legitimate subject, not an "improperly treated" claimant.
+      if (isOpponent && hasIssue) return { ...p, role: "claimant" };
       return isOpponent || hasIssue ? p : { ...p, role: "witness" };
     });
   return { facts: { ...(facts ?? {}), parties }, issues: keptIssues };
