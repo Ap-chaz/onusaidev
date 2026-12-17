@@ -1034,19 +1034,34 @@ export function createAiService({
       // Retrieve matching excerpts from uploaded lecturer/course PDF notes BEFORE generation
       // so Onus can draw on newly uploaded daily notes alongside the verified corpus.
       try {
+        const preferredUnitId =
+          input.unitId && input.unitId !== "all" ? input.unitId : effectiveUnitId;
         const studyUnit =
-          effectiveUnitId && effectiveUnitId !== "all" && typeof studyRepo?.findUnitById === "function"
-            ? await studyRepo.findUnitById(effectiveUnitId)
+          preferredUnitId &&
+          preferredUnitId !== "all" &&
+          typeof studyRepo?.findUnitById === "function"
+            ? await studyRepo.findUnitById(preferredUnitId)
             : null;
         courseNotes = await retrieveCourseNotes({
           lecturerRepo: repos.lecturer,
           studyUnit,
           question: input.question,
           max: 4,
-          fallbackAllUnits: true,
+          fallbackAllUnits: !input.unitId || input.unitId === "all",
         });
       } catch (err) {
         logger.warn({ err }, "Course notes lookup failed");
+      }
+
+      // If the student explicitly chose a unit AND uploaded course notes for that unit matched,
+      // never pollute the answer with cross-unit legal_sources from a different unit (e.g. SFL
+      // "Feminist Legal Theory" matching "theory" on a Contract "will theory" query).
+      if (input.unitId && input.unitId !== "all" && courseNotes.length > 0) {
+        const inUnitSources = sources.filter((s) => s.unitId === input.unitId);
+        if (inUnitSources.length !== sources.length) {
+          sources = inUnitSources.map((s, idx) => ({ ...s, index: idx + 1 }));
+          effectiveUnitId = input.unitId;
+        }
       }
 
       const lecturerMaterials = courseNotes.map(

@@ -724,7 +724,19 @@ export function createAiProvider({ config, logger }) {
             onDelta: typeof input.onDelta === "function" ? input.onDelta : null,
           });
 
-          const citeCheck = verifyAllCitationsAgainstSources(text, input.sources);
+          const verificationSources = [
+            ...input.sources,
+            ...(Array.isArray(input.lecturerMaterials)
+              ? input.lecturerMaterials.map((m, idx) => ({
+                  id: `course-note-${idx + 1}`,
+                  title: `Course Note ${idx + 1}`,
+                  citation: "",
+                  excerpt: String(m ?? ""),
+                  ratio: "",
+                }))
+              : []),
+          ];
+          const citeCheck = verifyAllCitationsAgainstSources(text, verificationSources);
           const hasPendingReviewSources = input.sources.some(
             (s) => s.reviewStatus === "pending_review",
           );
