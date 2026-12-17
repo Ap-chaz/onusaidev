@@ -51,8 +51,8 @@ function arg(name) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const from = arg("from");
-  const to = arg("to");
+  const from = arg("from") ?? process.env.UNAPPROVE_FROM ?? null;
+  const to = arg("to") ?? process.env.UNAPPROVE_TO ?? null;
   if (!from || !to) {
     console.error(
       'Usage: node scripts/unapprove-reviewed-answers.js --from "2026-12-16 18:00:00" --to "2026-12-16 21:00:00" [--by "Name"] [--apply]\nTimes are UTC. Without --apply this only reports what would change.',
@@ -66,8 +66,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       pool,
       from,
       to,
-      approvedBy: arg("by"),
-      apply: process.argv.includes("--apply"),
+      approvedBy: arg("by") ?? process.env.UNAPPROVE_BY ?? null,
+      apply: process.argv.includes("--apply") || process.env.UNAPPROVE_APPLY === "true",
     });
     console.log(JSON.stringify(out, null, 2));
   } finally {
