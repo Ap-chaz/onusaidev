@@ -219,6 +219,18 @@ export function createFakeLecturerRepo({ briefEndorsements, seed = {} } = {}) {
       );
       return this.listDocumentChunks(documentId);
     },
+    async findCourseNoteChunks({ unitCode, unitName }) {
+      const notes = seed.courseNotes ?? [];
+      const code = String(unitCode ?? "").toLowerCase();
+      const name = String(unitName ?? "").toLowerCase();
+      return structuredClone(
+        notes.filter(
+          (n) =>
+            (code && String(n.unitCode ?? "").toLowerCase() === code) ||
+            (name && String(n.unitName ?? "").toLowerCase() === name),
+        ),
+      );
+    },
     async listDocumentChunks(documentId) {
       return structuredClone(documentChunks.get(documentId) ?? []);
     },

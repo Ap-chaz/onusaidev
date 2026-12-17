@@ -714,6 +714,25 @@ function Answer({
             sources={message.sources ?? []}
             onChip={openSource}
           />
+          {message.courseNotes && message.courseNotes.length > 0 && (
+            <aside className="course-notes" aria-label="Course notes">
+              <h3 className="micro">FROM YOUR LECTURER’S NOTES</h3>
+              <p className="muted">
+                Course material, not verified law. Do not cite it as authority; use the sources
+                above for that.
+              </p>
+              {message.courseNotes.map((n) => (
+                <blockquote key={n.id}>
+                  <p>{n.text}</p>
+                  <footer>
+                    {n.title}
+                    {n.lectureDate ? ` · ${n.lectureDate}` : ""}
+                    {n.page ? ` · p. ${n.page}` : ""}
+                  </footer>
+                </blockquote>
+              ))}
+            </aside>
+          )}
           <div className="citation-chips">
             {message.sources?.map((x) => (
               <button key={x.id} className="citation-chip" onClick={() => openSource(x.id)}>
