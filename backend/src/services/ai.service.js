@@ -1,3 +1,4 @@
+import { retrieveCourseNotes } from "./course-notes.service.js";
 import { createHash, randomUUID } from "node:crypto";
 
 import { resolveDailyTutorLimit } from "../config/plans.js";
@@ -921,6 +922,22 @@ export function createAiService({
     const latencyMs = Math.max(1, Date.now() - startedMs);
     const verification = generated.verification;
 
+    // Lecturer notes live in their own channel: shown beside the answer, never cited as law.
+    let courseNotes = [];
+    try {
+      const studyUnit =
+        typeof studyRepo?.findUnitById === "function"
+          ? await studyRepo.findUnitById(effectiveUnitId)
+          : null;
+      courseNotes = await retrieveCourseNotes({
+        lecturerRepo: repos.lecturer,
+        studyUnit,
+        question: input.question,
+      });
+    } catch (err) {
+      logger.warn({ err }, "Course notes lookup failed");
+    }
+
     const ts = now().toISOString();
     const chatId = existingChat?.id ?? randomUUID();
     const userMessage = {
@@ -942,6 +959,7 @@ export function createAiService({
       contentMarkdown: generated.contentMarkdown,
       sources,
       verification,
+      ...(courseNotes.length > 0 ? { courseNotes } : {}),
       ...(topic ? { topicId: topic.id } : {}),
     };
 

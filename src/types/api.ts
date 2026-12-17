@@ -99,6 +99,15 @@ export interface VerificationSummary {
   claimCheck?: { claimsChecked: number; weakClaims: number; judged: boolean };
 }
 
+/** Lecturer material shown beside an answer. Not verified law and never cited as authority. */
+export interface CourseNote {
+  id: string;
+  title: string;
+  lectureDate: string | null;
+  page: number;
+  text: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -108,6 +117,7 @@ export interface ChatMessage {
   language?: Language;
   topicId?: string;
   verification?: VerificationSummary;
+  courseNotes?: CourseNote[];
   sources?: SourceCitation[];
   createdAt: string;
   flagged?: boolean;

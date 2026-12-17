@@ -5222,3 +5222,21 @@ html[data-low-data] {
   padding: 4px 0 16px;
   opacity: 0.85;
 }
+
+.course-notes {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.course-notes blockquote {
+  margin: 0.5rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--border);
+}
+.course-notes footer {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+}

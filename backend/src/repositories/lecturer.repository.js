@@ -505,6 +505,40 @@ export function createLecturerRepository(pool) {
       return this.listDocumentChunks(documentId);
     },
 
+    /**
+     * Text chunks of PUBLISHED library materials for a unit, matched to the study unit by
+     * code or title. Only verbatim chunks with text are returned.
+     * @param {{ unitCode?: string | null, unitName?: string | null, limit?: number }} input
+     */
+    async findCourseNoteChunks({ unitCode, unitName, limit = 600 }) {
+      const code = String(unitCode ?? "").trim().toLowerCase();
+      const name = String(unitName ?? "").trim().toLowerCase();
+      if (!code && !name) return [];
+      const [rows] = await pool.execute(
+        `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
+                m.title AS material_title, m.lecture_date
+         FROM lecturer_document_chunks c
+         JOIN materials m ON m.id = c.document_id
+         JOIN units u ON u.id = m.unit_id
+         WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
+           AND c.status = 'verbatim' AND c.content <> ''
+           AND (LOWER(u.code) = ? OR LOWER(u.title) = ?)
+         ORDER BY m.lecture_date ASC, c.document_id ASC, c.chunk_order ASC
+         LIMIT ${Number(limit) | 0}`,
+        [code || "\u0000", name || "\u0000"],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        documentId: r.document_id,
+        sourceFile: r.source_file,
+        pageNumber: Number(r.page_number),
+        chunkOrder: Number(r.chunk_order),
+        content: r.content,
+        materialTitle: r.material_title,
+        lectureDate: r.lecture_date ? new Date(r.lecture_date).toISOString().slice(0, 10) : null,
+      }));
+    },
+
     /** @param {string} documentId */
     async listDocumentChunks(documentId) {
       const [rows] = await pool.execute(
