@@ -886,17 +886,67 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
       return studyRepo.beginGroupMoot(groupId, mootId, userId);
     },
 
-    /** @param {string} userId @param {string} groupId @param {string} mootId */
-    async closeGroupMoot(userId, groupId, mootId) {
+    /** @param {string} userId @param {string} groupId @param {string} mootId @param {{ draftSubmission?: string, draftVerdict?: { appellantScore: number, respondentScore: number, comment: string } }} [input] */
+    async closeGroupMoot(userId, groupId, mootId, input = {}) {
       await requireGroupMember(groupId, userId);
       const mootData = await studyRepo.findGroupMootRow(groupId, mootId);
       if (!mootData) throw notFound("Group moot not found.");
-      if (mootData.row.status === "complete") {
+      const { row, turns } = mootData;
+      if (row.status === "complete") {
         throw badRequest("This moot is already complete.");
       }
-      if (mootData.row.status === "closed") {
+      if (row.status === "closed") {
         throw badRequest("This moot is already closed.");
       }
+
+      const draftText = (input?.draftSubmission ?? "").trim();
+      if (row.status === "active" && draftText) {
+        const idx = turns.length;
+        const side = idx % 2 === 0 ? "appellant" : "respondent";
+        const seatUserId =
+          (side === "appellant" ? row.seat_appellant : row.seat_respondent) ?? userId;
+        if (seatUserId === userId) {
+          const topic = await studyRepo.findTopicById(row.problem_id);
+          const benchList = topic?.bench ?? [];
+          const benchQuestion = benchList[idx % Math.max(1, benchList.length)] ?? "";
+          await studyRepo.addGroupMootTurn({
+            groupId,
+            mootId,
+            turnNumber: idx + 1,
+            side,
+            authorId: seatUserId,
+            body: draftText,
+            benchQuestion,
+            demoDraft: false,
+            nextStatus: "closed",
+            viewerId: userId,
+          });
+          return (await studyRepo.findGroupForMember(groupId, userId)).group;
+        }
+      }
+
+      const dv = input?.draftVerdict;
+      if (
+        row.status === "judging" &&
+        dv &&
+        (dv.comment ?? "").trim() &&
+        (!row.seat_bench || row.seat_bench === userId)
+      ) {
+        const a = Number(dv.appellantScore);
+        const r = Number(dv.respondentScore);
+        const winner = a === r ? "draw" : a > r ? "appellant" : "respondent";
+        return studyRepo.saveGroupMootVerdict({
+          groupId,
+          mootId,
+          appellantScore: a,
+          respondentScore: r,
+          comment: dv.comment.trim(),
+          winner,
+          demoDraft: false,
+          viewerId: userId,
+        });
+      }
+
       return studyRepo.closeGroupMoot(groupId, mootId, userId);
     },
 

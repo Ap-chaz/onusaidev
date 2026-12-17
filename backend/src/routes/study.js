@@ -8,6 +8,7 @@ import {
   addGroupReadingSchema,
   addNoteSchema,
   briefIdParamSchema,
+  closeGroupMootSchema,
   createFlashcardSchema,
   createGroupSchema,
   flashcardIdParamSchema,
@@ -223,7 +224,7 @@ export function studyRouter({ auth, studyService }) {
   router.post(
     "/groups/:groupId/moots/:mootId/close",
     reqAuth,
-    validate({ params: groupMootParamSchema }),
+    validate({ params: groupMootParamSchema, body: closeGroupMootSchema }),
     controller.closeGroupMoot,
   );
   router.post(

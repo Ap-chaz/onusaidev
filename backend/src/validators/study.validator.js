@@ -128,3 +128,17 @@ export const submitGroupMootVerdictSchema = z.object({
   comment: z.string().trim().max(2000).optional().default(""),
   demoDraft: z.boolean().optional().default(false),
 });
+
+export const closeGroupMootSchema = z
+  .object({
+    draftSubmission: z.string().trim().max(10_000).optional(),
+    draftVerdict: z
+      .object({
+        appellantScore: z.coerce.number().min(0).max(10),
+        respondentScore: z.coerce.number().min(0).max(10),
+        comment: z.string().trim().max(2000),
+      })
+      .optional(),
+  })
+  .optional()
+  .default({});

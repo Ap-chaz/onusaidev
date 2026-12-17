@@ -412,6 +412,7 @@ export interface GroupMoot {
   totalTurns: number;
   status: "setup" | "active" | "judging" | "complete" | "closed";
   verdict?: GroupMootVerdict;
+  createdAt?: string;
 }
 export interface StudyGroup {
   id: string;

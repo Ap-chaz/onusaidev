@@ -312,6 +312,7 @@ export function createStudyRepository(pool) {
           turns: turnsByMoot.get(m.id) ?? [],
           totalTurns: Number(m.total_turns),
           status: m.status,
+          ...(m.created_at ? { createdAt: toIsoTimestamp(m.created_at) } : {}),
         };
         if (m.verdict_winner) {
           dto.verdict = {

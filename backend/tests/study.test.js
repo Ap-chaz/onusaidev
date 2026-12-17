@@ -811,4 +811,59 @@ describe("Phase 5B Student Study API", () => {
     const listAfter = await request(app).get("/api/irac/attempts").set("Cookie", cookiesA).expect(200);
     expect(listAfter.body.data).toHaveLength(0);
   });
+
+  it("saves in-progress draft submission when closing an active group moot", async () => {
+    const { app, repos, studentA } = await build();
+    const cookiesA = seedSession(repos, studentA);
+
+    const created = await request(app)
+      .post("/api/groups")
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ name: "Moot Archive Circle", unitId: "contract" })
+      .expect(201);
+    const groupId = created.body.data.id;
+
+    const problems = await request(app)
+      .get("/api/moot/problems")
+      .set("Cookie", cookiesA)
+      .expect(200);
+    const problemId = problems.body.data[0].id;
+
+    const started = await request(app)
+      .post(`/api/groups/${groupId}/moots`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ problemId })
+      .expect(201);
+    const mootId = started.body.data.moots[0].id;
+
+    for (const seat of ["appellant", "respondent", "bench"]) {
+      await request(app)
+        .put(`/api/groups/${groupId}/moots/${mootId}/seats`)
+        .set("Cookie", cookiesA)
+        .set(ORIGIN_HEADERS)
+        .send({ seat, memberId: "me" })
+        .expect(200);
+    }
+
+    await request(app)
+      .post(`/api/groups/${groupId}/moots/${mootId}/begin`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .expect(200);
+
+    const closed = await request(app)
+      .post(`/api/groups/${groupId}/moots/${mootId}/close`)
+      .set("Cookie", cookiesA)
+      .set(ORIGIN_HEADERS)
+      .send({ draftSubmission: "May it please the court, the burden lies on the party who asserts." })
+      .expect(200);
+
+    const moot = closed.body.data.moots.find((m) => m.id === mootId);
+    expect(moot.status).toBe("closed");
+    expect(moot.turns).toHaveLength(1);
+    expect(moot.turns[0].text).toContain("burden lies on the party who asserts");
+    expect(moot.turns[0].side).toBe("appellant");
+  });
 });

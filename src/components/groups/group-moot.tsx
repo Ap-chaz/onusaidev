@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, Copy } from "lucide-react";
 import { api } from "@/services/api";
+import { formatEatTime } from "@/lib/time";
 import type { GroupMoot as Moot, GroupMootSeat, StudyGroup } from "@/types/api";
 
 const SEATS: { id: GroupMootSeat; label: string }[] = [
@@ -77,24 +79,41 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
   const [a, setA] = useState(7);
   const [r, setR] = useState(7);
   const [comment, setComment] = useState("");
+  const [copied, setCopied] = useState(false);
   const name = (id?: string) => (id ? group.members.find((m) => m.id === id)?.name ?? "Member" : "Unfilled");
-  const seat = useMutation({ mutationFn: (v: { s: GroupMootSeat; id: string }) => api.setGroupMootSeat(group.id, moot.id, v.s, v.id), onSuccess: onChange });
-  const begin = useMutation({ mutationFn: () => api.beginGroupMoot(group.id, moot.id), onSuccess: onChange });
-  const turn = useMutation({ mutationFn: () => api.submitGroupMootTurn(group.id, moot.id, text, false), onSuccess: () => { setText(""); onChange(); } });
-  const verdict = useMutation({ mutationFn: () => api.submitGroupMootVerdict(group.id, moot.id, a, r, comment, false), onSuccess: onChange });
-  const close = useMutation({ mutationFn: () => api.closeGroupMoot(group.id, moot.id), onSuccess: onChange });
   const next = moot.turns.length % 2 === 0 ? "appellant" : "respondent";
   const speaker = moot.seats[next];
   const mine = speaker === "me";
+  const hasDraftSubmission = moot.status === "active" && mine && text.trim().length > 0;
+  const hasDraftVerdict = moot.status === "judging" && moot.seats.bench === "me" && comment.trim().length > 0;
+  const seat = useMutation({ mutationFn: (v: { s: GroupMootSeat; id: string }) => api.setGroupMootSeat(group.id, moot.id, v.s, v.id), onSuccess: onChange });
+  const begin = useMutation({ mutationFn: () => api.beginGroupMoot(group.id, moot.id), onSuccess: onChange });
+  const turn = useMutation({ mutationFn: () => api.submitGroupMootTurn(group.id, moot.id, text, false), onSuccess: () => { setText(""); onChange(); } });
+  const verdict = useMutation({ mutationFn: () => api.submitGroupMootVerdict(group.id, moot.id, a, r, comment, false), onSuccess: () => { setComment(""); onChange(); } });
+  const close = useMutation({
+    mutationFn: () =>
+      api.closeGroupMoot(group.id, moot.id, {
+        ...(hasDraftSubmission ? { draftSubmission: text.trim() } : {}),
+        ...(hasDraftVerdict ? { draftVerdict: { appellantScore: a, respondentScore: r, comment: comment.trim() } } : {}),
+      }),
+    onSuccess: () => {
+      setText("");
+      setComment("");
+      onChange();
+    },
+  });
   const open = isOpenMoot(moot);
   const err = seat.error ?? begin.error ?? turn.error ?? verdict.error ?? close.error;
+  const closeLabel = hasDraftSubmission || hasDraftVerdict ? "Save & close moot" : "Close moot";
   const closeButton = open ? (
     <button className="ghost" type="button" disabled={close.isPending} onClick={() => close.mutate()}>
-      {close.isPending ? "Closing…" : "Close moot"}
+      {close.isPending ? "Saving & closing…" : closeLabel}
     </button>
   ) : null;
   const totalRounds = Math.max(1, Math.ceil(moot.totalTurns / 2));
   const currentRound = Math.min(totalRounds, Math.floor(moot.turns.length / 2) + 1);
+  const savedCount = moot.turns.length;
+  const savedSummary = savedCount === 1 ? "1 SUBMISSION SAVED" : `${savedCount} SUBMISSIONS SAVED`;
   const statusLabel =
     moot.status === "setup"
       ? "OPEN · SETTING UP"
@@ -103,8 +122,32 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
         : moot.status === "judging"
           ? "OPEN · AWAITING BENCH"
           : moot.status === "closed"
-            ? "CLOSED"
-            : "COMPLETE";
+            ? `CLOSED · ${savedSummary}`
+            : `COMPLETE · ${savedSummary}`;
+
+  function copyTranscript() {
+    const lines = [
+      `Moot: ${moot.title}`,
+      `Issue: ${moot.issue}`,
+      `Seats: Appellant (${name(moot.seats.appellant)}), Respondent (${name(moot.seats.respondent)}), Bench (${name(moot.seats.bench)})`,
+      "",
+      ...moot.turns.flatMap((t) => [
+        `Submission ${t.n} — ${t.side.toUpperCase()} (${name(t.authorId)}):`,
+        t.text,
+        ...(t.benchQuestion ? [`Bench question: ${t.benchQuestion}`] : []),
+        "",
+      ]),
+      ...(moot.verdict
+        ? [
+            `Verdict: ${moot.verdict.winner === "draw" ? "Draw" : `${moot.verdict.winner === "appellant" ? "Appellant" : "Respondent"} carries the day`} (Appellant ${moot.verdict.appellantScore}/10, Respondent ${moot.verdict.respondentScore}/10)`,
+            moot.verdict.comment,
+          ]
+        : []),
+    ];
+    navigator.clipboard?.writeText(lines.join("\n"));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
   return (
     <article
       className={`gmoot${open ? " gmoot-open" : ""}`}
@@ -114,7 +157,10 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
     >
       <header>
         <strong>{moot.title}</strong>
-        <span className="micro">{statusLabel}</span>
+        <span className="micro">
+          {statusLabel}
+          {!open && moot.createdAt ? ` · ${formatEatTime(moot.createdAt)}` : ""}
+        </span>
       </header>
       <p className="micro">Issue: {moot.issue}</p>
       <div className="gmoot-seats">
@@ -176,6 +222,17 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
           <p>Appellant {moot.verdict.appellantScore}/10 · Respondent {moot.verdict.respondentScore}/10</p>
           <p className="micro">{moot.verdict.comment}</p>
         </section>
+      )}
+      {!open && moot.turns.length === 0 && !moot.verdict && (
+        <p className="micro">No submissions were recorded before this moot was closed.</p>
+      )}
+      {!open && (moot.turns.length > 0 || moot.verdict) && (
+        <div className="moot-actions">
+          <button className="ghost" type="button" onClick={copyTranscript}>
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? "Transcript copied" : "Copy saved transcript"}
+          </button>
+        </div>
       )}
       {err && <p role="alert" className="form-error">{err.message}</p>}
     </article>
