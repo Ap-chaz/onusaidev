@@ -682,6 +682,7 @@ export interface StudyDataExport {
   offlinePacks: OfflinePack[];
   sessions?: unknown[];
   auditLogs?: unknown[];
+  connect?: unknown;
 }
 
 export interface RegisterRequest {
@@ -931,4 +932,215 @@ export interface LecturerOverview {
   openFlags: number;
   needsAttention: { kind: "marking" | "overdue" | "gap" | "review"; text: string; tab: string }[];
   recent: { at: string; text: string }[];
+}
+
+// ---- Onus Connect -----------------------------------------------------------------------
+
+export type ConnectRoomType = "unit" | "campus" | "region";
+export type ConnectPostKind = "question" | "discussion" | "resource";
+export type ConnectReaction = "helpful" | "insightful";
+export type ConnectReportTarget = "post" | "profile" | "challenge_entry";
+export type ConnectReportReason =
+  | "harassment"
+  | "spam_contact"
+  | "misinformation"
+  | "off_topic"
+  | "other";
+
+export interface ConnectUnitReputation {
+  unitId: string;
+  points: number;
+  rank: string;
+}
+
+export interface ConnectProfile {
+  userId: string;
+  handle: string;
+  realName?: string | null;
+  showRealName: boolean;
+  institutionId?: string | null;
+  institutionName?: string | null;
+  studyLevel: StudyLevel;
+  region?: string | null;
+  bio: string;
+  verified: boolean;
+  verifiedAt?: string | null;
+  isModerator: boolean;
+  recruiterOptIn: boolean;
+  isUnder18: boolean;
+  profilePublic: boolean;
+  totalPoints: number;
+  rank: string;
+  unitReputation: ConnectUnitReputation[];
+  proAccess?: boolean;
+}
+
+export interface ConnectPublicProfile {
+  handle: string;
+  realName?: string;
+  institutionName?: string | null;
+  studyLevel: StudyLevel;
+  region?: string | null;
+  bio: string;
+  verified: boolean;
+  isModerator: boolean;
+  totalPoints: number;
+  rank: string;
+  unitReputation: ConnectUnitReputation[];
+}
+
+export interface UpdateConnectProfileRequest {
+  handle?: string;
+  studyLevel?: StudyLevel;
+  region?: string;
+  bio?: string;
+  showRealName?: boolean;
+  recruiterOptIn?: boolean;
+  isUnder18?: boolean;
+  profilePublic?: boolean;
+}
+
+export interface ConnectRoom {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  roomType: ConnectRoomType;
+  unitId?: string | null;
+  institutionId?: string | null;
+  region?: string | null;
+  isArchived: boolean;
+  memberCount: number;
+  postCount: number;
+  joined: boolean;
+  createdAt: string;
+}
+
+export interface ConnectPost {
+  id: string;
+  roomId: string;
+  parentPostId?: string | null;
+  kind: ConnectPostKind;
+  title?: string | null;
+  body: string;
+  sourceId?: string | null;
+  sourceLabel?: string | null;
+  authorId: string;
+  authorHandle: string;
+  authorRealName?: string | null;
+  authorInstitution?: string | null;
+  authorStudyLevel?: StudyLevel | null;
+  authorVerified: boolean;
+  helpfulCount: number;
+  insightfulCount: number;
+  myReactions: ConnectReaction[];
+  createdAt: string;
+}
+
+export interface CreateConnectPostRequest {
+  kind: ConnectPostKind;
+  title?: string;
+  body: string;
+  sourceId?: string;
+  parentPostId?: string;
+}
+
+export interface ConnectBlock {
+  userId: string;
+  handle: string;
+  createdAt: string;
+}
+
+export interface CreateConnectReportRequest {
+  targetType: ConnectReportTarget;
+  targetId: string;
+  reason: ConnectReportReason;
+  notes: string;
+}
+
+export interface ConnectLeaderboardEntry {
+  rank: number;
+  id: string;
+  label: string;
+  institutionName?: string | null;
+  studyLevel?: StudyLevel | null;
+  points: number;
+  mootCount: number;
+  quizCorrect: number;
+  iracCount: number;
+  streakDays: number;
+}
+
+export interface ConnectChallengeEntry {
+  id: string;
+  challengeId: string;
+  authorHandle: string;
+  authorInstitution?: string | null;
+  answerText: string;
+  iracScore: number;
+  iracOutOf: number;
+  iracBand: string;
+  isFeatured: boolean;
+  voteCount: number;
+  myVote: boolean;
+  createdAt: string;
+}
+
+export interface ConnectChallenge {
+  id: string;
+  briefId: string;
+  briefName?: string | null;
+  briefCitation?: string | null;
+  unitId: string;
+  title: string;
+  prompt: string;
+  startsAt: string;
+  endsAt: string;
+  cancelled: boolean;
+  status: "scheduled" | "active" | "closed" | "cancelled";
+  entryCount: number;
+  myEntry?: ConnectChallengeEntry | null;
+  entries?: ConnectChallengeEntry[];
+}
+
+export interface ConnectPeerReviewItem {
+  id: string;
+  unitId: string;
+  paperId?: string | null;
+  questionText: string;
+  answerText: string;
+  authorHandle: string;
+  reviewerHandle?: string | null;
+  peerFeedback?: string | null;
+  peerScore?: number | null;
+  aiReview?: IracReviewResponse | null;
+  status: "open" | "claimed" | "reviewed";
+  isMine: boolean;
+  isMyClaim: boolean;
+  createdAt: string;
+  reviewedAt?: string | null;
+}
+
+export interface ConnectMatchmakingStatus {
+  state: "idle" | "waiting" | "matched";
+  unitId?: string | null;
+  preferredSide?: "appellant" | "respondent" | "any" | null;
+  groupId?: string | null;
+  mootId?: string | null;
+  opponentHandle?: string | null;
+  opponentInstitution?: string | null;
+}
+
+export interface ConnectAdminReport {
+  id: string;
+  targetType: ConnectReportTarget;
+  targetId: string;
+  reason: ConnectReportReason;
+  notes: string;
+  status: "open" | "in_review" | "resolved" | "dismissed";
+  reporterHandle?: string | null;
+  reviewerNote?: string | null;
+  actionTaken?: string | null;
+  createdAt: string;
+  resolvedAt?: string | null;
 }

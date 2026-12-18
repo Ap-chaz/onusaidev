@@ -54,6 +54,14 @@ erDiagram
   users ||--o{ moot_sessions : "solo moots"
   moot_sessions ||--o{ moot_rounds : "rounds"
   users ||--o{ flagged_answers : "triage"
+  users ||--o| connect_profiles : "Connect profile"
+  institutions ||--o{ institution_domains : "campus domains"
+  connect_rooms ||--o{ connect_posts : "discussions"
+  users ||--o{ connect_posts : "authors"
+  connect_challenges ||--o{ connect_challenge_entries : "Case of the Week"
+  users ||--o{ connect_peer_reviews : "peer IRAC swap"
+  users ||--o{ connect_reputation_events : "unit reputation"
+  study_group_moots ||--o| connect_moot_matches : "cross-campus moot"
 ```
 
 ---
@@ -72,6 +80,10 @@ erDiagram
 - **Student Study (`/api`):** `/units`, `/briefs`, `/graph/:id`, `/library` (notes/bookmarks/offline), `/quizzes`, `/past-papers`, `/irac/review`, `/flashcards`, `/revision/progress`, `/groups`
 - **Lecturer Portal (`/api/lecturer`):** `/overview`, `/classes`, `/v2/assignments`, `/exams`, `/submissions`, `/insights`, `/brief-reviews`, `/materials`, `/announcements`, `/settings`
 - **Legal AI & Solo Moot (`/api`):** `/chats`, `/chat/ask`, `/chats/:messageId/flag`, `/moot/sessions`, `/moot/problems`
+- **Onus Connect (`/api/connect` & `/api/admin/connect`):**
+  - Free: `/profile`, `/profile/verify`, `/profiles/:handle`, `/rooms`, `/rooms/:roomId/join`, `/rooms/:roomId/posts`, `/posts/:postId`, `/posts/:postId/reactions`, `/blocks`, `/reports`, `/leaderboards`, `/challenges`, `/challenges/:id/entries`, `/challenges/:id/entries/:entryId/vote`
+  - Paid (`semester_scholar`+ via entitlements): `/peer-reviews`, `/matchmaking/status`, `/matchmaking/join`, `/matchmaking/leave`
+  - Admin & Moderator (`/api/admin/connect`): `/reports`, `/rooms`, `/challenges`, `/moderators/:userId`
 
 ---
 
@@ -88,5 +100,5 @@ erDiagram
 
 ## 5. Kenyan Data Protection Act (2019) Compliance Notes
 
-- **Implemented Technical Controls:** Data minimisation in DTOs, per-user isolation across notes/flashcards/chats/moot sessions, lecturer student-roster email opt-in redaction (`sharesData`), full data export (`GET /api/me/export`), session revocation + suspension on deletion request (`DELETE /api/me`), and immutable administrative audit logging (`audit_logs`).
+- **Implemented Technical Controls:** Data minimisation in DTOs, per-user isolation across notes/flashcards/chats/moot sessions, lecturer student-roster email opt-in redaction (`sharesData`), Onus Connect privacy controls (no direct messages, real name hidden by default, strict opt-in `recruiter_opt_in`, under-18 public profile & recruiter exclusion, server-side link/contact stripping), full data export (`GET /api/me/export`, including Connect records), session revocation + Connect anonymization on deletion request (`DELETE /api/me`), and immutable administrative audit logging (`audit_logs`).
 - **Outstanding Organisational & Legal Requirements:** Technical controls alone do not establish legal compliance. Before public launch, the operator must complete ODPC (Office of the Data Protection Commissioner) registration, publish final approved Privacy Policy and Terms of Service notices, appoint a Data Protection Officer/contact, execute Data Processing Agreements with Render/Railway/Cloudflare/AI providers, and enforce scheduled physical purge jobs for suspended/deleted accounts.

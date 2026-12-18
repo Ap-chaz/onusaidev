@@ -24,6 +24,19 @@ import {
   updateUserSchema,
   userIdParamSchema,
 } from "../validators/admin.validator.js";
+import {
+  challengeIdParamSchema,
+  createConnectChallengeSchema,
+  createConnectRoomSchema,
+  reportIdParamSchema,
+  reviewConnectReportSchema,
+  roomIdParamSchema,
+  setModeratorSchema,
+  updateConnectChallengeSchema,
+  updateConnectRoomSchema,
+  userIdParamSchema as connectUserIdParamSchema,
+} from "../validators/connect.validator.js";
+import { requestContext } from "../utils/request-context.js";
 
 /**
  * Administrator area. Every admin route requires a signed-in admin whose session passed MFA.
@@ -36,7 +49,7 @@ import {
  *   aiService?: ReturnType<typeof import("../services/ai.service.js").createAiService>
  * }} deps
  */
-export function adminRouter({ auth, service, consoleService, aiService }) {
+export function adminRouter({ auth, service, consoleService, aiService, connectService }) {
   const router = Router();
   const controller = createAdminController({ service });
   const consoleController = consoleService
@@ -76,6 +89,28 @@ export function adminRouter({ auth, service, consoleService, aiService }) {
       requireAdminMfa,
       validate({ params: flagIdParamSchema, body: reviewFlagSchema }),
       consoleController.reviewFlag,
+    );
+  }
+
+  if (connectService) {
+    router.get("/connect/reports", auth.requireAuth, requireAdminMfa, async (req, res) => {
+      res.json({ data: await connectService.adminListReports(req.user) });
+    });
+    router.patch(
+      "/connect/reports/:id",
+      auth.requireAuth,
+      requireAdminMfa,
+      validate({ params: reportIdParamSchema, body: reviewConnectReportSchema }),
+      async (req, res) => {
+        res.json({
+          data: await connectService.adminReviewReport(
+            req.user,
+            req.params.id,
+            req.body,
+            requestContext(req),
+          ),
+        });
+      },
     );
   }
 
@@ -206,6 +241,71 @@ export function adminRouter({ auth, service, consoleService, aiService }) {
     router.get("/corpus-suggestions", async (_req, res) => {
       res.json({ items: await aiService.listCorpusSuggestions() });
     });
+  }
+
+  if (connectService) {
+    router.get("/connect/rooms", async (req, res) => {
+      res.json({ data: await connectService.adminListRooms(req.user.id) });
+    });
+    router.post("/connect/rooms", validate({ body: createConnectRoomSchema }), async (req, res) => {
+      res.status(201).json({
+        data: await connectService.adminCreateRoom(req.user, req.body, requestContext(req)),
+      });
+    });
+    router.patch(
+      "/connect/rooms/:roomId",
+      validate({ params: roomIdParamSchema, body: updateConnectRoomSchema }),
+      async (req, res) => {
+        res.json({
+          data: await connectService.adminUpdateRoom(
+            req.user,
+            req.params.roomId,
+            req.body,
+            requestContext(req),
+          ),
+        });
+      },
+    );
+    router.get("/connect/challenges", async (req, res) => {
+      res.json({ data: await connectService.adminListChallenges(req.user.id) });
+    });
+    router.post(
+      "/connect/challenges",
+      validate({ body: createConnectChallengeSchema }),
+      async (req, res) => {
+        res.status(201).json({
+          data: await connectService.adminCreateChallenge(req.user, req.body, requestContext(req)),
+        });
+      },
+    );
+    router.patch(
+      "/connect/challenges/:id",
+      validate({ params: challengeIdParamSchema, body: updateConnectChallengeSchema }),
+      async (req, res) => {
+        res.json({
+          data: await connectService.adminUpdateChallenge(
+            req.user,
+            req.params.id,
+            req.body,
+            requestContext(req),
+          ),
+        });
+      },
+    );
+    router.patch(
+      "/connect/moderators/:userId",
+      validate({ params: connectUserIdParamSchema, body: setModeratorSchema }),
+      async (req, res) => {
+        res.json({
+          data: await connectService.adminSetModerator(
+            req.user,
+            req.params.userId,
+            req.body.isModerator,
+            requestContext(req),
+          ),
+        });
+      },
+    );
   }
 
   return router;

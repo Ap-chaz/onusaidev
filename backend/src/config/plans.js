@@ -120,6 +120,27 @@ export function hasOfflinePackAccess(user) {
 }
 
 /**
+ * Whether a user has paid Onus Connect Pro access (live moot matchmaking & peer IRAC review).
+ * Strictly `semester_scholar` and up (plus staff and active ALL_PREMIUM entitlements).
+ *
+ * @param {{ id?: string, role?: string, subscriptionTier?: string }} user
+ * @param {any} [repos]
+ * @returns {Promise<boolean>}
+ */
+export async function hasConnectProAccess(user, repos) {
+  if (!user) return false;
+  if (user.role === "ADMIN" || user.role === "LECTURER") return true;
+  const tier = String(user.subscriptionTier ?? "FREE").toUpperCase();
+  if (tier === "SEMESTER_SCHOLAR" || tier === "INSTITUTIONAL" || tier === "PREMIUM") {
+    return true;
+  }
+  if (repos?.materials?.hasActiveEntitlement) {
+    return repos.materials.hasActiveEntitlement({ userId: user.id });
+  }
+  return false;
+}
+
+/**
  * Look up a paid plan amount in KES.
  *
  * @param {string} planId

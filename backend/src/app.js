@@ -20,6 +20,7 @@ import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js";
 import { billingRouter } from "./routes/billing.js";
 import { healthRouter } from "./routes/health.js";
+import { connectRouter } from "./routes/connect.js";
 import { lecturerRouter } from "./routes/lecturer.js";
 import { libraryRouter } from "./routes/library.js";
 import { meRouter } from "./routes/me.js";
@@ -29,6 +30,7 @@ import { createAdminConsoleService } from "./services/admin-console.service.js";
 import { createAiService } from "./services/ai.service.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createBillingService } from "./services/billing.service.js";
+import { createConnectService } from "./services/connect.service.js";
 import { createLecturerService } from "./services/lecturer.service.js";
 import { createMaterialService } from "./services/material.service.js";
 import { createRetrievalService } from "./services/retrieval.service.js";
@@ -134,6 +136,9 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   const aiProvider = createAiProvider({ config, logger });
   const grader = createGradingService({ aiProvider, logger });
   const studyService = createStudyService({ repos, grader });
+  const connectService = repos.connect
+    ? createConnectService({ repos, studyService, logger })
+    : null;
   const embeddings = createEmbeddingsClient({ config, logger });
   const retrieval = createRetrievalService({ repos, embeddings, logger });
   const aiService = createAiService({ repos, aiProvider, logger, retrieval, grader });
@@ -156,7 +161,13 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   app.use("/api/me", meRouter({ auth, service: userService }));
   app.use(
     "/api/admin",
-    adminRouter({ auth, service: userService, consoleService: adminConsoleService, aiService }),
+    adminRouter({
+      auth,
+      service: userService,
+      consoleService: adminConsoleService,
+      aiService,
+      connectService,
+    }),
   );
   app.use("/api/library", libraryRouter({ auth, academicService, materialService }));
   app.use(
@@ -165,6 +176,9 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   );
   app.use("/api/lecturer", lecturerRouter({ auth, lecturerService }));
   app.use("/api/billing", billingRouter({ auth, service: billingService }));
+  if (connectService) {
+    app.use("/api/connect", connectRouter({ auth, connectService }));
+  }
   app.use("/api", studyRouter({ auth, studyService }));
   app.use("/api", aiRouter({ auth, aiService }));
 

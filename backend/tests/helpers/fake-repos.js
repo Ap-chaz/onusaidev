@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createFakeAdminConsoleRepo } from "./fake-admin-console-repo.js";
 import { createFakeAiRepo } from "./fake-ai-repo.js";
 import { createFakeBillingRepo } from "./fake-billing-repo.js";
+import { createFakeConnectRepo } from "./fake-connect-repo.js";
 import { createFakeLecturerRepo } from "./fake-lecturer-repo.js";
 import { createFakeStudyRepo } from "./fake-study-repo.js";
 
@@ -492,6 +493,10 @@ export function createFakeRepos(seed = {}) {
     },
   };
 
+  const studyRepo = createFakeStudyRepo({ users, briefEndorsements, seed });
+  const aiRepo = createFakeAiRepo({ flags: seed.flags });
+  const connectRepo = createFakeConnectRepo({ users, institutions, study: studyRepo, ai: aiRepo, seed });
+
   return {
     users: usersRepo,
     sessions: sessionsRepo,
@@ -502,10 +507,11 @@ export function createFakeRepos(seed = {}) {
     academic: academicRepo,
     materials: materialRepo,
     adminConsole: createFakeAdminConsoleRepo({ users, institutions, seed }),
-    study: createFakeStudyRepo({ users, briefEndorsements, seed }),
+    study: studyRepo,
     lecturer: createFakeLecturerRepo({ briefEndorsements, seed }),
-    ai: createFakeAiRepo({ flags: seed.flags }),
+    ai: aiRepo,
     billing: createFakeBillingRepo(users),
+    connect: connectRepo,
     /** @internal reach in tests */
     _tables: {
       users,

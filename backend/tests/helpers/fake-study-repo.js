@@ -643,5 +643,11 @@ export function createFakeStudyRepo({ users, briefEndorsements, seed = {} }) {
       };
       return hydrateGroup(g, input.viewerId);
     },
+    _tables: {
+      quizAttempts,
+      iracAttempts,
+      activityDays,
+      groups,
+    },
   };
 }

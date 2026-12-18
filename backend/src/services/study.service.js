@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { badRequest, forbidden, notFound } from "../utils/app-error.js";
 import { computeUnitMastery } from "../utils/mastery.js";
 import { scheduleSm2 } from "../utils/sm2.js";
+import { computeStreakDays } from "../utils/streak.js";
 
 const DAY_MS = 86_400_000;
 /** New (never reviewed) cards introduced per unit per day. */
@@ -53,21 +54,6 @@ function generateInviteCode() {
     code += chars[bytes[i] % chars.length];
   }
   return `ONUS-${code}`;
-}
-
-/** @param {string[]} datesDesc */
-function computeStreakDays(datesDesc, todayDate, yesterdayDate) {
-  if (!datesDesc.length) return 0;
-  const set = new Set(datesDesc);
-  let cursorStr = set.has(todayDate) ? todayDate : set.has(yesterdayDate) ? yesterdayDate : null;
-  if (!cursorStr) return 0;
-  let streak = 0;
-  let cursorMs = Date.parse(`${cursorStr}T00:00:00Z`);
-  while (set.has(new Date(cursorMs).toISOString().slice(0, 10))) {
-    streak += 1;
-    cursorMs -= DAY_MS;
-  }
-  return streak;
 }
 
 /**
@@ -1047,7 +1033,7 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
       }
 
       const winner = a === r ? "draw" : a > r ? "appellant" : "respondent";
-      return studyRepo.saveGroupMootVerdict({
+      const updated = await studyRepo.saveGroupMootVerdict({
         groupId,
         mootId,
         appellantScore: a,
@@ -1057,6 +1043,10 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
         demoDraft: Boolean(input.demoDraft),
         viewerId: userId,
       });
+      if (repos.connect?.recordMatchedMootResult) {
+        await repos.connect.recordMatchedMootResult(mootId, winner);
+      }
+      return updated;
     },
   };
 }

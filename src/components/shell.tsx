@@ -22,6 +22,7 @@ import {
   Wifi,
   Gavel,
   LibraryBig,
+  Globe2,
 } from "lucide-react";
 import { api, AUTH_API_LIVE, USE_MOCK_API } from "@/services/api";
 import { chatQuery } from "@/lib/onus";
@@ -182,6 +183,16 @@ export function AppShell() {
           >
             <Users size={18} />
             {t("nav.groups")}
+          </Link>
+          <Link
+            to="/app/connect"
+            search={{ tab: "rooms" }}
+            className="nav-item"
+            activeProps={{ className: "nav-item active" }}
+            onClick={close}
+          >
+            <Globe2 size={18} />
+            {t("nav.connect")}
           </Link>
           <Link
             to="/app/library"

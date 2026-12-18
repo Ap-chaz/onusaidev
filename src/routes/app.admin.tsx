@@ -13,6 +13,7 @@ import {
   Building2,
   ScrollText,
   LibraryBig,
+  Globe2,
 } from "lucide-react";
 import { useAuth } from "@/components/auth";
 import { Modal } from "@/components/common";
@@ -31,6 +32,7 @@ import {
 } from "@/components/admin/panels";
 import { CorpusPanel } from "@/components/admin/corpus";
 import { ReviewedAnswersPanel } from "@/components/admin/reviewed-answers-panel";
+import { ConnectAdminPanel } from "@/components/admin/connect-admin-panel";
 import { LibraryManagement } from "@/components/library/admin/library-management";
 const TABS = [
   "overview",
@@ -38,6 +40,7 @@ const TABS = [
   "library",
   "documents",
   "flags",
+  "connect",
   "eval",
   "users",
   "usage",
@@ -115,6 +118,7 @@ function Admin() {
               ["library", "Learning Vault", LibraryBig],
               ["documents", "Corpus & Licensing", FileText],
               ["flags", "Flagged Answers", Flag],
+              ["connect", "Onus Connect", Globe2],
               ["eval", "Evaluation", Gauge],
               ["users", "Users & Roles", Users],
               ["usage", "Usage & Cost", BarChart3],
@@ -145,6 +149,7 @@ function Admin() {
       {tab === "reviewed" && <ReviewedAnswersPanel />}
       {tab === "library" && <LibraryManagement />}
       {tab === "flags" && <FlagQueue allowEval />}
+      {tab === "connect" && <ConnectAdminPanel />}
       {tab === "eval" && <EvalPanel />}
       {tab === "users" && <UsersPanel />}
       {tab === "usage" && <UsagePanel />}
@@ -158,9 +163,7 @@ function Admin() {
       )}
       {add && (
         <Modal title="Add document metadata" onClose={() => setAdd(false)}>
-          <p className="muted">
-            Record a legal source for review and indexing in the corpus.
-          </p>
+          <p className="muted">Record a legal source for review and indexing in the corpus.</p>
           <form onSubmit={submitDocument}>
             <label>
               Title

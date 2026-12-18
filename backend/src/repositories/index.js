@@ -3,6 +3,7 @@ import { createAdminConsoleRepository } from "./admin-console.repository.js";
 import { createAiRepository } from "./ai.repository.js";
 import { createAuditRepository } from "./audit.repository.js";
 import { createBillingRepository } from "./billing.repository.js";
+import { createConnectRepository } from "./connect.repository.js";
 import { createLecturerRepository } from "./lecturer.repository.js";
 import { createMaterialRepository } from "./material.repository.js";
 import { createRecoveryCodeRepository } from "./recovery-code.repository.js";
@@ -31,5 +32,6 @@ export function createRepositories(pool) {
     lecturer: createLecturerRepository(pool),
     ai: createAiRepository(pool),
     billing: createBillingRepository(pool),
+    connect: createConnectRepository(pool),
   };
 }

@@ -350,5 +350,6 @@ export function createFakeAiRepo({ flags = [] } = {}) {
     _corpusGaps: corpusGaps,
     _reviewedAnswers: reviewedAnswers,
     _corpusSuggestions: corpusSuggestions,
+    _mootSessions: mootSessions,
   };
 }

@@ -67,12 +67,13 @@ export function createUserService({ repos, logger, now = () => new Date() }) {
      * @param {{ user: any }} input
      */
     async exportData({ user }) {
-      const [sessions, auditLogs, savedLib, flashcards, chats] = await Promise.all([
+      const [sessions, auditLogs, savedLib, flashcards, chats, connect] = await Promise.all([
         repos.sessions.listForUser(user.id),
         repos.audit.listForActor(user.id, 500),
         repos.study ? repos.study.getSavedLibrary(user.id) : Promise.resolve(null),
         repos.study ? repos.study.listFlashcards(user.id) : Promise.resolve([]),
         repos.ai ? repos.ai.listChats(user.id) : Promise.resolve([]),
+        repos.connect?.exportUserData ? repos.connect.exportUserData(user.id) : Promise.resolve(null),
       ]);
 
       return {
@@ -92,6 +93,7 @@ export function createUserService({ repos, logger, now = () => new Date() }) {
         bookmarks: (savedLib?.bookmarks ?? []).map((b) => b.id),
         flashcards: flashcards ?? [],
         chats: chats ?? [],
+        ...(connect ? { connect } : {}),
       };
     },
 
@@ -105,6 +107,9 @@ export function createUserService({ repos, logger, now = () => new Date() }) {
     async requestDeletion({ user }, context) {
       await repos.users.update(user.id, { status: "SUSPENDED" });
       await repos.sessions.revokeAllForUser(user.id, now());
+      if (repos.connect?.anonymizeUserOnDelete) {
+        await repos.connect.anonymizeUserOnDelete(user.id);
+      }
       await audit({
         actorId: user.id,
         actorLabel: user.email,

@@ -86,6 +86,22 @@ import type {
   SyncLogEntry,
   UpdateProfileRequest,
   UsageCostMetrics,
+  ConnectAdminReport,
+  ConnectBlock,
+  ConnectChallenge,
+  ConnectChallengeEntry,
+  ConnectLeaderboardEntry,
+  ConnectMatchmakingStatus,
+  ConnectPeerReviewItem,
+  ConnectPost,
+  ConnectProfile,
+  ConnectPublicProfile,
+  ConnectReaction,
+  ConnectRoom,
+  ConnectRoomType,
+  CreateConnectPostRequest,
+  CreateConnectReportRequest,
+  UpdateConnectProfileRequest,
 } from "@/types/api";
 export const USE_MOCK_API =
   !import.meta.env.PROD && import.meta.env["VITE_USE_MOCK_API"] === "true";
@@ -101,6 +117,8 @@ export const LECTURER_API_LIVE =
   import.meta.env["VITE_LECTURER_API_MODE"] === "live" || !USE_MOCK_API;
 /** Legal AI Tutor Chats, Flagging & Solo Moot Court call Express. */
 export const AI_API_LIVE = import.meta.env["VITE_AI_API_MODE"] === "live" || !USE_MOCK_API;
+/** Onus Connect (verified student community, rooms, leaderboards, matchmaking) calls Express. */
+export const CONNECT_API_LIVE = import.meta.env["VITE_CONNECT_API_MODE"] === "live" || !USE_MOCK_API;
 
 interface BackendUserDto {
   id: string;
@@ -153,18 +171,20 @@ type MockModules = {
   syncLiveSessionUser: typeof import("@/mocks/legalData").syncLiveSessionUser;
   study: typeof import("@/mocks/studyData");
   lec: typeof import("@/mocks/lecturerData");
+  connect: typeof import("@/mocks/connectData").mockConnect;
 };
 
 async function loadMocks(): Promise<MockModules> {
   if (import.meta.env.PROD) {
     throw new Error("Mock API is disabled in production.");
   }
-  const [{ mockApi, syncLiveSessionUser }, study, lec] = await Promise.all([
+  const [{ mockApi, syncLiveSessionUser }, study, lec, { mockConnect }] = await Promise.all([
     import("@/mocks/legalData"),
     import("@/mocks/studyData"),
     import("@/mocks/lecturerData"),
+    import("@/mocks/connectData"),
   ]);
-  return { mockApi, syncLiveSessionUser, study, lec };
+  return { mockApi, syncLiveSessionUser, study, lec, connect: mockConnect };
 }
 
 async function run<T>(
@@ -1686,4 +1706,468 @@ export const api = {
     return res.items;
   },
   exportNeedsFixCsvUrl: () => `${API_BASE_URL}/api/admin/reviewed-answers/export.csv`,
+
+  // ---- Onus Connect ---------------------------------------------------------------------
+  getConnectProfile: async (): Promise<ConnectProfile> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectProfile }>("/api/connect/profile")).data
+      : run<ConnectProfile>(({ connect }) => connect.getMyProfile(), "/api/connect/profile"),
+  updateConnectProfile: async (patch: UpdateConnectProfileRequest): Promise<ConnectProfile> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectProfile }>("/api/connect/profile", "PUT", patch)).data
+      : run<ConnectProfile>(
+          ({ connect }) => connect.updateMyProfile(patch),
+          "/api/connect/profile",
+          "PUT",
+          patch,
+        ),
+  verifyConnectCampus: async (): Promise<ConnectProfile> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectProfile }>("/api/connect/profile/verify", "POST", {})).data
+      : run<ConnectProfile>(
+          ({ connect }) => connect.verifyCampusProfile(),
+          "/api/connect/profile/verify",
+          "POST",
+          {},
+        ),
+  getConnectPublicProfile: async (handle: string): Promise<ConnectPublicProfile> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectPublicProfile }>(
+            `/api/connect/profiles/${encodeURIComponent(handle)}`,
+          )
+        ).data
+      : run<ConnectPublicProfile>(
+          ({ connect }) => connect.getPublicProfile(handle),
+          `/api/connect/profiles/${encodeURIComponent(handle)}`,
+        ),
+  listConnectRooms: async (type: ConnectRoomType | "all" = "all"): Promise<ConnectRoom[]> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectRoom[] }>(`/api/connect/rooms?type=${type}`)).data
+      : run<ConnectRoom[]>(({ connect }) => connect.listRooms(type), `/api/connect/rooms?type=${type}`),
+  joinConnectRoom: async (roomId: string): Promise<{ joined: boolean; roomId: string }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { joined: boolean; roomId: string } }>(
+            `/api/connect/rooms/${encodeURIComponent(roomId)}/join`,
+            "POST",
+            {},
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.joinRoom(roomId),
+          `/api/connect/rooms/${encodeURIComponent(roomId)}/join`,
+          "POST",
+          {},
+        ),
+  leaveConnectRoom: async (roomId: string): Promise<{ joined: boolean; roomId: string }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { joined: boolean; roomId: string } }>(
+            `/api/connect/rooms/${encodeURIComponent(roomId)}/join`,
+            "DELETE",
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.leaveRoom(roomId),
+          `/api/connect/rooms/${encodeURIComponent(roomId)}/join`,
+          "DELETE",
+        ),
+  listConnectPosts: async (roomId: string): Promise<ConnectPost[]> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectPost[] }>(
+            `/api/connect/rooms/${encodeURIComponent(roomId)}/posts`,
+          )
+        ).data
+      : run<ConnectPost[]>(
+          ({ connect }) => connect.listPosts(roomId),
+          `/api/connect/rooms/${encodeURIComponent(roomId)}/posts`,
+        ),
+  createConnectPost: async (
+    roomId: string,
+    input: CreateConnectPostRequest,
+  ): Promise<{ post: ConnectPost; strippedContactCount: number }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { post: ConnectPost; strippedContactCount: number } }>(
+            `/api/connect/rooms/${encodeURIComponent(roomId)}/posts`,
+            "POST",
+            input,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.createPost(roomId, input),
+          `/api/connect/rooms/${encodeURIComponent(roomId)}/posts`,
+          "POST",
+          input,
+        ),
+  deleteConnectPost: async (postId: string): Promise<{ removed: boolean }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { removed: boolean } }>(
+            `/api/connect/posts/${encodeURIComponent(postId)}`,
+            "DELETE",
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.deletePost(postId),
+          `/api/connect/posts/${encodeURIComponent(postId)}`,
+          "DELETE",
+        ),
+  reactConnectPost: async (
+    postId: string,
+    reaction: ConnectReaction,
+  ): Promise<{
+    postId: string;
+    reaction: ConnectReaction;
+    active: boolean;
+    helpfulCount: number;
+    insightfulCount: number;
+  }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{
+            data: {
+              postId: string;
+              reaction: ConnectReaction;
+              active: boolean;
+              helpfulCount: number;
+              insightfulCount: number;
+            };
+          }>(`/api/connect/posts/${encodeURIComponent(postId)}/reactions`, "PUT", { reaction })
+        ).data
+      : run(
+          ({ connect }) => connect.reactToPost(postId, reaction),
+          `/api/connect/posts/${encodeURIComponent(postId)}/reactions`,
+          "PUT",
+          { reaction },
+        ),
+  listConnectBlocks: async (): Promise<ConnectBlock[]> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectBlock[] }>("/api/connect/blocks")).data
+      : run<ConnectBlock[]>(({ connect }) => connect.listBlocks(), "/api/connect/blocks"),
+  blockConnectUser: async (userId: string): Promise<{ blocked: boolean; userId: string }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { blocked: boolean; userId: string } }>(
+            `/api/connect/blocks/${encodeURIComponent(userId)}`,
+            "POST",
+            {},
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.blockUser(userId),
+          `/api/connect/blocks/${encodeURIComponent(userId)}`,
+          "POST",
+          {},
+        ),
+  unblockConnectUser: async (userId: string): Promise<{ blocked: boolean; userId: string }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { blocked: boolean; userId: string } }>(
+            `/api/connect/blocks/${encodeURIComponent(userId)}`,
+            "DELETE",
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.unblockUser(userId),
+          `/api/connect/blocks/${encodeURIComponent(userId)}`,
+          "DELETE",
+        ),
+  createConnectReport: async (
+    input: CreateConnectReportRequest,
+  ): Promise<{ id: string; status: string }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { id: string; status: string } }>(
+            "/api/connect/reports",
+            "POST",
+            input,
+          )
+        ).data
+      : run(({ connect }) => connect.createReport(input), "/api/connect/reports", "POST", input),
+  getConnectLeaderboards: async (params: {
+    scope: "students" | "universities";
+    period: "weekly" | "all_time";
+    unitId?: string;
+  }): Promise<ConnectLeaderboardEntry[]> => {
+    const q = new URLSearchParams({
+      scope: params.scope,
+      period: params.period,
+      unitId: params.unitId ?? "all",
+    }).toString();
+    return CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectLeaderboardEntry[] }>(`/api/connect/leaderboards?${q}`))
+          .data
+      : run<ConnectLeaderboardEntry[]>(
+          ({ connect }) => connect.getLeaderboards(params.scope, params.period),
+          `/api/connect/leaderboards?${q}`,
+        );
+  },
+  listConnectChallenges: async (): Promise<ConnectChallenge[]> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectChallenge[] }>("/api/connect/challenges")).data
+      : run<ConnectChallenge[]>(({ connect }) => connect.listChallenges(), "/api/connect/challenges"),
+  getConnectChallenge: async (id: string): Promise<ConnectChallenge> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectChallenge }>(
+            `/api/connect/challenges/${encodeURIComponent(id)}`,
+          )
+        ).data
+      : run<ConnectChallenge>(
+          ({ connect }) => connect.getChallengeDetail(id),
+          `/api/connect/challenges/${encodeURIComponent(id)}`,
+        ),
+  submitConnectChallengeEntry: async (
+    id: string,
+    answerText: string,
+  ): Promise<{ entry: ConnectChallengeEntry; pointsAwarded: number }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { entry: ConnectChallengeEntry; pointsAwarded: number } }>(
+            `/api/connect/challenges/${encodeURIComponent(id)}/entries`,
+            "POST",
+            { answerText },
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.submitChallengeEntry(id, answerText),
+          `/api/connect/challenges/${encodeURIComponent(id)}/entries`,
+          "POST",
+          { answerText },
+        ),
+  voteConnectChallengeEntry: async (
+    challengeId: string,
+    entryId: string,
+  ): Promise<{ entryId: string; voted: boolean; voteCount: number }> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: { entryId: string; voted: boolean; voteCount: number } }>(
+            `/api/connect/challenges/${encodeURIComponent(challengeId)}/entries/${encodeURIComponent(entryId)}/vote`,
+            "PUT",
+            {},
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.voteChallengeEntry(challengeId, entryId),
+          `/api/connect/challenges/${encodeURIComponent(challengeId)}/entries/${encodeURIComponent(entryId)}/vote`,
+          "PUT",
+          {},
+        ),
+  listConnectPeerReviews: async (): Promise<ConnectPeerReviewItem[]> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectPeerReviewItem[] }>("/api/connect/peer-reviews")).data
+      : run<ConnectPeerReviewItem[]>(
+          ({ connect }) => connect.listPeerReviews(),
+          "/api/connect/peer-reviews",
+        ),
+  createConnectPeerReview: async (input: {
+    unitId: string;
+    questionText: string;
+    answerText: string;
+  }): Promise<ConnectPeerReviewItem> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectPeerReviewItem }>(
+            "/api/connect/peer-reviews",
+            "POST",
+            input,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.createPeerReview(input),
+          "/api/connect/peer-reviews",
+          "POST",
+          input,
+        ),
+  claimConnectPeerReview: async (id: string): Promise<ConnectPeerReviewItem> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectPeerReviewItem }>(
+            `/api/connect/peer-reviews/${encodeURIComponent(id)}/claim`,
+            "POST",
+            {},
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.claimPeerReview(id),
+          `/api/connect/peer-reviews/${encodeURIComponent(id)}/claim`,
+          "POST",
+          {},
+        ),
+  submitConnectPeerReview: async (
+    id: string,
+    input: { peerFeedback: string; peerScore: number },
+  ): Promise<ConnectPeerReviewItem> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectPeerReviewItem }>(
+            `/api/connect/peer-reviews/${encodeURIComponent(id)}/submit`,
+            "POST",
+            input,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.submitPeerReview(id, input),
+          `/api/connect/peer-reviews/${encodeURIComponent(id)}/submit`,
+          "POST",
+          input,
+        ),
+  getConnectMatchmakingStatus: async (): Promise<ConnectMatchmakingStatus> =>
+    CONNECT_API_LIVE
+      ? (await liveJson<{ data: ConnectMatchmakingStatus }>("/api/connect/matchmaking/status")).data
+      : run<ConnectMatchmakingStatus>(
+          ({ connect }) => connect.getMatchmakingStatus(),
+          "/api/connect/matchmaking/status",
+        ),
+  joinConnectMatchmaking: async (input: {
+    unitId: string;
+    preferredSide: "appellant" | "respondent" | "any";
+  }): Promise<ConnectMatchmakingStatus> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectMatchmakingStatus }>(
+            "/api/connect/matchmaking/join",
+            "POST",
+            input,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.joinMatchmaking(input),
+          "/api/connect/matchmaking/join",
+          "POST",
+          input,
+        ),
+  leaveConnectMatchmaking: async (): Promise<ConnectMatchmakingStatus> =>
+    CONNECT_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectMatchmakingStatus }>(
+            "/api/connect/matchmaking/leave",
+            "DELETE",
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.leaveMatchmaking(),
+          "/api/connect/matchmaking/leave",
+          "DELETE",
+        ),
+  adminListConnectReports: async (): Promise<ConnectAdminReport[]> =>
+    ADMIN_API_LIVE
+      ? (await liveJson<{ data: ConnectAdminReport[] }>("/api/admin/connect/reports")).data
+      : run<ConnectAdminReport[]>(
+          ({ connect }) => connect.adminListReports(),
+          "/api/admin/connect/reports",
+        ),
+  adminReviewConnectReport: async (
+    id: string,
+    input: { status: "in_review" | "resolved" | "dismissed"; reviewerNote?: string; actionTaken?: string },
+  ): Promise<ConnectAdminReport> =>
+    ADMIN_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectAdminReport }>(
+            `/api/admin/connect/reports/${encodeURIComponent(id)}`,
+            "PATCH",
+            input,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.adminReviewReport(id, input),
+          `/api/admin/connect/reports/${encodeURIComponent(id)}`,
+          "PATCH",
+          input,
+        ),
+  adminListConnectRooms: async (): Promise<ConnectRoom[]> =>
+    ADMIN_API_LIVE
+      ? (await liveJson<{ data: ConnectRoom[] }>("/api/admin/connect/rooms")).data
+      : run<ConnectRoom[]>(({ connect }) => connect.listRooms("all"), "/api/admin/connect/rooms"),
+  adminCreateConnectRoom: async (input: {
+    name: string;
+    description: string;
+    roomType: ConnectRoomType;
+    unitId?: string;
+    region?: string;
+  }): Promise<ConnectRoom> =>
+    ADMIN_API_LIVE
+      ? (await liveJson<{ data: ConnectRoom }>("/api/admin/connect/rooms", "POST", input)).data
+      : run(
+          ({ connect }) => connect.adminCreateRoom(input),
+          "/api/admin/connect/rooms",
+          "POST",
+          input,
+        ),
+  adminUpdateConnectRoom: async (
+    roomId: string,
+    patch: { isArchived?: boolean },
+  ): Promise<ConnectRoom> =>
+    ADMIN_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectRoom }>(
+            `/api/admin/connect/rooms/${encodeURIComponent(roomId)}`,
+            "PATCH",
+            patch,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.adminUpdateRoom(roomId, patch),
+          `/api/admin/connect/rooms/${encodeURIComponent(roomId)}`,
+          "PATCH",
+          patch,
+        ),
+  adminListConnectChallenges: async (): Promise<ConnectChallenge[]> =>
+    ADMIN_API_LIVE
+      ? (await liveJson<{ data: ConnectChallenge[] }>("/api/admin/connect/challenges")).data
+      : run<ConnectChallenge[]>(
+          ({ connect }) => connect.listChallenges(),
+          "/api/admin/connect/challenges",
+        ),
+  adminCreateConnectChallenge: async (input: {
+    briefId: string;
+    title: string;
+    prompt: string;
+    startsAt: string;
+    endsAt: string;
+  }): Promise<ConnectChallenge> =>
+    ADMIN_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectChallenge }>(
+            "/api/admin/connect/challenges",
+            "POST",
+            input,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.adminCreateChallenge(input),
+          "/api/admin/connect/challenges",
+          "POST",
+          input,
+        ),
+  adminUpdateConnectChallenge: async (
+    id: string,
+    patch: { cancelled?: boolean; featuredEntryId?: string },
+  ): Promise<ConnectChallenge> =>
+    ADMIN_API_LIVE
+      ? (
+          await liveJson<{ data: ConnectChallenge }>(
+            `/api/admin/connect/challenges/${encodeURIComponent(id)}`,
+            "PATCH",
+            patch,
+          )
+        ).data
+      : run(
+          ({ connect }) => connect.adminUpdateChallenge(id, patch),
+          `/api/admin/connect/challenges/${encodeURIComponent(id)}`,
+          "PATCH",
+          patch,
+        ),
+  adminSetConnectModerator: async (
+    userId: string,
+    isModerator: boolean,
+  ): Promise<ConnectProfile> =>
+    liveJson<{ data: ConnectProfile }>(
+      `/api/admin/connect/moderators/${encodeURIComponent(userId)}`,
+      "PATCH",
+      { isModerator },
+    ).then((r) => r.data),
 };

@@ -22,6 +22,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as AppBriefsRouteImport } from './routes/app.briefs'
+import { Route as AppConnectRouteImport } from './routes/app.connect'
 import { Route as AppGroupsRouteImport } from './routes/app.groups'
 import { Route as AppLecturerRouteImport } from './routes/app.lecturer'
 import { Route as AppLibraryRouteImport } from './routes/app.library'
@@ -100,6 +101,11 @@ const AppBriefsRoute = AppBriefsRouteImport.update({
   path: '/briefs',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConnectRoute = AppConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGroupsRoute = AppGroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
+  '/app/connect': typeof AppConnectRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
   '/app/library': typeof AppLibraryRouteWithChildren
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
+  '/app/connect': typeof AppConnectRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
   '/app/moot': typeof AppMootRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/app/admin': typeof AppAdminRoute
   '/app/briefs': typeof AppBriefsRoute
+  '/app/connect': typeof AppConnectRoute
   '/app/groups': typeof AppGroupsRoute
   '/app/lecturer': typeof AppLecturerRoute
   '/app/library': typeof AppLibraryRouteWithChildren
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/admin'
     | '/app/briefs'
+    | '/app/connect'
     | '/app/groups'
     | '/app/lecturer'
     | '/app/library'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/admin'
     | '/app/briefs'
+    | '/app/connect'
     | '/app/groups'
     | '/app/lecturer'
     | '/app/moot'
@@ -309,6 +320,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/app/admin'
     | '/app/briefs'
+    | '/app/connect'
     | '/app/groups'
     | '/app/lecturer'
     | '/app/library'
@@ -430,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBriefsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/connect': {
+      id: '/app/connect'
+      path: '/connect'
+      fullPath: '/app/connect'
+      preLoaderRoute: typeof AppConnectRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/groups': {
       id: '/app/groups'
       path: '/groups'
@@ -534,6 +553,7 @@ const AppLibraryRouteWithChildren = AppLibraryRoute._addFileChildren(
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppBriefsRoute: typeof AppBriefsRoute
+  AppConnectRoute: typeof AppConnectRoute
   AppGroupsRoute: typeof AppGroupsRoute
   AppLecturerRoute: typeof AppLecturerRoute
   AppLibraryRoute: typeof AppLibraryRouteWithChildren
@@ -550,6 +570,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppBriefsRoute: AppBriefsRoute,
+  AppConnectRoute: AppConnectRoute,
   AppGroupsRoute: AppGroupsRoute,
   AppLecturerRoute: AppLecturerRoute,
   AppLibraryRoute: AppLibraryRouteWithChildren,
