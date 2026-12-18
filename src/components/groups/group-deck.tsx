@@ -68,6 +68,8 @@ export function GroupDeck({ group }: { group: StudyGroup }) {
             <VoiceMicButton
               disabled={add.isPending}
               label="Dictate flashcard answer"
+              value={back}
+              onChange={setBack}
               onTranscript={(spoken) => setBack((prev) => appendTranscript(prev, spoken))}
             />
           </div>

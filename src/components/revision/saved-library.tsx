@@ -71,6 +71,8 @@ export function SavedLibrary() {
                   <VoiceMicButton
                     disabled={add.isPending}
                     label="Dictate note"
+                    value={body}
+                    onChange={setBody}
                     onTranscript={(spoken) => setBody((prev) => appendTranscript(prev, spoken))}
                   />
                 </div>

@@ -234,7 +234,11 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                     maxLength={4000}
                     required
                   />
-                  <VoiceMicButton onTranscript={(t) => setBody((b) => (b ? `${b} ${t}` : t))} />
+                  <VoiceMicButton
+                    value={body}
+                    onChange={setBody}
+                    onTranscript={(t) => setBody((b) => (b ? `${b} ${t}` : t))}
+                  />
                 </div>
                 <div className="connect-composer-foot">
                   <select

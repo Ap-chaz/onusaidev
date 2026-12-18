@@ -108,6 +108,8 @@ export function Composer({
             disabled={busy}
             iconSize={20}
             label="Dictate your question"
+            value={question}
+            onChange={setQuestion}
             onTranscript={(spoken) => setQuestion(appendTranscript(question, spoken))}
           />
           <button
@@ -917,6 +919,8 @@ function Answer({
                 />
                 <VoiceMicButton
                   label="Dictate flag notes"
+                  value={notes}
+                  onChange={setNotes}
                   onTranscript={(spoken) => setNotes((prev) => appendTranscript(prev, spoken))}
                 />
               </div>

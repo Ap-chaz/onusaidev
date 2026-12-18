@@ -118,6 +118,9 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
                 required
               />
               <VoiceMicButton
+                value={questionText}
+                onChange={setQuestionText}
+                disabled={createMut.isPending}
                 onTranscript={(t) => setQuestionText((prev) => (prev ? `${prev} ${t}` : t))}
               />
             </div>
@@ -134,6 +137,9 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
                 required
               />
               <VoiceMicButton
+                value={answerText}
+                onChange={setAnswerText}
+                disabled={createMut.isPending}
                 onTranscript={(t) => setAnswerText((prev) => (prev ? `${prev} ${t}` : t))}
               />
             </div>
@@ -217,6 +223,11 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
                       required
                     />
                     <VoiceMicButton
+                      value={feedbackById[item.id] ?? ""}
+                      onChange={(next) =>
+                        setFeedbackById((prev) => ({ ...prev, [item.id]: next }))
+                      }
+                      disabled={submitMut.isPending}
                       onTranscript={(t) =>
                         setFeedbackById((prev) => ({
                           ...prev,

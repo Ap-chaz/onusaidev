@@ -185,7 +185,11 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
               onChange={(e) => setBio(e.target.value)}
               placeholder="Units you focus on, moot interests, or study goals..."
             />
-            <VoiceMicButton onTranscript={(t) => setBio((b) => (b ? `${b} ${t}` : t))} />
+            <VoiceMicButton
+              value={bio}
+              onChange={setBio}
+              onTranscript={(t) => setBio((b) => (b ? `${b} ${t}` : t))}
+            />
           </div>
         </label>
 

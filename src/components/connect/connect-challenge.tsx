@@ -124,6 +124,9 @@ export function ConnectChallengePanel({ profile }: { profile: ConnectProfile }) 
               required
             />
             <VoiceMicButton
+              value={answerText}
+              onChange={setAnswerText}
+              disabled={submitMut.isPending}
               onTranscript={(t) => setAnswerText((prev) => (prev ? `${prev} ${t}` : t))}
             />
           </div>

@@ -199,6 +199,8 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
               <VoiceMicButton
                 disabled={turn.isPending}
                 label="Dictate group moot submission"
+                value={text}
+                onChange={setText}
                 onTranscript={(spoken) => setText((prev) => appendTranscript(prev, spoken))}
               />
             </div>
@@ -223,6 +225,8 @@ function MootCard({ group, moot, onChange }: { group: StudyGroup; moot: Moot; on
                   <VoiceMicButton
                     disabled={verdict.isPending}
                     label="Dictate bench comment"
+                    value={comment}
+                    onChange={setComment}
                     onTranscript={(spoken) => setComment((prev) => appendTranscript(prev, spoken))}
                   />
                 </div>

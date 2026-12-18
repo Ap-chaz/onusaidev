@@ -111,6 +111,8 @@ function Arena({ session, onChange }: { session: MootSession; onChange: (s: Moot
               <VoiceMicButton
                 disabled={submit.isPending}
                 label="Dictate moot submission"
+                value={text}
+                onChange={setText}
                 onTranscript={(spoken) => setText((prev) => appendTranscript(prev, spoken))}
               />
             </div>

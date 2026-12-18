@@ -151,6 +151,8 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
             <VoiceMicButton
               disabled={note.isPending}
               label="Dictate group note"
+              value={noteText}
+              onChange={setNoteText}
               onTranscript={(spoken) => setNoteText((prev) => appendTranscript(prev, spoken))}
             />
           </div>
@@ -178,6 +180,8 @@ export function GroupWorkspace({ group }: { group: StudyGroup }) {
             <VoiceMicButton
               disabled={post.isPending}
               label="Dictate group message"
+              value={msg}
+              onChange={setMsg}
               onTranscript={(spoken) => setMsg((prev) => appendTranscript(prev, spoken))}
             />
           </div>

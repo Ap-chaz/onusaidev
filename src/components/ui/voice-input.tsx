@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, MicOff } from "lucide-react";
 import { usePrefs } from "@/components/prefs";
 
@@ -30,6 +30,8 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
+const FATAL_ERRORS = new Set(["not-allowed", "service-not-allowed", "audio-capture"]);
+
 function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as {
@@ -49,13 +51,17 @@ export function appendTranscript(current: string, spoken: string): string {
 }
 
 export function VoiceMicButton({
+  value,
+  onChange,
   onTranscript,
   disabled = false,
   className = "",
   label = "Dictate with voice",
   iconSize = 16,
 }: {
-  onTranscript: (text: string) => void;
+  value?: string;
+  onChange?: (next: string) => void;
+  onTranscript?: (text: string) => void;
   disabled?: boolean;
   className?: string;
   label?: string;
@@ -65,13 +71,128 @@ export function VoiceMicButton({
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const btnRef = useRef<HTMLButtonElement | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wantListeningRef = useRef(false);
+  const baseTextRef = useRef("");
+  const lastFinalRef = useRef("");
+  const emittedFinalCountRef = useRef(0);
+
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const onTranscriptRef = useRef(onTranscript);
   onTranscriptRef.current = onTranscript;
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  const stop = useCallback(() => {
+    wantListeningRef.current = false;
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+    try {
+      recRef.current?.stop();
+    } catch {
+      // ignore
+    }
+    recRef.current = null;
+    setListening(false);
+  }, []);
+
+  const startSession = useCallback(() => {
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor || !wantListeningRef.current) return;
+    try {
+      const rec = new Ctor();
+      rec.lang = langRef.current === "sw" ? "sw-KE" : "en-KE";
+      rec.continuous = true;
+      rec.interimResults = true;
+      lastFinalRef.current = "";
+      emittedFinalCountRef.current = 0;
+
+      rec.onresult = (event) => {
+        const finals: string[] = [];
+        const interims: string[] = [];
+        for (let i = 0; i < event.results.length; i += 1) {
+          const res = event.results[i];
+          const text = res?.[0]?.transcript?.trim() ?? "";
+          if (!text) continue;
+          if (res.isFinal) {
+            finals.push(text);
+          } else {
+            interims.push(text);
+          }
+        }
+        const finalJoined = finals.join(" ");
+        const interimJoined = interims.join(" ");
+        lastFinalRef.current = finalJoined;
+
+        if (onChangeRef.current && valueRef.current !== undefined) {
+          const combined = [finalJoined, interimJoined].filter(Boolean).join(" ");
+          onChangeRef.current(appendTranscript(baseTextRef.current, combined));
+        } else if (onTranscriptRef.current && finals.length > emittedFinalCountRef.current) {
+          const delta = finals.slice(emittedFinalCountRef.current).join(" ");
+          emittedFinalCountRef.current = finals.length;
+          if (delta) onTranscriptRef.current(delta);
+        }
+      };
+
+      rec.onerror = (event) => {
+        if (FATAL_ERRORS.has(event.error)) {
+          setErrorMsg(
+            event.error === "audio-capture"
+              ? "No microphone detected."
+              : "Microphone permission denied.",
+          );
+          stop();
+          return;
+        }
+        if (event.error !== "no-speech" && event.error !== "aborted") {
+          setErrorMsg("Voice input unavailable.");
+          stop();
+        }
+        // For "no-speech" / "aborted", let onend handle seamless restart if still listening.
+      };
+
+      rec.onend = () => {
+        recRef.current = null;
+        if (!wantListeningRef.current) {
+          setListening(false);
+          return;
+        }
+        // Commit finalized text from the ended session before restarting on silence/pause.
+        if (onChangeRef.current && valueRef.current !== undefined && lastFinalRef.current) {
+          baseTextRef.current = appendTranscript(baseTextRef.current, lastFinalRef.current);
+          lastFinalRef.current = "";
+        }
+        restartTimerRef.current = setTimeout(() => {
+          restartTimerRef.current = null;
+          if (wantListeningRef.current) startSession();
+        }, 120);
+      };
+
+      recRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch {
+      setErrorMsg("Could not start microphone.");
+      stop();
+    }
+  }, [stop]);
 
   useEffect(() => {
     setSupported(Boolean(getSpeechRecognitionCtor()));
     return () => {
+      wantListeningRef.current = false;
+      if (restartTimerRef.current) {
+        clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
+      }
       try {
         recRef.current?.abort();
       } catch {
@@ -81,68 +202,38 @@ export function VoiceMicButton({
     };
   }, []);
 
-  if (!supported) return null;
+  // Stop dictation automatically if the field/form becomes disabled (e.g. while sending).
+  useEffect(() => {
+    if (disabled && listening) stop();
+  }, [disabled, listening, stop]);
 
-  function stop() {
-    try {
-      recRef.current?.stop();
-    } catch {
-      // ignore
-    }
-    recRef.current = null;
-    setListening(false);
-  }
+  // Stop dictation automatically when the enclosing form is submitted.
+  useEffect(() => {
+    if (!listening) return;
+    const form = btnRef.current?.closest("form");
+    if (!form) return;
+    const handleSubmit = () => stop();
+    form.addEventListener("submit", handleSubmit);
+    return () => form.removeEventListener("submit", handleSubmit);
+  }, [listening, stop]);
+
+  if (!supported) return null;
 
   function toggle() {
     if (disabled) return;
     setErrorMsg("");
-    if (listening) {
+    if (wantListeningRef.current || listening) {
       stop();
       return;
     }
-    const Ctor = getSpeechRecognitionCtor();
-    if (!Ctor) return;
-    try {
-      const rec = new Ctor();
-      rec.lang = lang === "sw" ? "sw-KE" : "en-KE";
-      rec.continuous = true;
-      rec.interimResults = false;
-      rec.onresult = (event) => {
-        const parts: string[] = [];
-        for (let i = event.resultIndex; i < event.results.length; i += 1) {
-          const res = event.results[i];
-          if (res?.isFinal && res[0]?.transcript) {
-            parts.push(res[0].transcript.trim());
-          }
-        }
-        const joined = parts.filter(Boolean).join(" ");
-        if (joined) onTranscriptRef.current(joined);
-      };
-      rec.onerror = (event) => {
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          setErrorMsg("Microphone permission denied.");
-        } else if (event.error !== "no-speech" && event.error !== "aborted") {
-          setErrorMsg("Voice input unavailable.");
-        }
-        setListening(false);
-        recRef.current = null;
-      };
-      rec.onend = () => {
-        setListening(false);
-        recRef.current = null;
-      };
-      recRef.current = rec;
-      rec.start();
-      setListening(true);
-    } catch {
-      setErrorMsg("Could not start microphone.");
-      setListening(false);
-      recRef.current = null;
-    }
+    baseTextRef.current = valueRef.current ?? "";
+    wantListeningRef.current = true;
+    startSession();
   }
 
   return (
     <button
+      ref={btnRef}
       type="button"
       className={`voice-mic-btn${listening ? " listening" : ""}${className ? ` ${className}` : ""}`}
       disabled={disabled}

@@ -66,8 +66,10 @@ export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) =>
             <div className="voice-field">
               <textarea rows={4} value={text} disabled={!!res} onChange={(e) => setText(e.target.value)} placeholder="Answer in one or two sentences…" />
               <VoiceMicButton
-                disabled={!!res}
+                disabled={!!res || submit.isPending}
                 label="Dictate quiz answer"
+                value={text}
+                onChange={setText}
                 onTranscript={(spoken) => setText((prev) => appendTranscript(prev, spoken))}
               />
             </div>

@@ -118,6 +118,11 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
                   />
                   <VoiceMicButton
                     label="Dictate problem question"
+                    value={custom}
+                    onChange={(next) => {
+                      setCustom(next);
+                      if (viewing) setViewing(null);
+                    }}
                     onTranscript={(spoken) => {
                       setCustom((prev) => appendTranscript(prev, spoken));
                       if (viewing) setViewing(null);
@@ -139,6 +144,8 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
               <textarea className="irac-editor" rows={12} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="The issue is whether…" />
               <VoiceMicButton
                 label="Dictate IRAC answer"
+                value={answer}
+                onChange={setAnswer}
                 onTranscript={(spoken) => setAnswer((prev) => appendTranscript(prev, spoken))}
               />
             </div>
