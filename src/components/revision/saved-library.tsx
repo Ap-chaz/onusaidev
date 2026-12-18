@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Trash2, FileText, Bookmark } from "lucide-react";
+import { Trash2, FileText, Bookmark, Download } from "lucide-react";
 import { api } from "@/services/api";
 import { libraryApi } from "@/services/library-api";
+import { downloadNoteAsPdf } from "@/lib/note-pdf";
 import { savedQuery } from "@/lib/onus";
 import { refreshOfflineCache } from "@/lib/offline-store";
 import { categoryLabel } from "@/types/library";
@@ -86,7 +87,19 @@ export function SavedLibrary() {
               <article className="note-card" key={n.id}>
                 <span className="micro">{n.targetLabel.toUpperCase()} · {n.createdAt.slice(0, 10)}</span>
                 <div className="note-body"><Markdown text={n.body} /></div>
-                <button className="icon-button" aria-label="Delete note" onClick={() => del.mutate(n.id)}><Trash2 size={15} /></button>
+                <div className="note-card-actions">
+                  <button
+                    className="icon-button"
+                    aria-label="Download note as PDF"
+                    title="Download PDF"
+                    onClick={() => downloadNoteAsPdf(n)}
+                  >
+                    <Download size={15} />
+                  </button>
+                  <button className="icon-button" aria-label="Delete note" title="Delete note" onClick={() => del.mutate(n.id)}>
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </article>
             ))}
           </>
