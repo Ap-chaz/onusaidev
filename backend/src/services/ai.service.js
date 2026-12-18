@@ -1152,9 +1152,9 @@ export function createAiService({
         generated = await applyClaimCheck(generated, sources, input.mode);
       }
 
-      const isGeneralReference = /General legal reference/i.test(
-        generated.verification?.note ?? generated.contentMarkdown ?? "",
-      );
+      const isGeneralReference =
+        /General legal reference/i.test(generated.verification?.note ?? "") ||
+        /General legal reference/i.test(generated.contentMarkdown ?? "");
       if (isGeneralReference) {
         sources = [];
         courseNotes = [];
