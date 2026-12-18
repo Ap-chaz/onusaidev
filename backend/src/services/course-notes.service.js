@@ -174,25 +174,22 @@ export async function retrieveCourseNotes({
   const { words: rawWords, bigrams } = extractPhraseBigrams(question);
   if (terms.length < 2 && bigrams.length === 0 && rawWords.length < 2) return [];
 
-  let unitMatches = [];
-  if (studyUnit && (studyUnit.code || studyUnit.name)) {
+  if (!fallbackAllUnits) {
+    if (!studyUnit || (!studyUnit.code && !studyUnit.name)) return [];
     const unitChunks = await lecturerRepo.findCourseNoteChunks({
       unitCode: studyUnit.code ?? null,
       unitName: studyUnit.name ?? null,
     });
-    unitMatches = scoreChunks(unitChunks, terms, rawWords, bigrams, max);
-    if (unitMatches.length >= max || !fallbackAllUnits) return unitMatches;
-  } else if (!fallbackAllUnits) {
-    return [];
+    return scoreChunks(unitChunks, terms, rawWords, bigrams, max);
   }
 
+  // When Auto-detect Unit is active (fallbackAllUnits = true), search across all units so a
+  // tangential match in an auto-detected unit cannot hide the primary document (e.g. the
+  // Constitution of Kenya in Constitutional Law when Legal Systems was auto-detected).
   const allChunks = await lecturerRepo.findCourseNoteChunks({
     unitCode: null,
     unitName: null,
     limit: 5000,
   });
-  const allMatches = scoreChunks(allChunks, terms, rawWords, bigrams, max);
-  if (unitMatches.length === 0) return allMatches;
-  const seen = new Set(unitMatches.map((m) => m.id));
-  return [...unitMatches, ...allMatches.filter((m) => !seen.has(m.id))].slice(0, max);
+  return scoreChunks(allChunks, terms, rawWords, bigrams, max);
 }
