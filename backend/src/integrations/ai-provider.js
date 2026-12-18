@@ -281,6 +281,7 @@ export function createAiProvider({ config, logger }) {
         const body = {
           model: target.model,
           temperature,
+          max_tokens: 4096,
           messages: [
             { role: "system", content: systemPrompt },
             ...safeHistory,
@@ -686,7 +687,7 @@ export function createAiProvider({ config, logger }) {
           }
         }
 
-        const packed = packContextToBudget(contextBlocks, 4500);
+        const packed = packContextToBudget(contextBlocks, 12000);
 
         const wantsExtensive = /\b(extensively|in detail|detailed|comprehensive|thorough|elaborate|full explanation)\b/i.test(
           String(input.question ?? ""),
