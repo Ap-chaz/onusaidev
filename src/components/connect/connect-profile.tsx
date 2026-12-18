@@ -243,6 +243,8 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
             {saveMut.isPending ? "Saving..." : "Save profile"}
           </button>
         </div>
+        {notice && <p className="status-note">{notice}</p>}
+        {err && <p className="error-text">{err}</p>}
       </form>
 
       {profile.unitReputation.length > 0 && (

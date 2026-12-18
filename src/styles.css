@@ -5404,6 +5404,24 @@ html[data-low-data] {
 .connect-admin .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .connect-page .field > span,
 .connect-admin .field > span { font-weight: 500; color: var(--muted-foreground, #6b655c); font-size: 13px; }
+.connect-page .error-text {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(185, 28, 28, 0.08);
+  border: 1px solid rgba(185, 28, 28, 0.28);
+  color: #b91c1c;
+  font-size: 13px;
+}
+.connect-page .status-note {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(1, 106, 113, 0.08);
+  border: 1px solid rgba(1, 106, 113, 0.25);
+  color: var(--accent, #016a71);
+  font-size: 13px;
+}
 
 .connect-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .connect-hero-badge {
