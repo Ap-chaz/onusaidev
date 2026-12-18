@@ -5496,32 +5496,58 @@ html[data-low-data] {
 .connect-gate-card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 
 @container (max-width: 920px) {
-  .connect-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .connect-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  .connect-tabs::-webkit-scrollbar { display: none; }
+  .connect-tabs button { flex: 0 0 auto; width: auto; }
   .connect-rooms-layout { grid-template-columns: minmax(0, 1fr); }
   .connect-room-list { max-height: 260px; }
   .connect-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .connect-composer-top { grid-template-columns: minmax(0, 1fr); }
 }
 @container (max-width: 560px) {
-  .connect-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .connect-rooms-rail .segmented.tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     gap: 4px;
   }
+  .connect-rooms-rail .segmented.tabs::-webkit-scrollbar { display: none; }
+  .connect-rooms-rail .segmented.tabs button { flex: 0 0 auto; width: auto; }
 }
 @media (max-width: 960px) {
-  .connect-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .connect-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+  }
+  .connect-tabs::-webkit-scrollbar { display: none; }
+  .connect-tabs button { flex: 0 0 auto; width: auto; }
   .connect-rooms-layout { grid-template-columns: minmax(0, 1fr); }
   .connect-room-list { max-height: 260px; }
   .connect-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .connect-composer-top { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  .connect-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .connect-rooms-rail .segmented.tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     gap: 4px;
   }
+  .connect-rooms-rail .segmented.tabs::-webkit-scrollbar { display: none; }
+  .connect-rooms-rail .segmented.tabs button { flex: 0 0 auto; width: auto; }
 }
