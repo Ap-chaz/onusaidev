@@ -5416,7 +5416,25 @@ html[data-low-data] {
   background: var(--surface-2, #f5f1e8); border: 1px solid var(--border, #e2dcd0);
 }
 .connect-privacy-box h3 { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 14px; font-weight: 500; }
-.check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.check-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--accent, #016a71);
+}
 .connect-rep-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 .connect-rep-chip {
   display: flex; flex-direction: column; gap: 2px; padding: 8px 12px;

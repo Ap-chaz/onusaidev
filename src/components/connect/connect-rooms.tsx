@@ -149,7 +149,9 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
             <button
               key={f.id}
               type="button"
-              className={filter === f.id ? "active" : ""}
+              role="tab"
+              aria-selected={filter === f.id}
+              className={filter === f.id ? "selected" : ""}
               onClick={() => setFilter(f.id)}
             >
               {f.label}

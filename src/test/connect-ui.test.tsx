@@ -84,12 +84,12 @@ describe("Onus Connect UI", () => {
       expect(screen.getByText("Distinguishing Partridge v Crittenden and Carlill in exam problems")).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Leaderboards/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Leaderboards/i }));
     await waitFor(() => {
       expect(screen.getByText("Student Leaderboard")).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Case of the Week/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Case of the Week/i }));
     await waitFor(() => {
       expect(screen.getByText(/Unilateral Offers & Nairobi Retail Promos/i)).toBeTruthy();
     });

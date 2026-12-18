@@ -23,14 +23,18 @@ export function ConnectLeaderboardsPanel() {
         <div className="segmented tabs" role="tablist" aria-label="Leaderboard scope">
           <button
             type="button"
-            className={scope === "students" ? "active" : ""}
+            role="tab"
+            aria-selected={scope === "students"}
+            className={scope === "students" ? "selected" : ""}
             onClick={() => setScope("students")}
           >
             <Users size={15} /> Students
           </button>
           <button
             type="button"
-            className={scope === "universities" ? "active" : ""}
+            role="tab"
+            aria-selected={scope === "universities"}
+            className={scope === "universities" ? "selected" : ""}
             onClick={() => setScope("universities")}
           >
             <Building2 size={15} /> Universities

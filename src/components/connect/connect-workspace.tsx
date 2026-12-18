@@ -75,42 +75,54 @@ export function ConnectWorkspace({
       >
         <button
           type="button"
-          className={tab === "rooms" ? "active" : ""}
+          role="tab"
+          aria-selected={tab === "rooms"}
+          className={tab === "rooms" ? "selected" : ""}
           onClick={() => onTabChange("rooms")}
         >
           <MessageSquare size={15} /> Rooms
         </button>
         <button
           type="button"
-          className={tab === "leaderboards" ? "active" : ""}
+          role="tab"
+          aria-selected={tab === "leaderboards"}
+          className={tab === "leaderboards" ? "selected" : ""}
           onClick={() => onTabChange("leaderboards")}
         >
           <Trophy size={15} /> Leaderboards
         </button>
         <button
           type="button"
-          className={tab === "challenge" ? "active" : ""}
+          role="tab"
+          aria-selected={tab === "challenge"}
+          className={tab === "challenge" ? "selected" : ""}
           onClick={() => onTabChange("challenge")}
         >
           <Award size={15} /> Case of the Week
         </button>
         <button
           type="button"
-          className={tab === "peer" ? "active" : ""}
+          role="tab"
+          aria-selected={tab === "peer"}
+          className={tab === "peer" ? "selected" : ""}
           onClick={() => onTabChange("peer")}
         >
           <Scale size={15} /> Peer IRAC
         </button>
         <button
           type="button"
-          className={tab === "matchmaking" ? "active" : ""}
+          role="tab"
+          aria-selected={tab === "matchmaking"}
+          className={tab === "matchmaking" ? "selected" : ""}
           onClick={() => onTabChange("matchmaking")}
         >
           <Gavel size={15} /> Live Moot Match
         </button>
         <button
           type="button"
-          className={tab === "profile" ? "active" : ""}
+          role="tab"
+          aria-selected={tab === "profile"}
+          className={tab === "profile" ? "selected" : ""}
           onClick={() => onTabChange("profile")}
         >
           <Shield size={15} /> Profile
