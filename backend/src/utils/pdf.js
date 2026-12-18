@@ -1,5 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { inflateSync } from "node:zlib";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import { safeEqual } from "./crypto.js";
 
@@ -210,6 +211,69 @@ export function extractPdfPages(buffer) {
   return fallback
     .filter((p) => p.text.trim())
     .map((p, i) => ({ pageNumber: i + 1, text: p.text }));
+}
+
+function sanitizeExtractedPageText(text) {
+  // Strip C0 control chars except \t, \n, \r (and replace \x00-\x1f noise from broken CMaps)
+  const cleaned = String(text ?? "")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  // Reject pages that are mostly replacement chars or non-printable junk
+  if (!cleaned) return "";
+  const printable = cleaned.replace(/[\s\ufffd]/g, "");
+  if (printable.length < 3) return "";
+  return cleaned;
+}
+
+/**
+ * Extract readable page text from a PDF buffer using PDF.js (handles ToUnicode CMaps,
+ * Type0/CIDFonts, and compressed object streams). Falls back to the lightweight parser
+ * for minimal synthetic PDFs used in unit tests.
+ *
+ * @param {Buffer} buffer
+ * @returns {Promise<{ pageNumber: number, text: string }[]>}
+ */
+export async function extractPdfPagesAsync(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) return [];
+  let doc = null;
+  try {
+    doc = await pdfjs.getDocument({
+      data: new Uint8Array(buffer),
+      verbosity: 0,
+      disableFontFace: true,
+      useSystemFonts: false,
+    }).promise;
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
+      const page = await doc.getPage(pageNumber);
+      const tc = await page.getTextContent();
+      let buf = "";
+      for (const item of tc.items) {
+        if (item && typeof item.str === "string") {
+          buf += item.str;
+          buf += item.hasEOL ? "\n" : " ";
+        }
+      }
+      const text = sanitizeExtractedPageText(buf);
+      if (text) pages.push({ pageNumber, text });
+    }
+    if (pages.length > 0) return pages;
+  } catch {
+    // Fall back to lightweight parser below (e.g. minimal synthetic PDFs without XRef).
+  } finally {
+    if (doc) {
+      try {
+        await doc.destroy();
+      } catch {
+        // Ignore cleanup errors.
+      }
+    }
+  }
+  return extractPdfPages(buffer)
+    .map((p) => ({ pageNumber: p.pageNumber, text: sanitizeExtractedPageText(p.text) }))
+    .filter((p) => p.text);
 }
 
 /**

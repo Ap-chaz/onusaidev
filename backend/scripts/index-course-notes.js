@@ -13,16 +13,23 @@ import { createLogger } from "../src/utils/logger.js";
  * course notes. Idempotent: materials that already have chunks are skipped.
  * Never throws for a single bad file; reports a summary.
  *
- * @param {{ pool: any, lecRepo: any, storage: any, logger: any, limit?: number }} deps
+ * @param {{ pool: any, lecRepo: any, storage: any, logger: any, limit?: number, force?: boolean }} deps
  */
-export async function indexMissingCourseNotes({ pool, lecRepo, storage, logger, limit = 200 }) {
+export async function indexMissingCourseNotes({
+  pool,
+  lecRepo,
+  storage,
+  logger,
+  limit = 200,
+  force = false,
+}) {
   const [rows] = await pool.execute(
     `SELECT m.id, m.title, fo.storage_key, fo.original_filename
      FROM materials m
      JOIN material_versions mv ON mv.id = m.current_version_id
      JOIN file_objects fo ON fo.id = mv.file_object_id
      WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL AND fo.quarantined = 0
-       AND NOT EXISTS (SELECT 1 FROM lecturer_document_chunks c WHERE c.document_id = m.id)
+       ${force ? "" : "AND NOT EXISTS (SELECT 1 FROM lecturer_document_chunks c WHERE c.document_id = m.id)"}
      ORDER BY m.created_at ASC
      LIMIT ${Number(limit) | 0}`,
   );
@@ -59,11 +66,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const logger = createLogger(config);
   const pool = createPool(config);
   try {
+    const force = process.argv.includes("--force");
     const summary = await indexMissingCourseNotes({
       pool,
       lecRepo: createLecturerRepository(pool),
       storage: createStorageClient({ config, logger }),
       logger,
+      force,
     });
     logger.info(summary, "Course notes indexing finished");
     console.log(JSON.stringify(summary));

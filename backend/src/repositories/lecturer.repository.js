@@ -510,7 +510,7 @@ export function createLecturerRepository(pool) {
      * code or title. Only verbatim chunks with text are returned.
      * @param {{ unitCode?: string | null, unitName?: string | null, limit?: number }} input
      */
-    async findCourseNoteChunks({ unitCode, unitName, limit = 600 }) {
+    async findCourseNoteChunks({ unitCode, unitName, limit = 5000 }) {
       const code = String(unitCode ?? "").trim().toLowerCase();
       const name = String(unitName ?? "").trim().toLowerCase();
       const hasUnitFilter = Boolean(code || name);
@@ -523,7 +523,7 @@ export function createLecturerRepository(pool) {
            WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
              AND c.status = 'verbatim' AND c.content <> ''
              AND (LOWER(u.code) = ? OR LOWER(u.title) = ?)
-           ORDER BY m.lecture_date DESC, c.document_id ASC, c.chunk_order ASC
+           ORDER BY COALESCE(m.lecture_date, DATE(m.created_at)) DESC, c.document_id ASC, c.chunk_order ASC
            LIMIT ${Number(limit) | 0}`
         : `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
                   m.title AS material_title, m.lecture_date
@@ -531,7 +531,7 @@ export function createLecturerRepository(pool) {
            JOIN materials m ON m.id = c.document_id
            WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
              AND c.status = 'verbatim' AND c.content <> ''
-           ORDER BY m.lecture_date DESC, c.document_id ASC, c.chunk_order ASC
+           ORDER BY COALESCE(m.lecture_date, DATE(m.created_at)) DESC, c.document_id ASC, c.chunk_order ASC
            LIMIT ${Number(limit) | 0}`;
       const params = hasUnitFilter ? [code || "\u0000", name || "\u0000"] : [];
       const [rows] = await pool.execute(sql, params);

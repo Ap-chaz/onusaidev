@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 
 import { badRequest, notFound } from "../utils/app-error.js";
-import { chunkPdfPages, extractPdfPages } from "../utils/pdf.js";
+import { chunkPdfPages, extractPdfPagesAsync } from "../utils/pdf.js";
 
 const DAY_MS = 86_400_000;
 
@@ -13,7 +13,7 @@ const DAY_MS = 86_400_000;
  * @param {{ lecRepo: any, documentId: string, sourceFile: string, buffer: Buffer }} input
  */
 export async function indexPdfForCorpus({ lecRepo, documentId, sourceFile, buffer }) {
-  const pages = extractPdfPages(buffer);
+  const pages = await extractPdfPagesAsync(buffer);
   const chunks = chunkPdfPages(pages);
   const status = chunks.length > 0 ? "verbatim" : "needs_ocr";
   const rows =

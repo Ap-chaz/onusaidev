@@ -1046,7 +1046,7 @@ export function createAiService({
           lecturerRepo: repos.lecturer,
           studyUnit,
           question: input.question,
-          max: 4,
+          max: 6,
           fallbackAllUnits: !input.unitId || input.unitId === "all",
         });
       } catch (err) {

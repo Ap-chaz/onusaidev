@@ -42,17 +42,54 @@ const NOTE_FILLER = new Set([
   "under",
 ]);
 
+const NUMBER_WORDS = {
+  "1": "one",
+  "2": "two",
+  "3": "three",
+  "4": "four",
+  "5": "five",
+  "6": "six",
+  "7": "seven",
+  "8": "eight",
+  "9": "nine",
+  "10": "ten",
+  "11": "eleven",
+  "12": "twelve",
+  "13": "thirteen",
+  "14": "fourteen",
+  "15": "fifteen",
+  "16": "sixteen",
+  "17": "seventeen",
+  "18": "eighteen",
+};
+
 function extractPhraseBigrams(question) {
   const words = String(question ?? "")
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length >= 3 && !NOTE_FILLER.has(w));
+    .filter((w) => (w.length >= 3 || /^\d+$/.test(w)) && !NOTE_FILLER.has(w));
   const bigrams = [];
   for (let i = 0; i < words.length - 1; i += 1) {
     bigrams.push(`${words[i]} ${words[i + 1]}`);
   }
-  return { words: [...new Set(words)], bigrams };
+  // Expand "chapter 8 9 and 10" -> "chapter eight", "chapter nine", "chapter ten"
+  const lower = String(question ?? "").toLowerCase();
+  const headingMatch = lower.match(/\b(chapter|part|schedule)\s+([0-9,\sand]+)/g);
+  if (headingMatch) {
+    for (const seg of headingMatch) {
+      const head = seg.split(/\s+/)[0];
+      const nums = seg.match(/\b\d+\b/g) ?? [];
+      for (const n of nums) {
+        bigrams.push(`${head} ${n}`);
+        if (NUMBER_WORDS[n]) {
+          bigrams.push(`${head} ${NUMBER_WORDS[n]}`);
+          words.push(NUMBER_WORDS[n]);
+        }
+      }
+    }
+  }
+  return { words: [...new Set(words.filter((w) => w.length >= 3))], bigrams: [...new Set(bigrams)] };
 }
 
 /** Window of the chunk that holds the most question terms or exact phrase. */
@@ -137,13 +174,14 @@ export async function retrieveCourseNotes({
   const { words: rawWords, bigrams } = extractPhraseBigrams(question);
   if (terms.length < 2 && bigrams.length === 0 && rawWords.length < 2) return [];
 
+  let unitMatches = [];
   if (studyUnit && (studyUnit.code || studyUnit.name)) {
     const unitChunks = await lecturerRepo.findCourseNoteChunks({
       unitCode: studyUnit.code ?? null,
       unitName: studyUnit.name ?? null,
     });
-    const unitMatches = scoreChunks(unitChunks, terms, rawWords, bigrams, max);
-    if (unitMatches.length > 0 || !fallbackAllUnits) return unitMatches;
+    unitMatches = scoreChunks(unitChunks, terms, rawWords, bigrams, max);
+    if (unitMatches.length >= max || !fallbackAllUnits) return unitMatches;
   } else if (!fallbackAllUnits) {
     return [];
   }
@@ -151,7 +189,10 @@ export async function retrieveCourseNotes({
   const allChunks = await lecturerRepo.findCourseNoteChunks({
     unitCode: null,
     unitName: null,
-    limit: 1200,
+    limit: 5000,
   });
-  return scoreChunks(allChunks, terms, rawWords, bigrams, max);
+  const allMatches = scoreChunks(allChunks, terms, rawWords, bigrams, max);
+  if (unitMatches.length === 0) return allMatches;
+  const seen = new Set(unitMatches.map((m) => m.id));
+  return [...unitMatches, ...allMatches.filter((m) => !seen.has(m.id))].slice(0, max);
 }
