@@ -104,7 +104,7 @@ export function ConnectAdminPanel() {
   });
 
   return (
-    <div className="connect-stack">
+    <div className="connect-stack connect-admin">
       <section className="card">
         <h2>
           <Flag size={18} /> Connect Report Queue

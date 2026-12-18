@@ -108,7 +108,7 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
           </label>
           <label className="field">
             <span>Problem question</span>
-            <div className="voice-field-wrap">
+            <div className="voice-field">
               <textarea
                 rows={2}
                 value={questionText}
@@ -124,7 +124,7 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
           </label>
           <label className="field">
             <span>Your IRAC answer</span>
-            <div className="voice-field-wrap">
+            <div className="voice-field">
               <textarea
                 rows={4}
                 value={answerText}
@@ -205,7 +205,7 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
                 </label>
                 <label className="field">
                   <span>Peer feedback</span>
-                  <div className="voice-field-wrap">
+                  <div className="voice-field">
                     <textarea
                       rows={3}
                       value={feedbackById[item.id] ?? ""}

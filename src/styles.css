@@ -5337,7 +5337,61 @@ html[data-low-data] {
 
 /* ---- Onus Connect ----------------------------------------------------------------------- */
 
-.connect-page { display: flex; flex-direction: column; gap: 16px; }
+.connect-page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.connect-page .card,
+.connect-admin .card {
+  background: var(--card, #fffdf9);
+  border: 1px solid var(--border, #e2dcd0);
+  border-radius: 12px;
+  padding: 16px;
+}
+.connect-page h1, .connect-page h2, .connect-page h3 { margin: 0 0 6px; font-weight: 500; }
+.connect-page input:not([type="checkbox"]),
+.connect-page select,
+.connect-page textarea,
+.connect-admin input:not([type="checkbox"]),
+.connect-admin select,
+.connect-admin textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--border, #e2dcd0);
+  border-radius: 10px;
+  background: var(--background, #fcfaf5);
+  color: var(--foreground, #1e1c18);
+  font: inherit;
+  font-size: 14px;
+}
+.connect-page textarea,
+.connect-admin textarea { min-height: 88px; resize: vertical; }
+.connect-page .primary,
+.connect-admin .primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 8px 16px; border-radius: 999px;
+  background: var(--accent, #016a71); border: 1px solid var(--accent, #016a71);
+  color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none;
+}
+.connect-page .primary:disabled,
+.connect-admin .primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.connect-page .ghost,
+.connect-admin .ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 6px 12px; border-radius: 999px;
+  background: var(--background, #fcfaf5); border: 1px solid var(--border, #e2dcd0);
+  color: var(--foreground, #1e1c18); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.connect-page .ghost.active {
+  border-color: var(--accent, #016a71);
+  color: var(--accent, #016a71);
+  background: rgba(1, 106, 113, 0.06);
+}
+.connect-page .field,
+.connect-admin .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.connect-page .field > span,
+.connect-admin .field > span { font-weight: 500; color: var(--muted, #6b655c); }
+
 .connect-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .connect-hero-badge {
   display: inline-flex; align-items: center; gap: 8px;
@@ -5345,8 +5399,8 @@ html[data-low-data] {
   background: var(--surface-2, #f5f1e8); border: 1px solid var(--border, #e2dcd0);
   font-size: 13px; font-weight: 500;
 }
-.connect-tabs { flex-wrap: wrap; }
-.connect-stack { display: flex; flex-direction: column; gap: 16px; }
+.connect-tabs { flex-wrap: wrap; max-width: 100%; }
+.connect-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .connect-row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .connect-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .connect-form { display: flex; flex-direction: column; gap: 12px; }
@@ -5371,10 +5425,11 @@ html[data-low-data] {
 .connect-block-list { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
 
 .connect-rooms-layout {
-  display: grid; grid-template-columns: minmax(250px, 310px) minmax(0, 1fr); gap: 16px; align-items: start;
+  display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); gap: 16px; align-items: start;
 }
-.connect-rooms-rail { display: flex; flex-direction: column; gap: 12px; }
-.connect-room-list { display: flex; flex-direction: column; gap: 8px; }
+.connect-rooms-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.connect-rooms-rail .segmented.tabs { flex-wrap: wrap; width: 100%; }
+.connect-room-list { display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; }
 .connect-room-item {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border, #e2dcd0);
@@ -5384,13 +5439,13 @@ html[data-low-data] {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
   background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; flex: 1; min-width: 0;
 }
-.connect-room-name { font-size: 14px; font-weight: 500; }
+.connect-room-name { font-size: 14px; font-weight: 500; color: var(--foreground, #1e1c18); }
 .connect-feed-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .connect-room-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .connect-composer { display: flex; flex-direction: column; gap: 10px; }
-.connect-composer-top { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px; }
+.connect-composer-top { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
 .connect-composer-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.connect-composer-foot select { flex: 1; min-width: 180px; }
+.connect-composer-foot select { flex: 1; min-width: 200px; }
 .connect-posts { display: flex; flex-direction: column; gap: 12px; }
 .connect-post { display: flex; flex-direction: column; gap: 8px; }
 .connect-post-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
@@ -5408,13 +5463,15 @@ html[data-low-data] {
 .connect-table th { font-weight: 500; color: var(--muted, #6b655c); font-size: 12px; text-transform: uppercase; }
 .connect-gate-card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 
-@container (max-width: 820px) {
+@container (max-width: 920px) {
   .connect-rooms-layout { grid-template-columns: minmax(0, 1fr); }
+  .connect-room-list { max-height: 260px; }
   .connect-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .connect-composer-top { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 820px) {
+@media (max-width: 960px) {
   .connect-rooms-layout { grid-template-columns: minmax(0, 1fr); }
+  .connect-room-list { max-height: 260px; }
   .connect-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .connect-composer-top { grid-template-columns: minmax(0, 1fr); }
 }

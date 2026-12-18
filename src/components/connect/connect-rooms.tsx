@@ -222,7 +222,7 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                     maxLength={180}
                   />
                 </div>
-                <div className="voice-field-wrap">
+                <div className="voice-field">
                   <textarea
                     rows={3}
                     value={body}

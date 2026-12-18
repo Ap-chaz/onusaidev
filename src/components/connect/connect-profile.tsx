@@ -169,7 +169,7 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
 
         <label className="field">
           <span>Bio (links and phone/email details are stripped automatically)</span>
-          <div className="voice-field-wrap">
+          <div className="voice-field">
             <textarea
               rows={3}
               maxLength={300}

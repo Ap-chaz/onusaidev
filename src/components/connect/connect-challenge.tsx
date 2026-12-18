@@ -113,7 +113,7 @@ export function ConnectChallengePanel({ profile }: { profile: ConnectProfile }) 
           }}
         >
           <h3>Submit Your IRAC Answer</h3>
-          <div className="voice-field-wrap">
+          <div className="voice-field">
             <textarea
               rows={5}
               value={answerText}
