@@ -1136,18 +1136,28 @@ export function createAiService({
         generated = await applyClaimCheck(generated, sources, input.mode);
       }
 
-      if (
-        !cachedHit &&
-        typeof aiRepo.logCorpusGap === "function" &&
-        /General legal reference/i.test(generated.verification?.note ?? generated.contentMarkdown ?? "")
-      ) {
-        aiRepo
-          .logCorpusGap({
-            query: input.question,
-            issueTag: "general_reference_gap",
-            unitId: effectiveUnitId ?? input.unitId ?? null,
-          })
-          .catch(() => undefined);
+      const isGeneralReference = /General legal reference/i.test(
+        generated.verification?.note ?? generated.contentMarkdown ?? "",
+      );
+      if (isGeneralReference) {
+        sources = [];
+        courseNotes = [];
+        if (generated.verification) {
+          generated.verification.verifiedCount = 0;
+          generated.verification.citationsVerified = false;
+          generated.verification.verificationStage = "partial";
+          generated.verification.note =
+            "General legal reference — not yet in Onus's verified Kenyan corpus.";
+        }
+        if (!cachedHit && typeof aiRepo.logCorpusGap === "function") {
+          aiRepo
+            .logCorpusGap({
+              query: input.question,
+              issueTag: "general_reference_gap",
+              unitId: effectiveUnitId ?? input.unitId ?? null,
+            })
+            .catch(() => undefined);
+        }
       }
 
       if (
@@ -1178,7 +1188,10 @@ export function createAiService({
     const verification = generated.verification;
 
     // For problem-pipeline turns (where courseNotes wasn't populated above), still look up matching course notes.
-    if (courseNotes.length === 0) {
+    const isGeneralRefResult = /General legal reference/i.test(
+      verification?.note ?? generated.contentMarkdown ?? "",
+    );
+    if (courseNotes.length === 0 && !isGeneralRefResult) {
       try {
         const studyUnit =
           effectiveUnitId && effectiveUnitId !== "all" && typeof studyRepo?.findUnitById === "function"
