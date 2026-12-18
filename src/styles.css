@@ -5390,7 +5390,7 @@ html[data-low-data] {
 .connect-page .field,
 .connect-admin .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .connect-page .field > span,
-.connect-admin .field > span { font-weight: 500; color: var(--muted, #6b655c); }
+.connect-admin .field > span { font-weight: 500; color: var(--muted-foreground, #6b655c); font-size: 13px; }
 
 .connect-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .connect-hero-badge {
@@ -5399,7 +5399,21 @@ html[data-low-data] {
   background: var(--surface-2, #f5f1e8); border: 1px solid var(--border, #e2dcd0);
   font-size: 13px; font-weight: 500;
 }
-.connect-tabs { flex-wrap: wrap; max-width: 100%; }
+.connect-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.connect-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+}
 .connect-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .connect-row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .connect-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
@@ -5482,14 +5496,32 @@ html[data-low-data] {
 .connect-gate-card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 
 @container (max-width: 920px) {
+  .connect-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .connect-rooms-layout { grid-template-columns: minmax(0, 1fr); }
   .connect-room-list { max-height: 260px; }
   .connect-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .connect-composer-top { grid-template-columns: minmax(0, 1fr); }
 }
+@container (max-width: 560px) {
+  .connect-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .connect-rooms-rail .segmented.tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
 @media (max-width: 960px) {
+  .connect-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .connect-rooms-layout { grid-template-columns: minmax(0, 1fr); }
   .connect-room-list { max-height: 260px; }
   .connect-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .connect-composer-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .connect-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .connect-rooms-rail .segmented.tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
 }

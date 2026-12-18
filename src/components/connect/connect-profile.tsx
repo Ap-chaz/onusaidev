@@ -128,11 +128,17 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
 
         <div className="connect-grid-2">
           <label className="field">
-            <span>Public handle</span>
+            <span>Public handle (lowercase letters, numbers, underscores)</span>
             <input
               value={handle}
-              onChange={(e) => setHandle(e.target.value)}
-              pattern="[a-z0-9_]{3,30}"
+              onChange={(e) =>
+                setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30))
+              }
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              minLength={3}
+              maxLength={30}
               required
             />
           </label>
