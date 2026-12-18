@@ -43,6 +43,7 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
       setErr("");
       setNotice("Connect profile saved.");
       await client.invalidateQueries({ queryKey: ["connect", "profile"] });
+      await client.invalidateQueries({ queryKey: ["connect", "leaderboards"] });
     },
     onError: (e) => {
       setNotice("");
@@ -56,6 +57,7 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
       setErr("");
       setNotice("Campus email domain verified.");
       await client.invalidateQueries({ queryKey: ["connect", "profile"] });
+      await client.invalidateQueries({ queryKey: ["connect", "leaderboards"] });
     },
     onError: (e) => {
       setNotice("");

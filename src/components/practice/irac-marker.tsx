@@ -31,6 +31,7 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
       setViewing(null);
       client.invalidateQueries({ queryKey: ["progress"] });
       client.invalidateQueries({ queryKey: ["irac-attempts"] });
+      client.invalidateQueries({ queryKey: ["connect", "leaderboards"] });
     },
   });
 

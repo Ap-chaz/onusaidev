@@ -34,6 +34,7 @@ export function createConnectController({ connectService }) {
 
     /** @type {import("express").RequestHandler} */
     async listRooms(req, res) {
+      res.setHeader("Cache-Control", "no-store");
       const type = req.validatedQuery?.type ?? "all";
       res.json({ data: await connectService.listRooms(req.user.id, type) });
     },
@@ -50,6 +51,7 @@ export function createConnectController({ connectService }) {
 
     /** @type {import("express").RequestHandler} */
     async listPosts(req, res) {
+      res.setHeader("Cache-Control", "no-store");
       res.json({ data: await connectService.listPosts(req.user.id, req.params.roomId) });
     },
 
@@ -98,17 +100,20 @@ export function createConnectController({ connectService }) {
 
     /** @type {import("express").RequestHandler} */
     async getLeaderboards(req, res) {
+      res.setHeader("Cache-Control", "no-store");
       const q = req.validatedQuery ?? { scope: "students", period: "weekly", unitId: "all" };
       res.json({ data: await connectService.getLeaderboards(q) });
     },
 
     /** @type {import("express").RequestHandler} */
     async listChallenges(req, res) {
+      res.setHeader("Cache-Control", "no-store");
       res.json({ data: await connectService.listChallenges(req.user.id) });
     },
 
     /** @type {import("express").RequestHandler} */
     async getChallengeDetail(req, res) {
+      res.setHeader("Cache-Control", "no-store");
       res.json({ data: await connectService.getChallengeDetail(req.user.id, req.params.id) });
     },
 
@@ -130,6 +135,7 @@ export function createConnectController({ connectService }) {
 
     /** @type {import("express").RequestHandler} */
     async listPeerReviews(req, res) {
+      res.setHeader("Cache-Control", "no-store");
       res.json({ data: await connectService.listPeerReviews(req.user) });
     },
 
