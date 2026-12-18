@@ -5387,6 +5387,18 @@ html[data-low-data] {
   color: var(--accent, #016a71);
   background: rgba(1, 106, 113, 0.06);
 }
+.connect-page .status-badge,
+.connect-page .neutral-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.3;
+}
+.connect-page .status-badge svg,
+.connect-page .neutral-badge svg {
+  flex: 0 0 auto;
+  display: inline-block;
+}
 .connect-page .field,
 .connect-admin .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .connect-page .field > span,

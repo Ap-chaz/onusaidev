@@ -301,16 +301,30 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                   <div className="connect-post-actions">
                     <button
                       type="button"
-                      className={`ghost ${p.myReactions.includes("helpful") ? "active" : ""}`}
+                      className={`ghost ${p.myReactions.includes("helpful") ? "selected" : ""}`}
                       disabled={p.authorId === "me" || !profile.verified}
+                      title={
+                        p.authorId === "me"
+                          ? "You cannot react to your own post"
+                          : !profile.verified
+                            ? "Verify your campus email to react"
+                            : "Mark as helpful"
+                      }
                       onClick={() => reactMut.mutate({ postId: p.id, reaction: "helpful" })}
                     >
                       <ThumbsUp size={14} /> Helpful ({p.helpfulCount})
                     </button>
                     <button
                       type="button"
-                      className={`ghost ${p.myReactions.includes("insightful") ? "active" : ""}`}
+                      className={`ghost ${p.myReactions.includes("insightful") ? "selected" : ""}`}
                       disabled={p.authorId === "me" || !profile.verified}
+                      title={
+                        p.authorId === "me"
+                          ? "You cannot react to your own post"
+                          : !profile.verified
+                            ? "Verify your campus email to react"
+                            : "Mark as insightful"
+                      }
                       onClick={() => reactMut.mutate({ postId: p.id, reaction: "insightful" })}
                     >
                       <Lightbulb size={14} /> Insightful ({p.insightfulCount})
