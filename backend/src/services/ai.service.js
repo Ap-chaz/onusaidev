@@ -1138,6 +1138,20 @@ export function createAiService({
 
       if (
         !cachedHit &&
+        typeof aiRepo.logCorpusGap === "function" &&
+        /General legal reference/i.test(generated.verification?.note ?? generated.contentMarkdown ?? "")
+      ) {
+        aiRepo
+          .logCorpusGap({
+            query: input.question,
+            issueTag: "general_reference_gap",
+            unitId: effectiveUnitId ?? input.unitId ?? null,
+          })
+          .catch(() => undefined);
+      }
+
+      if (
+        !cachedHit &&
         sources.length > 0 &&
         generated.verification?.reviewStatus !== "beta" &&
         (generated.verification?.verificationStage ?? generated.verification?.status) ===

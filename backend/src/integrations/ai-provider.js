@@ -638,7 +638,18 @@ export function createAiProvider({ config, logger }) {
       const hasLecturerMaterials =
         Array.isArray(input.lecturerMaterials) &&
         input.lecturerMaterials.some((m) => m && String(m).trim());
-      if (!input.sources.length && !hasLecturerMaterials) {
+
+      const looksLikeFictionalOrNonLegal =
+        /\b(imaginary|fictional|fake|made-up|2099)\b/i.test(String(input.question ?? "")) ||
+        !/\b(law|legal|contract|tort|constitution|constitutional|statute|act|section|article|court|judge|case|rights?|duty|breach|offer|acceptance|consideration|estoppel|negligence|defamation|murder|crime|criminal|equity|trust|property|land|evidence|jurisprudence|positivism|natural law|doctrine|rule|approach|principle|remedy|damages|injunction|liability|parliament|executive|judiciary|kenya|cap\.?|eklr|sheria|mkataba|katiba|mahakama)\b/i.test(
+          String(input.question ?? ""),
+        );
+
+      if (
+        !input.sources.length &&
+        !hasLecturerMaterials &&
+        (!isExternal || !hasAnyExternalKey || looksLikeFictionalOrNonLegal)
+      ) {
         return {
           contentMarkdown: `I couldn't verify a source for that in the current Kenyan law corpus.\n\n${input.language === "sw" ? DISCLAIMER_SW : DISCLAIMER_EN}`,
           verification: {
@@ -694,10 +705,13 @@ export function createAiProvider({ config, logger }) {
         );
         const isConciseExplain = input.mode === "explain_simply" && !wantsExtensive;
 
+        const isTier2Only = !input.sources.length && !hasLecturerMaterials;
         const systemPrompt = [
           "You are Onus AI, a Kenyan legal education study assistant.",
           "Start directly with the substance. Do not greet the student, do not introduce yourself, and do not say 'I am happy to help'.",
-          "Cite ONLY the verified authorities (statutes, case law, constitutional provisions), jurisprudential theories/doctrines provided in <verified_source> blocks, and uploaded course notes provided in <lecturer_material> blocks below. If the provided blocks do NOT actually cover the specific concept or theory asked by the student, state honestly in 1-2 sentences that it is not covered in the current corpus or uploaded notes — NEVER invent or substitute an unrelated theory from outside memory, and do NOT pad with unrelated topics.",
+          isTier2Only
+            ? "No verified Kenyan corpus entry matched this specific query. If the student is asking a genuine legal concept, doctrine, or definition, answer it directly and concisely using sound Kenyan and common-law principles without saying 'not covered in the corpus'. NEVER invent fake Kenyan case citations (such as fake eKLR citations). If the question is non-legal or asks about a fictional/imaginary case, decline briefly in 1 sentence. Above the final disclaimer, add: *General legal reference — not yet in Onus's verified Kenyan corpus; verify local applicability and citations against official sources.*"
+            : "Cite the verified authorities (statutes, case law, constitutional provisions) in <verified_source> blocks and uploaded course notes in <lecturer_material> blocks whenever they cover the question. However, if the student asks about a genuine legal concept, doctrine, or definition (e.g. 'Last Shot Approach', 'Blue Pencil Rule') that is NOT covered in the provided blocks, DO NOT refuse or say 'not covered in the corpus' and DO NOT pad with unrelated cases from the retrieved blocks — answer the asked legal concept directly and concisely from sound Kenyan/common-law principles, never invent fake case citations, and add above the final disclaimer: *General legal reference — not yet in Onus's verified Kenyan corpus; verify local applicability and citations against official sources.*",
           isConciseExplain
             ? "Answer ONLY what the student asked, directly and concisely (typically 1-2 short paragraphs or a tight list) — do not over-summarize the specific point asked, but do NOT include unasked background doctrines, general unit overviews, or tangentially related cases just because they appear in the retrieved sources. When you cite a relevant case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding. Never fabricate cases, statutes, citations, or facts."
             : "Give a thorough, well-structured, exam-ready explanation using all relevant facts, arguments, reasoning, principles, and nuances from the provided sources — do not over-summarize. Whenever you cite a case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding instead of merely name-dropping it. Never fabricate cases, statutes, citations, or facts.",
@@ -744,12 +758,18 @@ export function createAiProvider({ config, logger }) {
                 }))
               : []),
           ];
+          const isGeneralRef =
+            isTier2Only || /General legal reference\s*[—-]/i.test(text);
           const citeCheck = verifyAllCitationsAgainstSources(text, verificationSources);
           const hasPendingReviewSources = input.sources.some(
             (s) => s.reviewStatus === "pending_review",
           );
-          const citationsVerified = citeCheck.passed && !hasPendingReviewSources;
-          const verificationStage = citeCheck.passed ? "verified" : "partial";
+          const citationsVerified = !isGeneralRef && citeCheck.passed && !hasPendingReviewSources;
+          const verificationStage = isGeneralRef
+            ? "partial"
+            : citeCheck.passed
+              ? "verified"
+              : "partial";
 
           return {
             contentMarkdown: text,
@@ -757,8 +777,13 @@ export function createAiProvider({ config, logger }) {
               verificationStage,
               citationsVerified,
               ...(hasPendingReviewSources ? { hasPendingReviewSources: true } : {}),
+              ...(isGeneralRef
+                ? {
+                    note: "General legal reference — not yet in Onus's verified Kenyan corpus.",
+                  }
+                : {}),
               reasoningCheck: "not_run",
-              verifiedCount: input.sources.length,
+              verifiedCount: isTier2Only ? 0 : input.sources.length,
               unverifiedFilteredCount: citeCheck.unverifiedCount,
               reviewStatus: "unreviewed",
               note: citeCheck.passed
