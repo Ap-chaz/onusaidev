@@ -41,6 +41,42 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/** Merge speech recognition segments, collapsing Android Chrome's cumulative/overlapping prefixes. */
+export function mergeSpeechSegments(segments: string[]): string {
+  let acc = "";
+  for (const raw of segments) {
+    const s = raw.trim();
+    if (!s) continue;
+    if (!acc) {
+      acc = s;
+      continue;
+    }
+    const accLow = acc.toLowerCase();
+    const sLow = s.toLowerCase();
+    if (sLow.startsWith(accLow)) {
+      acc = s;
+      continue;
+    }
+    if (accLow.startsWith(sLow) || accLow.endsWith(sLow)) {
+      continue;
+    }
+    const accWords = acc.split(/\s+/);
+    const sWords = s.split(/\s+/);
+    const maxOverlap = Math.min(accWords.length, sWords.length);
+    let overlap = 0;
+    for (let k = maxOverlap; k >= 1; k -= 1) {
+      const tail = accWords.slice(-k).join(" ").toLowerCase();
+      const head = sWords.slice(0, k).join(" ").toLowerCase();
+      if (tail === head) {
+        overlap = k;
+        break;
+      }
+    }
+    acc = overlap > 0 ? [...accWords, ...sWords.slice(overlap)].join(" ") : `${acc} ${s}`;
+  }
+  return acc;
+}
+
 /** Append spoken text cleanly to an existing field value. */
 export function appendTranscript(current: string, spoken: string): string {
   const clean = spoken.trim();
@@ -128,15 +164,15 @@ export function VoiceMicButton({
             interims.push(text);
           }
         }
-        const finalJoined = finals.join(" ");
-        const interimJoined = interims.join(" ");
+        const finalJoined = mergeSpeechSegments(finals);
+        const interimJoined = mergeSpeechSegments(interims);
         lastFinalRef.current = finalJoined;
 
         if (onChangeRef.current && valueRef.current !== undefined) {
-          const combined = [finalJoined, interimJoined].filter(Boolean).join(" ");
+          const combined = mergeSpeechSegments([finalJoined, interimJoined]);
           onChangeRef.current(appendTranscript(baseTextRef.current, combined));
         } else if (onTranscriptRef.current && finals.length > emittedFinalCountRef.current) {
-          const delta = finals.slice(emittedFinalCountRef.current).join(" ");
+          const delta = mergeSpeechSegments(finals.slice(emittedFinalCountRef.current));
           emittedFinalCountRef.current = finals.length;
           if (delta) onTranscriptRef.current(delta);
         }
