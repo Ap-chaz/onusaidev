@@ -979,7 +979,13 @@ export function createRetrievalService({
           detectedUnit && !comparative
             ? rankedSources.filter((r) => r.doc.unitId === detectedUnit)
             : rankedSources;
-        chosen = pool
+        const topIsExactAuthority = Boolean(
+          top && !comparative && (top.exact || (top.titleHit && top.coverage >= 0.8)),
+        );
+        const pruned = topIsExactAuthority
+          ? pool.filter((r, idx) => idx === 0 || r.exact || (r.titleHit && r.coverage >= 0.6))
+          : pool;
+        chosen = pruned
           .slice(0, comparative ? opt.maxComparativeSources : opt.maxSources)
           .map((r) => r.doc.raw);
       }

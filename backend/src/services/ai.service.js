@@ -1174,6 +1174,32 @@ export function createAiService({
             })
             .catch(() => undefined);
         }
+      } else if (sources.length > 1 && generated.contentMarkdown) {
+        const bodyLower = generated.contentMarkdown.toLowerCase();
+        const citedIds = new Set(
+          (Array.isArray(generated.citations) ? generated.citations : [])
+            .map((c) => (typeof c === "string" ? c : c?.sourceId ?? c?.id))
+            .filter(Boolean),
+        );
+        const used = sources.filter((s) => {
+          if (citedIds.has(s.id)) return true;
+          const short = String(s.shortLabel ?? "").trim().toLowerCase();
+          if (short.length >= 4 && bodyLower.includes(short)) return true;
+          const cit = String(s.citation ?? "").trim().toLowerCase();
+          if (cit.length >= 5 && bodyLower.includes(cit)) return true;
+          const lead = String(s.title ?? "")
+            .split(/\s+v\.?\s+|\s+vs\.?\s+|—|:/i)[0]
+            .replace(/\s*&\s*\d+\s*others?/i, "")
+            .trim()
+            .toLowerCase();
+          return lead.length >= 5 && bodyLower.includes(lead);
+        });
+        if (used.length > 0 && used.length < sources.length) {
+          sources = used;
+          if (generated.verification) {
+            generated.verification.verifiedCount = used.length;
+          }
+        }
       }
 
       if (

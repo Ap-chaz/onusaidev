@@ -36426,6 +36426,26 @@
       "principle": "Law, social stratification, inequality, and access to justice.",
       "ratio": "Inequality in today’s legal system based on race and ethnicity is less pronounced than in the past, but such inequality persists and stems largely from implicit bias by legal officials. 4. Poor and low-income people suffer many disadvantages in the legal system, as they do in the larger society. These disadvantages stem from their lack of money and other problems associated with being poor.",
       "section": "Chapter 10 (Part 9/9)"
+    },
+    {
+      "index": 1817,
+      "verified": true,
+      "lastCheckedAt": "2026-12-18",
+      "id": "gibson-manchester",
+      "title": "Gibson v Manchester City Council",
+      "shortLabel": "Gibson v Manchester, 1979",
+      "unitId": "contract",
+      "type": "case",
+      "citation": "[1979] 1 WLR 294",
+      "court": "House of Lords (England)",
+      "year": 1979,
+      "paragraphRef": "Lord Diplock; Offer vs Invitation to Treat",
+      "excerpt": "Facts: Manchester City Council sent Mr. Gibson a letter stating the Council \"may be prepared to sell\" him his council house at a stated price and inviting him to make a formal application. Mr. Gibson completed and returned the application form, leaving the purchase price blank and asking about repairs. After a change in political control, the Council refused to proceed with sales where no binding contract had been concluded.\n\nDecision: The House of Lords held that no binding contract existed because the Council's letter was an invitation to treat, not an offer.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1979/6.html",
+      "treatmentStatus": "good_law",
+      "principle": "Tentative words such as \"may be prepared to sell\" constitute an invitation to treat, not a binding offer capable of acceptance",
+      "ratio": "The words \"may be prepared to sell\" did not show a clear intention to be bound upon acceptance; they invited Mr. Gibson to make an offer via his formal application, which the Council never accepted.\n\nPrinciples Established:\n- Tentative or exploratory language is an invitation to treat, not an offer.\n- Contract formation requires a clear offer and corresponding unqualified acceptance.",
+      "section": "Law of Contract Act, Cap. 23, s. 2(1) (Offer & Invitation to Treat)"
     }
   ],
   "briefs": [
