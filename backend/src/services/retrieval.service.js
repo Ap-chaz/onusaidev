@@ -116,7 +116,7 @@ const STEM_SUFFIXES = [
  * @param {string} w
  */
 export function stem(w) {
-  if (/^\d/.test(w) || w.length < 5) return w;
+  if (/^\d/.test(w) || w.length < 5 || w === "original") return w;
   for (const suf of STEM_SUFFIXES) {
     if (w.endsWith(suf) && w.length - suf.length >= 4) return w.slice(0, -suf.length);
   }
