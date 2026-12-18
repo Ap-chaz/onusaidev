@@ -1,3 +1,4 @@
+import { ensureEntityCoverage } from "./coverage-gate.service.js";
 import { retrieveCourseNotes } from "./course-notes.service.js";
 import { createHash, randomUUID } from "node:crypto";
 
@@ -565,7 +566,7 @@ export function createAiService({
         sources,
         mode,
       });
-      if (!check.claimsChecked) return generated;
+      if (!check.claimsChecked && !check.unsupportedClaims) return generated;
       const verification = {
         ...generated.verification,
         claimCheck: {
@@ -1024,6 +1025,20 @@ export function createAiService({
         effectiveUnitId = retrieved.detectedUnitId;
       }
 
+      const coverage = ensureEntityCoverage({
+        question: input.question,
+        sources,
+        allSources,
+      });
+      sources = coverage.sources;
+      if (
+        (!input.unitId || input.unitId === "all") &&
+        (coverage.entities.chapters.length > 0 || coverage.entities.articles.length > 0) &&
+        sources.some((s) => s.unitId === "constitutional")
+      ) {
+        effectiveUnitId = "constitutional";
+      }
+
       const brief =
         sources[0] &&
         (input.mode === "case_brief" || sources[0].type === "case") &&
@@ -1123,6 +1138,7 @@ export function createAiService({
           topic,
           brief,
           lecturerMaterials,
+          coverageMissing: coverage.missing,
           conversationHistory,
           studyLevel,
           difficulty,

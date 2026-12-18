@@ -68,8 +68,31 @@ function sourceText(source) {
     .join(" ");
 }
 
+function sourceMatchesPinpoint(lowerSentence, source) {
+  const blob = [source.id, source.citation, source.section, source.paragraphRef, source.shortLabel]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  for (const m of lowerSentence.matchAll(/\b(?:article|art\.?)\s+(\d{1,3})\b/g)) {
+    const n = m[1];
+    if (
+      source.id === `cok-art${n}` ||
+      new RegExp(`\\b(?:article|art\\.?)\\s+${n}\\b`, "i").test(blob)
+    ) {
+      return true;
+    }
+  }
+  for (const m of lowerSentence.matchAll(/\bchapter\s+(\d{1,2})\b/g)) {
+    const n = m[1];
+    if (source.id === `cok-ch${n}` || new RegExp(`\\bchapter\\s+${n}\\b`, "i").test(blob)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Sentences that mention a source by name, with the indexes of the sources they mention.
+ * Sentences that mention a source by name or pinpoint (Article/Chapter), with the indexes of the sources they mention.
  * @param {string} markdown
  * @param {any[]} sources
  * @returns {{ text: string, sourceIndexes: number[] }[]}
@@ -81,7 +104,9 @@ export function splitClaims(markdown, sources = []) {
     const lower = sentence.toLowerCase();
     const sourceIndexes = [];
     names.forEach((list, i) => {
-      if (list.some((n) => lower.includes(n))) sourceIndexes.push(i);
+      if (list.some((n) => lower.includes(n)) || sourceMatchesPinpoint(lower, sources[i])) {
+        sourceIndexes.push(i);
+      }
     });
     if (sourceIndexes.length) claims.push({ text: sentence, sourceIndexes });
   }
@@ -116,12 +141,26 @@ export function createGroundingService({ aiProvider, logger } = {}) {
    */
   async function checkClaims({ markdown, sources, mode = "simple", useJudge = false }) {
     const claims = splitClaims(markdown, sources);
+    let workingMd = markdown;
+    let trapUnsupported = 0;
+    const trapPatterns = [
+      /\bsupreme\s+legislative\s+organ\b/i,
+      /\b(?:first|second|third)\s+reading\b.*\bconstitution(?:al)?\b/i,
+    ];
+    for (const sentence of splitSentences(markdown)) {
+      const hitTrap = trapPatterns.some((re) => re.test(sentence));
+      if (hitTrap && !/\(unverified\)/i.test(sentence)) {
+        trapUnsupported += 1;
+        workingMd = workingMd.replace(sentence, `${sentence} (unverified)`);
+      }
+    }
+
     const result = {
       claimsChecked: claims.length,
       weakClaims: 0,
-      unsupportedClaims: 0,
+      unsupportedClaims: trapUnsupported,
       judged: false,
-      markdown,
+      markdown: workingMd,
     };
     if (!claims.length) return result;
 

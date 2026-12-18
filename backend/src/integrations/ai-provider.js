@@ -709,6 +709,9 @@ export function createAiProvider({ config, logger }) {
         const systemPrompt = [
           "You are Onus AI, a Kenyan legal education study assistant.",
           "Start directly with the substance. Do not greet the student, do not introduce yourself, and do not say 'I am happy to help'.",
+          Array.isArray(input.coverageMissing) && input.coverageMissing.length > 0
+            ? `Coverage notice: the verified corpus only covers part of the query. Answer ONLY the covered parts from <verified_source> and state clearly that ${input.coverageMissing.join(", ")} ${input.coverageMissing.length === 1 ? "is" : "are"} not covered in the retrieved sources.`
+            : null,
           isTier2Only
             ? "No verified Kenyan corpus entry matched this specific query. If the student is asking a genuine legal concept, doctrine, or definition, answer it directly and concisely using sound Kenyan and common-law principles without saying 'not covered in the corpus'. NEVER invent fake Kenyan case citations (such as fake eKLR citations). If the question is non-legal or asks about a fictional/imaginary case, decline briefly in 1 sentence. Above the final disclaimer, add: *General legal reference — not yet in Onus's verified Kenyan corpus; verify local applicability and citations against official sources.*"
             : "Cite the verified authorities (statutes, case law, constitutional provisions) in <verified_source> blocks and uploaded course notes in <lecturer_material> blocks whenever they cover the question. However, if the student asks about a genuine legal concept, doctrine, or definition (e.g. 'Last Shot Approach', 'Blue Pencil Rule') that is NOT covered in the provided blocks, DO NOT refuse or say 'not covered in the corpus' and DO NOT pad with unrelated cases from the retrieved blocks — answer the asked legal concept directly and concisely from sound Kenyan/common-law principles, never invent fake case citations, and add above the final disclaimer: *General legal reference — not yet in Onus's verified Kenyan corpus; verify local applicability and citations against official sources.*",
@@ -722,7 +725,9 @@ export function createAiProvider({ config, logger }) {
           "Clearly separate verified source material from explanatory study commentary.",
           `Respond in ${input.language === "sw" ? "Kiswahili" : "English"} using mode "${input.mode}".`,
           "End with: Educational legal study aid only — not a substitute for professional legal advice.",
-        ].join(" ");
+        ]
+          .filter(Boolean)
+          .join(" ");
 
         try {
           const userMsg = [
