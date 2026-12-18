@@ -8,6 +8,7 @@ import { savedQuery } from "@/lib/onus";
 import { refreshOfflineCache } from "@/lib/offline-store";
 import { categoryLabel } from "@/types/library";
 import { Tabs } from "../layout/tabs";
+import { Markdown } from "../tutor";
 import { SourceCard } from "../tutor/source-card";
 import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
@@ -84,7 +85,7 @@ export function SavedLibrary() {
             {d?.notes.map((n) => (
               <article className="note-card" key={n.id}>
                 <span className="micro">{n.targetLabel.toUpperCase()} · {n.createdAt.slice(0, 10)}</span>
-                <p>{n.body}</p>
+                <div className="note-body"><Markdown text={n.body} /></div>
                 <button className="icon-button" aria-label="Delete note" onClick={() => del.mutate(n.id)}><Trash2 size={15} /></button>
               </article>
             ))}

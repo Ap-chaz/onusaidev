@@ -4062,6 +4062,13 @@ form label textarea::placeholder {
 .note-form > * { min-width: 0; max-width: 100%; }
 .note-card { position: relative; background: var(--paper); border: 1px solid var(--border); border-radius: 12px; padding: 14px 44px 14px 16px; margin-bottom: 10px; display: grid; gap: 6px; }
 .note-card .icon-button { position: absolute; top: 6px; right: 6px; }
+.note-body { font-size: 14.5px; line-height: 1.6; color: var(--ink); min-width: 0; }
+.note-body > :first-child { margin-top: 2px; }
+.note-body h2 { font-size: 16px; font-weight: 500; margin: 12px 0 4px; color: var(--ink); }
+.note-body h3 { font-size: 14.5px; font-weight: 500; margin: 10px 0 4px; color: var(--ink); }
+.note-body p { margin: 6px 0; }
+.note-body ul, .note-body ol { margin: 6px 0; padding-left: 20px; }
+.note-body li { margin: 3px 0; }
 /* groups */
 .groups-layout { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 18px; }
 .group-list { display: flex; flex-direction: column; gap: 6px; }
