@@ -866,4 +866,59 @@ describe("Phase 5B Student Study API", () => {
     expect(moot.turns[0].text).toContain("burden lies on the party who asserts");
     expect(moot.turns[0].side).toBe("appellant");
   });
+
+  it("gates turning an AI answer into saved notes to paid plans and admins", async () => {
+    const freeUser = userRow({ email: "free@onus.test", subscriptionTier: "FREE" });
+    const paidUser = userRow({ email: "paid@onus.test", subscriptionTier: "EXAM_CRUNCH" });
+    const adminUser = userRow({ email: "admin@onus.test", role: "ADMIN", subscriptionTier: "FREE" });
+    const repos = createFakeRepos({ users: [freeUser, paidUser, adminUser] });
+    const seeded = new Map();
+    repos.ai = {
+      findMessageForUser: async (messageId, userId) => seeded.get(`${userId}:${messageId}`) ?? null,
+    };
+    const app = createApp({ config, repos, logger: silentLogger() });
+
+    const seedAnswer = async (userId) => {
+      const id = randomUUID();
+      seeded.set(`${userId}:${id}`, {
+        message: {
+          id,
+          role: "assistant",
+          contentMarkdown: "A unilateral offer can be accepted by performing the stipulated conditions.",
+          sources: [{ id: "carlill", title: "Carlill v Carbolic Smoke Ball Co", shortLabel: "Carlill, 1893", citation: "[1893] 1 QB 256" }],
+        },
+      });
+      return id;
+    };
+
+    const freeCookies = seedSession(repos, freeUser);
+    const freeMsgId = await seedAnswer(freeUser.id);
+    await request(app)
+      .post("/api/library/notes/from-answer")
+      .set("Cookie", freeCookies)
+      .set(ORIGIN_HEADERS)
+      .send({ messageId: freeMsgId })
+      .expect(403);
+
+    const paidCookies = seedSession(repos, paidUser);
+    const paidMsgId = await seedAnswer(paidUser.id);
+    const paidRes = await request(app)
+      .post("/api/library/notes/from-answer")
+      .set("Cookie", paidCookies)
+      .set(ORIGIN_HEADERS)
+      .send({ messageId: paidMsgId })
+      .expect(201);
+    expect(paidRes.body.data.body).toContain("unilateral offer");
+    expect(paidRes.body.data.body).toContain("Carlill, 1893");
+
+    const adminCookies = seedSession(repos, adminUser);
+    const adminMsgId = await seedAnswer(adminUser.id);
+    const adminRes = await request(app)
+      .post("/api/library/notes/from-answer")
+      .set("Cookie", adminCookies)
+      .set(ORIGIN_HEADERS)
+      .send({ messageId: adminMsgId })
+      .expect(201);
+    expect(adminRes.body.data.body).toContain("unilateral offer");
+  });
 });

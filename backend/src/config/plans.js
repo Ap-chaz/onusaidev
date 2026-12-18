@@ -120,6 +120,22 @@ export function hasOfflinePackAccess(user) {
 }
 
 /**
+ * Whether a user has access to paid study features (e.g. turning AI answers into notes).
+ * Unlocked for all paid plans (Exam Crunch, Semester Scholar+), staff/admin, and active entitlements.
+ *
+ * @param {{ id?: string, role?: string, subscriptionTier?: string }} user
+ * @param {any} [repos]
+ * @returns {Promise<boolean>}
+ */
+export async function hasPaidFeatureAccess(user, repos) {
+  if (hasOfflinePackAccess(user)) return true;
+  if (repos?.materials?.hasActiveEntitlement && user?.id) {
+    return repos.materials.hasActiveEntitlement({ userId: user.id });
+  }
+  return false;
+}
+
+/**
  * Whether a user has paid Onus Connect Pro access (live moot matchmaking & peer IRAC review).
  * Strictly `semester_scholar` and up (plus staff and active ALL_PREMIUM entitlements).
  *

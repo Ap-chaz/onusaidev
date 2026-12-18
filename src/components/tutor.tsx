@@ -8,7 +8,9 @@ import {
   Scale,
   ShieldQuestion,
   Copy,
+  FileText,
   Flag,
+  Lock,
   Check,
   ChevronDown,
   Plus,
@@ -677,8 +679,26 @@ function Answer({
   const [copyError, setCopyError] = useState("");
   const [flagged, setFlagged] = useState(message.flagged ?? false);
   const [reason, setReason] = useState<FlagAnswerRequest["reason"]>("wrong_citation");
+  const { user } = useAuth();
   const [notes, setNotes] = useState("");
+  const [noteUpgradeHint, setNoteUpgradeHint] = useState(false);
   const client = useQueryClient();
+  const canTurnIntoNotes =
+    ["admin", "lecturer"].includes(String(user?.role ?? "").toLowerCase()) ||
+    ["exam_crunch", "semester_scholar", "institutional", "premium"].includes(
+      String(user?.subscriptionTier ?? "").toLowerCase(),
+    );
+  const saveNote = useMutation({
+    mutationFn: () =>
+      api.noteFromAnswer(
+        message.id,
+        question.slice(0, 140),
+        `## ${question.slice(0, 140)}\n\n${message.contentMarkdown}`,
+      ),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["saved"] });
+    },
+  });
   const cards = useMutation({
     mutationFn: () => api.flashcardsFromAnswer(message.id),
     onSuccess: async () => {
@@ -870,6 +890,29 @@ function Answer({
               <Copy size={14} />
               {copied ? "Copied with citations" : "Copy with Citations"}
             </button>
+            <button
+              className="ghost"
+              disabled={saveNote.isPending || saveNote.isSuccess}
+              onClick={() => {
+                if (!canTurnIntoNotes) {
+                  setNoteUpgradeHint(true);
+                  return;
+                }
+                saveNote.mutate();
+              }}
+              title={
+                canTurnIntoNotes
+                  ? "Save this argument as structured study notes"
+                  : "Paid plan feature (Exam Crunch or Semester Scholar)"
+              }
+            >
+              {canTurnIntoNotes ? <FileText size={14} /> : <Lock size={14} />}
+              {saveNote.isSuccess
+                ? "Saved to Notes"
+                : saveNote.isPending
+                  ? "Saving notes…"
+                  : "Turn into Notes"}
+            </button>
           </>
         )}
         <button className="ghost" onClick={() => setFlag(true)} disabled={flagged}>
@@ -877,6 +920,22 @@ function Answer({
           {flagged ? "Answer flagged" : "Flag Incorrect Answer"}
         </button>
       </div>
+      {saveNote.isSuccess && (
+        <p className="micro">
+          Saved to your study notes. <Link to="/app/saved">View in Saved Library →</Link>
+        </p>
+      )}
+      {saveNote.isError && (
+        <p role="alert" className="micro">
+          {saveNote.error.message}
+        </p>
+      )}
+      {noteUpgradeHint && !canTurnIntoNotes && (
+        <p role="note" className="micro">
+          Turning answers into study notes is available on all paid plans (Exam Crunch &amp;
+          Semester Scholar). <Link to="/app/pricing">Upgrade plan →</Link>
+        </p>
+      )}
       {cards.isError && (
         <p role="alert" className="micro">
           {cards.error.message}

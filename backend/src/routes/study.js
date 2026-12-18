@@ -15,6 +15,7 @@ import {
   flashcardIdParamSchema,
   flashcardsFromAnswerSchema,
   flashcardsFromBriefSchema,
+  noteFromAnswerSchema,
   graphIdParamSchema,
   groupCardParamSchema,
   groupIdParamSchema,
@@ -106,6 +107,12 @@ export function studyRouter({ auth, studyService }) {
     controller.toggleOfflineSource,
   );
   router.post("/library/notes", reqAuth, validate({ body: addNoteSchema }), controller.addNote);
+  router.post(
+    "/library/notes/from-answer",
+    reqAuth,
+    validate({ body: noteFromAnswerSchema }),
+    controller.noteFromAnswer,
+  );
   router.delete(
     "/library/notes/:id",
     reqAuth,

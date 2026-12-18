@@ -49,6 +49,11 @@ export const flashcardsFromAnswerSchema = z.object({
   sourceIds: z.array(z.string().trim().min(1).max(64)).max(25).optional(),
 });
 
+export const noteFromAnswerSchema = z.object({
+  messageId: z.string().trim().min(1).max(100),
+  title: z.string().trim().max(180).optional(),
+});
+
 export const flashcardsFromBriefSchema = z.object({
   briefId: z.string().trim().min(1).max(64),
 });

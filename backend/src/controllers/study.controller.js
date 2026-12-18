@@ -66,6 +66,12 @@ export function createStudyController({ studyService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async noteFromAnswer(req, res) {
+      const note = await studyService.createNoteFromAnswer(req.user, req.body);
+      res.status(201).json({ data: note });
+    },
+
+    /** @type {import("express").RequestHandler} */
     async deleteNote(req, res) {
       await studyService.deleteNote(req.user.id, req.params.id);
       res.status(204).end();

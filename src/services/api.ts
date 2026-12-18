@@ -664,6 +664,24 @@ export const api = {
           targetId,
           body,
         }),
+  noteFromAnswer: async (
+    messageId: string,
+    title?: string,
+    fallbackBody?: string,
+  ): Promise<SavedNote> =>
+    STUDY_API_LIVE
+      ? (
+          await liveJson<{ data: SavedNote }>("/api/library/notes/from-answer", "POST", {
+            messageId,
+            ...(title ? { title } : {}),
+          })
+        ).data
+      : run<SavedNote>(
+          ({ study }) => study.addNote("study-notes", fallbackBody || `Study notes for ${title || "answer"}`),
+          "/api/library/notes/from-answer",
+          "POST",
+          { messageId, ...(title ? { title } : {}) },
+        ),
   deleteNote: async (id: string): Promise<void> =>
     STUDY_API_LIVE
       ? liveJson<void>(`/api/library/notes/${encodeURIComponent(id)}`, "DELETE")

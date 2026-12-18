@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
+import { hasPaidFeatureAccess } from "../config/plans.js";
 import { badRequest, forbidden, notFound } from "../utils/app-error.js";
 import { computeUnitMastery } from "../utils/mastery.js";
 import { scheduleSm2 } from "../utils/sm2.js";
@@ -612,6 +613,48 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
       }
       const sources = await studyRepo.listSourcesByIds(ids);
       return addSourcesToDeck(userId, sources);
+    },
+
+    /** @param {any} user @param {{ messageId: string, title?: string }} input */
+    async createNoteFromAnswer(user, input) {
+      const allowed = await hasPaidFeatureAccess(user, repos);
+      if (!allowed) {
+        throw forbidden(
+          "Upgrade to a paid plan (Exam Crunch or Semester Scholar) to turn answers into study notes.",
+        );
+      }
+      if (!repos.ai) throw badRequest("AI history is unavailable.");
+      const found = await repos.ai.findMessageForUser(input.messageId, user.id);
+      const msg = found?.message;
+      if (!msg || msg.role !== "assistant") {
+        throw notFound("Answer not found.");
+      }
+      const cleaned = String(msg.contentMarkdown ?? "")
+        .replace(/Educational legal study aid only\s*—\s*not a substitute for professional legal advice\.?/gi, "")
+        .replace(/\*?General legal reference\s*—\s*not yet in Onus's verified Kenyan corpus;[^\n]*\*?/gi, "")
+        .trim();
+      if (!cleaned) {
+        throw badRequest("This answer has no content to save as notes.");
+      }
+      const sources = Array.isArray(msg.sources) ? msg.sources : [];
+      const primary = sources[0];
+      const heading = input.title?.trim() || primary?.shortLabel || primary?.title || "Onus Study Notes";
+      const citationsBlock = sources.length
+        ? `\n\n### Verified Sources\n${sources
+            .map((s) => `- **${s.shortLabel ?? s.title}**${s.citation ? ` (${s.citation})` : ""}${s.principle ? ` — ${s.principle}` : ""}`)
+            .join("\n")}`
+        : "";
+      const noteBody = `## ${heading}\n\n${cleaned}${citationsBlock}`.slice(0, 12000);
+      const targetId = String(primary?.id ?? "study-notes").slice(0, 64);
+      const targetLabel = String(primary?.shortLabel ?? primary?.title ?? "Study Notes").slice(0, 240);
+      return studyRepo.addNote({
+        id: randomUUID(),
+        userId: user.id,
+        targetId,
+        targetLabel,
+        body: noteBody,
+        createdAt: now(),
+      });
     },
 
     /** @param {string} userId @param {string} briefId */
