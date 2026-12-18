@@ -5346,6 +5346,7 @@ html[data-low-data] {
   padding: 16px;
 }
 .connect-page h1, .connect-page h2, .connect-page h3 { margin: 0 0 6px; font-weight: 500; }
+.connect-page h2, .connect-page h3 { display: inline-flex; align-items: center; gap: 8px; }
 .connect-page input:not([type="checkbox"]),
 .connect-page select,
 .connect-page textarea,
@@ -5504,7 +5505,7 @@ html[data-low-data] {
 .connect-spacer { flex: 1; }
 .connect-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .connect-table th, .connect-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border, #e2dcd0); }
-.connect-table th { font-weight: 500; color: var(--muted, #6b655c); font-size: 12px; text-transform: uppercase; }
+.connect-table th { font-weight: 500; color: var(--muted-foreground, #6b655c); font-size: 12px; text-transform: uppercase; }
 .connect-gate-card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 
 @container (max-width: 920px) {
