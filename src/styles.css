@@ -3182,11 +3182,12 @@ form label textarea::placeholder {
 }
 @container (max-width: 420px) {
   .suggestion-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .suggestion-card {
     min-height: 0;
-    padding: 18px;
+    padding: 12px;
   }
   .suggestion-card > div {
     margin-bottom: 12px;
@@ -5221,10 +5222,12 @@ html[data-low-data] {
 }
 @container (max-width: 480px) {
   .suggestion-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .suggestion-card {
     min-height: 0;
+    padding: 12px;
   }
 }
 
