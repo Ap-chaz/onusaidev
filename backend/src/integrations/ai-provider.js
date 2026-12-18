@@ -704,8 +704,18 @@ export function createAiProvider({ config, logger }) {
           String(input.question ?? ""),
         );
         const isConciseExplain = input.mode === "explain_simply" && !wantsExtensive;
+        const isSocratic = input.mode === "socratic";
+        const isSocraticReveal = isSocratic && input.lastMode === "socratic";
 
         const isTier2Only = !input.sources.length && !hasLecturerMaterials;
+        const modeInstruction = isSocratic
+          ? isSocraticReveal
+            ? "Socratic Mode (Step 2 — Review & Reveal): The student has replied with their reasoning. First, under '## Reviewing your reasoning', directly evaluate what the student got right and what they missed or need to refine, grounded in the verified sources. Second, under '## Grounded rule & authorities', reveal the full, accurate legal rule, key exceptions, and relevant cases from the retrieved sources."
+            : "Socratic Mode (Step 1 — Guide, do NOT reveal): Do NOT give the full answer, holding, or conclusion yet. Output a concise '## Let's reason it out' section with 2–3 focused checkpoint questions that lead the student to identify the governing legal rule and apply it to the facts, followed by a brief '## Source hint' (1–2 sentences naming the key authority or concept from the retrieved sources without giving away the rule), and invite the student to reply with their analysis."
+          : isConciseExplain
+            ? "Answer ONLY what the student asked, directly and concisely (typically 1-2 short paragraphs or a tight list) — do not over-summarize the specific point asked, but do NOT include unasked background doctrines, general unit overviews, or tangentially related cases just because they appear in the retrieved sources. When you cite a relevant case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding. Never fabricate cases, statutes, citations, or facts."
+            : "Give a thorough, well-structured, exam-ready explanation using all relevant facts, arguments, reasoning, principles, and nuances from the provided sources — do not over-summarize. Whenever you cite a case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding instead of merely name-dropping it. Never fabricate cases, statutes, citations, or facts.";
+
         const systemPrompt = [
           "You are Onus AI, a Kenyan legal education study assistant.",
           "Start directly with the substance. Do not greet the student, do not introduce yourself, and do not say 'I am happy to help'.",
@@ -715,9 +725,7 @@ export function createAiProvider({ config, logger }) {
           isTier2Only
             ? "No verified Kenyan corpus entry matched this specific query. If the student is asking a genuine legal concept, doctrine, or definition, answer it directly and concisely using sound Kenyan and common-law principles without saying 'not covered in the corpus'. NEVER invent fake Kenyan case citations (such as fake eKLR citations). If the question is non-legal or asks about a fictional/imaginary case, decline briefly in 1 sentence. Above the final disclaimer, add: *General legal reference — not yet in Onus's verified Kenyan corpus; verify local applicability and citations against official sources.*"
             : "Cite the verified authorities (statutes, case law, constitutional provisions) in <verified_source> blocks and uploaded course notes in <lecturer_material> blocks whenever they cover the question. However, if the student asks about a genuine legal concept, doctrine, or definition (e.g. 'Last Shot Approach', 'Blue Pencil Rule') that is NOT covered in the provided blocks, DO NOT refuse or say 'not covered in the corpus' and DO NOT pad with unrelated cases from the retrieved blocks — answer the asked legal concept directly and concisely from sound Kenyan/common-law principles, never invent fake case citations, and add above the final disclaimer: *General legal reference — not yet in Onus's verified Kenyan corpus; verify local applicability and citations against official sources.*",
-          isConciseExplain
-            ? "Answer ONLY what the student asked, directly and concisely (typically 1-2 short paragraphs or a tight list) — do not over-summarize the specific point asked, but do NOT include unasked background doctrines, general unit overviews, or tangentially related cases just because they appear in the retrieved sources. When you cite a relevant case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding. Never fabricate cases, statutes, citations, or facts."
-            : "Give a thorough, well-structured, exam-ready explanation using all relevant facts, arguments, reasoning, principles, and nuances from the provided sources — do not over-summarize. Whenever you cite a case, briefly state its material facts (1-2 sentences from the provided sources/briefs) and holding instead of merely name-dropping it. Never fabricate cases, statutes, citations, or facts.",
+          modeInstruction,
           "Never mention or attribute law to university lecture-note titles or internal corpus labels (NEVER write 'according to JKUAT notes', 'as noted in the JKUAT Legal Systems & Methods notes', 'Kabarak notes', 'Githii Mweru's notes', or 'the provided notes state'). State the legal principles, constitutional articles, statutes, and cases directly as authoritative Kenyan law.",
           "Respect jurisdiction and authority weight (Binding Kenyan Authority vs Received Common Law vs Persuasive Comparative Authority vs Doctrinal Theory). Never present an OVERRULED authority as good law, and clearly flag DISTINGUISHED / NARROWED limitations.",
           getStudyLevelInstruction(input.studyLevel),
