@@ -85,4 +85,28 @@ describe("Constitution Ch 8-10 corpus & grounding regression", () => {
     expect(citeCheck.passed).toBe(false);
     expect(citeCheck.unverified).toContain("Article 999");
   });
+
+  it("covers Constitutional Ch 4, 11, 16 and flags cross-unit traps (Contract, Legal Systems)", async () => {
+    const ch4 = ensureEntityCoverage({
+      question: "Explain Chapter 4 Bill of Rights and Chapter 16 amendments",
+      sources: [],
+      allSources: corpus.sources,
+      maxTotal: 20,
+    });
+    expect(ch4.missing).toEqual([]);
+    const ids = new Set(ch4.sources.map((s) => s.id));
+    expect(ids.has("cok-art50")).toBe(true);
+    expect(ids.has("cok-art255")).toBe(true);
+
+    const grounding = createGroundingService();
+    const trapRes = await grounding.checkClaims({
+      markdown:
+        "Under the Judicature Act, the reception date in Kenya is 1963. " +
+        "An oral contract for the sale of land is always enforceable in Kenya.",
+      sources: corpus.sources.filter((s) => s.unitId === "contract" || s.unitId === "legal-systems").slice(0, 5),
+      mode: "explain_simply",
+    });
+    expect(trapRes.unsupportedClaims).toBeGreaterThanOrEqual(2);
+    expect(trapRes.markdown).toContain("(unverified)");
+  });
 });

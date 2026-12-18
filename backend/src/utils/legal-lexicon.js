@@ -251,6 +251,8 @@ export const SWAHILI_TERMS = new Map([
   ["hakimu", ["magistrate"]],
   ["dhamana", ["bail"]],
   ["ardhi", ["land"]],
+  ["kuuza", ["sale"]],
+  ["maandishi", ["writing"]],
   ["haki", ["right"]],
   ["adhabu", ["punishment", "sentence"]],
   ["uuaji", ["murder"]],

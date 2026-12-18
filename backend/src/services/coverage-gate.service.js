@@ -92,9 +92,17 @@ function sourceCoversSection(s, sec) {
 
 /** Key representative articles per chapter so multi-chapter queries get rich, accurate coverage. */
 const CHAPTER_KEY_ARTICLES = {
+  1: ["cok-art1", "cok-art2", "cok-art3"],
+  2: ["cok-art4", "cok-art10"],
+  4: ["cok-art19", "cok-art24", "cok-art27", "cok-art47", "cok-art48", "cok-art50"],
+  6: ["cok-art73", "cok-art75"],
   8: ["cok-art93", "cok-art94", "cok-art95", "cok-art96", "cok-art118", "cok-art124"],
   9: ["cok-art129", "cok-art131", "cok-art147", "cok-art152", "cok-art156", "cok-art157"],
   10: ["cok-art159", "cok-art160", "cok-art162", "cok-art169", "cok-art171", "cok-art173"],
+  11: ["cok-art174", "cok-art175", "cok-art176", "cok-art185"],
+  12: ["cok-art201", "cok-art228", "cok-art229"],
+  15: ["cok-art248", "cok-art249"],
+  16: ["cok-art255", "cok-art256", "cok-art257"],
 };
 
 /**

@@ -88,6 +88,18 @@ function sourceMatchesPinpoint(lowerSentence, source) {
       return true;
     }
   }
+  for (const m of lowerSentence.matchAll(/\b(?:section|s\.?)\s+(\d+(?:\(\d+\))?)\b/g)) {
+    const sec = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`\\b(?:section|s\\.?)\\s*${sec}\\b`, "i").test(blob)) {
+      return true;
+    }
+  }
+  for (const m of lowerSentence.matchAll(/\bcap\.?\s+(\d+)\b/g)) {
+    const cap = m[1];
+    if (new RegExp(`\\bcap\\.?\\s*${cap}\\b`, "i").test(blob)) {
+      return true;
+    }
+  }
   return false;
 }
 
@@ -146,6 +158,9 @@ export function createGroundingService({ aiProvider, logger } = {}) {
     const trapPatterns = [
       /\bsupreme\s+legislative\s+organ\b/i,
       /\b(?:first|second|third)\s+reading\b.*\bconstitution(?:al)?\b/i,
+      /\bjudicature\s+act\b.*\b(?:overrides?|supersedes?|above)\b.*\bconstitution\b/i,
+      /\breception\s+date\b.*\b(?!12\s+august\s+1897\b)(?:\d{1,2}\s+\w+\s+\d{4}|\b18\d{2}\b|\b19\d{2}\b)/i,
+      /\boral\s+contract\s+for\s+(?:the\s+)?sale\s+of\s+land\s+is\s+(?:always\s+)?enforceable\b/i,
     ];
     for (const sentence of splitSentences(markdown)) {
       const hitTrap = trapPatterns.some((re) => re.test(sentence));
