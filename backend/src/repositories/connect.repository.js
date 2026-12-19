@@ -506,11 +506,12 @@ export function createConnectRepository(pool) {
       const unitFilter = unitId && unitId !== "all" ? unitId : null;
 
       const [profiles] = await pool.execute(
-        `SELECT cp.user_id, cp.handle, cp.study_level, cp.institution_id, i.name AS institution_name
+        `SELECT cp.user_id, cp.handle, cp.study_level, cp.institution_id,
+                COALESCE(i.name, u.institution) AS institution_name
          FROM connect_profiles cp
          JOIN users u ON u.id = cp.user_id
          LEFT JOIN institutions i ON i.id = cp.institution_id
-         WHERE cp.verified_at IS NOT NULL
+         WHERE (cp.verified_at IS NOT NULL OR u.email_verified_at IS NOT NULL)
            AND cp.is_under_18 = 0
            AND cp.profile_public = 1
            AND cp.deleted_at IS NULL
