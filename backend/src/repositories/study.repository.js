@@ -767,7 +767,9 @@ export function createStudyRepository(pool) {
 
     async listPastPapers() {
       const [rows] = await pool.execute(
-        `SELECT id, title, institution, exam_year, unit_id, level, marks, question_text
+        `SELECT id, title, institution, exam_year, unit_id, level, marks, question_text,
+                (cached_irac_solution IS NOT NULL AND CHAR_LENGTH(TRIM(cached_irac_solution)) > 0) AS has_cached_solution,
+                cached_at
          FROM past_papers
          ORDER BY exam_year DESC, id ASC`,
       );
@@ -780,6 +782,8 @@ export function createStudyRepository(pool) {
         level: r.level,
         marks: Number(r.marks),
         question: r.question_text,
+        hasCachedSolution: Boolean(Number(r.has_cached_solution)),
+        cachedAt: r.cached_at ? new Date(r.cached_at).toISOString() : null,
       }));
     },
 
@@ -792,10 +796,29 @@ export function createStudyRepository(pool) {
       if (!r) return null;
       return {
         id: r.id,
+        title: r.title,
+        question: r.question_text,
         unitId: r.unit_id,
         authorities: parseJson(r.authorities_json, []),
         outline: parseJson(r.outline_json, []),
+        cachedIracSolution: r.cached_irac_solution ?? null,
+        cachedAt: r.cached_at ? new Date(r.cached_at).toISOString() : null,
       };
+    },
+
+    /**
+     * Save or overwrite the cached verified IRAC solution for a past-paper question.
+     * @param {string} paperId
+     * @param {string} solutionMarkdown
+     * @param {Date} [at]
+     */
+    async savePastPaperSolution(paperId, solutionMarkdown, at = new Date()) {
+      const clean = String(solutionMarkdown ?? "").trim();
+      const [res] = await pool.execute(
+        `UPDATE past_papers SET cached_irac_solution = ?, cached_at = ? WHERE id = ?`,
+        [clean, at, paperId],
+      );
+      return Number(res?.affectedRows ?? 0) > 0;
     },
 
     async listTopics() {

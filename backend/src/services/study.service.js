@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-import { hasPaidFeatureAccess } from "../config/plans.js";
+import { hasOfflinePackAccess, hasPaidFeatureAccess } from "../config/plans.js";
 import { badRequest, forbidden, notFound } from "../utils/app-error.js";
 import { computeUnitMastery } from "../utils/mastery.js";
 import { scheduleSm2 } from "../utils/sm2.js";
@@ -67,7 +67,12 @@ function generateInviteCode() {
  *   now?: () => Date
  * }} deps
  */
-export function createStudyService({ repos, grader = null, now = () => new Date() }) {
+export function createStudyService({
+  repos,
+  grader = null,
+  getAiService = () => null,
+  now = () => new Date(),
+}) {
   const studyRepo = repos.study;
 
   /**
@@ -359,6 +364,149 @@ export function createStudyService({ repos, grader = null, now = () => new Date(
 
     getPastPapers() {
       return studyRepo.listPastPapers();
+    },
+
+    /**
+     * Solve a past-paper question with Onus using a cache-first strategy:
+     * - If `cached_irac_solution` already exists: 0 LLM calls, increment `platform_daily_usage.cached_hits`.
+     *   - Active paid pass (or staff): return full solution at 0 credits.
+     *   - Free tier: return a 3-line preview + upgrade modal message.
+     * - If NOT cached: deduct 3 credits via `creditDeduction.deduct()`, run Problem-Question IRAC pipeline,
+     *   save verified output to `cached_irac_solution`, and return full answer (refunding if fallback/error).
+     *
+     * @param {any} user
+     * @param {string} paperId
+     * @param {{ creditDeduction?: { cost: number, deferred?: boolean, deduct?: () => Promise<any>, refund?: () => Promise<any> } }} [options]
+     */
+    async solvePastPaper(user, paperId, options = {}) {
+      const paper = await studyRepo.findPastPaperKey(paperId);
+      if (!paper) throw notFound("Past-paper question not found.");
+
+      const cached =
+        typeof paper.cachedIracSolution === "string" ? paper.cachedIracSolution.trim() : "";
+
+      if (cached) {
+        if (typeof repos.platformUsage?.incrementCachedHits === "function") {
+          repos.platformUsage.incrementCachedHits(1).catch(() => undefined);
+        }
+        if (hasOfflinePackAccess(user)) {
+          return {
+            paperId: paper.id,
+            title: paper.title,
+            unitId: paper.unitId,
+            cached: true,
+            locked: false,
+            creditsCharged: 0,
+            solution: cached,
+            cachedAt: paper.cachedAt,
+          };
+        }
+
+        const lines = cached
+          .split(/\r?\n/)
+          .map((l) => l.trimEnd())
+          .filter((l) => l.trim().length > 0);
+        const preview =
+          lines.length > 0
+            ? lines.slice(0, 3).join("\n")
+            : cached.slice(0, 320);
+
+        return {
+          paperId: paper.id,
+          title: paper.title,
+          unitId: paper.unitId,
+          cached: true,
+          locked: true,
+          creditsCharged: 0,
+          preview,
+          message:
+            "Full Verified IRAC Solution ready — unlock with Exam Pass KES 150 or Semester Pass KES 750",
+          cachedAt: paper.cachedAt,
+        };
+      }
+
+      const aiService = getAiService();
+      if (!aiService || typeof aiService.generateDraftForQuestion !== "function") {
+        throw badRequest("AI solver is temporarily unavailable. Please try again later.");
+      }
+
+      const deduction = options.creditDeduction;
+      let creditsCharged = 0;
+      let updatedUser = user;
+      if (deduction?.deferred && typeof deduction.deduct === "function") {
+        const res = await deduction.deduct();
+        if (!res?.ok) {
+          return {
+            insufficientCredits: true,
+            user: res?.user ?? user,
+          };
+        }
+        creditsCharged = deduction.cost ?? 3;
+        updatedUser = res.user ?? user;
+      }
+
+      let draft;
+      try {
+        draft = await aiService.generateDraftForQuestion({
+          questionId: paper.id,
+          questionText: `${paper.title}. ${paper.question ?? ""}`.trim(),
+          unitId: paper.unitId,
+          mode: "exam_answer",
+        });
+      } catch (err) {
+        if (creditsCharged > 0 && typeof deduction?.refund === "function") {
+          await deduction.refund().catch(() => undefined);
+        }
+        throw err;
+      }
+
+      const solution = String(draft?.answerMarkdown ?? "").trim();
+      const verified = draft?.reasoningCheck !== "not_run" && Boolean(solution);
+      if (!verified && creditsCharged > 0 && typeof deduction?.refund === "function") {
+        updatedUser = (await deduction.refund().catch(() => updatedUser)) ?? updatedUser;
+        creditsCharged = 0;
+      }
+
+      const savedAt = now();
+      if (verified && typeof studyRepo.savePastPaperSolution === "function") {
+        await studyRepo.savePastPaperSolution(paper.id, solution, savedAt);
+      }
+
+      return {
+        paperId: paper.id,
+        title: paper.title,
+        unitId: paper.unitId,
+        cached: false,
+        locked: false,
+        savedToCache: verified,
+        creditsCharged,
+        solution,
+        cachedAt: verified ? savedAt.toISOString() : null,
+        reasoningCheck: draft?.reasoningCheck ?? "not_run",
+        updatedUser,
+      };
+    },
+
+    /**
+     * Admin / lecturer reviewer override for a past-paper question's cached IRAC solution.
+     * @param {string} paperId
+     * @param {string} solutionMarkdown
+     */
+    async overridePastPaperSolution(paperId, solutionMarkdown) {
+      const paper = await studyRepo.findPastPaperKey(paperId);
+      if (!paper) throw notFound("Past-paper question not found.");
+      const clean = String(solutionMarkdown ?? "").trim();
+      if (clean.length < 20) {
+        throw badRequest("Solution must be at least 20 characters.");
+      }
+      const savedAt = now();
+      await studyRepo.savePastPaperSolution(paper.id, clean, savedAt);
+      return {
+        paperId: paper.id,
+        cached: true,
+        solution: clean,
+        cachedAt: savedAt.toISOString(),
+      };
     },
 
     /** @param {string} userId @param {{ paperId?: string, questionText: string, unitId: string, answer: string }} input */

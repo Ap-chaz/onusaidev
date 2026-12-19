@@ -23,6 +23,7 @@ import {
   groupReadingParamSchema,
   joinGroupSchema,
   noteIdParamSchema,
+  paperIdParamSchema,
   postGroupMessageSchema,
   quizQuerySchema,
   rateFlashcardSchema,
@@ -133,6 +134,14 @@ export function studyRouter({ auth, studyService, credits }) {
     controller.submitQuiz,
   );
   router.get("/past-papers", reqAuth, controller.getPastPapers);
+  router.post(
+    "/past-papers/:id/solve",
+    reqAuth,
+    iracBurst,
+    validate({ params: paperIdParamSchema }),
+    reqCredits(3, { deferDeduction: true }),
+    controller.solvePastPaper,
+  );
   router.post(
     "/irac/review",
     reqAuth,

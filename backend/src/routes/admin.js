@@ -36,6 +36,10 @@ import {
   updateConnectRoomSchema,
   userIdParamSchema as connectUserIdParamSchema,
 } from "../validators/connect.validator.js";
+import {
+  overridePastPaperSolutionSchema,
+  paperIdParamSchema,
+} from "../validators/study.validator.js";
 import { requestContext } from "../utils/request-context.js";
 
 /**
@@ -49,7 +53,14 @@ import { requestContext } from "../utils/request-context.js";
  *   aiService?: ReturnType<typeof import("../services/ai.service.js").createAiService>
  * }} deps
  */
-export function adminRouter({ auth, service, consoleService, aiService, connectService }) {
+export function adminRouter({
+  auth,
+  service,
+  consoleService,
+  aiService,
+  connectService,
+  studyService,
+}) {
   const router = Router();
   const controller = createAdminController({ service });
   const consoleController = consoleService
@@ -89,6 +100,21 @@ export function adminRouter({ auth, service, consoleService, aiService, connectS
       requireAdminMfa,
       validate({ params: flagIdParamSchema, body: reviewFlagSchema }),
       consoleController.reviewFlag,
+    );
+  }
+
+  if (studyService) {
+    router.put(
+      "/past-papers/:id/solution",
+      auth.requireAuth,
+      auth.requireRole("ADMIN", "LECTURER"),
+      requireAdminMfa,
+      validate({ params: paperIdParamSchema, body: overridePastPaperSolutionSchema }),
+      async (req, res) => {
+        res.json({
+          data: await studyService.overridePastPaperSolution(req.params.id, req.body.solution),
+        });
+      },
     );
   }
 

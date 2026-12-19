@@ -9,6 +9,15 @@ export const sourceIdParamSchema = idParam("sourceId");
 export const noteIdParamSchema = idParam("id");
 export const flashcardIdParamSchema = idParam("id");
 export const groupIdParamSchema = idParam("groupId");
+export const paperIdParamSchema = idParam("id");
+
+export const overridePastPaperSolutionSchema = z.object({
+  solution: z
+    .string()
+    .trim()
+    .min(20, "Solution must be at least 20 characters.")
+    .max(50_000, "Solution is too long."),
+});
 
 export const addNoteSchema = z.object({
   targetId: z.string().trim().min(1, "Select a target.").max(64),

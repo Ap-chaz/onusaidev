@@ -137,13 +137,14 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   const lecturerService = createLecturerService({ repos, logger });
   const aiProvider = createAiProvider({ config, logger, repos });
   const grader = createGradingService({ aiProvider, logger });
-  const studyService = createStudyService({ repos, grader });
+  let aiService = null;
+  const studyService = createStudyService({ repos, grader, getAiService: () => aiService });
   const connectService = repos.connect
     ? createConnectService({ repos, studyService, logger })
     : null;
   const embeddings = createEmbeddingsClient({ config, logger });
   const retrieval = createRetrievalService({ repos, embeddings, logger });
-  const aiService = createAiService({ repos, aiProvider, logger, retrieval, grader });
+  aiService = createAiService({ repos, aiProvider, logger, retrieval, grader });
   const billingService = createBillingService({
     billingRepo: repos.billing,
     aiRepo: repos.ai,
@@ -170,6 +171,7 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
       consoleService: adminConsoleService,
       aiService,
       connectService,
+      studyService,
     }),
   );
   app.use("/api/library", libraryRouter({ auth, academicService, materialService }));

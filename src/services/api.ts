@@ -787,6 +787,22 @@ export const api = {
     STUDY_API_LIVE
       ? (await liveJson<{ data: PastPaperQuestion[] }>("/api/past-papers")).data
       : run<PastPaperQuestion[]>(({ study }) => study.getPastPapers(), "/api/past-papers"),
+  solvePastPaper: async (paperId: string): Promise<import("@/types/api").PastPaperSolveResponse> =>
+    (
+      await liveJson<{ data: import("@/types/api").PastPaperSolveResponse }>(
+        `/api/past-papers/${encodeURIComponent(paperId)}/solve`,
+        "POST",
+      )
+    ).data,
+  overridePastPaperSolution: async (
+    paperId: string,
+    solution: string,
+  ): Promise<{ paperId: string; cached: boolean; solution: string; cachedAt: string }> =>
+    (
+      await liveJson<{
+        data: { paperId: string; cached: boolean; solution: string; cachedAt: string };
+      }>(`/api/admin/past-papers/${encodeURIComponent(paperId)}/solution`, "PUT", { solution })
+    ).data,
   reviewIrac: async (data: IracReviewRequest): Promise<IracReviewResponse> =>
     STUDY_API_LIVE
       ? (await liveJson<{ data: IracReviewResponse }>("/api/irac/review", "POST", data)).data

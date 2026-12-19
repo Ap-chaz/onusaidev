@@ -1,13 +1,38 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/services/api";
+import type { PastPaperSolveResponse } from "@/types/api";
+import { Markdown } from "@/components/tutor";
 
 export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
+  const client = useQueryClient();
   const papers = useQuery({ queryKey: ["papers"], queryFn: api.getPastPapers });
   const [year, setYear] = useState("all");
   const [inst, setInst] = useState("all");
   const [unit, setUnit] = useState("all");
+  const [solutions, setSolutions] = useState<Record<string, PastPaperSolveResponse>>({});
+  const [solveError, setSolveError] = useState<Record<string, string>>({});
+
+  const solveMut = useMutation({
+    mutationFn: (paperId: string) => api.solvePastPaper(paperId),
+    onSuccess: (res) => {
+      setSolveError((prev) => ({ ...prev, [res.paperId]: "" }));
+      setSolutions((prev) => ({ ...prev, [res.paperId]: res }));
+      void client.invalidateQueries({ queryKey: ["papers"] });
+      void client.invalidateQueries({ queryKey: ["me"] });
+      if (res.locked) {
+        window.dispatchEvent(new CustomEvent("onus:insufficient-credits"));
+      }
+    },
+    onError: (err, paperId) => {
+      setSolveError((prev) => ({
+        ...prev,
+        [paperId]: err instanceof Error ? err.message : "Could not solve this past paper right now.",
+      }));
+    },
+  });
+
   const all = papers.data ?? [];
   const uniq = (xs: (string | number)[]) => [...new Set(xs.map(String))].sort();
   const list = all.filter((p) => (year === "all" || String(p.year) === year) && (inst === "all" || p.institution === inst) && (unit === "all" || p.unitId === unit));
@@ -21,17 +46,71 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
       <p className="micro">Practice question bank for exam preparation.</p>
       {papers.isLoading && <p className="micro">Loading…</p>}
       <div className="paper-list">
-        {list.map((p) => (
-          <article className="paper-card" key={p.id}>
-            <span className="micro">{p.institution.toUpperCase()} · {p.year} · {p.level} · {p.marks} MARKS</span>
-            <h2>{p.title}</h2>
-            <p>{p.question}</p>
-            <div className="answer-actions">
-              <button className="ghost" onClick={() => onAttempt(p.id)}>Attempt in IRAC Marker</button>
-              <Link className="ghost" to="/app" search={{ q: `Explain the law behind this problem question: ${p.title}. ${p.question}`, unit: p.unitId }}>Ask Onus to Explain</Link>
-            </div>
-          </article>
-        ))}
+        {list.map((p) => {
+          const solved = solutions[p.id];
+          const err = solveError[p.id];
+          const isSolving = solveMut.isPending && solveMut.variables === p.id;
+          return (
+            <article className="paper-card" key={p.id}>
+              <span className="micro">
+                {p.institution.toUpperCase()} · {p.year} · {p.level} · {p.marks} MARKS
+                {p.hasCachedSolution ? " · VERIFIED IRAC CACHED" : ""}
+              </span>
+              <h2>{p.title}</h2>
+              <p>{p.question}</p>
+              <div className="answer-actions">
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={isSolving}
+                  onClick={() => solveMut.mutate(p.id)}
+                >
+                  {isSolving
+                    ? "Solving…"
+                    : p.hasCachedSolution
+                      ? "Solve with Onus (Cached · Free on Pass)"
+                      : "Solve with Onus (3 credits)"}
+                </button>
+                <button className="ghost" onClick={() => onAttempt(p.id)}>Attempt in IRAC Marker</button>
+                <Link className="ghost" to="/app" search={{ q: `Explain the law behind this problem question: ${p.title}. ${p.question}`, unit: p.unitId }}>Ask Onus to Explain</Link>
+              </div>
+              {err && <p className="field-error" style={{ marginTop: 8 }}>{err}</p>}
+              {solved && !solved.locked && solved.solution && (
+                <div className="card" style={{ marginTop: 12, padding: 14 }}>
+                  <div className="micro" style={{ marginBottom: 8 }}>
+                    {solved.cached
+                      ? "Cached Verified IRAC Solution · 0 credits charged"
+                      : `Generated & Verified IRAC Solution · ${solved.creditsCharged} credits charged`}
+                  </div>
+                  <Markdown text={solved.solution} />
+                </div>
+              )}
+              {solved && solved.locked && (
+                <div className="card" style={{ marginTop: 12, padding: 14 }}>
+                  <div className="micro" style={{ marginBottom: 6 }}>
+                    Preview (3 lines) — Cached Verified IRAC Solution
+                  </div>
+                  <div style={{ opacity: 0.85 }}>
+                    <Markdown text={solved.preview ?? ""} />
+                  </div>
+                  <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                    <span className="micro">
+                      {solved.message ??
+                        "Full Verified IRAC Solution ready — unlock with Exam Pass KES 150 or Semester Pass KES 750"}
+                    </span>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => window.dispatchEvent(new CustomEvent("onus:insufficient-credits"))}
+                    >
+                      Unlock with M-Pesa
+                    </button>
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
       {!list.length && !papers.isLoading && <div className="empty-state"><h2>No papers match</h2><p>Loosen a filter to see more.</p></div>}
     </div>

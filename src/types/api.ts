@@ -267,6 +267,23 @@ export interface PastPaperQuestion {
   level: "LLB" | "KSL";
   marks: number;
   question: string;
+  hasCachedSolution?: boolean;
+  cachedAt?: string | null;
+}
+
+export interface PastPaperSolveResponse {
+  paperId: string;
+  title: string;
+  unitId: string;
+  cached: boolean;
+  locked: boolean;
+  savedToCache?: boolean;
+  creditsCharged: number;
+  solution?: string;
+  preview?: string;
+  message?: string;
+  cachedAt?: string | null;
+  reasoningCheck?: string;
 }
 export interface IracReviewRequest {
   paperId?: string;

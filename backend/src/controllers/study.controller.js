@@ -1,4 +1,5 @@
 import { hasOfflinePackAccess } from "../config/plans.js";
+import { buildInsufficientCreditsPayload } from "../middleware/credits.js";
 import { forbidden } from "../utils/app-error.js";
 
 /**
@@ -104,6 +105,22 @@ export function createStudyController({ studyService }) {
     /** @type {import("express").RequestHandler} */
     async getPastPapers(_req, res) {
       res.json({ data: await studyService.getPastPapers() });
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async solvePastPaper(req, res) {
+      const result = await studyService.solvePastPaper(req.user, req.params.id, {
+        creditDeduction: req.creditDeduction,
+      });
+      if (result.insufficientCredits) {
+        res.status(402).json(buildInsufficientCreditsPayload(result.user ?? req.user, 3));
+        return;
+      }
+      if (result.updatedUser) {
+        req.user = result.updatedUser;
+      }
+      const { updatedUser: _ignored, ...payload } = result;
+      res.json({ data: payload });
     },
 
     /** @type {import("express").RequestHandler} */
