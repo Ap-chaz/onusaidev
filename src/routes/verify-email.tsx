@@ -88,13 +88,13 @@ function VerifyEmailPage() {
             </p>
             {!user && (
               <label>
-                Email address
+                Email Address
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@university.ac.ke"
+                  placeholder="name@gmail.com"
                 />
               </label>
             )}

@@ -85,9 +85,8 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
 
   return (
     <div className="connect-stack">
-      {profile.verified && (
-        <form
-          className="card connect-form"
+      <form
+        className="card connect-form"
           onSubmit={(e) => {
             e.preventDefault();
             createMut.mutate();
@@ -151,7 +150,6 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
             </button>
           </div>
         </form>
-      )}
 
       <section className="connect-posts">
         <h3>Peer Review Queue & Completed Swaps</h3>
@@ -172,7 +170,7 @@ export function ConnectPeerReviewPanel({ profile }: { profile: ConnectProfile })
             </p>
             <p className="connect-post-body">{item.answerText}</p>
 
-            {item.status === "open" && !item.isMine && profile.verified && (
+            {item.status === "open" && !item.isMine && (
               <div className="connect-actions">
                 <button
                   type="button"

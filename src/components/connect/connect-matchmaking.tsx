@@ -95,7 +95,7 @@ export function ConnectMatchmakingPanel({ profile }: { profile: ConnectProfile }
               <button
                 type="button"
                 className="primary"
-                disabled={!profile.verified || joinMut.isPending}
+                disabled={joinMut.isPending}
                 onClick={() => joinMut.mutate()}
               >
                 {joinMut.isPending ? "Searching..." : "Find Cross-Campus Opponent"}

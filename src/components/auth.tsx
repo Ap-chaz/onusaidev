@@ -177,13 +177,13 @@ export function AuthScreen({
             </>
           )}
           <label>
-            Email address
+            Email Address
             <input
               name="email"
               type="email"
               autoComplete="email"
               required
-              placeholder="you@university.ac.ke"
+              placeholder="name@gmail.com"
             />
           </label>
           {kind !== "forgot" && (

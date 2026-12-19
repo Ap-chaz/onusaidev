@@ -104,7 +104,7 @@ export function ConnectChallengePanel({ profile }: { profile: ConnectProfile }) 
         <p>{detail.prompt}</p>
       </section>
 
-      {detail.status === "active" && profile.verified && (
+      {detail.status === "active" && (
         <form
           className="card connect-form"
           onSubmit={(e) => {
@@ -167,7 +167,7 @@ export function ConnectChallengePanel({ profile }: { profile: ConnectProfile }) 
               <button
                 type="button"
                 className={`ghost ${entry.myVote ? "active" : ""}`}
-                disabled={!profile.verified || entry.authorHandle === profile.handle}
+                disabled={entry.authorHandle === profile.handle}
                 onClick={() => voteMut.mutate(entry.id)}
               >
                 <ThumbsUp size={14} /> Vote ({entry.voteCount})

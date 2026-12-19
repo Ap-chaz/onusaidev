@@ -205,70 +205,61 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
               </button>
             </div>
 
-            {profile.verified ? (
-              <form className="card connect-composer" onSubmit={submitPost}>
-                <div className="connect-composer-top">
-                  <select
-                    aria-label="Post kind"
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value as ConnectPostKind)}
-                  >
-                    <option value="question">Question</option>
-                    <option value="discussion">Discussion</option>
-                    <option value="resource">Study Tip</option>
-                  </select>
-                  <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Optional headline..."
-                    maxLength={180}
-                  />
-                </div>
-                <div className="voice-field">
-                  <textarea
-                    rows={3}
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    placeholder="Share a legal question, case insight, or study note (no links or phone numbers)..."
-                    minLength={5}
-                    maxLength={4000}
-                    required
-                  />
-                  <VoiceMicButton
-                    value={body}
-                    onChange={setBody}
-                    onTranscript={(t) => setBody((b) => (b ? `${b} ${t}` : t))}
-                  />
-                </div>
-                <div className="connect-composer-foot">
-                  <select
-                    aria-label="Cite verified Onus source"
-                    value={sourceId}
-                    onChange={(e) => setSourceId(e.target.value)}
-                  >
-                    <option value="">Cite verified Onus authority (optional)</option>
-                    {pickers.sources.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="submit" className="primary" disabled={postMut.isPending}>
-                    <MessageSquarePlus size={16} />
-                    {postMut.isPending ? "Posting..." : "Post"}
-                  </button>
-                </div>
-                {notice && <p className="status-note">{notice}</p>}
-                {err && <p className="error-text">{err}</p>}
-              </form>
-            ) : (
-              <div className="card">
-                <p className="muted">
-                  You can read discussions now. Verify your Kenyan law school email on the{" "}
-                  <strong>Profile</strong> tab to post or react.
-                </p>
+            <form className="card connect-composer" onSubmit={submitPost}>
+              <div className="connect-composer-top">
+                <select
+                  aria-label="Post kind"
+                  value={kind}
+                  onChange={(e) => setKind(e.target.value as ConnectPostKind)}
+                >
+                  <option value="question">Question</option>
+                  <option value="discussion">Discussion</option>
+                  <option value="resource">Study Tip</option>
+                </select>
+                <input
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Optional headline..."
+                  maxLength={180}
+                />
               </div>
-            )}
+              <div className="voice-field">
+                <textarea
+                  rows={3}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  placeholder="Share a legal question, case insight, or study note (no links or phone numbers)..."
+                  minLength={5}
+                  maxLength={4000}
+                  required
+                />
+                <VoiceMicButton
+                  value={body}
+                  onChange={setBody}
+                  onTranscript={(t) => setBody((b) => (b ? `${b} ${t}` : t))}
+                />
+              </div>
+              <div className="connect-composer-foot">
+                <select
+                  aria-label="Cite verified Onus source"
+                  value={sourceId}
+                  onChange={(e) => setSourceId(e.target.value)}
+                >
+                  <option value="">Cite verified Onus authority (optional)</option>
+                  {pickers.sources.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                <button type="submit" className="primary" disabled={postMut.isPending}>
+                  <MessageSquarePlus size={16} />
+                  {postMut.isPending ? "Posting..." : "Post"}
+                </button>
+              </div>
+              {notice && <p className="status-note">{notice}</p>}
+              {err && <p className="error-text">{err}</p>}
+            </form>
 
             <div className="connect-posts">
               {(postsQuery.data ?? []).map((p) => (
@@ -306,13 +297,11 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                     <button
                       type="button"
                       className={`ghost ${p.myReactions.includes("helpful") ? "selected" : ""}`}
-                      disabled={p.authorId === "me" || !profile.verified}
+                      disabled={p.authorId === "me"}
                       title={
                         p.authorId === "me"
                           ? "You cannot react to your own post"
-                          : !profile.verified
-                            ? "Verify your email to react"
-                            : "Mark as helpful"
+                          : "Mark as helpful"
                       }
                       onClick={() => reactMut.mutate({ postId: p.id, reaction: "helpful" })}
                     >
@@ -321,13 +310,11 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                     <button
                       type="button"
                       className={`ghost ${p.myReactions.includes("insightful") ? "selected" : ""}`}
-                      disabled={p.authorId === "me" || !profile.verified}
+                      disabled={p.authorId === "me"}
                       title={
                         p.authorId === "me"
                           ? "You cannot react to your own post"
-                          : !profile.verified
-                            ? "Verify your email to react"
-                            : "Mark as insightful"
+                          : "Mark as insightful"
                       }
                       onClick={() => reactMut.mutate({ postId: p.id, reaction: "insightful" })}
                     >

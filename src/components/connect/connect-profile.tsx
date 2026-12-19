@@ -55,7 +55,7 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
     mutationFn: api.verifyConnectCampus,
     onSuccess: async () => {
       setErr("");
-      setNotice("Campus email domain verified.");
+      setNotice("Verified Student badge activated via your .ac.ke email.");
       await client.invalidateQueries({ queryKey: ["connect", "profile"] });
       await client.invalidateQueries({ queryKey: ["connect", "leaderboards"] });
     },
@@ -92,19 +92,20 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
       <section className="card">
         <div className="connect-row-between">
           <div>
-            <h2>Campus Verification</h2>
+            <h2>Verified Student Badge (Optional)</h2>
             <p className="muted">
-              Verified law students can post, vote, and join cross-campus moots. Real names stay
-              hidden by default.
+              Everyone with a verified email (Gmail, Yahoo, or .ac.ke) can post, react, and join
+              cross-campus moots. Students with an .ac.ke email earn the Verified Student badge
+              automatically.
             </p>
           </div>
           {profile.verified ? (
             <span className="status-badge verified">
-              <CheckCircle2 size={14} /> Verified · {profile.institutionName ?? "Kenyan Law School"}
+              <CheckCircle2 size={14} /> Verified ✓ · {profile.institutionName ?? "Kenyan Law School"}
             </span>
           ) : (
             <span className="neutral-badge">
-              <Lock size={14} /> Read-only until verified
+              <Lock size={14} /> Badge optional — full access enabled
             </span>
           )}
         </div>
@@ -112,12 +113,12 @@ export function ConnectProfilePanel({ profile }: { profile: ConnectProfile }) {
           <div className="connect-actions">
             <button
               type="button"
-              className="primary"
+              className="ghost"
               disabled={verifyMut.isPending}
               onClick={() => verifyMut.mutate()}
             >
               <UserCheck size={16} />
-              {verifyMut.isPending ? "Checking domain..." : "Verify campus email domain"}
+              {verifyMut.isPending ? "Checking..." : "Auto-verify with .ac.ke email"}
             </button>
           </div>
         )}
