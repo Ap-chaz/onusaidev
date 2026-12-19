@@ -584,7 +584,7 @@ export function UsagePanel() {
           <input name="a" type="number" min="10" max="100" defaultValue={set.alertThresholdPct} />
         </label>
         <label>
-          Student questions per day
+          Free-tier student credits per day
           <input name="s" type="number" min="1" defaultValue={set.studentDailyLimit} />
         </label>
         <label>

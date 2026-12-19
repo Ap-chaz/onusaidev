@@ -494,7 +494,7 @@ export function createAdminConsoleRepository(pool) {
       return {
         dailyBudgetKes: Number(r.daily_budget_kes ?? 2500),
         alertThresholdPct: Number(r.alert_threshold_pct ?? 80),
-        studentDailyLimit: Number(r.student_daily_limit ?? 20),
+        studentDailyLimit: Number(r.student_daily_limit ?? 4),
         lecturerDailyLimit: Number(r.lecturer_daily_limit ?? 100),
       };
     },

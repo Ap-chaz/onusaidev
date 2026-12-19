@@ -758,7 +758,7 @@ export function inviteUser(req: InviteUserRequest): AdminUser {
 }
 
 // Usage limits, budget and institutions
-const seedUsageSettings = (): UsageSettings => ({ dailyBudgetKes: 2500, alertThresholdPct: 80, studentDailyLimit: 20, lecturerDailyLimit: 100 });
+const seedUsageSettings = (): UsageSettings => ({ dailyBudgetKes: 2500, alertThresholdPct: 80, studentDailyLimit: 4, lecturerDailyLimit: 100 });
 export const getUsageSettings = (): UsageSettings => (requireAdmin(), load<UsageSettings>("usageSettings", seedUsageSettings()));
 export function updateUsageSettings(patch: Partial<UsageSettings>): UsageSettings {
   requireAdmin();
