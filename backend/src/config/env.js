@@ -333,7 +333,7 @@ export function loadEnv(source = process.env) {
     aiModelRouting: env.AI_MODEL_ROUTING !== "off",
     aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiFallbackModels: env.AI_FALLBACK_MODELS
-      ? env.AI_FALLBACK_MODELS.split(",")
+      ? env.AI_FALLBACK_MODELS.split(/[\s,]+/)
           .map((s) => s.trim())
           .filter((s) => Boolean(s) && s !== "llama-3.3-70b-versatile")
       : aiProvider === "openrouter"
