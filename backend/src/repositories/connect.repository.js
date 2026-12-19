@@ -506,25 +506,37 @@ export function createConnectRepository(pool) {
       const unitFilter = unitId && unitId !== "all" ? unitId : null;
 
       const [profiles] = await pool.execute(
-        `SELECT cp.user_id, cp.handle, cp.study_level, cp.institution_id,
+        `SELECT u.id AS user_id,
+                u.full_name,
+                u.email,
+                cp.handle,
+                COALESCE(cp.study_level, u.study_level) AS study_level,
+                COALESCE(cp.institution_id, u.institution_id) AS institution_id,
                 COALESCE(i.name, u.institution) AS institution_name
-         FROM connect_profiles cp
-         JOIN users u ON u.id = cp.user_id
-         LEFT JOIN institutions i ON i.id = cp.institution_id
-         WHERE (cp.verified_at IS NOT NULL OR u.email_verified_at IS NOT NULL)
-           AND cp.is_under_18 = 0
-           AND cp.profile_public = 1
-           AND cp.deleted_at IS NULL
-           AND u.status = 'ACTIVE'`,
+         FROM users u
+         LEFT JOIN connect_profiles cp ON cp.user_id = u.id AND cp.deleted_at IS NULL
+         LEFT JOIN institutions i ON i.id = COALESCE(cp.institution_id, u.institution_id)
+         WHERE u.status = 'ACTIVE'
+           AND (cp.verified_at IS NOT NULL OR u.email_verified_at IS NOT NULL)
+           AND (cp.user_id IS NULL OR (cp.is_under_18 = 0 AND cp.profile_public = 1))`,
       );
       if (!profiles.length) return [];
+
+      const fallbackHandle = (p) => {
+        const raw = String(p.full_name || p.email?.split("@")[0] || "student")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 24);
+        return raw || "student";
+      };
 
       const byUser = new Map(
         profiles.map((p) => [
           p.user_id,
           {
             id: p.user_id,
-            handle: p.handle,
+            handle: p.handle || fallbackHandle(p),
             institutionId: p.institution_id ?? null,
             institutionName: p.institution_name ?? "Kenyan Law School",
             studyLevel: p.study_level ?? "LLB_1",
@@ -686,8 +698,9 @@ export function createConnectRepository(pool) {
           iracCount: s.iracCount,
           streakDays: s.streakDays,
         }))
+        .filter((s) => s.points > 0)
         .sort((a, b) => b.points - a.points || a.label.localeCompare(b.label))
-        .slice(0, 50)
+        .slice(0, 10)
         .map((row, idx) => ({ rank: idx + 1, ...row }));
     },
 
