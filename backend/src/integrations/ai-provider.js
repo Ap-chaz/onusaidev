@@ -236,6 +236,8 @@ export function createAiProvider({ config, logger, repos = null }) {
     userPrompt,
     historyMessages = [],
     jsonMode = false,
+    maxTokens = 4096,
+    validate = null,
     attemptTimeoutMs = Math.min(timeoutMs, 25_000),
     deadlineMs = Date.now() + 65_000,
     onDelta = null,
@@ -294,7 +296,7 @@ export function createAiProvider({ config, logger, repos = null }) {
         const body = {
           model: target.model,
           temperature,
-          max_tokens: 4096,
+          max_tokens: maxTokens,
           messages: [
             { role: "system", content: systemPrompt },
             ...safeHistory,
@@ -356,6 +358,7 @@ export function createAiProvider({ config, logger, repos = null }) {
         const json = await res.json();
         const text = json?.choices?.[0]?.message?.content?.trim();
         if (!text) throw new Error(`Empty completion returned by ${target.provider}.`);
+        if (validate) validate(text);
         return text;
       } catch (err) {
         lastError = err;
@@ -539,10 +542,17 @@ export function createAiProvider({ config, logger, repos = null }) {
           model,
           temperature: 0.1,
           jsonMode: true,
+          maxTokens: 8192,
           attemptTimeoutMs: Math.min(problemTimeout, 30_000),
           deadlineMs: effectiveDeadline,
           systemPrompt,
           userPrompt,
+          validate: (text) => {
+            const parsed = parseJsonCompletion(text);
+            if (!Array.isArray(parsed?.sections) || parsed.sections.length === 0) {
+              throw new Error("Problem answer JSON missing sections array");
+            }
+          },
         });
         const parsed = parseJsonCompletion(raw);
         if (Array.isArray(parsed?.sections) && parsed.sections.length > 0) {
