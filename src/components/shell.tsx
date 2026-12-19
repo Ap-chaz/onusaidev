@@ -49,9 +49,9 @@ export function AppShell() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const client = useQueryClient();
-  const [paywallPlan, setPaywallPlan] = useState<"exam_pass" | "semester_pass" | "annual_pro" | null>(
-    null,
-  );
+  const [paywallPlan, setPaywallPlan] = useState<
+    "topup_15" | "exam_pass" | "semester_pass" | "annual_pro" | null
+  >(null);
 
   useEffect(() => {
     const onCredits = () => setPaywallPlan("exam_pass");
@@ -425,7 +425,7 @@ export function AppShell() {
               <Link to="/app/pricing" className="credits-pill" title="Daily Study Credits">
                 {user.role === "admin"
                   ? "Credits: Unlimited"
-                  : `Credits: ${user.dailyCreditsRemaining ?? 4} / ${user.dailyCreditsLimit ?? 4} today`}
+                  : `Credits: ${user.dailyCreditsRemaining ?? 4} / ${user.dailyCreditsLimit ?? 4} today${(user.bonusCredits ?? 0) > 0 ? ` (+${user.bonusCredits} bonus)` : ""}`}
               </Link>
             )}
             <Link to="/app/pricing" className="header-pricing-link">

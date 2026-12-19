@@ -73,6 +73,11 @@ export function createFakeRepos(seed = {}) {
         normalizedEmail: null,
         deviceHash: null,
         freeCreditsEligible: true,
+        institution: null,
+        studyYear: null,
+        isVerifiedStudent: false,
+        studentIdProofUrl: null,
+        bonusCredits: 0,
         emailVerifiedAt: null,
         lastLoginAt: null,
         passwordChangedAt: null,
@@ -114,10 +119,20 @@ export function createFakeRepos(seed = {}) {
     async deductCredits(userId, cost) {
       const user = users.find((u) => u.id === userId) ?? null;
       if (!user) return { ok: false, user: null };
-      const rem = Number(user.dailyCreditsRemaining ?? 4);
-      if (rem < cost) return { ok: false, user };
-      user.dailyCreditsRemaining = rem - cost;
-      return { ok: true, user };
+      const daily = Number(user.dailyCreditsRemaining ?? 4);
+      const bonus = Number(user.bonusCredits ?? 0);
+      if (daily + bonus < cost) return { ok: false, user };
+      const dailyUse = Math.min(daily, cost);
+      const bonusUse = cost - dailyUse;
+      user.dailyCreditsRemaining = daily - dailyUse;
+      user.bonusCredits = bonus - bonusUse;
+      return { ok: true, user, dailyUsed: dailyUse, bonusUsed: bonusUse };
+    },
+    async addBonusCredits(userId, amount) {
+      const user = users.find((u) => u.id === userId) ?? null;
+      if (!user) return null;
+      user.bonusCredits = Number(user.bonusCredits ?? 0) + amount;
+      return user;
     },
     async refundCredits(userId, cost) {
       const user = users.find((u) => u.id === userId) ?? null;

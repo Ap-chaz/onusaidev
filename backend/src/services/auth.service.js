@@ -201,7 +201,10 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         passwordHash: await hashPassword(input.password),
         status: "PENDING",
         institutionId: resolvedInstitutionId,
+        institution: input.institution?.trim() ?? null,
         studyLevel: input.studyLevel ?? null,
+        studyYear: input.studyYear?.trim() ?? null,
+        isVerifiedStudent: email.endsWith(".ac.ke"),
         language: input.language ?? "EN",
         phoneNumber,
         normalizedEmail,
@@ -209,6 +212,7 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         freeCreditsEligible,
         dailyCreditsRemaining: 0,
         creditsResetAt: nextNairobiMidnight(now()),
+        bonusCredits: 0,
       });
 
       await issueVerificationOtp(user);

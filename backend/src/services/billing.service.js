@@ -47,6 +47,7 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo, co
         dailyLimit,
         usedToday,
         remainingToday,
+        bonusCredits: Number(user.bonusCredits ?? 0),
         creditsResetAt: user.creditsResetAt ?? null,
         freeCreditsEligible: user.freeCreditsEligible !== false,
         payments,
@@ -143,6 +144,7 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo, co
         const planId = normalizePlanTier(tx.plan);
         const durationDays = PLAN_DURATIONS_DAYS[planId] ?? 7;
         const dailyCredits = PLAN_DAILY_CREDITS[planId] ?? 25;
+        const bonusCredits = planId === "topup_15" ? 15 : 0;
         const receipt = payload?.mpesa_reference ?? payload?.invoice_id ?? null;
         return billingRepo.completeCheckoutAndActivatePlan({
           checkoutId,
@@ -151,6 +153,7 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo, co
           planId,
           durationDays,
           dailyCredits,
+          bonusCredits,
           amountKes: tx.amountKes,
         });
       }

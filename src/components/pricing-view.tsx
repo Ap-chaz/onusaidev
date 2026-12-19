@@ -132,17 +132,21 @@ export function PricingView() {
           const unitLabel =
             kes === 0
               ? ""
-              : p.id === "exam_pass" || p.id === "exam_crunch"
+              : p.id === "topup_15"
                 ? lang === "sw"
-                  ? " / siku 7"
-                  : " / 7 days"
-                : p.id === "semester_pass" || p.id === "semester_scholar"
+                  ? " / mara moja (+15)"
+                  : " / one-time (+15 credits)"
+                : p.id === "exam_pass" || p.id === "exam_crunch"
                   ? lang === "sw"
-                    ? " / siku 120"
-                    : " / 120 days"
-                  : lang === "sw"
-                    ? " / siku 365"
-                    : " / 365 days";
+                    ? " / siku 7"
+                    : " / 7 days"
+                  : p.id === "semester_pass" || p.id === "semester_scholar"
+                    ? lang === "sw"
+                      ? " / siku 120"
+                      : " / 120 days"
+                    : lang === "sw"
+                      ? " / siku 365"
+                      : " / 365 days";
           return (
             <article key={p.id} className={`pricing-card ${isCurrent ? "current" : ""}`}>
               <div className="pricing-card-head">

@@ -177,6 +177,16 @@ export function createBillingRepository(pool) {
           [entry.receipt ?? null, entry.message, entry.checkoutId],
         );
 
+        if (entry.planId === "topup_15" || (entry.bonusCredits ?? 0) > 0) {
+          const add = Number(entry.bonusCredits || 15);
+          await conn.execute(
+            `UPDATE users SET bonus_credits = bonus_credits + ? WHERE id = ?`,
+            [add, userId],
+          );
+          await conn.commit();
+          return { userId, bonusCreditsAdded: add, alreadyCompleted: false };
+        }
+
         const [userRows] = await conn.execute(
           `SELECT plan_expires_at FROM users WHERE id = ? LIMIT 1 FOR UPDATE`,
           [userId],

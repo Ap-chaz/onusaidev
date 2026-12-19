@@ -56,8 +56,9 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
     const cookies = seedSession(repos, student);
 
     const plans = await request(app).get("/api/billing/plans").expect(200);
-    expect(plans.body.data).toHaveLength(4);
+    expect(plans.body.data).toHaveLength(5);
     expect(plans.body.data[0].id).toBe("free");
+    expect(plans.body.data.map((p) => p.id)).toContain("topup_15");
 
     const sub = await request(app)
       .get("/api/billing/subscription")
@@ -105,5 +106,19 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
       .expect(200);
     expect(cancelled.body.data.tier).toBe("free");
     expect(cancelled.body.data.dailyLimit).toBe(4);
+  });
+
+  it("consumes daily_credits_remaining before bonus_credits and preserves bonus credits", async () => {
+    const { repos, student } = await build();
+    student.dailyCreditsRemaining = 1;
+    student.bonusCredits = 15;
+
+    const first = await repos.users.deductCredits(student.id, 3);
+    expect(first.ok).toBe(true);
+    expect(first.user.dailyCreditsRemaining).toBe(0);
+    expect(first.user.bonusCredits).toBe(13);
+
+    const added = await repos.users.addBonusCredits(student.id, 15);
+    expect(added.bonusCredits).toBe(28);
   });
 });

@@ -14,6 +14,9 @@ export const PAID_DAILY_TUTOR_LIMIT = EXAM_PASS_DAILY_CREDITS;
 const EAT_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export const QUICK_TOPUP_BONUS_CREDITS = 15;
+export const QUICK_TOPUP_KES = 50;
+
 export const PLAN_DAILY_CREDITS = Object.freeze({
   free: FREE_DAILY_CREDITS,
   exam_pass: EXAM_PASS_DAILY_CREDITS,
@@ -23,6 +26,7 @@ export const PLAN_DAILY_CREDITS = Object.freeze({
 
 export const PLAN_DURATIONS_DAYS = Object.freeze({
   free: null,
+  topup_15: null,
   exam_pass: 7,
   semester_pass: 120,
   annual_pro: 365,
@@ -54,6 +58,35 @@ export const BILLING_PLANS = [
         `Mikopo ${FREE_DAILY_CREDITS} ya masomo kwa siku (huwekwa upya 00:00 EAT)`,
         "Muhtasari wa kesi na kadi bila kikomo",
         "Maelezo ya mihadhara ya bure kwenye Maktaba",
+      ],
+    },
+  },
+  {
+    id: "topup_15",
+    name: { en: "Quick Top-Up (+15 credits)", sw: "Nyongeza ya Haraka (+15)" },
+    badge: { en: "Emergency Top-Up", sw: "Nyongeza ya Dharura" },
+    blurb: {
+      en: "One-time KES 50 M-Pesa boost: +15 bonus credits that never reset at midnight.",
+      sw: "Ongeza mikopo 15 ya ziada kwa KES 50 — haiishi usiku wa manane.",
+    },
+    monthlyKes: QUICK_TOPUP_KES,
+    examSeasonKes: QUICK_TOPUP_KES,
+    priceKes: QUICK_TOPUP_KES,
+    bonusCredits: QUICK_TOPUP_BONUS_CREDITS,
+    durationDaysLabel: "No expiry",
+    dailyCredits: 0,
+    dailyTutorLimit: 0,
+    durationDays: { monthly: null, exam_season: null },
+    features: {
+      en: [
+        `+${QUICK_TOPUP_BONUS_CREDITS} bonus study credits immediately`,
+        "Never resets at midnight",
+        "Used only after daily credits reach 0",
+      ],
+      sw: [
+        `Mikopo +${QUICK_TOPUP_BONUS_CREDITS} ya ziada mara moja`,
+        "Haiwekwi upya usiku wa manane",
+        "Hutumika tu baada ya mikopo ya siku kuisha",
       ],
     },
   },
@@ -153,6 +186,7 @@ export function normalizePlanTier(raw) {
   const s = String(raw ?? "free")
     .trim()
     .toLowerCase();
+  if (s === "topup_15") return "topup_15";
   if (s === "exam_pass" || s === "exam_crunch") return "exam_pass";
   if (s === "semester_pass" || s === "semester_scholar") return "semester_pass";
   if (s === "annual_pro" || s === "institutional" || s === "premium") return "annual_pro";
@@ -273,11 +307,21 @@ export function getPlanCharge(planId, billingCycle = "monthly") {
   const canonical = normalizePlanTier(planId);
   const plan = BILLING_PLANS.find((p) => p.id === canonical);
   if (!plan || plan.id === "free") return null;
+  if (canonical === "topup_15") {
+    return {
+      plan,
+      cycle: "monthly",
+      amountKes: QUICK_TOPUP_KES,
+      durationDays: null,
+      bonusCredits: QUICK_TOPUP_BONUS_CREDITS,
+    };
+  }
   const durationDays = PLAN_DURATIONS_DAYS[canonical] ?? 7;
   return {
     plan,
     cycle: billingCycle === "exam_season" ? "exam_season" : "monthly",
     amountKes: plan.priceKes,
     durationDays,
+    bonusCredits: 0,
   };
 }

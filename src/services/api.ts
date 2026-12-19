@@ -133,9 +133,14 @@ interface BackendUserDto {
   planExpiresAt?: string | null;
   dailyCreditsRemaining?: number;
   dailyCreditsLimit?: number | null;
+  bonusCredits?: number;
   creditsResetAt?: string | null;
   freeCreditsEligible?: boolean;
   phoneNumber?: string | null;
+  institution?: string | null;
+  studyYear?: string | null;
+  isVerifiedStudent?: boolean;
+  studentIdProofUrl?: string | null;
   emailVerified?: boolean;
   mfaEnabled?: boolean;
 }
@@ -228,11 +233,16 @@ function toUserProfile(
       ? { dailyCreditsRemaining: user.dailyCreditsRemaining }
       : {}),
     ...(user.dailyCreditsLimit !== undefined ? { dailyCreditsLimit: user.dailyCreditsLimit } : {}),
+    ...(user.bonusCredits !== undefined ? { bonusCredits: user.bonusCredits } : {}),
     ...(user.creditsResetAt !== undefined ? { creditsResetAt: user.creditsResetAt } : {}),
     ...(user.freeCreditsEligible !== undefined
       ? { freeCreditsEligible: user.freeCreditsEligible }
       : {}),
     ...(user.phoneNumber !== undefined ? { phoneNumber: user.phoneNumber } : {}),
+    ...(user.institution !== undefined && user.institution ? { institution: user.institution } : {}),
+    ...(user.studyYear !== undefined ? { studyYear: user.studyYear } : {}),
+    ...(user.isVerifiedStudent !== undefined ? { isVerifiedStudent: user.isVerifiedStudent } : {}),
+    ...(user.studentIdProofUrl !== undefined ? { studentIdProofUrl: user.studentIdProofUrl } : {}),
     emailVerified: Boolean(user.emailVerified),
     mfaEnabled: Boolean(user.mfaEnabled),
     ...(sessionFlags?.mfaPending !== undefined ? { mfaPending: sessionFlags.mfaPending } : {}),

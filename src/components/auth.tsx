@@ -202,15 +202,28 @@ export function AuthScreen({
             <>
               <label>
                 School
-                <select name="institution" defaultValue="JKUAT Karen Campus">
-                  <option value="JKUAT Karen Campus">JKUAT Karen Campus</option>
-                  <option value="University of Nairobi">University of Nairobi</option>
+                <select name="institution" defaultValue="JKUAT Karen">
+                  <option value="JKUAT Karen">JKUAT Karen</option>
+                  <option value="UoN Parklands">UoN Parklands</option>
+                  <option value="Strathmore Law">Strathmore Law</option>
+                  <option value="Kenyatta University">Kenyatta University</option>
+                  <option value="Riara Law">Riara Law</option>
+                  <option value="Moi University">Moi University</option>
+                  <option value="Kabarak Law">Kabarak Law</option>
+                  <option value="CUEA">CUEA</option>
+                  <option value="Mount Kenya University">Mount Kenya University</option>
+                  <option value="Kenya School of Law (KSL)">Kenya School of Law (KSL)</option>
+                  <option value="Other Kenyan Law School">Other Kenyan Law School</option>
                 </select>
               </label>
               <label>
                 Study level
                 <select name="level" defaultValue="LLB_1">
-                  <option value="LLB_1">LLB Year 1</option>
+                  <option value="LLB_1">LLB 1</option>
+                  <option value="LLB_2">LLB 2</option>
+                  <option value="LLB_3">LLB 3</option>
+                  <option value="LLB_4">LLB 4</option>
+                  <option value="KSL_ATP">KSL ATP</option>
                 </select>
               </label>
               <div className="checkbox-label">

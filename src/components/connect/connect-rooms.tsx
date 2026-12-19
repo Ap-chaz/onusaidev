@@ -311,7 +311,7 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                         p.authorId === "me"
                           ? "You cannot react to your own post"
                           : !profile.verified
-                            ? "Verify your campus email to react"
+                            ? "Verify your email to react"
                             : "Mark as helpful"
                       }
                       onClick={() => reactMut.mutate({ postId: p.id, reaction: "helpful" })}
@@ -326,7 +326,7 @@ export function ConnectRoomsPanel({ profile }: { profile: ConnectProfile }) {
                         p.authorId === "me"
                           ? "You cannot react to your own post"
                           : !profile.verified
-                            ? "Verify your campus email to react"
+                            ? "Verify your email to react"
                             : "Mark as insightful"
                       }
                       onClick={() => reactMut.mutate({ postId: p.id, reaction: "insightful" })}

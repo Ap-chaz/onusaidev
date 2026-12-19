@@ -81,11 +81,15 @@ export function createConnectService({ repos, studyService, logger, now = () => 
       realName: user?.fullName ?? profile.fullName ?? null,
       showRealName: profile.showRealName,
       institutionId: profile.institutionId,
-      institutionName: profile.institutionName,
+      institutionName: profile.institutionName ?? user?.institution ?? null,
+      institution: user?.institution ?? profile.institutionName ?? null,
       studyLevel: profile.studyLevel ?? user?.studyLevel ?? "LLB_1",
+      studyYear: user?.studyYear ?? null,
       region: profile.region,
       bio: profile.bio,
-      verified: profile.verified,
+      verified: Boolean(profile.verified || user?.isVerifiedStudent),
+      isVerifiedStudent: Boolean(profile.verified || user?.isVerifiedStudent),
+      studentIdProofUrl: user?.studentIdProofUrl ?? null,
       verifiedAt: profile.verifiedAt,
       isModerator: profile.isModerator,
       recruiterOptIn: profile.isUnder18 ? false : profile.recruiterOptIn,
@@ -154,9 +158,9 @@ export function createConnectService({ repos, studyService, logger, now = () => 
 
   async function requireVerifiedProfile(user) {
     const profile = await ensureProfile(user);
-    if (!profile.verified) {
+    if (!user.emailVerifiedAt && !profile.verified) {
       throw forbidden(
-        "Verify your Kenyan law school email address to post, react, or join Connect activities.",
+        "Verify your email address to post, react, or join Connect activities.",
       );
     }
     return profile;

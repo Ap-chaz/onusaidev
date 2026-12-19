@@ -12,6 +12,11 @@ const PLANS: {
   examSeasonLabel: string;
 }[] = [
   {
+    id: "topup_15",
+    monthlyLabel: "KES 50 Quick Top-Up — +15 bonus credits (never expires)",
+    examSeasonLabel: "KES 50 Quick Top-Up — +15 bonus credits (never expires)",
+  },
+  {
     id: "exam_pass",
     monthlyLabel: "7-Day Exam Pass — KES 150 (25 credits/day)",
     examSeasonLabel: "7-Day Exam Pass — KES 150 (25 credits/day)",

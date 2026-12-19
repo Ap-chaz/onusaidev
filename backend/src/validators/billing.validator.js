@@ -23,6 +23,7 @@ export const stkCheckoutSchema = z.object({
       message: "Enter a valid Kenyan mobile number (e.g. 07XX XXX XXX or +254 7XX XXX XXX).",
     }),
   plan: z.enum([
+    "topup_15",
     "exam_pass",
     "semester_pass",
     "annual_pro",

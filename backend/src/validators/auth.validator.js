@@ -14,6 +14,7 @@ export const registerSchema = z
     institutionId: z.string().trim().min(1).max(64).optional(),
     institution: z.string().trim().min(1).max(160).optional(),
     studyLevel: z.enum(["LLB_1", "LLB_2", "LLB_3", "LLB_4", "KSL_ATP"]).optional(),
+    studyYear: z.string().trim().min(1).max(30).optional(),
     language: z.enum(["EN", "SW"]).optional(),
   })
   .strict();

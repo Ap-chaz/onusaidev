@@ -25,6 +25,11 @@ const UPDATABLE = Object.freeze({
   normalizedEmail: "normalized_email",
   deviceHash: "device_hash",
   freeCreditsEligible: "free_credits_eligible",
+  institution: "institution",
+  studyYear: "study_year",
+  isVerifiedStudent: "is_verified_student",
+  studentIdProofUrl: "student_id_proof_url",
+  bonusCredits: "bonus_credits",
   lastLoginAt: "last_login_at",
   passwordChangedAt: "password_changed_at",
   failedLoginCount: "failed_login_count",
@@ -110,9 +115,9 @@ export function createUserRepository(pool) {
         `INSERT INTO users (
            id, email, password_hash, full_name, role, status, language, institution_id, study_level,
            phone_number, normalized_email, device_hash, free_credits_eligible,
-           daily_credits_remaining, credits_reset_at
+           daily_credits_remaining, credits_reset_at, institution, study_year, is_verified_student, bonus_credits
          )
-         VALUES (?, ?, ?, ?, 'STUDENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, 'STUDENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           data.email,
@@ -128,6 +133,10 @@ export function createUserRepository(pool) {
           data.freeCreditsEligible === false ? 0 : 1,
           data.dailyCreditsRemaining ?? 4,
           data.creditsResetAt ?? nextNairobiMidnight(),
+          data.institution ?? null,
+          data.studyYear ?? null,
+          data.isVerifiedStudent ? 1 : 0,
+          data.bonusCredits ?? 0,
         ],
       );
       return findById(id);
@@ -211,14 +220,49 @@ export function createUserRepository(pool) {
      * @param {number} cost
      */
     async deductCredits(userId, cost) {
-      const [result] = await pool.execute(
-        `UPDATE users
-         SET daily_credits_remaining = daily_credits_remaining - ?
-         WHERE id = ? AND daily_credits_remaining >= ?`,
-        [cost, userId, cost],
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        const [rows] = await conn.execute(
+          "SELECT daily_credits_remaining, bonus_credits FROM users WHERE id = ? LIMIT 1 FOR UPDATE",
+          [userId],
+        );
+        if (!rows.length) {
+          await conn.rollback();
+          return { ok: false, user: null };
+        }
+        const daily = Number(rows[0].daily_credits_remaining ?? 0);
+        const bonus = Number(rows[0].bonus_credits ?? 0);
+        if (daily + bonus < cost) {
+          await conn.rollback();
+          return { ok: false, user: await findById(userId) };
+        }
+        const dailyUse = Math.min(daily, cost);
+        const bonusUse = cost - dailyUse;
+        await conn.execute(
+          `UPDATE users
+           SET daily_credits_remaining = daily_credits_remaining - ?,
+               bonus_credits = bonus_credits - ?
+           WHERE id = ?`,
+          [dailyUse, bonusUse, userId],
+        );
+        await conn.commit();
+        return { ok: true, user: await findById(userId), dailyUsed: dailyUse, bonusUsed: bonusUse };
+      } catch (err) {
+        await conn.rollback();
+        throw err;
+      } finally {
+        conn.release();
+      }
+    },
+
+    /** @param {string} userId @param {number} amount */
+    async addBonusCredits(userId, amount) {
+      await pool.execute(
+        "UPDATE users SET bonus_credits = bonus_credits + ? WHERE id = ?",
+        [amount, userId],
       );
-      const fresh = await findById(userId);
-      return { ok: Number(result.affectedRows ?? 0) > 0, user: fresh };
+      return findById(userId);
     },
 
     /**

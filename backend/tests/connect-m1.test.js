@@ -223,7 +223,7 @@ describe("Onus Connect M1: profiles, rooms, posts, moderation & DPA 2019", () =>
     expect(pubMinor.status).toBe(404);
   });
 
-  it("lets unverified users read rooms/posts but blocks posting, reacting and domain verify", async () => {
+  it("lets verified-email non-.ac.ke users read and post in rooms while still gating campus domain badge verify", async () => {
     const { app, cookies } = buildApp();
 
     const rooms = await request(app).get("/api/connect/rooms").set("Cookie", cookies.unverified);
@@ -241,7 +241,7 @@ describe("Onus Connect M1: profiles, rooms, posts, moderation & DPA 2019", () =>
       .set("Cookie", cookies.unverified)
       .set(CSRF)
       .send({ kind: "question", body: "Can a unilateral offer be revoked before performance?" });
-    expect(postAttempt.status).toBe(403);
+    expect(postAttempt.status).toBe(201);
   });
 
   it("supports join/leave, source-cited posts, reactions, blocking, reporting, moderator delete and rate limiting", async () => {

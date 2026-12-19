@@ -5,6 +5,7 @@ export type VerificationStatus = "verified" | "partial" | "not_found";
 export type Language = "en" | "sw";
 export type SubscriptionTier =
   | "free"
+  | "topup_15"
   | "exam_pass"
   | "semester_pass"
   | "annual_pro"
@@ -27,9 +28,13 @@ export interface UserProfile {
   planExpiresAt?: string | null;
   dailyCreditsRemaining?: number;
   dailyCreditsLimit?: number | null;
+  bonusCredits?: number;
   creditsResetAt?: string | null;
   freeCreditsEligible?: boolean;
   phoneNumber?: string | null;
+  studyYear?: string | null;
+  isVerifiedStudent?: boolean;
+  studentIdProofUrl?: string | null;
   emailVerified?: boolean;
   mfaEnabled?: boolean;
   mfaPending?: boolean;
