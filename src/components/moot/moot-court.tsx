@@ -120,7 +120,10 @@ function Arena({ session, onChange }: { session: MootSession; onChange: (s: Moot
           {submit.isError && <p role="alert" className="form-error">{submit.error.message}</p>}
           <div className="moot-actions">
             <button type="button" className="ghost" onClick={() => setTiming((x) => !x)}><Timer size={16} /> {timing ? `Stop ${fmt(seconds)}` : seconds ? `Resume ${fmt(seconds)}` : "Start timer"}</button>
-            <button className="ink-button" disabled={submit.isPending}>{submit.isPending ? "Opposing counsel is rising…" : "Submit to the bench"}</button>
+            <button className="ink-button" disabled={submit.isPending}>
+              {submit.isPending ? "Opposing counsel is rising…" : "Submit to the bench"}
+              <span className="credit-cost-badge">3 credits</span>
+            </button>
           </div>
         </form>
       )}

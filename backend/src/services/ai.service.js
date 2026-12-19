@@ -3,6 +3,7 @@ import { retrieveCourseNotes } from "./course-notes.service.js";
 import { createHash, randomUUID } from "node:crypto";
 
 import { resolveDailyTutorLimit } from "../config/plans.js";
+import { buildInsufficientCreditsPayload } from "../middleware/credits.js";
 import { hashQuestionText } from "../repositories/ai.repository.js";
 import {
   PIPELINE_VERSION,
@@ -237,6 +238,7 @@ export function createAiService({
     allSources,
     allTopics,
     studyLevel = null,
+    planTier = "free",
     reviewerNote = null,
     logGaps = true,
     totalBudgetMs = 68_000,
@@ -458,7 +460,7 @@ export function createAiService({
     onStage("checking");
     let critic =
       generationCompleted && deadlineMs - Date.now() > 4000
-        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+        ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs, planTier })
         : {
             passed: false,
             criticCompleted: false,
@@ -505,7 +507,7 @@ export function createAiService({
         });
         critic =
           deadlineMs - Date.now() > 3000
-            ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs })
+            ? await aiProvider.verifyProblemDraft({ question, facts, sources, draft, deadlineMs, planTier })
             : {
                 passed: false,
                 criticCompleted: false,
@@ -588,7 +590,7 @@ export function createAiService({
     }
   }
 
-  async function askTutorInner(user, input, emit) {
+  async function askTutorInner(user, input, emit, options = {}) {
     let existingChat = null;
     if (input.chatId) {
       existingChat = await aiRepo.findChat(input.chatId, user.id);
@@ -659,7 +661,16 @@ export function createAiService({
     );
 
     if (isConversationalOrMetaQuestion(input.question, input.mode, prevWasConversational)) {
-      const releaseQuota = await reserveDailyQuota(user);
+      const creditDeduction = options.creditDeduction;
+      if (creditDeduction?.deferred) {
+        const { ok, user: updatedUser } = await creditDeduction.deduct();
+        if (!ok) {
+          const err = new AppError(402, "INSUFFICIENT_CREDITS", "Insufficient study credits.");
+          err.payload = buildInsufficientCreditsPayload(updatedUser ?? user, creditDeduction.cost);
+          throw err;
+        }
+      }
+      const releaseQuota = creditDeduction ? () => {} : await reserveDailyQuota(user);
       try {
         emit({ type: "status", data: { stage: "writing" } });
         const convoHistory = existingChat
@@ -743,6 +754,9 @@ export function createAiService({
         }
       }
       if (prewritten && prewritten.status === "approved") {
+        if (typeof repos.platformUsage?.incrementCachedHits === "function") {
+          repos.platformUsage.incrementCachedHits(1).catch(() => undefined);
+        }
         const sourceById = new Map(allSources.map((s) => [s.id, s]));
         const resolvedSources = (prewritten.sources ?? [])
           .map((idOrObj) => (typeof idOrObj === "string" ? sourceById.get(idOrObj) : idOrObj))
@@ -814,9 +828,8 @@ export function createAiService({
       }
     }
 
-    // Enforce daily usage limit from Admin Console `usage_settings` for non-admins
-    // with synchronous in-flight reservation to prevent parallel-request race bypasses.
-    const releaseQuota = await reserveDailyQuota(user);
+    const creditDeduction = options.creditDeduction;
+    const releaseQuota = creditDeduction ? () => {} : await reserveDailyQuota(user);
     try {
 
     const lastAssistant = existingChat
@@ -877,6 +890,9 @@ export function createAiService({
       }
 
       if (cachedHit) {
+        if (typeof repos.platformUsage?.incrementCachedHits === "function") {
+          repos.platformUsage.incrementCachedHits(1).catch(() => undefined);
+        }
         const cachedIds = Array.isArray(cachedHit.verification?.cachedSourceIds)
           ? cachedHit.verification.cachedSourceIds
           : [];
@@ -900,9 +916,18 @@ export function createAiService({
         }
         generated = cachedHit;
       } else {
+        if (creditDeduction?.deferred) {
+          const { ok, user: updatedUser } = await creditDeduction.deduct();
+          if (!ok) {
+            const err = new AppError(402, "INSUFFICIENT_CREDITS", "Insufficient study credits.");
+            err.payload = buildInsufficientCreditsPayload(updatedUser ?? user, creditDeduction.cost);
+            throw err;
+          }
+        }
         const pipe = await executeProblemPipeline({
           question: input.question,
           unitId: input.unitId,
+          planTier: user.planTier ?? user.subscriptionTier ?? "free",
           mode: input.mode,
           language,
           allSources,
@@ -1126,6 +1151,19 @@ export function createAiService({
         });
       }
 
+      if (cachedHit) {
+        if (typeof repos.platformUsage?.incrementCachedHits === "function") {
+          repos.platformUsage.incrementCachedHits(1).catch(() => undefined);
+        }
+      } else if (creditDeduction?.deferred && (sources.length > 0 || courseNotes.length > 0 || !input.sources?.length)) {
+        const { ok, user: updatedUser } = await creditDeduction.deduct();
+        if (!ok) {
+          const err = new AppError(402, "INSUFFICIENT_CREDITS", "Insufficient study credits.");
+          err.payload = buildInsufficientCreditsPayload(updatedUser ?? user, creditDeduction.cost);
+          throw err;
+        }
+      }
+
       if (!cachedHit) emit({ type: "status", data: { stage: "writing" } });
       generated =
         cachedHit ??
@@ -1146,6 +1184,10 @@ export function createAiService({
           lastMode: lastAssistant?.mode,
           onDelta: (text) => emit({ type: "delta", data: { text } }),
         }));
+
+      if (!cachedHit && (generated?.isFallback || generated?.highTrafficFallback) && creditDeduction?.refund) {
+        await creditDeduction.refund().catch(() => undefined);
+      }
 
       if (!cachedHit && generated.verification?.reviewStatus !== "beta") {
         emit({ type: "status", data: { stage: "checking" } });
@@ -1341,7 +1383,7 @@ export function createAiService({
      */
     async askTutor(user, input, options = {}) {
       const emit = typeof options.onEvent === "function" ? options.onEvent : () => {};
-      const result = await askTutorInner(user, input, emit);
+      const result = await askTutorInner(user, input, emit, options);
       emit({ type: "final", data: result });
       return result;
     },

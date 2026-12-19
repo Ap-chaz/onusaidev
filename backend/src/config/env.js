@@ -157,6 +157,11 @@ const schema = z.object({
   MAIL_FROM_EMAIL: z.string().trim().email().optional(),
   MAIL_FROM_NAME: z.string().trim().min(1).default("Onus AI"),
   BREVO_API_URL: z.string().trim().url().default("https://api.brevo.com/v3/smtp/email"),
+  GLOBAL_EXTERNAL_AI_DAILY_LIMIT: z.coerce.number().int().min(1).max(100_000).default(1650),
+  INTASEND_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
+  INTASEND_SECRET_KEY: z.string().trim().min(1).optional(),
+  INTASEND_WEBHOOK_SECRET: z.string().trim().min(1).optional(),
+  INTASEND_TEST_MODE: z.enum(["true", "false"]).default("false"),
 });
 
 /**
@@ -321,16 +326,31 @@ export function loadEnv(source = process.env) {
     aiModelSimple: env.AI_MODEL_SIMPLE ?? env.AI_MODEL,
     aiModelProblem: env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiModelIrac: env.AI_MODEL_IRAC ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
-    aiModelMoot: env.AI_MODEL_MOOT ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiModelMoot:
+      env.AI_MODEL_MOOT && env.AI_MODEL_MOOT !== "gemini-3.5-flash"
+        ? env.AI_MODEL_MOOT
+        : "gemini-2.5-flash",
     aiModelRouting: env.AI_MODEL_ROUTING !== "off",
     aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiFallbackModels: env.AI_FALLBACK_MODELS
       ? env.AI_FALLBACK_MODELS.split(",")
           .map((s) => s.trim())
-          .filter(Boolean)
+          .filter((s) => Boolean(s) && s !== "llama-3.3-70b-versatile")
       : aiProvider === "openrouter"
         ? ["openrouter/free"]
-        : [],
+        : aiProvider === "gemini"
+          ? [
+              "gemini-3.1-flash-lite-preview",
+              "openai/gpt-oss-20b",
+              "gemini-2.5-flash",
+              "openrouter/free",
+            ]
+          : [],
+    globalExternalAiDailyLimit: env.GLOBAL_EXTERNAL_AI_DAILY_LIMIT,
+    intasendPublishableKey: env.INTASEND_PUBLISHABLE_KEY ?? null,
+    intasendSecretKey: env.INTASEND_SECRET_KEY ?? null,
+    intasendWebhookSecret: env.INTASEND_WEBHOOK_SECRET ?? null,
+    intasendTestMode: env.INTASEND_TEST_MODE === "true",
     aiTimeoutMs: env.AI_TIMEOUT_MS,
     aiTimeoutSimpleMs: env.AI_TIMEOUT_SIMPLE_MS,
     aiTimeoutProblemMs: env.AI_TIMEOUT_PROBLEM_MS,

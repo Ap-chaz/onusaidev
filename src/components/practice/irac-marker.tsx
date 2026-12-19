@@ -157,6 +157,7 @@ export function IracMarker({ paperId, onPaper }: { paperId: string; onPaper: (id
               onClick={() => mark.mutate({ questionText, answer, unitId: paper?.unitId ?? unit, ...(paper ? { paperId: paper.id } : {}) })}
             >
               {mark.isPending ? "Marking…" : "Mark my answer"}
+              <span className="credit-cost-badge">3 credits</span>
             </button>
             {(answer.trim() || viewing) && (
               <button className="ghost" type="button" onClick={startBlank}>

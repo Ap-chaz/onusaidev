@@ -9,6 +9,8 @@ export const registerSchema = z
     email: emailSchema,
     fullName: z.string().trim().min(2).max(160),
     password: passwordPolicySchema,
+    phoneNumber: z.string().trim().min(9).max(24),
+    deviceHash: z.string().trim().min(8).max(128).optional(),
     institutionId: z.string().trim().min(1).max(64).optional(),
     institution: z.string().trim().min(1).max(160).optional(),
     studyLevel: z.enum(["LLB_1", "LLB_2", "LLB_3", "LLB_4", "KSL_ATP"]).optional(),

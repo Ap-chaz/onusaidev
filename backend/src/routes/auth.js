@@ -28,10 +28,13 @@ export function authRouter({ auth, service, config }) {
     max: Math.max(config.loginMaxAttempts, 5) * 4,
   });
   const limitLogin = rateLimitMiddleware(limiter);
+  const registerBurst = rateLimitMiddleware(
+    createRateLimiter({ windowMs: 60_000, max: 25 }),
+  );
   const controller = createAuthController({ service, config, limiter });
 
   router.get("/csrf", controller.csrf);
-  router.post("/register", validate({ body: registerSchema }), controller.register);
+  router.post("/register", registerBurst, validate({ body: registerSchema }), controller.register);
   router.post("/login", limitLogin, validate({ body: loginSchema }), controller.login);
   router.post("/mfa/verify", auth.requireAuth, validate({ body: codeSchema }), controller.verifyMfa);
   router.get("/me", auth.requireAuth, controller.me);

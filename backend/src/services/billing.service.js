@@ -1,17 +1,25 @@
 import { randomUUID } from "node:crypto";
 
-import { BILLING_PLANS, getPlanCharge, resolveDailyTutorLimit } from "../config/plans.js";
-import { badRequest, notFound } from "../utils/app-error.js";
+import {
+  BILLING_PLANS,
+  getPlanCharge,
+  normalizePlanTier,
+  PLAN_DAILY_CREDITS,
+  PLAN_DURATIONS_DAYS,
+  resolvePlanDailyCredits,
+} from "../config/plans.js";
+import { badRequest, forbidden, notFound } from "../utils/app-error.js";
 import { normalizeKenyanPhone } from "../validators/billing.validator.js";
 
 /**
  * @param {{
  *   billingRepo: ReturnType<typeof import("../repositories/billing.repository.js").createBillingRepository>,
  *   aiRepo: ReturnType<typeof import("../repositories/ai.repository.js").createAiRepository>,
- *   adminConsoleRepo?: ReturnType<typeof import("../repositories/admin-console.repository.js").createAdminConsoleRepository>
+ *   adminConsoleRepo?: ReturnType<typeof import("../repositories/admin-console.repository.js").createAdminConsoleRepository>,
+ *   config?: import("../config/env.js").AppConfig
  * }} deps
  */
-export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo }) {
+export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo, config }) {
   return {
     getPlans() {
       return BILLING_PLANS;
@@ -19,35 +27,34 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo }) 
 
     /** @param {any} user */
     async getSubscriptionStatus(user) {
-      const [activeSub, usedToday, settings, payments] = await Promise.all([
+      const [activeSub, usedToday, payments] = await Promise.all([
         billingRepo.getActiveSubscription(user.id),
         aiRepo.getUserQueriesToday(user.id),
-        adminConsoleRepo
-          ? adminConsoleRepo.getUsageSettings()
-          : Promise.resolve({ studentDailyLimit: 20, lecturerDailyLimit: 100 }),
         billingRepo.listPayments(user.id),
       ]);
 
-      const dailyLimit = resolveDailyTutorLimit(user, settings);
-      const remainingToday = dailyLimit === null ? null : Math.max(0, dailyLimit - usedToday);
-      const tier = String(user.subscriptionTier ?? "FREE").toLowerCase();
+      const dailyLimit = resolvePlanDailyCredits(user);
+      const remainingToday =
+        dailyLimit === null ? null : Number(user.dailyCreditsRemaining ?? dailyLimit);
+      const tier = normalizePlanTier(user.planTier ?? user.subscriptionTier);
 
       return {
         tier,
-        status: activeSub?.status ?? (tier === "free" ? "active" : "active"),
+        status: activeSub?.status ?? "active",
         billingCycle: activeSub?.billingCycle ?? "monthly",
-        expiresAt: activeSub?.expiresAt ?? null,
+        expiresAt: user.planExpiresAt ?? activeSub?.expiresAt ?? null,
         cancelledAt: activeSub?.cancelledAt ?? null,
         dailyLimit,
         usedToday,
         remainingToday,
+        creditsResetAt: user.creditsResetAt ?? null,
+        freeCreditsEligible: user.freeCreditsEligible !== false,
         payments,
       };
     },
 
     /**
-     * Record a pending M-Pesa STK checkout request.
-     * Never marks a payment as confirmed without verified Daraja provider confirmation.
+     * Initiate an IntaSend M-Pesa STK Push checkout request.
      *
      * @param {any} user
      * @param {{ phone: string, plan: string, billingCycle?: "monthly" | "exam_season" }} input
@@ -63,8 +70,34 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo }) 
       }
 
       const checkoutId = `ws_CO_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
-      const message =
-        "Safaricom Daraja STK Push is not yet configured in this environment. No charge was made.";
+      let message =
+        "IntaSend M-Pesa STK Push is not yet configured in this environment. No charge was made.";
+
+      if (config?.intasendSecretKey && config?.intasendPublishableKey) {
+        const baseUrl = config.intasendTestMode
+          ? "https://sandbox.intasend.com"
+          : "https://payment.intasend.com";
+        const resp = await fetch(`${baseUrl}/api/v1/payment/mpesa-stk-push/`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${config.intasendSecretKey}`,
+          },
+          body: JSON.stringify({
+            public_key: config.intasendPublishableKey,
+            amount: charge.amountKes,
+            phone_number: phoneNumber,
+            api_ref: checkoutId,
+            email: user.email,
+          }),
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!resp.ok) {
+          const errBody = await resp.text().catch(() => "");
+          throw badRequest(`M-Pesa STK Push failed to start: ${errBody || resp.statusText}`);
+        }
+        message = `M-Pesa STK Push sent to +${phoneNumber}. Enter your M-Pesa PIN to complete KES ${charge.amountKes}.`;
+      }
 
       await billingRepo.createCheckout({
         userId: user.id,
@@ -88,6 +121,50 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo }) 
     },
 
     /**
+     * Handle IntaSend payment webhook.
+     *
+     * @param {any} payload
+     */
+    async handleIntasendWebhook(payload) {
+      if (
+        config?.intasendWebhookSecret &&
+        payload?.challenge !== config.intasendWebhookSecret
+      ) {
+        throw forbidden("Invalid IntaSend webhook challenge.");
+      }
+      const checkoutId = String(payload?.api_ref ?? payload?.invoice_id ?? "").trim();
+      if (!checkoutId) throw badRequest("Missing checkout reference.");
+
+      const tx = await billingRepo.findCheckoutById?.(checkoutId);
+      if (!tx) throw notFound("Checkout transaction not found.");
+
+      const state = String(payload?.state ?? "").toUpperCase();
+      if (state === "COMPLETE") {
+        const planId = normalizePlanTier(tx.plan);
+        const durationDays = PLAN_DURATIONS_DAYS[planId] ?? 7;
+        const dailyCredits = PLAN_DAILY_CREDITS[planId] ?? 25;
+        const receipt = payload?.mpesa_reference ?? payload?.invoice_id ?? null;
+        return billingRepo.completeCheckoutAndActivatePlan({
+          checkoutId,
+          receipt,
+          message: `Confirmed M-Pesa payment${receipt ? ` (${receipt})` : ""}.`,
+          planId,
+          durationDays,
+          dailyCredits,
+          amountKes: tx.amountKes,
+        });
+      }
+
+      if (state === "FAILED") {
+        const reason = String(payload?.failed_reason ?? "M-Pesa payment was not completed.");
+        await billingRepo.failCheckout?.(checkoutId, reason);
+        return { checkoutId, status: "failed", reason };
+      }
+
+      return { checkoutId, status: "pending" };
+    },
+
+    /**
      * @param {any} user
      * @param {string} checkoutId
      */
@@ -100,7 +177,7 @@ export function createBillingService({ billingRepo, aiRepo, adminConsoleRepo }) 
     /** @param {any} user */
     async cancelSubscription(user) {
       await billingRepo.cancelSubscription(user.id);
-      return this.getSubscriptionStatus({ ...user, subscriptionTier: "FREE" });
+      return this.getSubscriptionStatus({ ...user, planTier: "free", subscriptionTier: "FREE" });
     },
   };
 }

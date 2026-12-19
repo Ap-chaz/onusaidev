@@ -1,3 +1,4 @@
+import { normalizePlanTier } from "../config/plans.js";
 import {
   PIPELINE_VERSION,
   PROBLEM_SYSTEM_PROMPT,
@@ -214,9 +215,9 @@ export async function readChatCompletionStream(res, onDelta) {
  * default (`AI_PROVIDER=grounded`) and supports an external OpenAI-compatible
  * endpoint (`AI_PROVIDER=openai`) strictly constrained to retrieved sources.
  *
- * @param {{ config: import("../config/env.js").AppConfig, logger: import("pino").Logger }} deps
+ * @param {{ config: import("../config/env.js").AppConfig, logger: import("pino").Logger, repos?: any }} deps
  */
-export function createAiProvider({ config, logger }) {
+export function createAiProvider({ config, logger, repos = null }) {
   const provider = config.aiProvider ?? "grounded";
   const isExternal =
     provider === "openai" ||
@@ -247,9 +248,18 @@ export function createAiProvider({ config, logger }) {
             (m) =>
               (m?.role === "user" || m?.role === "assistant") && String(m?.content ?? "").trim(),
           )
-          .slice(-6)
+          .slice(-4)
           .map((m) => ({ role: m.role, content: String(m.content).slice(0, 1200) }))
       : [];
+    if (repos?.platformUsage) {
+      const usage = await repos.platformUsage.getToday();
+      const limit = config.globalExternalAiDailyLimit ?? 1650;
+      if (usage.externalAiCalls >= limit) {
+        const cbErr = new Error("Global daily external AI call limit reached.");
+        cbErr.code = "GLOBAL_CIRCUIT_BREAKER";
+        throw cbErr;
+      }
+    }
     for (let idx = 0; idx < candidates.length; idx += 1) {
       const candidateModel = candidates[idx];
       const remainingMs = deadlineMs - Date.now();
@@ -278,6 +288,9 @@ export function createAiProvider({ config, logger }) {
           : {}),
       };
       try {
+        if (repos?.platformUsage) {
+          await repos.platformUsage.incrementExternalCalls(1);
+        }
         const body = {
           model: target.model,
           temperature,
@@ -551,7 +564,7 @@ export function createAiProvider({ config, logger }) {
       }
     },
 
-    async verifyProblemDraft({ question, facts, sources, draft, deadlineMs }) {
+    async verifyProblemDraft({ question, facts, sources, draft, deadlineMs, planTier = "free" }) {
       const det = runDeterministicCriticChecks({ facts, sources, draft });
       if (!det.passed) {
         return {
@@ -559,6 +572,15 @@ export function createAiProvider({ config, logger }) {
           criticCompleted: false,
           problems: det.problems,
           feedback: det.problems.join(" "),
+          unverifiedFilteredCount: det.unverifiedFilteredCount,
+        };
+      }
+      if (normalizePlanTier(planTier) === "free") {
+        return {
+          passed: true,
+          criticCompleted: false,
+          problems: [],
+          feedback: "",
           unverifiedFilteredCount: det.unverifiedFilteredCount,
         };
       }
@@ -671,7 +693,8 @@ export function createAiProvider({ config, logger }) {
           false,
           input.difficulty ?? "standard",
         );
-        const contextBlocks = input.sources.map((s, i) => formatSourceBlockXml(s, i + 1));
+        const cappedSources = input.sources.slice(0, 5);
+        const contextBlocks = cappedSources.map((s, i) => formatSourceBlockXml(s, i + 1));
 
         if (input.brief) {
           contextBlocks.push(formatCaseBriefXml(input.brief));
@@ -817,14 +840,17 @@ export function createAiProvider({ config, logger }) {
             },
           };
         } catch (error) {
+          const isCircuitBreaker = error?.code === "GLOBAL_CIRCUIT_BREAKER";
           logger.warn(
-            { err: error },
+            { err: error, highTrafficFallback: isCircuitBreaker },
             "External AI provider failed; falling back to grounded summary",
           );
           const fallbackMd = buildGroundedMarkdown(input);
           const citeCheck = verifyAllCitationsAgainstSources(fallbackMd, input.sources);
           return {
             contentMarkdown: fallbackMd,
+            isFallback: true,
+            highTrafficFallback: isCircuitBreaker,
             verification: {
               verificationStage: "partial",
               citationsVerified: citeCheck.passed,
@@ -832,8 +858,12 @@ export function createAiProvider({ config, logger }) {
               verifiedCount: input.sources.length,
               unverifiedFilteredCount: citeCheck.unverifiedCount,
               reviewStatus: "beta",
-              betaNotice: "AI unavailable: showing a source summary only",
-              note: "AI provider unavailable; showing deterministic source-grounded summary.",
+              betaNotice: isCircuitBreaker
+                ? "High exam traffic right now—showing verified syllabus notes and cached case briefs."
+                : "AI unavailable: showing a source summary only",
+              note: isCircuitBreaker
+                ? "High exam traffic right now—showing verified syllabus notes and cached case briefs."
+                : "AI provider unavailable; showing deterministic source-grounded summary.",
             },
           };
         }

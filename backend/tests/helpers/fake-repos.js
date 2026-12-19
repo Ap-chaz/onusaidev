@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { nairobiUsageDate, nextNairobiMidnight, normalizePlanTier, resolvePlanDailyCredits } from "../../src/config/plans.js";
 import { createFakeAdminConsoleRepo } from "./fake-admin-console-repo.js";
 import { createFakeAiRepo } from "./fake-ai-repo.js";
 import { createFakeBillingRepo } from "./fake-billing-repo.js";
@@ -46,6 +47,15 @@ export function createFakeRepos(seed = {}) {
     async findByEmail(email) {
       return users.find((user) => user.email === email) ?? null;
     },
+    async findByNormalizedEmail(normalizedEmail) {
+      return users.find((user) => user.normalizedEmail === normalizedEmail) ?? null;
+    },
+    async findByPhoneNumber(phoneNumber) {
+      return users.find((user) => user.phoneNumber === phoneNumber) ?? null;
+    },
+    async findByDeviceHash(deviceHash) {
+      return users.find((user) => user.deviceHash === deviceHash) ?? null;
+    },
     async create(data) {
       const user = {
         id: randomUUID(),
@@ -54,6 +64,15 @@ export function createFakeRepos(seed = {}) {
         language: "EN",
         lowDataMode: false,
         subscriptionTier: "FREE",
+        planTier: "free",
+        planExpiresAt: null,
+        dailyCreditsRemaining: 4,
+        creditsResetAt: nextNairobiMidnight(),
+        activeSessionToken: null,
+        phoneNumber: null,
+        normalizedEmail: null,
+        deviceHash: null,
+        freeCreditsEligible: true,
         emailVerifiedAt: null,
         lastLoginAt: null,
         passwordChangedAt: null,
@@ -73,6 +92,38 @@ export function createFakeRepos(seed = {}) {
       const user = users.find((candidate) => candidate.id === id);
       if (!user) throw new Error("User not found.");
       return applyPatch(user, patch);
+    },
+    async refreshCreditsAndPlan(user, at = new Date()) {
+      if (!user) return null;
+      const tier = normalizePlanTier(user.planTier ?? user.subscriptionTier);
+      const expired =
+        tier !== "free" &&
+        user.planExpiresAt &&
+        new Date(user.planExpiresAt).getTime() <= at.getTime();
+      const needsReset =
+        user.creditsResetAt && at.getTime() >= new Date(user.creditsResetAt).getTime();
+      if (!expired && !needsReset) return user;
+      const nextTier = expired ? "free" : tier;
+      const nextAllowance = resolvePlanDailyCredits({ ...user, planTier: nextTier }) ?? 4;
+      return applyPatch(user, {
+        ...(expired ? { planTier: "free", subscriptionTier: "FREE", planExpiresAt: null } : {}),
+        dailyCreditsRemaining: nextAllowance,
+        creditsResetAt: nextNairobiMidnight(at),
+      });
+    },
+    async deductCredits(userId, cost) {
+      const user = users.find((u) => u.id === userId) ?? null;
+      if (!user) return { ok: false, user: null };
+      const rem = Number(user.dailyCreditsRemaining ?? 4);
+      if (rem < cost) return { ok: false, user };
+      user.dailyCreditsRemaining = rem - cost;
+      return { ok: true, user };
+    },
+    async refundCredits(userId, cost) {
+      const user = users.find((u) => u.id === userId) ?? null;
+      if (!user) return null;
+      user.dailyCreditsRemaining = Number(user.dailyCreditsRemaining ?? 0) + cost;
+      return user;
     },
     async list({ page, pageSize, ...filters }) {
       const rows = matches(users, filters);
@@ -512,6 +563,31 @@ export function createFakeRepos(seed = {}) {
     ai: aiRepo,
     billing: createFakeBillingRepo(users),
     connect: connectRepo,
+    platformUsage: (() => {
+      const rows = new Map();
+      const getOrCreate = (dateStr) => {
+        if (!rows.has(dateStr)) {
+          rows.set(dateStr, { usageDate: dateStr, externalAiCalls: 0, cachedHits: 0 });
+        }
+        return rows.get(dateStr);
+      };
+      return {
+        async getToday(at = new Date()) {
+          return { ...getOrCreate(nairobiUsageDate(at)) };
+        },
+        async incrementExternalCalls(count = 1, at = new Date()) {
+          const r = getOrCreate(nairobiUsageDate(at));
+          r.externalAiCalls += count;
+          return { ...r };
+        },
+        async incrementCachedHits(count = 1, at = new Date()) {
+          const r = getOrCreate(nairobiUsageDate(at));
+          r.cachedHits += count;
+          return { ...r };
+        },
+      };
+    })(),
+
     /** @internal reach in tests */
     _tables: {
       users,

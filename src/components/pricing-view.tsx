@@ -23,17 +23,17 @@ const COPY = {
     cancel: "Cancel active plan",
     quotaLabel: (rem: number | null, lim: number | null) =>
       lim === null
-        ? "Unlimited tutor queries"
-        : `${rem ?? lim} of ${lim} tutor questions left today`,
+        ? "Unlimited study credits"
+        : `${rem ?? lim} of ${lim} study credits left today`,
     compareTitle: "What each tier includes",
     paymentsTitle: "Payment history",
     noPayments: "No M-Pesa checkout transactions yet.",
     rows: [
-      ["Grounded Tutor queries / day", "5", "100", "100"],
-      ["Academic Library daily lecture notes", "Free PDFs", "All PDFs", "All PDFs"],
-      ["Case briefs, citation graph & flashcards", "Included", "Included", "Included"],
-      ["IRAC practice & past papers", "Starter", "Full", "Full"],
-      ["Solo Moot Court & offline packs", "Starter", "Included", "Included"],
+      ["Daily Study Credits (resets 00:00 EAT)", "4", "25", "25 (40 Annual Pro)"],
+      ["Cached case briefs & flashcards", "Unlimited", "Unlimited", "Unlimited"],
+      ["IRAC practice & Solo Moot Court", "Starter", "Full", "Full + Critic"],
+      ["Turn into Notes + PDF export", "—", "Included", "Included"],
+      ["Onus Connect Pro & offline packs", "—", "—", "Included"],
     ],
   },
   sw: {
@@ -49,17 +49,17 @@ const COPY = {
     cancel: "Sitisha mpango wa sasa",
     quotaLabel: (rem: number | null, lim: number | null) =>
       lim === null
-        ? "Maswali yasiyo na kikomo"
-        : `Maswali ${rem ?? lim} kati ya ${lim} yamebaki leo`,
+        ? "Mikopo isiyo na kikomo"
+        : `Mikopo ${rem ?? lim} kati ya ${lim} imebaki leo`,
     compareTitle: "Kinachojumuishwa katika kila mpango",
     paymentsTitle: "Historia ya malipo",
     noPayments: "Hakuna miamala ya M-Pesa bado.",
     rows: [
-      ["Maswali ya Mkufunzi kwa siku", "5", "100", "100"],
-      ["Maelezo ya mihadhara (Academic Library)", "PDF za bure", "PDF zote", "PDF zote"],
-      ["Muhtasari wa kesi, grafu na kadi", "Imejumuishwa", "Imejumuishwa", "Imejumuishwa"],
-      ["Mazoezi ya IRAC na mitihani iliyopita", "Msingi", "Kamili", "Kamili"],
-      ["Moot Court na vifurushi vya nje ya mtandao", "Msingi", "Imejumuishwa", "Imejumuishwa"],
+      ["Mikopo ya Masomo kwa siku", "4", "25", "25 (40 Annual Pro)"],
+      ["Muhtasari wa kesi na kadi", "Bila kikomo", "Bila kikomo", "Bila kikomo"],
+      ["Mazoezi ya IRAC na Moot Court", "Msingi", "Kamili", "Kamili + Uhakiki"],
+      ["Hifadhi maelezo na pakua PDF", "—", "Imejumuishwa", "Imejumuishwa"],
+      ["Onus Connect Pro na vifurushi", "—", "—", "Imejumuishwa"],
     ],
   },
 } as const;
@@ -132,17 +132,17 @@ export function PricingView() {
           const unitLabel =
             kes === 0
               ? ""
-              : cycle === "exam_season"
+              : p.id === "exam_pass" || p.id === "exam_crunch"
                 ? lang === "sw"
-                  ? " / msimu"
-                  : " / exam season"
-                : p.id === "exam_crunch"
+                  ? " / siku 7"
+                  : " / 7 days"
+                : p.id === "semester_pass" || p.id === "semester_scholar"
                   ? lang === "sw"
-                    ? " / wiki"
-                    : " / week"
+                    ? " / siku 120"
+                    : " / 120 days"
                   : lang === "sw"
-                    ? " / mwezi"
-                    : " / month";
+                    ? " / siku 365"
+                    : " / 365 days";
           return (
             <article key={p.id} className={`pricing-card ${isCurrent ? "current" : ""}`}>
               <div className="pricing-card-head">

@@ -177,6 +177,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
 
   it("grounds tutor answers in verified Kenyan sources, refuses fictional cases, and isolates user chats", async () => {
     const { app, repos, studentA, studentB } = await build();
+    studentA.dailyCreditsRemaining = 25;
     const cookiesA = seedSession(repos, studentA);
     const cookiesB = seedSession(repos, studentB);
 
@@ -315,9 +316,8 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
 
   it("enforces student daily query limit from usage_settings", async () => {
     const { app, repos, studentA } = await build();
+    studentA.dailyCreditsRemaining = 1;
     const cookiesA = seedSession(repos, studentA);
-
-    await repos.adminConsole.updateUsageSettings({ studentDailyLimit: 1 });
 
     await request(app)
       .post("/api/chat/ask")
@@ -331,7 +331,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       .set("Cookie", cookiesA)
       .set(ORIGIN_HEADERS)
       .send({ unitId: "contract", mode: "explain_simply", question: "Explain Roscorla" })
-      .expect(429);
+      .expect(402);
 
     // Conversational meta questions also cannot bypass the daily limit
     await request(app)
@@ -339,14 +339,13 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       .set("Cookie", cookiesA)
       .set(ORIGIN_HEADERS)
       .send({ unitId: "all", mode: "explain_simply", question: "How accurate are you?" })
-      .expect(429);
+      .expect(402);
   });
 
   it("blocks concurrent parallel requests from racing past the daily quota", async () => {
     const { app, repos, studentA } = await build();
+    studentA.dailyCreditsRemaining = 2;
     const cookiesA = seedSession(repos, studentA);
-
-    await repos.adminConsole.updateUsageSettings({ studentDailyLimit: 2 });
 
     const results = await Promise.all(
       [1, 2, 3, 4].map((n) =>
@@ -362,7 +361,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
       ),
     );
     const statuses = results.map((r) => r.status).sort();
-    expect(statuses).toEqual([200, 200, 429, 429]);
+    expect(statuses).toEqual([200, 200, 402, 402]);
   });
 
   it("supports external OpenAI-compatible and OpenRouter providers cleanly via abstraction", async () => {
@@ -512,6 +511,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
 
   it("runs solo moot court rounds, tracks authorities, and produces scorecard", async () => {
     const { app, repos, studentA } = await build();
+    studentA.dailyCreditsRemaining = 25;
     const cookiesA = seedSession(repos, studentA);
 
     const started = await request(app)
@@ -566,6 +566,7 @@ describe("Phase 6 Legal AI Foundation & Solo Moot Court", () => {
 
   it("caches verified answers by normalized query and source set to skip repeat provider calls", async () => {
     const { app, repos, studentA, studentB } = await build();
+    studentA.dailyCreditsRemaining = 25;
     const cookiesA = seedSession(repos, studentA);
     const cookiesB = seedSession(repos, studentB);
 

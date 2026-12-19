@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { nextNairobiMidnight } from "../config/plans.js";
+
 /** @param {Date | string | null | undefined} v */
 const toIso = (v) => (v ? (v instanceof Date ? v.toISOString() : new Date(v).toISOString()) : null);
 
@@ -104,6 +106,125 @@ export function createBillingRepository(pool) {
         message: r.status_message,
         ...(r.mpesa_receipt ? { receipt: r.mpesa_receipt } : {}),
       };
+    },
+
+    /** @param {string} checkoutId */
+    async findCheckoutById(checkoutId) {
+      const [rows] = await pool.execute(
+        `SELECT user_id, checkout_id, plan_id, billing_cycle, amount_kes, status, mpesa_receipt, status_message
+         FROM payment_transactions
+         WHERE checkout_id = ?
+         LIMIT 1`,
+        [checkoutId],
+      );
+      if (!rows.length) return null;
+      const r = rows[0];
+      return {
+        userId: r.user_id,
+        checkoutId: r.checkout_id,
+        plan: r.plan_id,
+        billingCycle: r.billing_cycle,
+        amountKes: Number(r.amount_kes),
+        state: r.status,
+        message: r.status_message,
+        ...(r.mpesa_receipt ? { receipt: r.mpesa_receipt } : {}),
+      };
+    },
+
+    /** @param {string} checkoutId @param {string} message */
+    async failCheckout(checkoutId, message) {
+      await pool.execute(
+        `UPDATE payment_transactions
+         SET status = 'failed', status_message = ?
+         WHERE checkout_id = ? AND status = 'pending'`,
+        [message, checkoutId],
+      );
+    },
+
+    /**
+     * @param {{
+     *   checkoutId: string,
+     *   receipt?: string | null,
+     *   message: string,
+     *   planId: string,
+     *   durationDays: number,
+     *   dailyCredits: number,
+     *   amountKes: number
+     * }} entry
+     */
+    async completeCheckoutAndActivatePlan(entry) {
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        const [txRows] = await conn.execute(
+          `SELECT user_id, status FROM payment_transactions WHERE checkout_id = ? LIMIT 1 FOR UPDATE`,
+          [entry.checkoutId],
+        );
+        if (!txRows.length) {
+          await conn.rollback();
+          return null;
+        }
+        const { user_id: userId, status } = txRows[0];
+        if (status === "completed") {
+          await conn.commit();
+          return { userId, alreadyCompleted: true };
+        }
+
+        await conn.execute(
+          `UPDATE payment_transactions
+           SET status = 'completed', mpesa_receipt = ?, status_message = ?
+           WHERE checkout_id = ?`,
+          [entry.receipt ?? null, entry.message, entry.checkoutId],
+        );
+
+        const [userRows] = await conn.execute(
+          `SELECT plan_expires_at FROM users WHERE id = ? LIMIT 1 FOR UPDATE`,
+          [userId],
+        );
+        const nowMs = Date.now();
+        const existingExpMs = userRows[0]?.plan_expires_at
+          ? new Date(userRows[0].plan_expires_at).getTime()
+          : 0;
+        const baseMs = Math.max(nowMs, existingExpMs);
+        const newExpiresAt = new Date(baseMs + entry.durationDays * 86_400_000);
+        const resetAt = nextNairobiMidnight(new Date(nowMs));
+
+        await conn.execute(
+          `UPDATE users
+           SET plan_tier = ?,
+               subscription_tier = ?,
+               plan_expires_at = ?,
+               daily_credits_remaining = ?,
+               credits_reset_at = ?
+           WHERE id = ?`,
+          [
+            entry.planId,
+            entry.planId.toUpperCase(),
+            newExpiresAt,
+            entry.dailyCredits,
+            resetAt,
+            userId,
+          ],
+        );
+
+        await conn.execute(
+          `UPDATE subscriptions SET status = 'superseded' WHERE user_id = ? AND status = 'active'`,
+          [userId],
+        );
+        await conn.execute(
+          `INSERT INTO subscriptions (id, user_id, plan_id, billing_cycle, status, amount_kes, starts_at, expires_at)
+           VALUES (?, ?, ?, 'monthly', 'active', ?, NOW(3), ?)`,
+          [randomUUID(), userId, entry.planId, entry.amountKes, newExpiresAt],
+        );
+
+        await conn.commit();
+        return { userId, expiresAt: newExpiresAt.toISOString(), alreadyCompleted: false };
+      } catch (err) {
+        await conn.rollback();
+        throw err;
+      } finally {
+        conn.release();
+      }
     },
 
     /** @param {string} userId */

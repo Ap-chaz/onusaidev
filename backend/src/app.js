@@ -9,6 +9,7 @@ import { createEmbeddingsClient } from "./integrations/embeddings.js";
 import { createMalwareScanner } from "./integrations/scanner.js";
 import { createStorageClient } from "./integrations/storage.js";
 import { createAuthMiddleware } from "./middleware/auth.js";
+import { createCreditsMiddleware } from "./middleware/credits.js";
 import { csrfProtection } from "./middleware/csrf.js";
 import { createErrorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
@@ -121,6 +122,7 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   app.use(csrfProtection(config));
 
   const auth = createAuthMiddleware({ repos, config });
+  const credits = createCreditsMiddleware({ repos });
   app.use(auth.attachSession);
 
   const authService = createAuthService({ repos, config, mailer: mail, logger });
@@ -133,7 +135,7 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   });
   const academicService = createAcademicService({ repos, logger });
   const lecturerService = createLecturerService({ repos, logger });
-  const aiProvider = createAiProvider({ config, logger });
+  const aiProvider = createAiProvider({ config, logger, repos });
   const grader = createGradingService({ aiProvider, logger });
   const studyService = createStudyService({ repos, grader });
   const connectService = repos.connect
@@ -146,6 +148,7 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
     billingRepo: repos.billing,
     aiRepo: repos.ai,
     adminConsoleRepo: repos.adminConsole,
+    config,
   });
   const materialService = createMaterialService({
     repos,
@@ -177,10 +180,10 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
   app.use("/api/lecturer", lecturerRouter({ auth, lecturerService }));
   app.use("/api/billing", billingRouter({ auth, service: billingService }));
   if (connectService) {
-    app.use("/api/connect", connectRouter({ auth, connectService }));
+    app.use("/api/connect", connectRouter({ auth, connectService, credits }));
   }
-  app.use("/api", studyRouter({ auth, studyService }));
-  app.use("/api", aiRouter({ auth, aiService }));
+  app.use("/api", studyRouter({ auth, studyService, credits }));
+  app.use("/api", aiRouter({ auth, aiService, credits }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

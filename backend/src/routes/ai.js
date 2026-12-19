@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { createAiController } from "../controllers/ai.controller.js";
+import { isProblemQuestion } from "../integrations/problem-pipeline.js";
 import { createRateLimiter, userRateLimitMiddleware } from "../middleware/rate-limit.js";
 import { validate } from "../middleware/validate.js";
 import {
@@ -19,13 +20,15 @@ import {
  *
  * @param {{
  *   auth: ReturnType<typeof import("../middleware/auth.js").createAuthMiddleware>,
- *   aiService: ReturnType<typeof import("../services/ai.service.js").createAiService>
+ *   aiService: ReturnType<typeof import("../services/ai.service.js").createAiService>,
+ *   credits?: ReturnType<typeof import("../middleware/credits.js").createCreditsMiddleware>
  * }} deps
  */
-export function aiRouter({ auth, aiService }) {
+export function aiRouter({ auth, aiService, credits }) {
   const router = Router();
   const controller = createAiController({ aiService });
   const reqAuth = auth.requireAuth;
+  const reqCredits = credits?.requireCredits ?? (() => (_req, _res, next) => next());
   const chatBurst = userRateLimitMiddleware(
     createRateLimiter({ windowMs: 60_000, max: 12 }),
     "chat",
@@ -48,6 +51,10 @@ export function aiRouter({ auth, aiService }) {
     reqAuth,
     chatBurst,
     validate({ body: askTutorSchema }),
+    reqCredits(
+      (req) => (isProblemQuestion(req.body?.question, req.body?.mode) ? 3 : 1),
+      { deferDeduction: true },
+    ),
     controller.askTutor,
   );
   router.post(
@@ -55,6 +62,10 @@ export function aiRouter({ auth, aiService }) {
     reqAuth,
     chatBurst,
     validate({ body: askTutorSchema }),
+    reqCredits(
+      (req) => (isProblemQuestion(req.body?.question, req.body?.mode) ? 3 : 1),
+      { deferDeduction: true },
+    ),
     controller.askTutorStream,
   );
   router.post(
@@ -71,6 +82,7 @@ export function aiRouter({ auth, aiService }) {
     reqAuth,
     mootBurst,
     validate({ params: mootSessionIdParamSchema, body: submitMootRoundSchema }),
+    reqCredits(3),
     controller.submitMootRound,
   );
   router.delete(

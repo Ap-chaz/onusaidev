@@ -53,6 +53,7 @@ export function createErrorHandler(logger) {
         message: error.message,
         code: error.code,
         ...(error.fields ? { fields: error.fields } : {}),
+        ...(error.payload ?? {}),
       });
       return;
     }

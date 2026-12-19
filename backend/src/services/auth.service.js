@@ -5,6 +5,12 @@ import {
   forbidden,
   unauthorized,
 } from "../utils/app-error.js";
+import {
+  isDisposableEmailDomain,
+  normalizeEmailForUniqueness,
+  normalizeKenyanPhoneE164,
+} from "../utils/anti-abuse.js";
+import { FREE_DAILY_CREDITS, nextNairobiMidnight } from "../config/plans.js";
 import { decryptSecret, encryptSecret, sha256Hex } from "../utils/crypto.js";
 import { toUserDto } from "../utils/dto.js";
 import { hashPassword, needsRehash, verifyPassword } from "../utils/password.js";
@@ -69,18 +75,21 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
    */
   async function createSession(user, context) {
     const token = newOpaqueToken();
+    const tokenHash = sha256Hex(token);
     const idleMinutes =
       user.role === "ADMIN" ? config.sessionIdleAdminMinutes : config.sessionIdleStudentMinutes;
     const requiresSecondFactor = user.role === "ADMIN" && config.adminMfaRequired;
 
     await repos.sessions.create({
       userId: user.id,
-      tokenHash: sha256Hex(token),
+      tokenHash,
       ipAddress: context.ip ?? null,
       userAgent: context.userAgent?.slice(0, 255) ?? null,
       expiresAt: new Date(now().getTime() + idleMinutes * 60_000),
       mfaVerifiedAt: requiresSecondFactor ? null : now(),
     });
+
+    await repos.users.update(user.id, { activeSessionToken: tokenHash });
 
     return { token };
   }
@@ -135,9 +144,44 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
      */
     async register(input, context) {
       const email = input.email.trim().toLowerCase();
-      const existing = await repos.users.findByEmail(email);
+      if (isDisposableEmailDomain(email)) {
+        throw badRequest(
+          "Disposable or temporary email addresses are not permitted.",
+          "DISPOSABLE_EMAIL",
+        );
+      }
+
+      const normalizedEmail = normalizeEmailForUniqueness(email);
+      const existing =
+        (await repos.users.findByEmail(email)) ??
+        (typeof repos.users.findByNormalizedEmail === "function"
+          ? await repos.users.findByNormalizedEmail(normalizedEmail)
+          : null);
       if (existing) {
         throw conflict("An account with this email already exists.");
+      }
+
+      const phoneNumber = normalizeKenyanPhoneE164(input.phoneNumber);
+      if (!phoneNumber) {
+        throw badRequest(
+          "Enter a valid Kenyan mobile number (e.g. 07XX XXX XXX or 01XX XXX XXX).",
+          "INVALID_PHONE",
+        );
+      }
+      if (typeof repos.users.findByPhoneNumber === "function") {
+        const phoneMatch = await repos.users.findByPhoneNumber(phoneNumber);
+        if (phoneMatch) {
+          throw conflict("This phone number is already linked to an Onus AI account.");
+        }
+      }
+
+      const deviceHash = input.deviceHash?.trim() || null;
+      let freeCreditsEligible = true;
+      if (deviceHash && typeof repos.users.findByDeviceHash === "function") {
+        const existingDevice = await repos.users.findByDeviceHash(deviceHash);
+        if (existingDevice) {
+          freeCreditsEligible = false;
+        }
       }
 
       let resolvedInstitutionId = input.institutionId ?? null;
@@ -159,6 +203,12 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         institutionId: resolvedInstitutionId,
         studyLevel: input.studyLevel ?? null,
         language: input.language ?? "EN",
+        phoneNumber,
+        normalizedEmail,
+        deviceHash,
+        freeCreditsEligible,
+        dailyCreditsRemaining: 0,
+        creditsResetAt: nextNairobiMidnight(now()),
       });
 
       await issueVerificationOtp(user);
@@ -168,7 +218,9 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
         actorLabel: email,
         action: "auth.register",
         targetId: user.id,
-        detail: "Account created",
+        detail: freeCreditsEligible
+          ? "Account created"
+          : "Account created (device already has free credits)",
         ...context,
       });
 
@@ -532,6 +584,8 @@ export function createAuthService({ repos, config, mailer, logger, now = () => n
       await repos.users.update(record.userId, {
         emailVerifiedAt: now(),
         status: "ACTIVE",
+        dailyCreditsRemaining: targetUser.freeCreditsEligible !== false ? FREE_DAILY_CREDITS : 0,
+        creditsResetAt: nextNairobiMidnight(now()),
       });
       await repos.verifyTokens.markUsed(record.id, now());
 

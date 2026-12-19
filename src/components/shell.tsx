@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -28,6 +28,7 @@ import { api, AUTH_API_LIVE, USE_MOCK_API } from "@/services/api";
 import { chatQuery } from "@/lib/onus";
 import type { UserRole } from "@/types/api";
 import { useAuth } from "./auth";
+import { MpesaModal } from "./settings/mpesa-modal";
 import { Disclaimer, Mark, Loading } from "./common";
 import { JurisdictionPill } from "./layout/jurisdiction";
 import { LowDataSync, usePrefs } from "./prefs";
@@ -48,6 +49,15 @@ export function AppShell() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const client = useQueryClient();
+  const [paywallPlan, setPaywallPlan] = useState<"exam_pass" | "semester_pass" | "annual_pro" | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const onCredits = () => setPaywallPlan("exam_pass");
+    window.addEventListener("onus:insufficient-credits", onCredits);
+    return () => window.removeEventListener("onus:insufficient-credits", onCredits);
+  }, []);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const chats = useQuery({ ...chatQuery, enabled: Boolean(user) });
@@ -337,7 +347,18 @@ export function AppShell() {
                 }}
               >
                 <Sparkles size={15} />
-                Plans &amp; Pricing ({user?.subscriptionTier === "semester_scholar" ? "Student" : user?.subscriptionTier === "exam_crunch" ? "Exam Pass" : "Free"})
+                Plans &amp; Pricing (
+                {user?.subscriptionTier === "semester_pass" ||
+                user?.subscriptionTier === "semester_scholar"
+                  ? "Semester Pass"
+                  : user?.subscriptionTier === "exam_pass" ||
+                      user?.subscriptionTier === "exam_crunch"
+                    ? "Exam Pass"
+                    : user?.subscriptionTier === "annual_pro" ||
+                        user?.subscriptionTier === "institutional"
+                      ? "Annual Pro"
+                      : "Free"}
+                )
               </Link>
               <Link
                 to="/app/settings"
@@ -400,6 +421,13 @@ export function AppShell() {
         <div className="workspace-top">
           <span className="micro">A LITTLE CLARITY. A STRONGER FOUNDATION.</span>
           <span className="top-right">
+            {user && (
+              <Link to="/app/pricing" className="credits-pill" title="Daily Study Credits">
+                {user.role === "admin"
+                  ? "Credits: Unlimited"
+                  : `Credits: ${user.dailyCreditsRemaining ?? 4} / ${user.dailyCreditsLimit ?? 4} today`}
+              </Link>
+            )}
             <Link to="/app/pricing" className="header-pricing-link">
               Pricing
             </Link>
@@ -407,9 +435,38 @@ export function AppShell() {
             <JurisdictionPill />
           </span>
         </div>
+        {user &&
+          (user.planTier ?? user.subscriptionTier) === "free" &&
+          user.freeCreditsEligible === false && (
+            <div className="device-credits-banner" role="note">
+              <span>
+                Free daily AI credits are already active on another account on this device. You can
+                still use cached case briefs &amp; flashcards for free, or unlock 25 credits/day
+                with a KES 150 Exam Pass.
+              </span>
+              <button
+                type="button"
+                className="ink-button"
+                onClick={() => setPaywallPlan("exam_pass")}
+              >
+                Unlock 25 credits/day
+              </button>
+            </div>
+          )}
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>
+        {paywallPlan && (
+          <MpesaModal
+            initial={paywallPlan}
+            onClose={() => setPaywallPlan(null)}
+            onPaid={async () => {
+              setPaywallPlan(null);
+              await client.invalidateQueries({ queryKey: ["session"] });
+              await client.invalidateQueries({ queryKey: ["billing-subscription"] });
+            }}
+          />
+        )}
         <footer className="app-footer">
           <Disclaimer />
           <span className="micro">

@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Clock } from "lucide-react";
 import { api } from "@/services/api";
 import type { BillingCycle, MpesaCheckoutRequest, MpesaPaymentStatus } from "@/types/api";
+import { useAuth } from "../auth";
 import { Modal } from "../common";
 
 const PLANS: {
@@ -11,14 +12,19 @@ const PLANS: {
   examSeasonLabel: string;
 }[] = [
   {
-    id: "semester_scholar",
-    monthlyLabel: "Student — KES 200 / month",
-    examSeasonLabel: "Student — KES 500 / exam season",
+    id: "exam_pass",
+    monthlyLabel: "7-Day Exam Pass — KES 150 (25 credits/day)",
+    examSeasonLabel: "7-Day Exam Pass — KES 150 (25 credits/day)",
   },
   {
-    id: "exam_crunch",
-    monthlyLabel: "Exam Pass — KES 150 / week",
-    examSeasonLabel: "Exam Pass — KES 400 / exam season",
+    id: "semester_pass",
+    monthlyLabel: "120-Day Semester Pass — KES 750 (25 credits/day)",
+    examSeasonLabel: "120-Day Semester Pass — KES 750 (25 credits/day)",
+  },
+  {
+    id: "annual_pro",
+    monthlyLabel: "KSL & Annual Pro — KES 2,800 (40 credits/day)",
+    examSeasonLabel: "KSL & Annual Pro — KES 2,800 (40 credits/day)",
   },
 ];
 
@@ -33,8 +39,9 @@ export function MpesaModal({
   onClose: () => void;
   onPaid: () => void;
 }) {
+  const { user } = useAuth();
   const [plan, setPlan] = useState<MpesaCheckoutRequest["plan"]>(initial);
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(user?.phoneNumber ?? "");
   const [status, setStatus] = useState<MpesaPaymentStatus | null>(null);
   const start = useMutation({
     mutationFn: api.initiateStk,

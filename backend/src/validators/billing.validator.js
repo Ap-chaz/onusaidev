@@ -22,7 +22,13 @@ export const stkCheckoutSchema = z.object({
     .refine((v) => normalizeKenyanPhone(v) !== null, {
       message: "Enter a valid Kenyan mobile number (e.g. 07XX XXX XXX or +254 7XX XXX XXX).",
     }),
-  plan: z.enum(["exam_crunch", "semester_scholar"]),
+  plan: z.enum([
+    "exam_pass",
+    "semester_pass",
+    "annual_pro",
+    "exam_crunch",
+    "semester_scholar",
+  ]),
   billingCycle: z.enum(["monthly", "exam_season"]).optional().default("monthly"),
 });
 

@@ -59,6 +59,15 @@ function errorFromPayload(payload: unknown): Error {
 export async function readApiError(response: Response): Promise<Error> {
   try {
     const payload: unknown = await response.json();
+    if (
+      response.status === 402 &&
+      typeof window !== "undefined" &&
+      payload &&
+      typeof payload === "object" &&
+      (payload as { code?: unknown }).code === "INSUFFICIENT_CREDITS"
+    ) {
+      window.dispatchEvent(new CustomEvent("onus:insufficient-credits", { detail: payload }));
+    }
     return errorFromPayload(payload);
   } catch {
     return errorFromPayload(null);

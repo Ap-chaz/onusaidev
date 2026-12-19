@@ -24,11 +24,22 @@ export function createAuthMiddleware({ repos, config }) {
         return;
       }
 
-      const user = await repos.users.findById(session.userId);
-      if (!user) {
+      const rawUser = await repos.users.findById(session.userId);
+      if (!rawUser) {
         next();
         return;
       }
+
+      if (rawUser.activeSessionToken && session.tokenHash !== rawUser.activeSessionToken) {
+        req.sessionReplaced = true;
+        next();
+        return;
+      }
+
+      const user =
+        typeof repos.users.refreshCreditsAndPlan === "function"
+          ? await repos.users.refreshCreditsAndPlan(rawUser, new Date())
+          : rawUser;
 
       const time = Date.now();
       const absoluteMs = config.sessionAbsoluteDays * 24 * 60 * 60 * 1000;
@@ -68,6 +79,16 @@ export function createAuthMiddleware({ repos, config }) {
 
   /** @type {import("express").RequestHandler} */
   function requireAuth(req, _res, next) {
+    if (req.sessionReplaced) {
+      next(
+        new AppError(
+          401,
+          "SESSION_REPLACED",
+          "Your session was signed in on another device. Please sign in again.",
+        ),
+      );
+      return;
+    }
     if (!req.user || !req.session) {
       next(unauthorized());
       return;

@@ -1,3 +1,5 @@
+import { normalizePlanTier, resolvePlanDailyCredits } from "../config/plans.js";
+
 /**
  * Public shape of a user. Roles, statuses and tiers are lower case, matching the frontend DTOs.
  * Password hash, TOTP secret and lockout counters never leave the service.
@@ -17,6 +19,13 @@ export function toUserDto(user) {
     language: String(user.language ?? "EN").toLowerCase(),
     lowDataMode: Boolean(user.lowDataMode),
     subscriptionTier: String(user.subscriptionTier ?? "FREE").toLowerCase(),
+    planTier: normalizePlanTier(user.planTier ?? user.subscriptionTier),
+    planExpiresAt: user.planExpiresAt ?? null,
+    dailyCreditsRemaining: Number(user.dailyCreditsRemaining ?? 4),
+    dailyCreditsLimit: resolvePlanDailyCredits(user),
+    creditsResetAt: user.creditsResetAt ?? null,
+    freeCreditsEligible: user.freeCreditsEligible !== false,
+    phoneNumber: user.phoneNumber ?? null,
     mfaEnabled: Boolean(user.mfaEnabled),
     createdAt: user.createdAt ?? null,
   };

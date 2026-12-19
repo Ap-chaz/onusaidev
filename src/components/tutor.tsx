@@ -114,9 +114,13 @@ export function Composer({
             onChange={setQuestion}
             onTranscript={(spoken) => setQuestion(appendTranscript(question, spoken))}
           />
+          <span className="credit-cost-badge" title="Cached answers cost 0 credits">
+            {mode === "exam_answer" && question.trim().length >= 140 ? "3 credits" : "1 credit"}
+          </span>
           <button
             className="send-button"
             aria-label="Send question"
+            title={mode === "exam_answer" && question.trim().length >= 140 ? "Send (3 credits)" : "Send (1 credit)"}
             disabled={busy || !question.trim()}
           >
             <ArrowUp size={20} />

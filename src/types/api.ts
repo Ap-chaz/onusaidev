@@ -3,7 +3,14 @@ export type StudyLevel = "LLB_1" | "LLB_2" | "LLB_3" | "LLB_4" | "KSL_ATP";
 export type TutorMode = "explain_simply" | "exam_answer" | "case_brief" | "socratic" | "moot";
 export type VerificationStatus = "verified" | "partial" | "not_found";
 export type Language = "en" | "sw";
-export type SubscriptionTier = "free" | "exam_crunch" | "semester_scholar" | "institutional";
+export type SubscriptionTier =
+  | "free"
+  | "exam_pass"
+  | "semester_pass"
+  | "annual_pro"
+  | "exam_crunch"
+  | "semester_scholar"
+  | "institutional";
 export type TreatmentStatus = "followed" | "distinguished" | "overruled" | "good_law";
 
 export interface UserProfile {
@@ -16,6 +23,13 @@ export interface UserProfile {
   language: Language;
   lowDataMode: boolean;
   subscriptionTier: SubscriptionTier;
+  planTier?: SubscriptionTier;
+  planExpiresAt?: string | null;
+  dailyCreditsRemaining?: number;
+  dailyCreditsLimit?: number | null;
+  creditsResetAt?: string | null;
+  freeCreditsEligible?: boolean;
+  phoneNumber?: string | null;
   emailVerified?: boolean;
   mfaEnabled?: boolean;
   mfaPending?: boolean;
@@ -689,6 +703,8 @@ export interface RegisterRequest {
   fullName: string;
   email: string;
   password: string;
+  phoneNumber: string;
+  deviceHash?: string;
   institution?: string;
   studyLevel: StudyLevel;
 }

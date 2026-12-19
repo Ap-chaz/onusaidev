@@ -129,6 +129,13 @@ interface BackendUserDto {
   language?: string | null;
   lowDataMode?: boolean;
   subscriptionTier?: string | null;
+  planTier?: string | null;
+  planExpiresAt?: string | null;
+  dailyCreditsRemaining?: number;
+  dailyCreditsLimit?: number | null;
+  creditsResetAt?: string | null;
+  freeCreditsEligible?: boolean;
+  phoneNumber?: string | null;
   emailVerified?: boolean;
   mfaEnabled?: boolean;
 }
@@ -213,8 +220,19 @@ function toUserProfile(
     language: (user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en",
     lowDataMode: Boolean(user.lowDataMode),
     subscriptionTier: (
-      user.subscriptionTier ?? "FREE"
+      user.planTier ?? user.subscriptionTier ?? "FREE"
     ).toLowerCase() as UserProfile["subscriptionTier"],
+    ...(user.planTier ? { planTier: user.planTier.toLowerCase() as UserProfile["subscriptionTier"] } : {}),
+    ...(user.planExpiresAt !== undefined ? { planExpiresAt: user.planExpiresAt } : {}),
+    ...(user.dailyCreditsRemaining !== undefined
+      ? { dailyCreditsRemaining: user.dailyCreditsRemaining }
+      : {}),
+    ...(user.dailyCreditsLimit !== undefined ? { dailyCreditsLimit: user.dailyCreditsLimit } : {}),
+    ...(user.creditsResetAt !== undefined ? { creditsResetAt: user.creditsResetAt } : {}),
+    ...(user.freeCreditsEligible !== undefined
+      ? { freeCreditsEligible: user.freeCreditsEligible }
+      : {}),
+    ...(user.phoneNumber !== undefined ? { phoneNumber: user.phoneNumber } : {}),
     emailVerified: Boolean(user.emailVerified),
     mfaEnabled: Boolean(user.mfaEnabled),
     ...(sessionFlags?.mfaPending !== undefined ? { mfaPending: sessionFlags.mfaPending } : {}),
@@ -267,6 +285,8 @@ export const api = {
       fullName: data.fullName,
       email: data.email,
       password: data.password,
+      phoneNumber: data.phoneNumber,
+      ...(data.deviceHash ? { deviceHash: data.deviceHash } : {}),
       institution: data.institution,
       studyLevel: data.studyLevel,
     });

@@ -107,6 +107,7 @@ describe("registration", () => {
         email: "New.Student@Onus.test",
         fullName: "New Student",
         password: "a very long passphrase",
+        phoneNumber: "0712345678",
       });
 
     expect(response.status).toBe(201);
@@ -135,7 +136,12 @@ describe("registration", () => {
     const response = await agent
       .post("/api/auth/register")
       .set("X-CSRF-Token", token)
-      .send({ email: existing.email, fullName: "Copy Cat", password: "another long passphrase" });
+      .send({
+        email: existing.email,
+        fullName: "Copy Cat",
+        password: "another long passphrase",
+        phoneNumber: "0712345679",
+      });
 
     expect(response.status).toBe(409);
     expect(response.body.code).toBe("CONFLICT");
@@ -446,6 +452,7 @@ describe("admin MFA", () => {
         email: "otp.student@jkuat.ac.ke",
         fullName: "OTP Student",
         password: PASSWORD,
+        phoneNumber: "0722345678",
         studyLevel: "LLB_1",
       });
     expect(reg.status).toBe(201);

@@ -45,13 +45,15 @@ import {
  *
  * @param {{
  *   auth: ReturnType<typeof import("../middleware/auth.js").createAuthMiddleware>,
- *   studyService: ReturnType<typeof import("../services/study.service.js").createStudyService>
+ *   studyService: ReturnType<typeof import("../services/study.service.js").createStudyService>,
+ *   credits?: ReturnType<typeof import("../middleware/credits.js").createCreditsMiddleware>
  * }} deps
  */
-export function studyRouter({ auth, studyService }) {
+export function studyRouter({ auth, studyService, credits }) {
   const router = Router();
   const controller = createStudyController({ studyService });
   const reqAuth = auth.requireAuth;
+  const reqCredits = credits?.requireCredits ?? (() => (_req, _res, next) => next());
   const iracBurst = userRateLimitMiddleware(
     createRateLimiter({ windowMs: 60_000, max: 8 }),
     "irac",
@@ -127,6 +129,7 @@ export function studyRouter({ auth, studyService }) {
     reqAuth,
     quizBurst,
     validate({ body: submitQuizSchema }),
+    reqCredits((req) => (req.body?.answerText ? 1 : 0)),
     controller.submitQuiz,
   );
   router.get("/past-papers", reqAuth, controller.getPastPapers);
@@ -135,6 +138,7 @@ export function studyRouter({ auth, studyService }) {
     reqAuth,
     iracBurst,
     validate({ body: reviewIracSchema }),
+    reqCredits(3),
     controller.reviewIrac,
   );
   router.get("/irac/attempts", reqAuth, controller.getIracAttempts);

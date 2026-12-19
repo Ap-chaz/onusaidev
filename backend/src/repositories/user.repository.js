@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { nextNairobiMidnight, normalizePlanTier, resolvePlanDailyCredits } from "../config/plans.js";
 import { userRow } from "../db/mappers.js";
 
 /** Column allowlist for updates. Keys never come from a request body directly. */
@@ -15,6 +16,15 @@ const UPDATABLE = Object.freeze({
   language: "language",
   lowDataMode: "low_data_mode",
   subscriptionTier: "subscription_tier",
+  planTier: "plan_tier",
+  planExpiresAt: "plan_expires_at",
+  dailyCreditsRemaining: "daily_credits_remaining",
+  creditsResetAt: "credits_reset_at",
+  activeSessionToken: "active_session_token",
+  phoneNumber: "phone_number",
+  normalizedEmail: "normalized_email",
+  deviceHash: "device_hash",
+  freeCreditsEligible: "free_credits_eligible",
   lastLoginAt: "last_login_at",
   passwordChangedAt: "password_changed_at",
   failedLoginCount: "failed_login_count",
@@ -63,15 +73,46 @@ export function createUserRepository(pool) {
       return userRow(rows[0]);
     },
 
+    /** @param {string} normalizedEmail */
+    async findByNormalizedEmail(normalizedEmail) {
+      const [rows] = await pool.execute(
+        "SELECT * FROM users WHERE normalized_email = ? LIMIT 1",
+        [normalizedEmail],
+      );
+      return userRow(rows[0]);
+    },
+
+    /** @param {string} phoneNumber */
+    async findByPhoneNumber(phoneNumber) {
+      const [rows] = await pool.execute("SELECT * FROM users WHERE phone_number = ? LIMIT 1", [
+        phoneNumber,
+      ]);
+      return userRow(rows[0]);
+    },
+
+    /** @param {string} deviceHash */
+    async findByDeviceHash(deviceHash) {
+      const [rows] = await pool.execute("SELECT * FROM users WHERE device_hash = ? LIMIT 1", [
+        deviceHash,
+      ]);
+      return userRow(rows[0]);
+    },
+
     /**
      * @param {{ email: string, fullName: string, passwordHash: string, status?: string,
-     *   language?: string, institutionId?: string | null, studyLevel?: string | null }} data
+     *   language?: string, institutionId?: string | null, studyLevel?: string | null,
+     *   phoneNumber?: string | null, normalizedEmail?: string | null, deviceHash?: string | null,
+     *   freeCreditsEligible?: boolean, dailyCreditsRemaining?: number, creditsResetAt?: Date }} data
      */
     async create(data) {
       const id = randomUUID();
       await pool.execute(
-        `INSERT INTO users (id, email, password_hash, full_name, role, status, language, institution_id, study_level)
-         VALUES (?, ?, ?, ?, 'STUDENT', ?, ?, ?, ?)`,
+        `INSERT INTO users (
+           id, email, password_hash, full_name, role, status, language, institution_id, study_level,
+           phone_number, normalized_email, device_hash, free_credits_eligible,
+           daily_credits_remaining, credits_reset_at
+         )
+         VALUES (?, ?, ?, ?, 'STUDENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           data.email,
@@ -81,6 +122,12 @@ export function createUserRepository(pool) {
           data.language ?? "EN",
           data.institutionId ?? null,
           data.studyLevel ?? null,
+          data.phoneNumber ?? null,
+          data.normalizedEmail ?? null,
+          data.deviceHash ?? null,
+          data.freeCreditsEligible === false ? 0 : 1,
+          data.dailyCreditsRemaining ?? 4,
+          data.creditsResetAt ?? nextNairobiMidnight(),
         ],
       );
       return findById(id);
@@ -127,6 +174,65 @@ export function createUserRepository(pool) {
       const { where, values } = buildFilters(filters);
       const [rows] = await pool.execute(`SELECT COUNT(*) AS total FROM users ${where}`, values);
       return Number(rows[0]?.total ?? 0);
+    },
+
+    /**
+     * Auto-downgrade expired paid plans and reset daily credits at 00:00 Africa/Nairobi.
+     *
+     * @param {any} user
+     * @param {Date} [at]
+     */
+    async refreshCreditsAndPlan(user, at = new Date()) {
+      if (!user) return null;
+      const tier = normalizePlanTier(user.planTier ?? user.subscriptionTier);
+      const expired =
+        tier !== "free" &&
+        user.planExpiresAt &&
+        new Date(user.planExpiresAt).getTime() <= at.getTime();
+      const needsReset =
+        !user.creditsResetAt || at.getTime() >= new Date(user.creditsResetAt).getTime();
+
+      if (!expired && !needsReset) return user;
+
+      const nextTier = expired ? "free" : tier;
+      const nextAllowance = resolvePlanDailyCredits({ ...user, planTier: nextTier }) ?? 4;
+      const patch = {
+        ...(expired ? { planTier: "free", subscriptionTier: "FREE", planExpiresAt: null } : {}),
+        dailyCreditsRemaining: nextAllowance,
+        creditsResetAt: nextNairobiMidnight(at),
+      };
+      return this.update(user.id, patch);
+    },
+
+    /**
+     * Atomically deduct `cost` credits if sufficient balance remains.
+     *
+     * @param {string} userId
+     * @param {number} cost
+     */
+    async deductCredits(userId, cost) {
+      const [result] = await pool.execute(
+        `UPDATE users
+         SET daily_credits_remaining = daily_credits_remaining - ?
+         WHERE id = ? AND daily_credits_remaining >= ?`,
+        [cost, userId, cost],
+      );
+      const fresh = await findById(userId);
+      return { ok: Number(result.affectedRows ?? 0) > 0, user: fresh };
+    },
+
+    /**
+     * Refund `cost` credits (e.g. when external AI providers fail and fallback runs).
+     *
+     * @param {string} userId
+     * @param {number} cost
+     */
+    async refundCredits(userId, cost) {
+      await pool.execute(
+        "UPDATE users SET daily_credits_remaining = daily_credits_remaining + ? WHERE id = ?",
+        [cost, userId],
+      );
+      return findById(userId);
     },
   };
 }

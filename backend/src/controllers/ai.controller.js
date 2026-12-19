@@ -27,7 +27,11 @@ export function createAiController({ aiService }) {
 
     /** @type {import("express").RequestHandler} */
     async askTutor(req, res) {
-      res.json({ data: await aiService.askTutor(req.user, req.body) });
+      res.json({
+        data: await aiService.askTutor(req.user, req.body, {
+          creditDeduction: req.creditDeduction,
+        }),
+      });
     },
 
     /**
@@ -58,6 +62,7 @@ export function createAiController({ aiService }) {
       };
       try {
         await aiService.askTutor(req.user, req.body, {
+          creditDeduction: req.creditDeduction,
           onEvent: (e) => send(e.type, e.type === "final" ? { data: e.data } : e.data),
         });
         if (started) res.end();

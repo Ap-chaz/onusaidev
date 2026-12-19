@@ -6,6 +6,7 @@ import { createBillingRepository } from "./billing.repository.js";
 import { createConnectRepository } from "./connect.repository.js";
 import { createLecturerRepository } from "./lecturer.repository.js";
 import { createMaterialRepository } from "./material.repository.js";
+import { createPlatformUsageRepository } from "./platform-usage.repository.js";
 import { createRecoveryCodeRepository } from "./recovery-code.repository.js";
 import { createSessionRepository } from "./session.repository.js";
 import { createStudyRepository } from "./study.repository.js";
@@ -33,5 +34,6 @@ export function createRepositories(pool) {
     ai: createAiRepository(pool),
     billing: createBillingRepository(pool),
     connect: createConnectRepository(pool),
+    platformUsage: createPlatformUsageRepository(pool),
   };
 }

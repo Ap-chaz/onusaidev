@@ -31,10 +31,11 @@ import {
  *   connectService: ReturnType<typeof import("../services/connect.service.js").createConnectService>
  * }} deps
  */
-export function connectRouter({ auth, connectService }) {
+export function connectRouter({ auth, connectService, credits }) {
   const router = Router();
   const controller = createConnectController({ connectService });
   const reqAuth = auth.requireAuth;
+  const reqCredits = credits?.requireCredits ?? (() => (_req, _res, next) => next());
 
   const postBurst = userRateLimitMiddleware(
     createRateLimiter({ windowMs: 60_000, max: 6 }),
@@ -143,6 +144,7 @@ export function connectRouter({ auth, connectService }) {
     "/challenges/:id/entries",
     reqAuth,
     validate({ params: challengeIdParamSchema, body: submitChallengeEntrySchema }),
+    reqCredits(1),
     controller.submitChallengeEntry,
   );
   router.put(
@@ -170,6 +172,7 @@ export function connectRouter({ auth, connectService }) {
     "/peer-reviews/:id/submit",
     reqAuth,
     validate({ params: peerReviewIdParamSchema, body: submitPeerReviewSchema }),
+    reqCredits(1),
     controller.submitPeerReview,
   );
 

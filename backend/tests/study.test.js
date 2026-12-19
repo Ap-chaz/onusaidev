@@ -294,6 +294,7 @@ describe("Phase 5B Student Study API", () => {
 
   it("grades quizzes without exposing answer keys, scores IRAC, and schedules flashcards", async () => {
     const { app, repos, studentA } = await build();
+    studentA.dailyCreditsRemaining = 25;
     const cookies = seedSession(repos, studentA);
 
     const quiz = await request(app)

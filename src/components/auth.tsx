@@ -3,6 +3,7 @@ import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, ArrowLeft, Check, Copy, Eye, EyeOff } from "lucide-react";
 import { api, AUTH_API_LIVE, USE_MOCK_API } from "@/services/api";
+import { getDeviceHash } from "@/lib/device-fingerprint";
 import { onUnauthorized } from "@/services/http";
 import { syncLiveSessionUser } from "@/mocks/legalData";
 import type { UserProfile, UserRole, StudyLevel } from "@/types/api";
@@ -111,6 +112,8 @@ export function AuthScreen({
                 fullName: String(data.get("name")),
                 email,
                 password: String(data.get("password")),
+                phoneNumber: String(data.get("phoneNumber")),
+                deviceHash: getDeviceHash(),
                 institution: String(data.get("institution")),
                 studyLevel: String(data.get("level")) as StudyLevel,
               })
@@ -156,10 +159,22 @@ export function AuthScreen({
         {USE_MOCK_API && !AUTH_API_LIVE && <span className="demo-badge">Demo Corpus Active</span>}
         <form onSubmit={submit}>
           {kind === "signup" && (
-            <label>
-              Full name
-              <input name="name" autoComplete="name" required placeholder="Your full name" />
-            </label>
+            <>
+              <label>
+                Full name
+                <input name="name" autoComplete="name" required placeholder="Your full name" />
+              </label>
+              <label>
+                Kenyan mobile number (M-Pesa)
+                <input
+                  name="phoneNumber"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  placeholder="07XX XXX XXX or 01XX XXX XXX"
+                />
+              </label>
+            </>
           )}
           <label>
             Email address

@@ -24,6 +24,7 @@ export function billingRouter({ auth, service }) {
     controller.getStkStatus,
   );
   router.post("/cancel", auth.requireAuth, controller.cancelSubscription);
+  router.post("/intasend/webhook", controller.intasendWebhook);
 
   return router;
 }

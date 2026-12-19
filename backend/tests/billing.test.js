@@ -56,7 +56,7 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
     const cookies = seedSession(repos, student);
 
     const plans = await request(app).get("/api/billing/plans").expect(200);
-    expect(plans.body.data).toHaveLength(3);
+    expect(plans.body.data).toHaveLength(4);
     expect(plans.body.data[0].id).toBe("free");
 
     const sub = await request(app)
@@ -64,15 +64,15 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
       .set("Cookie", cookies)
       .expect(200);
     expect(sub.body.data.tier).toBe("free");
-    expect(sub.body.data.dailyLimit).toBe(5);
-    expect(sub.body.data.remainingToday).toBe(5);
+    expect(sub.body.data.dailyLimit).toBe(4);
+    expect(sub.body.data.remainingToday).toBe(4);
 
     // Invalid Kenyan phone rejected
     await request(app)
       .post("/api/billing/mpesa/stk")
       .set("Cookie", cookies)
       .set(ORIGIN_HEADERS)
-      .send({ phone: "12345", plan: "exam_crunch", billingCycle: "exam_season" })
+      .send({ phone: "12345", plan: "exam_pass", billingCycle: "monthly" })
       .expect(400);
 
     // Valid Kenyan phone creates a pending transaction (never fake-confirmed)
@@ -80,10 +80,10 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
       .post("/api/billing/mpesa/stk")
       .set("Cookie", cookies)
       .set(ORIGIN_HEADERS)
-      .send({ phone: "0712 345 678", plan: "exam_crunch", billingCycle: "exam_season" })
+      .send({ phone: "0712 345 678", plan: "exam_pass", billingCycle: "monthly" })
       .expect(201);
     expect(stk.body.data.state).toBe("pending");
-    expect(stk.body.data.amountKes).toBe(400);
+    expect(stk.body.data.amountKes).toBe(150);
 
     const status = await request(app)
       .get(`/api/billing/mpesa/stk/${stk.body.data.checkoutId}`)
@@ -94,7 +94,8 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
 
   it("cancels an active subscription back to free tier", async () => {
     const { app, repos, student } = await build();
-    student.subscriptionTier = "SEMESTER_SCHOLAR";
+    student.subscriptionTier = "SEMESTER_PASS";
+    student.planTier = "semester_pass";
     const cookies = seedSession(repos, student);
 
     const cancelled = await request(app)
@@ -103,6 +104,6 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
       .set(ORIGIN_HEADERS)
       .expect(200);
     expect(cancelled.body.data.tier).toBe("free");
-    expect(cancelled.body.data.dailyLimit).toBe(5);
+    expect(cancelled.body.data.dailyLimit).toBe(4);
   });
 });
