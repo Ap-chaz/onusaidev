@@ -284,11 +284,7 @@ export function createAiProvider({ config, logger, repos = null }) {
     if (signal?.aborted) {
       throw signal.reason ?? new Error("Request cancelled.");
     }
-    const baseCandidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
-    const candidates =
-      imageDataUrl && !baseCandidates.includes("meta-llama/llama-4-scout-17b-16e-instruct")
-        ? [...baseCandidates, "meta-llama/llama-4-scout-17b-16e-instruct"]
-        : baseCandidates;
+    const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
     let lastError = null;
     const safeHistory = Array.isArray(historyMessages)
       ? historyMessages
@@ -321,11 +317,7 @@ export function createAiProvider({ config, logger, repos = null }) {
         : remainingMs;
       const perAttemptMs = Math.max(1500, Math.min(attemptTimeoutMs, candidateBudgetMs));
       const target = resolveProviderEndpoint(config, candidateModel);
-      if (
-        imageDataUrl &&
-        target.provider === "groq" &&
-        !/llama-4-(?:scout|maverick)/i.test(target.model)
-      ) {
+      if (imageDataUrl && target.provider === "groq") {
         continue;
       }
       if (!target.apiKey) {
@@ -996,7 +988,7 @@ export function createAiProvider({ config, logger, repos = null }) {
     async extractTextFromImage(imageDataUrl, question = "", { signal } = {}) {
       if (!isExternal || !hasAnyExternalKey || !imageDataUrl) return "";
       const activeModel =
-        config.aiModelProblem ?? resolveModelForMode(config, "exam_answer", false);
+        config.aiModelSimple ?? resolveModelForMode(config, "explain_simply", false);
       try {
         const text = await callExternal({
           model: activeModel,

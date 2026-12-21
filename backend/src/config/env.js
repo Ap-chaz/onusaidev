@@ -349,7 +349,7 @@ export function loadEnv(source = process.env) {
           ? [
               "gemini-3.1-flash-lite-preview",
               "openai/gpt-oss-20b",
-              "llama-3.1-8b-instant",
+              "openai/gpt-oss-120b",
             ]
           : [],
     globalExternalAiDailyLimit: env.GLOBAL_EXTERNAL_AI_DAILY_LIMIT,
