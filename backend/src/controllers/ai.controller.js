@@ -30,6 +30,7 @@ export function createAiController({ aiService }) {
       res.json({
         data: await aiService.askTutor(req.user, req.body, {
           creditDeduction: req.creditDeduction,
+          attachment: req.file ?? null,
         }),
       });
     },
@@ -42,8 +43,13 @@ export function createAiController({ aiService }) {
     async askTutorStream(req, res, next) {
       let started = false;
       let closed = false;
+      let completed = false;
+      const ac = new AbortController();
       res.on("close", () => {
         closed = true;
+        if (!completed) {
+          ac.abort(new Error("Request cancelled by client."));
+        }
       });
       const start = () => {
         if (started) return;
@@ -56,17 +62,24 @@ export function createAiController({ aiService }) {
         res.flushHeaders?.();
       };
       const send = (event, data) => {
-        if (closed) return;
+        if (closed || ac.signal.aborted) return;
         start();
         res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       };
       try {
         await aiService.askTutor(req.user, req.body, {
           creditDeduction: req.creditDeduction,
+          attachment: req.file ?? null,
+          signal: ac.signal,
           onEvent: (e) => send(e.type, e.type === "final" ? { data: e.data } : e.data),
         });
-        if (started) res.end();
+        completed = true;
+        if (started && !closed) res.end();
       } catch (err) {
+        if (ac.signal.aborted || closed) {
+          if (started) res.end();
+          return;
+        }
         if (!started) return next(err);
         send("error", {
           code: err?.code ?? "STREAM_FAILED",

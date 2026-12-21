@@ -71,6 +71,67 @@ export function createPdfUploadMiddleware(config) {
   };
 }
 
+const ALLOWED_TUTOR_IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ALLOWED_TUTOR_EXT = new Set([".pdf", ".jpg", ".jpeg", ".png", ".webp"]);
+
+/**
+ * Optional multipart/form-data upload middleware for Tutor Chat attachments
+ * (1 PDF or image up to 5 MB). Passes JSON requests straight through untouched.
+ */
+export function createTutorAttachmentMiddleware(maxBytes = 5 * 1024 * 1024) {
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: maxBytes,
+      files: 1,
+      fields: 10,
+      fieldSize: 32 * 1024,
+    },
+    fileFilter(_req, file, callback) {
+      const ext = path.extname(file.originalname || "").toLowerCase();
+      const mime = String(file.mimetype || "").toLowerCase();
+      const validPdf = ext === ".pdf" && (!mime || mime === "application/pdf");
+      const validImg =
+        ALLOWED_TUTOR_IMAGE_MIME.has(mime) ||
+        ([".jpg", ".jpeg", ".png", ".webp"].includes(ext) && (!mime || mime.startsWith("image/")));
+      if (!ALLOWED_TUTOR_EXT.has(ext) && !ALLOWED_TUTOR_IMAGE_MIME.has(mime) && mime !== "application/pdf") {
+        callback(badRequest("Only PDF, JPG, PNG, or WebP files are accepted."));
+        return;
+      }
+      if (!validPdf && !validImg) {
+        callback(badRequest("Only PDF, JPG, PNG, or WebP files are accepted."));
+        return;
+      }
+      callback(null, true);
+    },
+  });
+
+  const single = upload.single("file");
+
+  /** @type {import("express").RequestHandler} */
+  return (req, res, next) => {
+    if (!req.is("multipart/form-data")) {
+      next();
+      return;
+    }
+    single(req, res, (error) => {
+      if (!error) {
+        next();
+        return;
+      }
+      if (error instanceof multer.MulterError) {
+        if (error.code === "LIMIT_FILE_SIZE") {
+          next(badRequest("Attachment exceeds the 5 MB upload limit."));
+          return;
+        }
+        next(badRequest("Invalid attachment upload."));
+        return;
+      }
+      next(error);
+    });
+  };
+}
+
 /**
  * Remove a temporary staged upload file if it exists.
  *

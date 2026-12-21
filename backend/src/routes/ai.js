@@ -3,6 +3,7 @@ import { Router } from "express";
 import { createAiController } from "../controllers/ai.controller.js";
 import { isProblemQuestion } from "../integrations/problem-pipeline.js";
 import { createRateLimiter, userRateLimitMiddleware } from "../middleware/rate-limit.js";
+import { createTutorAttachmentMiddleware } from "../middleware/upload.js";
 import { validate } from "../middleware/validate.js";
 import {
   askTutorSchema,
@@ -33,6 +34,7 @@ export function aiRouter({ auth, aiService, credits }) {
     createRateLimiter({ windowMs: 60_000, max: 12 }),
     "chat",
   );
+  const tutorAttachmentUpload = createTutorAttachmentMiddleware();
   const mootBurst = userRateLimitMiddleware(
     createRateLimiter({ windowMs: 60_000, max: 10 }),
     "moot",
@@ -50,9 +52,10 @@ export function aiRouter({ auth, aiService, credits }) {
     "/chat/ask",
     reqAuth,
     chatBurst,
+    tutorAttachmentUpload,
     validate({ body: askTutorSchema }),
     reqCredits(
-      (req) => (isProblemQuestion(req.body?.question, req.body?.mode) ? 3 : 1),
+      (req) => (req.file || isProblemQuestion(req.body?.question, req.body?.mode) ? 3 : 1),
       { deferDeduction: true },
     ),
     controller.askTutor,
@@ -61,9 +64,10 @@ export function aiRouter({ auth, aiService, credits }) {
     "/chat/ask/stream",
     reqAuth,
     chatBurst,
+    tutorAttachmentUpload,
     validate({ body: askTutorSchema }),
     reqCredits(
-      (req) => (isProblemQuestion(req.body?.question, req.body?.mode) ? 3 : 1),
+      (req) => (req.file || isProblemQuestion(req.body?.question, req.body?.mode) ? 3 : 1),
       { deferDeduction: true },
     ),
     controller.askTutorStream,

@@ -90,6 +90,7 @@ export async function liveFetch(
   path: string,
   method = "GET",
   body?: unknown,
+  options?: { signal?: AbortSignal | undefined },
 ): Promise<Response> {
   if (!API_CONFIGURED) {
     throw new Error(
@@ -97,8 +98,9 @@ export async function liveFetch(
     );
   }
   const upperMethod = method.toUpperCase();
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers: Record<string, string> = {};
-  if (body !== undefined && !SAFE_METHODS.has(upperMethod)) {
+  if (body !== undefined && !isFormData && !SAFE_METHODS.has(upperMethod)) {
     headers["Content-Type"] = "application/json";
   }
   if (!SAFE_METHODS.has(upperMethod)) {
@@ -108,7 +110,10 @@ export async function liveFetch(
     method: upperMethod,
     credentials: "include",
     headers,
-    ...(body === undefined || SAFE_METHODS.has(upperMethod) ? {} : { body: JSON.stringify(body) }),
+    ...(options?.signal ? { signal: options.signal } : {}),
+    ...(body === undefined || SAFE_METHODS.has(upperMethod)
+      ? {}
+      : { body: isFormData ? body : JSON.stringify(body) }),
   });
 }
 

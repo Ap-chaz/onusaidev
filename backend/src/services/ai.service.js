@@ -20,6 +20,7 @@ import {
 } from "../integrations/problem-pipeline.js";
 import { AppError, badRequest, conflict, notFound } from "../utils/app-error.js";
 import { classifyDifficulty } from "../utils/difficulty.js";
+import { parseTutorAttachment } from "../utils/tutor-attachment.js";
 import { createGradingService } from "./grading.service.js";
 import { createGroundingService } from "./grounding.service.js";
 import {
@@ -608,8 +609,12 @@ export function createAiService({
     const language =
       input.language ?? (String(user.language ?? "EN").toLowerCase() === "sw" ? "sw" : "en");
     const startedMs = Date.now();
+    const attachment = options.attachment ? await parseTutorAttachment(options.attachment) : null;
+    const displayQuestion = attachment
+      ? `${input.question}\n\n[Attached: ${attachment.filename}]`
+      : input.question;
 
-    const greetingReply = matchConversationalGreeting(input.question, language);
+    const greetingReply = !attachment ? matchConversationalGreeting(input.question, language) : null;
     if (greetingReply) {
       const ts = now().toISOString();
       const chatId = existingChat?.id ?? randomUUID();
@@ -663,7 +668,7 @@ export function createAiService({
         prevAssistant.verification?.verificationStage === "verified",
     );
 
-    if (isConversationalOrMetaQuestion(input.question, input.mode, prevWasConversational)) {
+    if (!attachment && isConversationalOrMetaQuestion(input.question, input.mode, prevWasConversational)) {
       const creditDeduction = options.creditDeduction;
       if (creditDeduction?.deferred) {
         const { ok, user: updatedUser } = await creditDeduction.deduct();
@@ -845,7 +850,7 @@ export function createAiService({
     const corpusVersion = computeCorpusVersion(allSources);
     const studyLevel = user.studyLevel ?? null;
 
-    const problemMode = isProblemQuestion(input.question, input.mode);
+    const problemMode = !attachment && isProblemQuestion(input.question, input.mode);
     let activeModel =
       typeof aiProvider.resolveModel === "function"
         ? aiProvider.resolveModel(input.mode, problemMode)
@@ -1019,9 +1024,26 @@ export function createAiService({
         }
       }
     } else {
+      let retrievalQuestion = input.question;
+      if (attachment?.kind === "pdf") {
+        retrievalQuestion = `${input.question}\n${attachment.text.slice(0, 800)}`.trim();
+      } else if (
+        attachment?.kind === "image" &&
+        typeof aiProvider.extractTextFromImage === "function"
+      ) {
+        emit({ type: "status", data: { stage: "reading_attachment" } });
+        const extractedImageText = await aiProvider.extractTextFromImage(
+          attachment.dataUrl,
+          input.question,
+          { signal: options.signal },
+        );
+        if (extractedImageText) {
+          retrievalQuestion = `${input.question}\n${extractedImageText}`.trim();
+        }
+      }
       emit({ type: "status", data: { stage: "searching" } });
       const retrieved = await retrieval.retrieve({
-        question: input.question,
+        question: retrievalQuestion,
         unitId: input.unitId,
         allSources,
         allTopics,
@@ -1150,7 +1172,7 @@ export function createAiService({
         )
         .digest("hex");
 
-      if ((sources.length > 0 || courseNotes.length > 0) && typeof aiRepo.findCachedAnswer === "function") {
+      if (!attachment && (sources.length > 0 || courseNotes.length > 0) && typeof aiRepo.findCachedAnswer === "function") {
         cachedHit = await aiRepo.findCachedAnswer(cacheKey).catch((err) => {
           logger.warn({ err }, "AI answer cache lookup failed");
           return null;
@@ -1182,12 +1204,14 @@ export function createAiService({
           topic,
           brief,
           lecturerMaterials,
+          attachment,
           coverageMissing: coverage.missing,
           conversationHistory,
           studyLevel,
           difficulty,
           lastTopicId: lastAssistant?.topicId,
           lastMode: lastAssistant?.mode,
+          signal: options.signal,
           onDelta: (text) => emit({ type: "delta", data: { text } }),
         }));
 
@@ -1303,7 +1327,7 @@ export function createAiService({
     const userMessage = {
       id: randomUUID(),
       role: "user",
-      contentMarkdown: input.question,
+      contentMarkdown: displayQuestion,
       mode: input.mode,
       unitId: input.unitId,
       language,
@@ -1361,6 +1385,11 @@ export function createAiService({
     ]);
 
     return { chatId, userMessage, assistantMessage };
+    } catch (err) {
+      if (options.signal?.aborted && creditDeduction?.refund) {
+        await creditDeduction.refund().catch(() => undefined);
+      }
+      throw err;
     } finally {
       releaseQuota();
     }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getEffectiveCreditTotals } from "@/lib/credits";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -14,7 +14,10 @@ import {
   Lock,
   Check,
   ChevronDown,
+  Paperclip,
   Plus,
+  Square,
+  X,
 } from "lucide-react";
 import { api, USE_MOCK_API } from "@/services/api";
 import { modes, sessionQuery, unitQuery } from "@/lib/onus";
@@ -35,6 +38,8 @@ const UNIT_OPTIONS = [
 ];
 const UNIT_ORDER = new Map(UNIT_OPTIONS.map((u, idx) => [u.id, idx]));
 const unitLabel = (id?: string) => UNIT_OPTIONS.find((u) => u.id === id)?.name ?? "Law";
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
 export function Composer({
   question,
   setQuestion,
@@ -42,8 +47,11 @@ export function Composer({
   setMode,
   unit,
   setUnit,
+  file = null,
+  setFile,
   busy,
   onSubmit,
+  onCancel,
 }: {
   question: string;
   setQuestion: (q: string) => void;
@@ -51,10 +59,16 @@ export function Composer({
   setMode: (m: TutorMode) => void;
   unit: string;
   setUnit: (u: string) => void;
+  file?: File | null;
+  setFile?: (f: File | null) => void;
   busy: boolean;
   onSubmit: () => void;
+  onCancel?: () => void;
 }) {
   const { t } = usePrefs();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [fileError, setFileError] = useState("");
+  const isThreeCredits = Boolean(file) || (mode === "exam_answer" && question.trim().length >= 140);
   return (
     <form
       className="composer"
@@ -80,6 +94,31 @@ export function Composer({
           }
         }}
       />
+      {file && (
+        <div className="composer-attachment">
+          <Paperclip size={13} aria-hidden="true" />
+          <span className="composer-attachment-name">{file.name}</span>
+          <span className="micro">
+            {file.size >= 1024 * 1024
+              ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+              : `${Math.max(1, Math.round(file.size / 1024))} KB`}
+          </span>
+          {setFile && !busy && (
+            <button
+              type="button"
+              className="composer-attachment-remove"
+              aria-label="Remove attachment"
+              onClick={() => {
+                setFile(null);
+                setFileError("");
+              }}
+            >
+              <X size={13} />
+            </button>
+          )}
+        </div>
+      )}
+      {fileError && <p className="field-error" style={{ margin: "4px 0 0" }}>{fileError}</p>}
       <div className="composer-toolbar">
         <div className="mode-pills" aria-label="Answer mode">
           {modes.map((m) => (
@@ -107,6 +146,37 @@ export function Composer({
               </option>
             ))}
           </select>
+          {setFile && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(e) => {
+                  const picked = e.target.files?.[0] ?? null;
+                  e.target.value = "";
+                  if (!picked) return;
+                  if (picked.size > MAX_ATTACHMENT_BYTES) {
+                    setFileError("File exceeds the 5 MB limit.");
+                    return;
+                  }
+                  setFileError("");
+                  setFile(picked);
+                }}
+              />
+              <button
+                type="button"
+                className="attach-button"
+                aria-label="Attach PDF or image"
+                title="Attach PDF or photo (max 5 MB, 3 credits)"
+                disabled={busy}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Paperclip size={18} />
+              </button>
+            </>
+          )}
           <VoiceMicButton
             disabled={busy}
             iconSize={20}
@@ -116,16 +186,28 @@ export function Composer({
             onTranscript={(spoken) => setQuestion(appendTranscript(question, spoken))}
           />
           <span className="credit-cost-badge" title="Cached answers cost 0 credits">
-            {mode === "exam_answer" && question.trim().length >= 140 ? "3 credits" : "1 credit"}
+            {isThreeCredits ? "3 credits" : "1 credit"}
           </span>
-          <button
-            className="send-button"
-            aria-label="Send question"
-            title={mode === "exam_answer" && question.trim().length >= 140 ? "Send (3 credits)" : "Send (1 credit)"}
-            disabled={busy || !question.trim()}
-          >
-            <ArrowUp size={20} />
-          </button>
+          {busy && onCancel ? (
+            <button
+              type="button"
+              className="send-button stop"
+              aria-label="Stop generating"
+              title="Cancel request"
+              onClick={onCancel}
+            >
+              <Square size={15} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              className="send-button"
+              aria-label="Send question"
+              title={isThreeCredits ? "Send (3 credits)" : "Send (1 credit)"}
+              disabled={busy || !question.trim()}
+            >
+              <ArrowUp size={20} />
+            </button>
+          )}
         </div>
       </div>
     </form>
@@ -194,6 +276,9 @@ export function TutorHome({
   const [filter, setFilter] = useState(resolvedInitialUnit ?? "all");
   const [mode, setMode] = useState<TutorMode>(initialMode ?? "explain_simply");
   const [question, setQuestion] = useState(prefill);
+  const [file, setFile] = useState<File | null>(null);
+  const [cancelled, setCancelled] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
   const navigate = useNavigate();
   const client = useQueryClient();
   const sub = useQuery({
@@ -215,19 +300,38 @@ export function TutorHome({
   const ask = useMutation({
     mutationFn: (req: Parameters<typeof api.askTutor>[0]) => {
       live.reset();
-      return api.askTutorStream(req, live.handlers);
+      setCancelled(false);
+      const ac = new AbortController();
+      abortRef.current = ac;
+      return api.askTutorStream(req, { ...live.handlers, signal: ac.signal });
     },
     onSuccess: async (res) => {
+      abortRef.current = null;
+      setFile(null);
       await Promise.all([
         client.invalidateQueries({ queryKey: ["chats"] }),
         client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+        client.invalidateQueries({ queryKey: ["me"] }),
       ]);
       await navigate({ to: "/app/chat/$id", params: { id: res.chatId } });
+    },
+    onError: async (err) => {
+      abortRef.current = null;
+      if (err instanceof Error && err.name === "AbortError") {
+        setCancelled(true);
+        await Promise.all([
+          client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+          client.invalidateQueries({ queryKey: ["me"] }),
+        ]);
+      }
     },
   });
   function submit() {
     if (question.trim() && !ask.isPending)
-      ask.mutate({ question: question.trim(), unitId: unit, mode, language: lang });
+      ask.mutate({ question: question.trim(), unitId: unit, mode, language: lang, file });
+  }
+  function cancelAsk() {
+    abortRef.current?.abort();
   }
   const llb1Units = units
     .filter((u) => UNIT_ORDER.has(u.id))
@@ -265,10 +369,16 @@ export function TutorHome({
       </div>
       <div className="query-area">
         <Composer
-          {...{ question, setQuestion, mode, setMode, unit, setUnit }}
+          {...{ question, setQuestion, mode, setMode, unit, setUnit, file, setFile }}
           busy={ask.isPending}
           onSubmit={submit}
+          onCancel={cancelAsk}
         />
+        {cancelled && !ask.isPending && (
+          <p className="micro" style={{ marginTop: 6 }}>
+            Request cancelled — any unused credits were refunded.
+          </p>
+        )}
         {sub.data && sub.data.dailyLimit !== null && (() => {
           const { remaining, limit } = getEffectiveCreditTotals(
             sub.data.remainingToday,
@@ -294,7 +404,7 @@ export function TutorHome({
             fallback="Retrieving verified sources and preparing your answer…"
           />
         )}
-        {ask.isError && (
+        {ask.isError && !cancelled && (
           <p role="alert" className="form-error">
             {ask.error.message}
           </p>
@@ -454,6 +564,7 @@ function useLiveAnswer() {
 
 const STAGE_LABELS: Record<string, string> = {
   analysing: "Reading your question and spotting the legal issues…",
+  reading_attachment: "Reading your uploaded file…",
   researching: "Finding the authorities for each issue…",
   searching: "Searching the verified corpus…",
   drafting: "Drafting your answer…",
@@ -1020,24 +1131,45 @@ export function Conversation({ id }: { id: string }) {
   const { t, lang } = usePrefs();
   const [unit, setUnit] = useState(session.unitId);
   const [mode, setMode] = useState<TutorMode>(session.messages.at(-1)?.mode ?? "explain_simply");
+  const [file, setFile] = useState<File | null>(null);
+  const [cancelled, setCancelled] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
   const client = useQueryClient();
   const live = useLiveAnswer();
   const mutation = useMutation({
     mutationFn: (req: Parameters<typeof api.askTutor>[0]) => {
       live.reset();
-      return api.askTutorStream(req, live.handlers);
+      setCancelled(false);
+      const ac = new AbortController();
+      abortRef.current = ac;
+      return api.askTutorStream(req, { ...live.handlers, signal: ac.signal });
     },
     onSuccess: async (data) => {
+      abortRef.current = null;
       setQuestion("");
+      setFile(null);
       const detected = data?.assistantMessage?.unitId;
       if (detected && detected !== "all") setUnit(detected);
       await client.invalidateQueries({ queryKey: ["chat", id] });
       await client.invalidateQueries({ queryKey: ["chats"] });
+      await client.invalidateQueries({ queryKey: ["billing-subscription"] });
+      await client.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: async (err) => {
+      abortRef.current = null;
+      if (err instanceof Error && err.name === "AbortError") {
+        setCancelled(true);
+        await client.invalidateQueries({ queryKey: ["billing-subscription"] });
+        await client.invalidateQueries({ queryKey: ["me"] });
+      }
     },
   });
   function submit(q = question, m = mode) {
     if (q.trim() && !mutation.isPending)
-      mutation.mutate({ chatId: id, question: q.trim(), unitId: unit, mode: m, language: lang });
+      mutation.mutate({ chatId: id, question: q.trim(), unitId: unit, mode: m, language: lang, file });
+  }
+  function cancelFollowup() {
+    abortRef.current?.abort();
   }
   return (
     <div className="conversation">
@@ -1090,17 +1222,23 @@ export function Conversation({ id }: { id: string }) {
             fallback="Checking verified sources and preparing your answer…"
           />
         )}
-        {mutation.isError && (
+        {mutation.isError && !cancelled && (
           <p className="form-error" role="alert">
             {mutation.error.message}
+          </p>
+        )}
+        {cancelled && !mutation.isPending && (
+          <p className="micro" style={{ marginTop: 6 }}>
+            Request cancelled — any unused credits were refunded.
           </p>
         )}
       </div>
       <div className="followup-composer">
         <Composer
-          {...{ question, setQuestion, mode, setMode, unit, setUnit }}
+          {...{ question, setQuestion, mode, setMode, unit, setUnit, file, setFile }}
           busy={mutation.isPending}
           onSubmit={() => submit()}
+          onCancel={cancelFollowup}
         />
         <p className="micro">Ask a follow-up. Always read the original authority.</p>
       </div>

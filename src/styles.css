@@ -1728,6 +1728,54 @@ select:focus-visible {
   font-weight: 500;
   letter-spacing: 0.02em;
 }
+.composer-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px;
+  margin-top: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
+  font-size: 12px;
+}
+.composer-attachment-name {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.composer-attachment-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+}
+.composer-attachment-remove:hover {
+  color: var(--foreground);
+}
+.attach-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.attach-button:hover:not(:disabled) {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.send-button.stop {
+  background: var(--destructive, #b91c1c);
+  color: #fff;
+}
 .followup-composer {
   position: sticky;
   bottom: 0;

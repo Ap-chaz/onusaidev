@@ -443,7 +443,20 @@ export const api = {
     handlers: AskTutorStreamHandlers = {},
   ): Promise<AskTutorResponse> => {
     if (!AI_API_LIVE) return api.askTutor(data);
-    const response = await liveFetch("/api/chat/ask/stream", "POST", data);
+    let payloadBody: unknown = data;
+    if (data.file && typeof FormData !== "undefined") {
+      const form = new FormData();
+      form.append("question", data.question);
+      form.append("unitId", data.unitId);
+      form.append("mode", data.mode);
+      if (data.language) form.append("language", data.language);
+      if (data.chatId) form.append("chatId", data.chatId);
+      form.append("file", data.file);
+      payloadBody = form;
+    }
+    const response = await liveFetch("/api/chat/ask/stream", "POST", payloadBody, {
+      signal: handlers.signal,
+    });
     if (!response.ok) throw await readApiError(response);
     if (!response.body) return api.askTutor(data);
     const reader = response.body.getReader();

@@ -156,12 +156,14 @@ export interface AskTutorRequest {
   mode: TutorMode;
   question: string;
   language?: Language;
+  file?: File | null;
 }
 
 /** Live callbacks for a streamed answer. The final response replaces any streamed preview. */
 export interface AskTutorStreamHandlers {
   onStatus?: (stage: string, detail?: string) => void;
   onDelta?: (text: string) => void;
+  signal?: AbortSignal;
 }
 
 export interface AskTutorResponse {

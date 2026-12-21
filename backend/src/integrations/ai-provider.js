@@ -271,7 +271,12 @@ export function createAiProvider({ config, logger, repos = null }) {
     attemptTimeoutMs = Math.min(timeoutMs, 25_000),
     deadlineMs = Date.now() + 65_000,
     onDelta = null,
+    signal = null,
+    imageDataUrl = null,
   }) {
+    if (signal?.aborted) {
+      throw signal.reason ?? new Error("Request cancelled.");
+    }
     const candidates = [model, ...fallbackModels.filter((m) => m && m !== model)];
     let lastError = null;
     const safeHistory = Array.isArray(historyMessages)
@@ -305,6 +310,9 @@ export function createAiProvider({ config, logger, repos = null }) {
         : remainingMs;
       const perAttemptMs = Math.max(1500, Math.min(attemptTimeoutMs, candidateBudgetMs));
       const target = resolveProviderEndpoint(config, candidateModel);
+      if (imageDataUrl && target.provider === "groq") {
+        continue;
+      }
       if (!target.apiKey) {
         logger.warn(
           { provider: target.provider, model: target.model },
@@ -329,6 +337,12 @@ export function createAiProvider({ config, logger, repos = null }) {
           target.provider === "groq" ? compactPromptForGroq(userPrompt) : userPrompt;
         const effectiveMaxTokens =
           target.provider === "groq" ? Math.min(maxTokens, 3072) : maxTokens;
+        const userMessageContent = imageDataUrl
+          ? [
+              { type: "text", text: effectiveUserPrompt },
+              { type: "image_url", image_url: { url: imageDataUrl } },
+            ]
+          : effectiveUserPrompt;
         const body = {
           model: target.model,
           temperature,
@@ -336,16 +350,19 @@ export function createAiProvider({ config, logger, repos = null }) {
           messages: [
             { role: "system", content: effectiveSystemPrompt },
             ...safeHistory,
-            { role: "user", content: effectiveUserPrompt },
+            { role: "user", content: userMessageContent },
           ],
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
           ...(onDelta ? { stream: true } : {}),
         };
+        const attemptSignal = signal
+          ? AbortSignal.any([AbortSignal.timeout(perAttemptMs), signal])
+          : AbortSignal.timeout(perAttemptMs);
         let res = await fetch(`${target.baseUrl.replace(/\/$/, "")}/chat/completions`, {
           method: "POST",
           headers,
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(perAttemptMs),
+          signal: attemptSignal,
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
@@ -397,6 +414,9 @@ export function createAiProvider({ config, logger, repos = null }) {
         if (validate) validate(text);
         return text;
       } catch (err) {
+        if (signal?.aborted) {
+          throw err;
+        }
         lastError = err;
         // Once text has reached the student we cannot silently switch to another model.
         if (err?.streamStarted) break;
@@ -767,6 +787,12 @@ export function createAiProvider({ config, logger, repos = null }) {
           }
         }
 
+        if (input.attachment?.kind === "pdf" && input.attachment.text) {
+          contextBlocks.push(
+            `<uploaded_pdf name="${String(input.attachment.filename ?? "document.pdf").replace(/"/g, "'")}">\n${input.attachment.text}\n</uploaded_pdf>`,
+          );
+        }
+
         const packed = packContextToBudget(contextBlocks, 12000);
 
         const wantsExtensive = /\b(extensively|in detail|detailed|comprehensive|thorough|elaborate|full explanation)\b/i.test(
@@ -832,6 +858,8 @@ export function createAiProvider({ config, logger, repos = null }) {
             historyMessages: input.conversationHistory ?? [],
             attemptTimeoutMs: simpleTimeout,
             onDelta: typeof input.onDelta === "function" ? input.onDelta : null,
+            signal: input.signal ?? null,
+            imageDataUrl: input.attachment?.kind === "image" ? input.attachment.dataUrl : null,
           });
           const text = rawText
             .replace(/<\/?(?:verified_source|lecturer_material|case_brief|student_question)[^>]*>/gi, "")
@@ -949,6 +977,31 @@ export function createAiProvider({ config, logger, repos = null }) {
      * or cites authorities outside the verified corpus.
      * @param {{ question: string, language?: "en"|"sw", history?: Array<{ role: string, content: string }>, onDelta?: (chunk: string) => void }} input
      */
+    async extractTextFromImage(imageDataUrl, question = "", { signal } = {}) {
+      if (!isExternal || !hasAnyExternalKey || !imageDataUrl) return "";
+      const activeModel = resolveModelForMode(config, "explain_simply", false);
+      try {
+        const text = await callExternal({
+          model: activeModel,
+          temperature: 0,
+          maxTokens: 1200,
+          attemptTimeoutMs: 18_000,
+          signal: signal ?? null,
+          imageDataUrl,
+          systemPrompt:
+            "Transcribe all visible text, legal questions, case names, statutes, and key facts from the uploaded image accurately and concisely. Do not answer the question—only transcribe the content.",
+          userPrompt: question
+            ? `Student note: ${question}\n\nTranscribe the text and legal details shown in this image:`
+            : "Transcribe the text and legal details shown in this image:",
+        });
+        return String(text ?? "").trim().slice(0, 3500);
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        logger.warn({ err }, "Image transcription failed; continuing with student prompt");
+        return "";
+      }
+    },
+
     async generateConversationalReply(input) {
       const isSw = input.language === "sw";
       const fallback = isSw
