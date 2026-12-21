@@ -519,6 +519,7 @@ export interface SubscriptionStatus {
   dailyLimit: number | null;
   usedToday: number;
   remainingToday: number | null;
+  bonusCredits?: number;
   payments: PaymentRecord[];
 }
 export interface MpesaCheckoutRequest {

@@ -21,10 +21,10 @@ const COPY = {
     signInToUpgrade: "Log in to upgrade",
     freeBtn: "Included",
     cancel: "Cancel active plan",
-    quotaLabel: (rem: number | null, lim: number | null) =>
+    quotaLabel: (rem: number | null, lim: number | null, bonus = 0) =>
       lim === null
         ? "Unlimited study credits"
-        : `${rem ?? lim} of ${lim} study credits left today`,
+        : `${rem ?? lim} of ${lim} study credits left today${bonus > 0 ? ` (+${bonus} bonus)` : ""}`,
     compareTitle: "What each tier includes",
     paymentsTitle: "Payment history",
     noPayments: "No M-Pesa checkout transactions yet.",
@@ -47,10 +47,10 @@ const COPY = {
     signInToUpgrade: "Ingia ili kulipia",
     freeBtn: "Imejumuishwa",
     cancel: "Sitisha mpango wa sasa",
-    quotaLabel: (rem: number | null, lim: number | null) =>
+    quotaLabel: (rem: number | null, lim: number | null, bonus = 0) =>
       lim === null
         ? "Mikopo isiyo na kikomo"
-        : `Mikopo ${rem ?? lim} kati ya ${lim} imebaki leo`,
+        : `Mikopo ${rem ?? lim} kati ya ${lim} imebaki leo${bonus > 0 ? ` (+${bonus} ziada)` : ""}`,
     compareTitle: "Kinachojumuishwa katika kila mpango",
     paymentsTitle: "Historia ya malipo",
     noPayments: "Hakuna miamala ya M-Pesa bado.",
@@ -112,7 +112,7 @@ export function PricingView() {
         {sub.data && (
           <p className="micro">
             <Sparkles size={13} aria-hidden="true" />{" "}
-            {c.quotaLabel(sub.data.remainingToday, sub.data.dailyLimit)}
+            {c.quotaLabel(sub.data.remainingToday, sub.data.dailyLimit, sub.data.bonusCredits ?? 0)}
             {sub.data.expiresAt ? ` · Expires ${sub.data.expiresAt.slice(0, 10)}` : ""}
           </p>
         )}

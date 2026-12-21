@@ -272,6 +272,7 @@ export function TutorHome({
           <div className="tutor-quota-bar">
             <span className="micro">
               {sub.data.remainingToday} of {sub.data.dailyLimit} questions left today
+              {(sub.data.bonusCredits ?? 0) > 0 ? ` (+${sub.data.bonusCredits} bonus)` : ""}
             </span>
             <Link to="/app/pricing" className="micro">
               {sub.data.tier === "free" ? "Upgrade plan" : "View plan"}
