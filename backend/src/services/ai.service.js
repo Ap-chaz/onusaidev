@@ -399,7 +399,10 @@ export function createAiService({
     const uncoveredIssues = [];
     for (const { iss, issSources } of issuesWithDirect) {
       const indexedIssSources = issSources.map((s) => indexedById.get(s.id) ?? s);
-      const covering = findCoveringSourcesForIssue(iss, indexedIssSources);
+      let covering = findCoveringSourcesForIssue(iss, indexedIssSources);
+      if (covering.length === 0 && sources.length > 0) {
+        covering = findCoveringSourcesForIssue(iss, sources);
+      }
       const covered = covering.length > 0;
       if (!covered) {
         uncoveredIssues.push(iss.doctrine_tag);

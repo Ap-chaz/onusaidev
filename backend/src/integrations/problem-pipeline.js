@@ -943,14 +943,16 @@ export function findTopicByDoctrineTag(issue, unitId, allTopics) {
 export function findCoveringSourcesForIssue(issue, sources) {
   const tagWords = String(issue.doctrine_tag ?? "")
     .toLowerCase()
-    .replace(/_/g, " ")
+    .replace(/[_-]+/g, " ")
     .split(/\s+/)
     .filter((w) => w.length >= 3);
   const terms = [
     ...new Set(
       [
         ...tagWords,
-        ...(issue.query_terms ?? []).flatMap((q) => String(q).toLowerCase().split(/\s+/)),
+        ...(issue.query_terms ?? []).flatMap((q) =>
+          String(q).toLowerCase().replace(/[_-]+/g, " ").split(/\s+/),
+        ),
       ].filter((t) => t.length >= 3),
     ),
   ];
