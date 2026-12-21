@@ -955,8 +955,8 @@ export function createAiService({
         const verificationStage =
           !pipe.passedAll || hasGaps || !forwardCiteCheck.passed ? "partial" : "verified";
         const isFallback = !pipe.generationCompleted;
-        if (isFallback && creditDeduction) {
-          await releaseCredits();
+        if (isFallback && creditDeduction?.refund) {
+          await creditDeduction.refund().catch(() => undefined);
         }
         const totalUnverified = pipe.totalUnverifiedFiltered + forwardCiteCheck.unverifiedCount;
 

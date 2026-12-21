@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Sparkles } from "lucide-react";
+import { getEffectiveCreditTotals } from "@/lib/credits";
 import { api } from "@/services/api";
 import type { BillingCycle, MpesaCheckoutRequest } from "@/types/api";
 import { useAuth } from "@/components/auth";
@@ -21,10 +22,11 @@ const COPY = {
     signInToUpgrade: "Log in to upgrade",
     freeBtn: "Included",
     cancel: "Cancel active plan",
-    quotaLabel: (rem: number | null, lim: number | null, bonus = 0) =>
-      lim === null
-        ? "Unlimited study credits"
-        : `${rem ?? lim} of ${lim} study credits left today${bonus > 0 ? ` (+${bonus} bonus)` : ""}`,
+    quotaLabel: (rem: number | null, lim: number | null, bonus = 0) => {
+      if (lim === null) return "Unlimited study credits";
+      const totals = getEffectiveCreditTotals(rem ?? lim, lim, bonus);
+      return `${totals.remaining} of ${totals.limit} study credits left today`;
+    },
     compareTitle: "What each tier includes",
     paymentsTitle: "Payment history",
     noPayments: "No M-Pesa checkout transactions yet.",
@@ -47,10 +49,11 @@ const COPY = {
     signInToUpgrade: "Ingia ili kulipia",
     freeBtn: "Imejumuishwa",
     cancel: "Sitisha mpango wa sasa",
-    quotaLabel: (rem: number | null, lim: number | null, bonus = 0) =>
-      lim === null
-        ? "Mikopo isiyo na kikomo"
-        : `Mikopo ${rem ?? lim} kati ya ${lim} imebaki leo${bonus > 0 ? ` (+${bonus} ziada)` : ""}`,
+    quotaLabel: (rem: number | null, lim: number | null, bonus = 0) => {
+      if (lim === null) return "Mikopo isiyo na kikomo";
+      const totals = getEffectiveCreditTotals(rem ?? lim, lim, bonus);
+      return `Mikopo ${totals.remaining} kati ya ${totals.limit} imebaki leo`;
+    },
     compareTitle: "Kinachojumuishwa katika kila mpango",
     paymentsTitle: "Historia ya malipo",
     noPayments: "Hakuna miamala ya M-Pesa bado.",

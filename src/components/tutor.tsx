@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { getEffectiveCreditTotals } from "@/lib/credits";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -268,17 +269,23 @@ export function TutorHome({
           busy={ask.isPending}
           onSubmit={submit}
         />
-        {sub.data && sub.data.dailyLimit !== null && (
-          <div className="tutor-quota-bar">
-            <span className="micro">
-              {sub.data.remainingToday} of {sub.data.dailyLimit} questions left today
-              {(sub.data.bonusCredits ?? 0) > 0 ? ` (+${sub.data.bonusCredits} bonus)` : ""}
-            </span>
-            <Link to="/app/pricing" className="micro">
-              {sub.data.tier === "free" ? "Upgrade plan" : "View plan"}
-            </Link>
-          </div>
-        )}
+        {sub.data && sub.data.dailyLimit !== null && (() => {
+          const { remaining, limit } = getEffectiveCreditTotals(
+            sub.data.remainingToday,
+            sub.data.dailyLimit,
+            sub.data.bonusCredits,
+          );
+          return (
+            <div className="tutor-quota-bar">
+              <span className="micro">
+                {remaining} of {limit} questions left today
+              </span>
+              <Link to="/app/pricing" className="micro">
+                {sub.data.tier === "free" ? "Upgrade plan" : "View plan"}
+              </Link>
+            </div>
+          );
+        })()}
         {ask.isPending && (
           <LiveAnswer
             text={live.text}

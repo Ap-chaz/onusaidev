@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
+import { getEffectiveCreditTotals } from "@/lib/credits";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -425,7 +426,14 @@ export function AppShell() {
               <Link to="/app/pricing" className="credits-pill" title="Daily Study Credits">
                 {user.role === "admin"
                   ? "Credits: Unlimited"
-                  : `Credits: ${user.dailyCreditsRemaining ?? 4} / ${user.dailyCreditsLimit ?? 4} today${(user.bonusCredits ?? 0) > 0 ? ` (+${user.bonusCredits} bonus)` : ""}`}
+                  : (() => {
+                      const { remaining, limit } = getEffectiveCreditTotals(
+                        user.dailyCreditsRemaining,
+                        user.dailyCreditsLimit,
+                        user.bonusCredits,
+                      );
+                      return `Credits: ${remaining} / ${limit} today`;
+                    })()}
               </Link>
             )}
             <Link to="/app/pricing" className="header-pricing-link">
