@@ -50262,6 +50262,2112 @@
           "Conclusion: Legitimate law needs participation; remedy is judicial review and re-enactment with proper consultation."
         ]
       }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q1a",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q1(a): Morality vs law in a secular society",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Discuss the relationship and distinctions between morality and law in a secular society, illustrating with relevant Kenyan examples.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-origins-nature-of-law",
+            "terms": [
+              "morality",
+              "law",
+              "secular"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural law",
+              "morality"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "positivism",
+              "separation thesis"
+            ]
+          }
+        ],
+        "outline": [
+          "Define law and morality and explain their historical overlap and divergence in secular states.",
+          "Contrast Natural Law (necessary link between law and morality) with Legal Positivism (Hart/Austin separation thesis).",
+          "Identify key distinctions: institutional enforcement, sanctions, scope (internal conscience vs external conduct), and determinacy.",
+          "Illustrate with Kenyan secular constitutionalism (Art. 8 CoK 2010: no state religion; Art. 10 values; Penal Code morality offences)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q1b",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q1(b): Duty of obedience to the laws of Kenya",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 10,
+      "question": "You have been invited to address the JKUAT Law School Sahara Club Law Talk on 'The Duty of Obedience to the Laws of Kenya'. Present five reasons in support of every person's duty to obey the law.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-origins-nature-of-law",
+            "terms": [
+              "obedience",
+              "social contract",
+              "obligation"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "social order",
+              "predictability"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "Article 2",
+              "supremacy",
+              "binds all persons"
+            ]
+          }
+        ],
+        "outline": [
+          "Social contract and democratic consent (Art. 1 CoK 2010 sovereign power of the people).",
+          "Constitutional obligation (Art. 3(1) CoK 2010 duty to respect, uphold and defend the Constitution).",
+          "Maintenance of social order, peace, and predictability in human interactions.",
+          "Fairness / reciprocity principle (benefiting from others' compliance creates a duty to reciprocate).",
+          "Sanctions, deterrence, and institutional legitimacy of courts and law enforcement."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q1c",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q1(c): Consensus vs conflict perspective in sociology of law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Compare and contrast the consensus and conflict perspectives in the sociology of law, addressing the need for, nature, sources, and functions of law, their strengths and weaknesses, and Kenyan examples.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-conceptions-of-society",
+            "terms": [
+              "consensus",
+              "conflict"
+            ]
+          },
+          {
+            "sourceId": "sfl-sociological-marxism-durkheim",
+            "terms": [
+              "Durkheim",
+              "Marx",
+              "class"
+            ]
+          }
+        ],
+        "outline": [
+          "Consensus perspective (Durkheim/functionalism): law reflects shared societal values, promotes integration and dispute resolution.",
+          "Conflict perspective (Marx/Dahrendorf): law is an instrument of dominant elites to protect property and power.",
+          "Compare sources, functions, strengths (explaining stability vs explaining inequality/reform) and weaknesses.",
+          "Apply to Kenyan examples (e.g., Art. 10 national values vs historical land/labour or public-order laws)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q2",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q2: Efficacy of law over morality & dysfunctions of law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Explain five factors accounting for law's dominance and efficacy over morality in social control and change in Kenya (10 Marks). (b) Discuss five dysfunctions of law in Kenyan society (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "dysfunctions",
+              "social control"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "social change",
+              "efficacy"
+            ]
+          }
+        ],
+        "outline": [
+          "Part (a): State coercion/sanctions, institutional machinery (police/courts), clarity/codification, adaptability via legislation, and universal applicability across plural communities.",
+          "Part (b): Five dysfunctions — rigidity/lag behind social change, unequal access to justice/class bias, over-criminalisation/harassment, legitimation of oppressive status quo, and bureaucratic delay/alienation."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q3a",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q3(a): Natural law claims in the Constitution of Kenya 2010",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Identify and discuss five claims of natural law theory espoused in the Constitution of Kenya 2010, citing relevant constitutional provisions, enabling legislation, and case law.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural law",
+              "inherent rights"
+            ]
+          },
+          {
+            "sourceId": "cok-art10",
+            "terms": [
+              "Article 10",
+              "human dignity",
+              "values"
+            ]
+          },
+          {
+            "sourceId": "muruatetu",
+            "terms": [
+              "Muruatetu",
+              "dignity",
+              "right to life"
+            ]
+          }
+        ],
+        "outline": [
+          "Inherent human dignity & unalienable rights (Art. 19(2)-(3), Art. 28 CoK 2010).",
+          "Right to life and prohibition of arbitrary deprivation (Art. 26; Muruatetu).",
+          "Supremacy of higher moral/constitutional values (Art. 2, Art. 10 national values and principles).",
+          "Equality, non-discrimination & substantive justice over technicalities (Art. 27, Art. 159(2)(d)).",
+          "Natural justice / fair administrative action & fair hearing (Art. 47, Art. 50; Fair Administrative Action Act)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q3b",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q3(b): Place of culture in Kenya's legal system",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Examine the place of culture in Kenya's legal system with reference to the Constitution, legislation, and case law.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "culture",
+              "customary law",
+              "repugnancy"
+            ]
+          },
+          {
+            "sourceId": "sm-otieno",
+            "terms": [
+              "S.M. Otieno",
+              "customary law"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "section 3(2)",
+              "Judicature Act"
+            ]
+          }
+        ],
+        "outline": [
+          "Constitutional recognition: Art. 11 (culture as foundation of the nation), Art. 2(4) (customary law valid unless inconsistent with Constitution), Art. 159(2)(c) (traditional dispute resolution).",
+          "Statutory framework: Judicature Act Cap. 8 s.3(2) (repugnancy clause), Marriage Act, Law of Succession Act, Magistrates' Courts Act.",
+          "Case law: S.M. Otieno v Ougo, Rono v Rono (customary norms tested against constitutional equality)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q4",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q4: Law, equality & social inequality programmes in Kenya",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Critically evaluate Joel Bakan's assertion (Just Words, 1997, pp. 9-10) on the limits of formal legal equality and assess the extent to which it applies in Kenya (10 Marks). (b) Evaluate the efficacy of three government programmes established under the Constitution and laws to address social inequality in Kenya (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-core-concepts-stratification",
+            "terms": [
+              "inequality",
+              "stratification",
+              "formal equality"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-development",
+            "terms": [
+              "affirmative action",
+              "equalization"
+            ]
+          }
+        ],
+        "outline": [
+          "Part (a): Formal vs substantive equality; Bakan's critique that formal rights mask socio-economic disparities; apply to Kenya (Art. 27 equality vs poverty/access-to-justice gaps).",
+          "Part (b): Evaluate three Kenyan programmes — e.g., Equalisation Fund (Art. 204), NGAAF / Uwezo Fund / Youth & Women Enterprise Funds (Art. 27(6) affirmative action), Cash Transfer / Inua Jamii (Art. 43 social security)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-q5",
+      "title": "JKUAT LSC 2102 (Apr 2025) Q5: Customary law, Legal Realism, Precedent & secular society",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Write explanatory essays on any two of the following: (a) Application of customary law in Kenya; (b) Legal Realism or pragmatism; (c) Judicial precedent; (d) Evolution of a secular society.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "customary law"
+            ]
+          },
+          {
+            "sourceId": "sfl-realism-utilitarianism-historical",
+            "terms": [
+              "legal realism",
+              "pragmatism"
+            ]
+          },
+          {
+            "sourceId": "lsm-precedent-stare-decisis",
+            "terms": [
+              "precedent",
+              "stare decisis"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Customary law: Art. 2(4), s.3(2) Judicature Act, repugnancy test, S.M. Otieno, Rono v Rono.",
+          "(b) Legal Realism: Holmes ('predictions of what courts will do'), Llewellyn, law in action vs law in books.",
+          "(c) Precedent: ratio decidendi, obiter dicta, Art. 163(7) CoK 2010 binding Supreme Court decisions.",
+          "(d) Secular society: Art. 8 CoK 2010 separation of state and religion alongside religious pluralism (Kadhis' courts Art. 170)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-cat2-q1a",
+      "title": "JKUAT LSC 2102 (Apr 2025 CAT 2) Q1(a): Four models/perspectives on law making",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 12,
+      "question": "Evaluate four perspectives on law making — the rationalistic model, the functionalistic view, the conflict perspective, and the moral entrepreneur theory — illustrating each with Kenyan examples.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-conceptions-of-society",
+            "terms": [
+              "functionalist",
+              "conflict",
+              "law making"
+            ]
+          },
+          {
+            "sourceId": "sfl-sociological-marxism-durkheim",
+            "terms": [
+              "consensus",
+              "conflict"
+            ]
+          }
+        ],
+        "outline": [
+          "Rationalistic model: law as rational solution to social problems (e.g., Data Protection Act 2019).",
+          "Functionalistic view: law emerges to meet systemic needs and preserve equilibrium (e.g., Traffic Act reforms).",
+          "Conflict perspective: law reflects interests of powerful groups (e.g., Finance Bill tax/labour debates).",
+          "Moral entrepreneur theory (Becker): crusaders lobby to criminalize/regulate conduct (e.g., Alcoholic Drinks Control Act / Mututho laws)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-cat2-q1b",
+      "title": "JKUAT LSC 2102 (Apr 2025 CAT 2) Q1(b): Bases and limits of duty to obey Kenyan law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 8,
+      "question": "Discuss the bases and limits of the duty of obedience to the laws of Kenya.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-origins-nature-of-law",
+            "terms": [
+              "obedience",
+              "civil disobedience"
+            ]
+          },
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "lex iniusta",
+              "unjust law"
+            ]
+          },
+          {
+            "sourceId": "cok-art1-2",
+            "terms": [
+              "Article 2",
+              "invalid"
+            ]
+          }
+        ],
+        "outline": [
+          "Bases: Social contract, democratic legitimacy (Art. 1), Art. 3(1) duty to uphold Constitution, fairness and social order.",
+          "Limits: Unconstitutional laws are void (Art. 2(4)), civil disobedience / conscientious objection to manifestly unjust laws (Aquinas/MLK), and constitutional right to picket/protest (Art. 37)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2025-apr-cat2-q1c",
+      "title": "JKUAT LSC 2102 (Apr 2025 CAT 2) Q1(c): Five schools of legal theory & CoK 2010",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Explain two key tenets of any five schools of legal theory (legal positivism, natural law, legal pragmatism, economic theory of law, law and culture, or feminist legal theory) and link each to provisions of the Constitution of Kenya 2010.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-natural-law-theory",
+            "terms": [
+              "natural law"
+            ]
+          },
+          {
+            "sourceId": "sfl-legal-positivism",
+            "terms": [
+              "legal positivism"
+            ]
+          },
+          {
+            "sourceId": "sfl-realism-utilitarianism-historical",
+            "terms": [
+              "pragmatism"
+            ]
+          },
+          {
+            "sourceId": "sfl-gender-feminist-legal-theory",
+            "terms": [
+              "feminist legal theory"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "culture"
+            ]
+          }
+        ],
+        "outline": [
+          "Natural Law: inherent dignity & moral validity -> Art. 10, Art. 19, Art. 28.",
+          "Legal Positivism: pedigree/rule of recognition & enacted authority -> Art. 2(1)-(4), Art. 94 legislative authority.",
+          "Legal Pragmatism: practical consequences & substantive justice -> Art. 159(2)(d), Art. 259 purposive interpretation.",
+          "Law & Culture: law rooted in people's ethos -> Art. 11, Art. 159(2)(c) traditional dispute resolution.",
+          "Feminist Legal Theory: dismantling patriarchy & substantive gender equality -> Art. 27(3)&(8) two-thirds gender rule, Art. 45(3)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2024-dec-q1",
+      "title": "JKUAT LSC 2102 (Dec 2024) Q1: Kariuki Stephen Njoroge v R — functions of law & custom",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 30,
+      "question": "In Kariuki Stephen Njoroge v Republic (Criminal Appeal No. 600 of 2005), brothers demolished their sister's inherited house citing Kikuyu customary law; the court upheld their conviction citing the rule of law. Discuss this decision in the context of: (a) aims and functions of law (10 Marks); (b) law as a societal phenomenon (10 Marks); (c) law and social change and the place of Customary Law in Kenya today (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "functions of law",
+              "rule of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "customary law",
+              "gender equality"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "social change"
+            ]
+          },
+          {
+            "sourceId": "rono-v-rono",
+            "terms": [
+              "Rono v Rono",
+              "inheritance",
+              "customary"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Aims/functions: Protection of property and weaker parties, dispute resolution, preserving peace and rule of law over self-help.",
+          "(b) Societal phenomenon: Law mediates conflicting cultural norms and state authority within a plural society.",
+          "(c) Social change & custom: Statutory/constitutional equality (Art. 27, Art. 2(4), Law of Succession Act, Rono v Rono) overrides discriminatory customary norms."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2024-dec-q2",
+      "title": "JKUAT LSC 2102 (Dec 2024) Q2: Kenyan views on same-sex marriage, custom & morality",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Analyze the likely views of the majority of Kenyan society and legal position on: (a) Recognition of same-sex marriages (8 Marks); (b) Abolition of the application of Customary law (8 Marks); (c) Three essential characteristics distinguishing law from morality (4 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-law-and-custom-kenya",
+            "terms": [
+              "customary law"
+            ]
+          },
+          {
+            "sourceId": "sfl-origins-nature-of-law",
+            "terms": [
+              "law",
+              "morality"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Same-sex marriage: Art. 45(2) CoK 2010 defines marriage as between persons of the opposite sex; strong religious/cultural opposition vs constitutional non-discrimination debates (EG v AG / NGOs Coordination Board).",
+          "(b) Customary law: Art. 11 and Art. 159(2)(c) preserve African customary law subject to repugnancy and constitutional consistency; abolition would alienate communities.",
+          "(c) Three distinctions: Institutional backing/sanctions, formal determinacy/codification, and external conduct vs internal conscience."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2024-dec-q3",
+      "title": "JKUAT LSC 2102 (Dec 2024) Q3: Law, society & limits of law in social change",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically examine the relationship between law and society, highlighting the limits of law in bringing about social change.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-law-social-change",
+            "terms": [
+              "social change",
+              "limits of law"
+            ]
+          },
+          {
+            "sourceId": "sfl-conceptions-of-society",
+            "terms": [
+              "law and society"
+            ]
+          }
+        ],
+        "outline": [
+          "Bidirectional relationship: Law shapes social behaviour (top-down reform) while society/culture shapes law (Savigny's Volksgeist).",
+          "Limits of law: Cultural resistance (e.g., FGM/child marriage persistence despite bans), enforcement capacity/corruption, economic barriers, and symbolic vs instrumental legislation."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2024-dec-q4",
+      "title": "JKUAT LSC 2102 (Dec 2024) Q4: Importance of studying Social Foundations of Law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Discuss the importance of studying Social Foundations of Law (10 Marks). (b) Explain how Social Foundations of Law contributes to your career as an upcoming lawyer (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-origins-nature-of-law",
+            "terms": [
+              "jurisprudence",
+              "social context"
+            ]
+          },
+          {
+            "sourceId": "sfl-law-and-development",
+            "terms": [
+              "social engineering",
+              "advocacy"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Contextualizes black-letter rules within history, sociology, philosophy, and power relations.",
+          "(b) Equips future advocates for purposive constitutional interpretation (Art. 259), public interest litigation, law reform, and ethical client representation."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2102-2024-dec-q5",
+      "title": "JKUAT LSC 2102 (Dec 2024) Q5: Feminism theory, family & law in Kenya",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "social-foundations",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically evaluate the link between feminist legal theory, changing family structures (including rising divorce), and the constructive protection of the family under Kenyan law today.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "sfl-gender-feminist-legal-theory",
+            "terms": [
+              "feminist",
+              "patriarchy",
+              "family"
+            ]
+          },
+          {
+            "sourceId": "rono-v-rono",
+            "terms": [
+              "equality",
+              "property"
+            ]
+          }
+        ],
+        "outline": [
+          "Overview of feminist legal theory (liberal, radical, cultural, African feminism) challenging public/private divide.",
+          "Kenyan constitutional & statutory protections: Art. 45 (family & equal rights at/during/after marriage), Matrimonial Property Act 2013, Marriage Act 2014, Protection Against Domestic Violence Act.",
+          "Balance between individual autonomy/protection from abuse and family stability."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-apr-cat2-qa",
+      "title": "JKUAT LSC 2104 (Apr 2025 CAT 2) Q(a): Offer vs invitation to treat",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 4,
+      "question": "Discuss the concept of an 'offer', clearly distinguishing it from an 'invitation to treat'.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "doctrine-offer",
+            "terms": [
+              "offer",
+              "willingness to be bound"
+            ]
+          },
+          {
+            "sourceId": "doctrine-invitation-to-treat",
+            "terms": [
+              "invitation to treat"
+            ]
+          },
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "Carlill"
+            ]
+          },
+          {
+            "sourceId": "boots",
+            "terms": [
+              "Boots",
+              "Pharmaceutical Society"
+            ]
+          },
+          {
+            "sourceId": "gibson-manchester",
+            "terms": [
+              "Gibson",
+              "Manchester"
+            ]
+          }
+        ],
+        "outline": [
+          "Define offer (definite promise to be bound on specific terms upon acceptance) vs invitation to treat (preliminary negotiation inviting offers).",
+          "Illustrate with shop displays (Pharmaceutical Society v Boots), advertisements (Partridge v Crittenden vs Carlill), and correspondence (Gibson v Manchester City Council)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-apr-cat2-qb",
+      "title": "JKUAT LSC 2104 (Apr 2025 CAT 2) Q(b): Urembo beauty cream, Adasha & privity",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 11,
+      "question": "Urembo Company Ltd sold beauty creams to 'My Skin My Choice' salon at Two Rivers Mall. Adasha bought a cream from the salon and suffered unsightly facial swellings, incurring Kshs. 50,000 in dermatologist bills. The box contained a 'manufacturer's guarantee' capping liability for any damage at Kshs. 20,000. Discuss whether Adasha can recover compensation (8 Marks) and which party is liable (3 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tweddle",
+            "terms": [
+              "privity",
+              "consideration"
+            ]
+          },
+          {
+            "sourceId": "dunlop",
+            "terms": [
+              "Dunlop",
+              "Selfridge",
+              "privity"
+            ]
+          },
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "collateral contract",
+              "unilateral"
+            ]
+          },
+          {
+            "sourceId": "cap31-s14",
+            "terms": [
+              "Sale of Goods",
+              "merchantable quality",
+              "fitness"
+            ]
+          }
+        ],
+        "outline": [
+          "Issue 1 (Privity & Contractual Claim): Adasha's contract of sale is with 'My Skin My Choice' salon, not Urembo Co. (Dunlop v Selfridge; Tweddle v Atkinson).",
+          "Issue 2 (Salon's Liability): Implied condition of merchantable quality / fitness for purpose under Sale of Goods Act Cap. 31; salon is liable for full Kshs. 50,000.",
+          "Issue 3 (Manufacturer's Guarantee & Exemption): Guarantee on box may operate as a collateral unilateral contract (Carlill) or fail for lack of notice/consideration; under Consumer Protection Act / Donoghue v Stevenson negligence, Adasha may also sue Urembo in tort."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-may-q1a",
+      "title": "JKUAT LSC 2104 (May 2025) Q1(A): John's VW Polo ad — Peter, Mary & Rose",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "John placed a notice on The Hub Mall Karen notice board: 'FOR SALE: VW Polo. Will sell to the first person who delivers notice in writing to my office for Kshs. 350,000/=' with his old email and office address. On Sunday, Peter posted a letter of acceptance which arrived on Wednesday morning. On Monday afternoon, Mary saw the ad and emailed the old address (which John had not used for 2 years); John was out of town with no internet. On Tuesday evening, John met Rose over dinner and promised to sell her the car for Kshs. 300,000/=. Advise John on his legal position regarding Peter, Mary, and Rose.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "postal rule",
+              "Adams v Lindsell"
+            ]
+          },
+          {
+            "sourceId": "henthorn",
+            "terms": [
+              "Henthorn",
+              "reasonable"
+            ]
+          },
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "prescribed mode",
+              "notice"
+            ]
+          }
+        ],
+        "outline": [
+          "Notice board ad: Specific unilateral/fixed-term offer to the 'first person who delivers notice in writing' to his office.",
+          "Peter (Post): Postal rule (Adams v Lindsell) is displaced where the offeror prescribes actual delivery ('delivers notice in writing to my office' — Holwell Securities v Hughes). Acceptance takes effect only on receipt on Wednesday.",
+          "Mary (Old email): Acceptance by email/instantaneous mode must be actually communicated/received; sending to an obsolete email while John has no access may fail, or if the ad specified the email address, analyse fault.",
+          "Rose (Tuesday dinner): Oral bilateral agreement for Kshs. 300,000/= concluded on Tuesday evening before Peter's letter arrived on Wednesday, revoking/exhausting the car's availability (or creating competing contracts if Mary's email was valid)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-may-q1b",
+      "title": "JKUAT LSC 2104 (May 2025) Q1(B): Counter-offer & revocation before deadline",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Determine whether a binding offer/contract exists in the following scenarios: (i) Timothy offered to sell his car to Anne for Kshs. 3,000/=; Anne replied she would pay only Kshs. 2,500/= (5 Marks). (ii) Faustin offered to sell his laptop to Caleb for Kshs. 10,000/=, giving him two days to decide; the next day Faustin sold the laptop to Faith (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "hyde",
+            "terms": [
+              "Hyde v Wrench",
+              "counter-offer"
+            ]
+          },
+          {
+            "sourceId": "routledge",
+            "terms": [
+              "Routledge v Grant",
+              "revocation"
+            ]
+          },
+          {
+            "sourceId": "dickinson",
+            "terms": [
+              "Dickinson v Dodds",
+              "keep open"
+            ]
+          }
+        ],
+        "outline": [
+          "(i) Anne's reply of Kshs. 2,500/= is a counter-offer which destroys/terminates Timothy's original offer of Kshs. 3,000/= (Hyde v Wrench).",
+          "(ii) A promise to keep an offer open for 2 days is not binding unless supported by consideration (option contract) — Routledge v Grant; Dickinson v Dodds. Faustin could validly revoke before acceptance, though revocation must be communicated (or known via reliable third party)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-may-q2",
+      "title": "JKUAT LSC 2104 (May 2025) Q2: Continued application of postal rule & email",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically examine the continued application of the postal acceptance rule in today's commercial environment, and explain why email communication should be treated as instantaneous rather than governed by the postal rule.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "postal rule",
+              "Adams v Lindsell"
+            ]
+          },
+          {
+            "sourceId": "household-fire",
+            "terms": [
+              "Household Fire",
+              "post"
+            ]
+          },
+          {
+            "sourceId": "henthorn",
+            "terms": [
+              "Henthorn v Fraser"
+            ]
+          }
+        ],
+        "outline": [
+          "Explain the postal rule (Adams v Lindsell): acceptance complete on posting where post is reasonable/contemplated.",
+          "Critique in modern commerce: slow, unreliable, easily displaced by express wording (Holwell Securities), superseded by electronic/instantaneous communication.",
+          "Email vs post: Entores v Miles Far East Corp & Brinkibon v Stahag Stahl — instantaneous communication takes effect upon receipt during normal business hours, allowing immediate error detection."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-may-q3",
+      "title": "JKUAT LSC 2104 (May 2025) Q3: Past consideration (Sarah) & social agreement (Simon)",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "On Friday after her hair was done, Laura promised her hairdresser Sarah an extra Kshs. 2,000/= to be paid on Monday. On Saturday, Laura, Ted, and Simon agreed at a greyhound race track to share any winnings exceeding Kshs. 10,000/=; Simon won Kshs. 60,000/= and refused to share. Advise Laura on: (a) her obligation to pay Sarah (10 Marks); (b) whether she can compel Simon to share the winnings (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "roscorla",
+            "terms": [
+              "past consideration",
+              "Roscorla v Thomas"
+            ]
+          },
+          {
+            "sourceId": "re-mcardle",
+            "terms": [
+              "Re McArdle",
+              "past consideration"
+            ]
+          },
+          {
+            "sourceId": "lampleigh-v-brathwait",
+            "terms": [
+              "Lampleigh",
+              "implied promise"
+            ]
+          },
+          {
+            "sourceId": "simpkins",
+            "terms": [
+              "Simpkins v Pays",
+              "intention to create legal relations"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Sarah: Promise of extra Kshs. 2,000/= made AFTER hair was done is past consideration (Roscorla v Thomas; Re McArdle) and unenforceable unless Lampleigh v Brathwait / Pao On exception applies (no prior request/understanding of extra pay).",
+          "(b) Simon: Social/informal agreement at race track — apply Simpkins v Pays (shared gambling/competition syndicate with mutuality can rebut social presumption if serious intention to share is shown, vs purely social friendly banter)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-may-q4",
+      "title": "JKUAT LSC 2104 (May 2025) Q4: Freedom, unilateral contract, estoppel & sanctity",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Write concise legal notes on: (a) Freedom of contract (5 Marks); (b) Unilateral contract (5 Marks); (c) Promissory estoppel (5 Marks); (d) Sanctity of contract (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "unilateral contract",
+              "Carlill"
+            ]
+          },
+          {
+            "sourceId": "high-trees",
+            "terms": [
+              "High Trees",
+              "promissory estoppel"
+            ]
+          },
+          {
+            "sourceId": "combe",
+            "terms": [
+              "Combe v Combe",
+              "shield not sword"
+            ]
+          },
+          {
+            "sourceId": "pipeplastic",
+            "terms": [
+              "Pipeplastic",
+              "sanctity"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Freedom of contract: parties' autonomy to choose contracting partners and terms, subject to statutory/public policy limits.",
+          "(b) Unilateral contract: promise in exchange for performance of an act (Carlill v Carbolic Smoke Ball).",
+          "(c) Promissory estoppel: equitable doctrine preventing resiling from a clear promise relied upon (High Trees; shield not sword — Combe v Combe).",
+          "(d) Sanctity of contract: pacta sunt servanda — courts enforce bargains and do not rewrite contracts (National Bank v Pipeplastic Samkolit)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2025-may-q5",
+      "title": "JKUAT LSC 2104 (May 2025) Q5: Past consideration — critical evaluation",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically evaluate the rule on 'past consideration' in the law of contract, citing relevant authorities and recognised exceptions.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "roscorla",
+            "terms": [
+              "Roscorla v Thomas",
+              "past consideration"
+            ]
+          },
+          {
+            "sourceId": "re-mcardle",
+            "terms": [
+              "Re McArdle"
+            ]
+          },
+          {
+            "sourceId": "lampleigh-v-brathwait",
+            "terms": [
+              "Lampleigh v Brathwait"
+            ]
+          },
+          {
+            "sourceId": "paoon",
+            "terms": [
+              "Pao On",
+              "three conditions"
+            ]
+          }
+        ],
+        "outline": [
+          "General rule: Past consideration is no consideration (Roscorla v Thomas; Re McArdle; Eastwood v Kenyon).",
+          "Exceptions: Act done at promisor's request, parties understood payment/reward would follow, and promise would be legally enforceable if made in advance (Lampleigh v Brathwait; Pao On v Lau Yiu Long).",
+          "Statutory exceptions (e.g., Bills of Exchange Act Cap. 27 s.27 antecedent debt)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q1a",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q1(a): Film Buff Stores unilateral offer, Maya, Karl & Simon",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 18,
+      "question": "Film Buff Stores displayed a window notice: 'Free to the first 10 individual purchasers of Monsters from Mars DVD on Monday at 9.00 a.m.: autographed Jimmy De Roi photos.' On Sunday night, Victor (store owner) heard of Jimmy De Roi's death and called Karl and Maya offering 5 signed photos for Kshs. 100,000. Maya asked for time to think; Karl's voicemail stated that if he did not hear from Victor by morning he would presume acceptance. Maya called at 6:30 a.m. accepting, but Victor deleted the message without listening. At 9:01 a.m., Simon (who had queued since 5:00 a.m.) bought the DVD, but the assistant refused him the photo; at 9:10 a.m. Victor removed the notice. Karl arrived at 10:15 a.m. demanding 5 photos. Advise Victor.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "unilateral offer",
+              "window notice"
+            ]
+          },
+          {
+            "sourceId": "felthouse",
+            "terms": [
+              "Felthouse v Bindley",
+              "silence"
+            ]
+          },
+          {
+            "sourceId": "byrne",
+            "terms": [
+              "Byrne v Van Tienhoven",
+              "revocation"
+            ]
+          }
+        ],
+        "outline": [
+          "Simon: Window notice is a unilateral offer to the first 10 purchasers (Carlill / Lefkowitz). Simon accepted by queuing and buying at 9:01 a.m. before Victor removed the notice at 9:10 a.m. — breach of unilateral contract.",
+          "Maya: Acceptance via voicemail at 6:30 a.m. — discuss communication of acceptance and fault in deleting business voicemail during/before morning hours (The Brimnes / Entores).",
+          "Karl: Silence/presumed acceptance in Karl's voicemail cannot bind Victor (Felthouse v Bindley); Karl's voicemail was a counter-proposal or ineffective acceptance."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q1b",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q1(b): Unilateral offer & revocation difficulties",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 12,
+      "question": "Explain the legal definition of a unilateral offer and discuss the legal difficulties that arise when an offeror purports to revoke a unilateral offer after performance has begun.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "carlill",
+            "terms": [
+              "unilateral offer",
+              "Carlill"
+            ]
+          },
+          {
+            "sourceId": "byrne",
+            "terms": [
+              "revocation",
+              "communication"
+            ]
+          }
+        ],
+        "outline": [
+          "Define unilateral offer (promise in return for performance of an act, no obligation on offeree until performance).",
+          "Revocation difficulties: Traditional rule (Great Northern Railway v Witham — revocable until full performance) vs modern rule (Errington v Errington; Daulia v Four Millbank — implied obligation not to revoke once offeree embarks on performance).",
+          "Revocation of offers to the public: must use same notoriety/channel (Shuey v US)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q2a",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q2(a): Auctions, tenders & collateral contracts",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 12,
+      "question": "Distinguish between an invitation to treat and an offer in auction sales and sales by tender, explaining the role of collateral contracts.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "doctrine-invitation-to-treat",
+            "terms": [
+              "auction",
+              "tender",
+              "invitation to treat"
+            ]
+          },
+          {
+            "sourceId": "cap31-s58",
+            "terms": [
+              "auction",
+              "fall of the hammer"
+            ]
+          }
+        ],
+        "outline": [
+          "Auctions: Advertisement of auction is invitation to treat (Harris v Nickerson); bids are offers accepted at the fall of the hammer (Sale of Goods Act Cap. 31 s.58). 'Without reserve' creates a collateral contract with highest bona fide bidder (Barry v Davies).",
+          "Tenders: Invitation to tender is generally an invitation to treat (Spencer v Harding), unless it promises to accept highest/lowest bid (Harvela Investments) or creates a collateral obligation to consider conforming tenders (Blackpool Aero Club)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q2b",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q2(b): Ben & Mary — domestic agreements",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 8,
+      "question": "Ben and Mary, a married couple, agreed that Ben would pay all household expenses while Mary stayed home to care for the children. Mary later took up paid employment outside the home, and Ben now insists she must contribute to household expenses. Advise the parties.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "balfour",
+            "terms": [
+              "Balfour v Balfour",
+              "domestic agreement"
+            ]
+          },
+          {
+            "sourceId": "merritt",
+            "terms": [
+              "Merritt v Merritt",
+              "intention"
+            ]
+          },
+          {
+            "sourceId": "doctrine-intention-legal-relations",
+            "terms": [
+              "intention to create legal relations"
+            ]
+          }
+        ],
+        "outline": [
+          "Presumption against intention to create legal relations in domestic/spousal arrangements made while living in amity (Balfour v Balfour).",
+          "Distinguish Merritt v Merritt (separated spouses) and cases with clear financial detriment/reliance (Parker v Clark).",
+          "Conclude Ben cannot legally enforce the domestic arrangement as a contract, though statutory/family law duties under the Marriage Act 2014 may apply."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q3",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q3: Zawadi's studio — Aunt Betty, Misuli, Wajenji & Jambo",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Zawadi leased a studio from Jambo Merchants for Kshs. 100,000/month for 3 years from May 2024. Aunt Betty promised Zawadi Kshs. 150,000, prompting Zawadi to order Kshs. 50,000 equipment from Misuli Fitness. Betty only paid Kshs. 50,000, and Misuli reluctantly accepted Kshs. 30,000 'in full and final satisfaction'. Zawadi also promised builders Wajenji Kali a Kshs. 10,000 bonus to meet their 25 June deadline. In June, Jambo reduced rent to Kshs. 80,000/month 'to help out at the start'; when business boomed in July, Jambo demanded Kshs. 100,000/month from August plus the June/July rent balance. Advise Zawadi.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "balfour",
+            "terms": [
+              "family promise",
+              "intention"
+            ]
+          },
+          {
+            "sourceId": "pinnel",
+            "terms": [
+              "Pinnel's Case",
+              "part payment"
+            ]
+          },
+          {
+            "sourceId": "dc-builders",
+            "terms": [
+              "D&C Builders",
+              "duress"
+            ]
+          },
+          {
+            "sourceId": "high-trees",
+            "terms": [
+              "High Trees",
+              "promissory estoppel"
+            ]
+          },
+          {
+            "sourceId": "collins-godefroy",
+            "terms": [
+              "existing duty",
+              "bonus"
+            ]
+          }
+        ],
+        "outline": [
+          "Aunt Betty: Family/gratuitous promise lacks consideration and intention to create legal relations (Balfour/Jones v Padavatton).",
+          "Misuli Fitness: Part payment of Kshs. 30,000 for Kshs. 50,000 debt is not good consideration (Pinnel's Case; Foakes v Beer); Misuli can sue for the Kshs. 20,000 balance unless economic duress/estoppel applies (D&C Builders v Rees).",
+          "Wajenji Kali: Promise of Kshs. 10,000 bonus for existing contractual duty (Stilk v Myrick) vs practical benefit exception (Williams v Roffey Bros).",
+          "Jambo Merchants: Promissory estoppel (Central London Property Trust v High Trees House) bars Jambo from claiming the June/July rent arrears, while Jambo can restore the full Kshs. 100,000/month prospectively upon reasonable notice."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q4",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q4: Freedom, postal rule, promissory estoppel & sanctity",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Write short legal notes on: (a) Freedom of contract (5 Marks); (b) The Postal Acceptance Rule (5 Marks); (c) Promissory estoppel (5 Marks); (d) Sanctity of contract (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "adams-lindsell",
+            "terms": [
+              "Adams v Lindsell",
+              "postal"
+            ]
+          },
+          {
+            "sourceId": "high-trees",
+            "terms": [
+              "High Trees",
+              "estoppel"
+            ]
+          },
+          {
+            "sourceId": "pipeplastic",
+            "terms": [
+              "Pipeplastic",
+              "sanctity"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Freedom of contract: party autonomy to bargain terms subject to statute/public policy.",
+          "(b) Postal Acceptance Rule: Adams v Lindsell — acceptance complete on posting.",
+          "(c) Promissory estoppel: High Trees / Combe v Combe — equitable shield preventing unconscionable resiling.",
+          "(d) Sanctity of contract: Pipeplastic — courts uphold validly executed contracts."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2104-2024-dec-q5",
+      "title": "JKUAT LSC 2104 (Dec 2024) Q5: Part payment of debt in full & final settlement",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "contract",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Critically discuss the legal effect of a creditor accepting part payment of a debt in 'full and final settlement', citing relevant common law and equitable authorities.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "pinnel",
+            "terms": [
+              "Pinnel's Case",
+              "part payment"
+            ]
+          },
+          {
+            "sourceId": "foakes",
+            "terms": [
+              "Foakes v Beer"
+            ]
+          },
+          {
+            "sourceId": "dc-builders",
+            "terms": [
+              "D&C Builders v Rees"
+            ]
+          },
+          {
+            "sourceId": "high-trees",
+            "terms": [
+              "promissory estoppel"
+            ]
+          }
+        ],
+        "outline": [
+          "Rule in Pinnel's Case & Foakes v Beer: payment of a lesser sum on the due date cannot satisfy a greater debt.",
+          "Common law exceptions: payment earlier, at a different place, or with a chattel ('hawk, horse or robe'); composition with creditors (Welby v Drake); third-party part payment (Hirachand Punamchand).",
+          "Equity: Promissory estoppel (High Trees) — subject to clean hands / no economic duress (D&C Builders v Rees)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2024-dec-q1",
+      "title": "JKUAT LSC 2103 (Dec 2024 / CAT) Q1: John & Kimani — tree roots, wall, dog & sheep",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 30,
+      "question": "John and Kimani are adjoining landowners. Kimani's tree roots grew under John's stone boundary wall, weakening it (repairs estimated at Kshs. 10 million), and the wall collapsed during heavy rains. Kimani's dog then entered John's land, causing the loss of sheep worth Kshs. 20 million, and charged at John, who stumbled and cracked his head. Advise John on: (a) the causes of action in tort available to him (25 Marks); (b) the defences Kimani may raise (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-trespass-land-chattel",
+            "terms": [
+              "trespass to land",
+              "nuisance"
+            ]
+          },
+          {
+            "sourceId": "tort-strict-liability-rylands-animals",
+            "terms": [
+              "cattle trespass",
+              "scienter",
+              "animals"
+            ]
+          },
+          {
+            "sourceId": "tort-negligence-duty-breach",
+            "terms": [
+              "negligence",
+              "duty of care"
+            ]
+          },
+          {
+            "sourceId": "hudson-roberts",
+            "terms": [
+              "scienter",
+              "mansuetae naturae"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Causes of action: (1) Private nuisance / trespass by encroaching tree roots causing Kshs. 10M wall damage (Davey v Harrow Corp; Lemmon v Webb); (2) Liability for animals — cattle trespass (sheep/dog) vs scienter for mansuetae naturae dog (Hudson v Roberts); (3) Negligence (Donoghue v Stevenson) for foreseeable physical harm and property damage; (4) Assault/personal injury from dog charging.",
+          "(b) Defences: Act of God / vis major (heavy rains — Nichols v Marsland), contributory negligence, lack of scienter (no prior knowledge of vicious propensity), and remoteness."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2024-dec-q2",
+      "title": "JKUAT LSC 2103 (Dec 2024) Q2: Res ipsa loquitur, injuria sine damno & damnum sine injuria",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Write explanatory notes on: (a) Res ipsa loquitur (10 Marks); (b) Injuria sine damno (5 Marks); (c) Damnum sine injuria (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-negligence-duty-breach",
+            "terms": [
+              "res ipsa loquitur",
+              "Scott v London"
+            ]
+          },
+          {
+            "sourceId": "tort-nature-objectives-relations",
+            "terms": [
+              "injuria sine damno",
+              "damnum sine injuria"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Res ipsa loquitur ('the thing speaks for itself'): Scott v London & St Katherine Docks — sole management/control, accident wouldn't ordinarily happen without negligence, no explanation; shifts evidential burden.",
+          "(b) Injuria sine damno: violation of a legal right without actual damage (actionable per se, e.g., trespass to land/person — Ashby v White).",
+          "(c) Damnum sine injuria: actual loss/harm without infringement of a legal right (not actionable, e.g., lawful trade competition — Mogul Steamship; Gloucester Grammar School)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2024-dec-q3",
+      "title": "JKUAT LSC 2103 (Dec 2024) Q3: Hipster GMBH & Medibits Ltd recalled hip joint",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Hipster GMBH (a German hip joint manufacturer) and Medibits Ltd (its Kenyan distributor) issued an August 2023 recall after blood-poisoning incidents. Surgeon Purple implanted a recalled Hipster GMBH joint into Pink in late 2023, and Pink developed blood poisoning in 2024. Advise Pink on the causes of action, against whom to sue, and potential defences.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "Donoghue v Stevenson",
+              "manufacturer",
+              "product liability"
+            ]
+          },
+          {
+            "sourceId": "tort-negligence-duty-breach",
+            "terms": [
+              "breach",
+              "standard of care"
+            ]
+          },
+          {
+            "sourceId": "tort-causation-remoteness",
+            "terms": [
+              "novus actus interveniens",
+              "causation"
+            ]
+          }
+        ],
+        "outline": [
+          "Hipster GMBH: Manufacturer's duty of care (Donoghue v Stevenson) & Consumer Protection Act; potential defence that recall notice broke chain of causation (novus actus interveniens by surgeon).",
+          "Medibits Ltd: Distributor's duty to withdraw recalled stock effectively.",
+          "Surgeon Purple (and hospital vicarious liability): Medical negligence (Bolam/Bolitho test) for implanting a recalled device after the August 2023 recall."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2024-dec-q4",
+      "title": "JKUAT LSC 2103 (Dec 2024) Q4: Joe's defences — volenti, animals & necessity",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Assess Joe's defences against Dom in negligence in each of the following: (a) Dom signed a slip accepting a lift knowing Joe's car had a faulty foot brake, and was injured in a collision at traffic lights (7 Marks); (b) At a picnic, Joe's dog tied to a tree jumped on glass soda bottles, sending a splinter into Dom's eye (7 Marks); (c) While building a flower shed, Dom's foot got stuck in timber planks and bled profusely; Joe amputated Dom's leg to save his life (6 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-negligence-duty-breach",
+            "terms": [
+              "volenti",
+              "contributory negligence"
+            ]
+          },
+          {
+            "sourceId": "tort-strict-liability-rylands-animals",
+            "terms": [
+              "animals",
+              "scienter"
+            ]
+          },
+          {
+            "sourceId": "tort-trespass-to-person",
+            "terms": [
+              "necessity",
+              "battery"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Volenti non fit injuria (Nettleship v Weston / Morris v Murray) vs statutory bar in road traffic passenger claims and contributory negligence (Law Reform Act Cap. 26).",
+          "(b) Inevitable accident / foreseeability & lack of scienter (dog was tied, unusual sequence of glass splinter).",
+          "(c) Necessity (F v West Berkshire Health Authority): emergency action taken in best interests to save life where consent cannot be obtained."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2024-dec-q5",
+      "title": "JKUAT LSC 2103 (Dec 2024) Q5: Sacha's exploding toaster & volenti non fit injuria",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Sacha's new toaster burst into flames, causing four losses: toaster replacement, kitchen smoke redecorating, a burnt cupboard, and a burnt arm. Advise Sacha on recoverability under Donoghue v Stevenson [1932] AC 562 (10 Marks). (b) Explain the defence of volenti non fit injuria (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "Donoghue v Stevenson",
+              "pure economic loss",
+              "physical damage"
+            ]
+          },
+          {
+            "sourceId": "tort-causation-remoteness",
+            "terms": [
+              "remoteness",
+              "economic loss"
+            ]
+          },
+          {
+            "sourceId": "tort-negligence-duty-breach",
+            "terms": [
+              "volenti non fit injuria"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Under Donoghue v Stevenson: burnt arm (personal injury), burnt cupboard & kitchen smoke redecorating (consequential physical property damage) are recoverable in tort; cost of replacing the defective toaster itself is pure economic loss (Murphy v Brentwood DC), recoverable in contract against the seller under Sale of Goods Act.",
+          "(b) Volenti non fit injuria: full knowledge of nature and extent of risk, voluntary and free consent (Smith v Baker; Dann v Hamilton; ICI v Shatwell)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2025-cat1-q1",
+      "title": "JKUAT LSC 2103 (CAT 1) Q1: Paua stadium ball injury, damnum/injuria & tort vs crime",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 15,
+      "question": "(a) Paua was hit by a football while watching a match at a stadium, suffering concussion and 1 week in hospital. Advise Paua on any cause of action against the player and team (5 Marks). (b) Distinguish damnum absque injuria and injuria sine damno (5 Marks). (c) Distinguish between a tort and a crime (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-nature-objectives-relations",
+            "terms": [
+              "tort vs crime",
+              "damnum",
+              "injuria"
+            ]
+          },
+          {
+            "sourceId": "tort-negligence-duty-breach",
+            "terms": [
+              "spectator",
+              "volenti",
+              "standard of care"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Spectator injury (Wooldridge v Sumner; Bolton v Stone): players/teams owe duty not to show reckless disregard; ordinary match-play risks accepted by spectators.",
+          "(b) Damnum absque injuria (loss without legal wrong) vs injuria sine damno (legal wrong without proof of damage).",
+          "(c) Tort (civil wrong, compensation, plaintiff sues, balance of probabilities) vs Crime (public wrong, punishment, state prosecutes, beyond reasonable doubt)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2025-apr-q1c",
+      "title": "JKUAT LSC 2103 (Apr 2025) Q1(c): Damnum absque injuria vs injuria sine damno",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 10,
+      "question": "Distinguish between damnum absque injuria and injuria sine damno, citing relevant judicial authorities.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-nature-objectives-relations",
+            "terms": [
+              "damnum absque injuria",
+              "injuria sine damno"
+            ]
+          }
+        ],
+        "outline": [
+          "Damnum absque injuria: actual harm without infringement of a legal right — not actionable (Gloucester Grammar School; Mogul Steamship; Bradford Corp v Pickles).",
+          "Injuria sine damno: infringement of a legal right without actual loss — actionable per se (Ashby v White; Constantine v Imperial Hotels)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2025-apr-q2",
+      "title": "JKUAT LSC 2103 (Apr 2025) Q2: Prisoner rights (Mgondi), capacity to sue & digital torts",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Mgondi, convicted of defilement and held at Kamiti Maximum Prison, is fed only on alternate days and barred from receiving visitors by a warden. Advise on: (i) Mgondi's legal rights (5 Marks); (ii) Persons who lack capacity to sue in tort (5 Marks). (b) Discuss the relevancy of the law of torts in the digital age (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-capacity-limitation-fault",
+            "terms": [
+              "capacity to sue",
+              "prisoners",
+              "government proceedings"
+            ]
+          },
+          {
+            "sourceId": "defamation-cap36",
+            "terms": [
+              "defamation",
+              "digital"
+            ]
+          }
+        ],
+        "outline": [
+          "(a)(i) Prisoners retain residual constitutional & tortious rights (Art. 51 CoK 2010, Art. 29 freedom from cruel/inhuman treatment, tort of negligence/breach of statutory duty against State under Government Proceedings Act Cap. 40).",
+          "(a)(ii) Capacity to sue/be sued: minors (via next friend), persons of unsound mind, bankrupts, corporations, foreign diplomats/sovereign immunity.",
+          "(b) Digital age torts: online defamation (Cap. 36), breach of privacy/data protection, cyber-harassment, negligent AI/software advice, intermediary liability."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2025-apr-q3",
+      "title": "JKUAT LSC 2103 (Apr 2025) Q3: Mchapakazi school refusal & strict liability",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Mchapakazi seeks to open a secondary school in Kilifi, but the Planning Department Officer in Charge at the Ministry of Education refuses to accept his application documents. Advise Mchapakazi (10 Marks). (b) Explain the principle and applicability of strict liability in tort (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-capacity-limitation-fault",
+            "terms": [
+              "public officer",
+              "misfeasance",
+              "Government Proceedings Act"
+            ]
+          },
+          {
+            "sourceId": "art47",
+            "terms": [
+              "Article 47",
+              "fair administrative action"
+            ]
+          },
+          {
+            "sourceId": "rylands",
+            "terms": [
+              "Rylands v Fletcher",
+              "strict liability"
+            ]
+          },
+          {
+            "sourceId": "tort-strict-liability-rylands-animals",
+            "terms": [
+              "strict liability"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Misfeasance in public office (Three Rivers DC v Bank of England), breach of statutory duty, Art. 47 fair administrative action / judicial review mandamus, and State liability under Cap. 40.",
+          "(b) Strict liability: liability without proof of fault — Rule in Rylands v Fletcher (non-natural use + escape), vicarious liability, and statutory strict liability (e.g., Wildlife Conservation Act, EMCA)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2103-2025-apr-q4",
+      "title": "JKUAT LSC 2103 (Apr 2025) Q4: Rationale and scope of immunities in tort law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "torts",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the rationale and scope of rules of immunity in the law of torts in Kenya.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "tort-capacity-limitation-fault",
+            "terms": [
+              "immunity",
+              "Article 143",
+              "Government Proceedings Act"
+            ]
+          },
+          {
+            "sourceId": "cok-art143",
+            "terms": [
+              "Article 143",
+              "presidential immunity"
+            ]
+          }
+        ],
+        "outline": [
+          "Rationale: preserving independence of constitutional offices, diplomatic comity, and judicial independence.",
+          "Scope in Kenya: Presidential immunity during tenure (Art. 143 CoK 2010), judicial immunity (Art. 160(5); Judicature Act Cap. 8 s.6), parliamentary privilege (Art. 117), diplomatic immunity (Privileges and Immunities Act Cap. 179), and abolition of general Crown/State immunity (Government Proceedings Act Cap. 40)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2025-apr-cat-q1",
+      "title": "JKUAT LSC 2101 (Apr 2025 CAT) Q1: Benson Makori Makworo v NMS — court hierarchy & jurisdiction",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 15,
+      "question": "In Benson Makori Makworo v Nairobi Metropolitan Services & 2 others [2022] eKLR, the Petitioner challenged the blocking of Weruga, Exchange, and Railway Lanes in the High Court; Respondents objected under Articles 165(5)(b) and 162(2) claiming ELC jurisdiction. As a pupil at SOKLAW Advocates, advise on jurisdiction, the hierarchy and composition of courts in Kenya, and High Court jurisdiction.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "mv-lillian-s",
+            "terms": [
+              "jurisdiction is everything",
+              "Lillian S"
+            ]
+          },
+          {
+            "sourceId": "lsm-kenyan-court-hierarchy",
+            "terms": [
+              "court hierarchy",
+              "ELC",
+              "High Court"
+            ]
+          },
+          {
+            "sourceId": "cok-art165",
+            "terms": [
+              "Article 165",
+              "High Court"
+            ]
+          },
+          {
+            "sourceId": "cok-art162",
+            "terms": [
+              "Article 162",
+              "ELC",
+              "ELRC"
+            ]
+          }
+        ],
+        "outline": [
+          "Jurisdiction threshold: Owners of Motor Vessel 'Lillian S' v Caltex Oil — without jurisdiction a court must down its tools; Art. 165(5)(b) bars High Court from matters reserved for Art. 162(2) specialized courts (ELC/ELRC).",
+          "Hierarchy & composition: Superior courts (Supreme Court Art. 163, Court of Appeal Art. 164, High Court Art. 165, ELC & ELRC Art. 162) and Subordinate courts (Art. 169: Magistrates, Kadhis, Courts Martial, Tribunals).",
+          "High Court jurisdiction: Unlimited original civil/criminal jurisdiction, constitutional Bill of Rights interpretation (Art. 165(3)), supervisory jurisdiction (Art. 165(6)), excluding Art. 162(2) & Supreme Court exclusive matters."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2025-apr-q1",
+      "title": "JKUAT LSC 2101 (Apr 2025) Q1: Mary & Florence ginger beer — stare decisis in Kenya",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 30,
+      "question": "Mary bought Florence a bottle of ginger beer containing a decomposed snail. Florence sued the manufacturer, which argued there was no privity of contract and no prior precedent allowing recovery. Mary cited stare decisis. Advise on the legal status of this landmark case and explain the doctrine of judicial precedent (stare decisis) in Kenyan courts.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "donoghue",
+            "terms": [
+              "Donoghue v Stevenson",
+              "snail",
+              "neighbour principle"
+            ]
+          },
+          {
+            "sourceId": "lsm-precedent-stare-decisis",
+            "terms": [
+              "stare decisis",
+              "ratio decidendi",
+              "binding"
+            ]
+          },
+          {
+            "sourceId": "cok-art163",
+            "terms": [
+              "Article 163(7)",
+              "Supreme Court"
+            ]
+          }
+        ],
+        "outline": [
+          "Identify Donoghue v Stevenson [1932] AC 562 (manufacturer's duty of care / neighbour principle), received in Kenya via s.3(1)(c) Judicature Act Cap. 8.",
+          "Doctrine of stare decisis in Kenya: vertical binding force (Art. 163(7) CoK 2010 — Supreme Court binds all other courts; Court of Appeal binds High Court and subordinate courts) vs horizontal precedent (Supreme Court may depart under Art. 163).",
+          "Distinguish ratio decidendi, obiter dicta, distinguishing, overruling, and per incuriam."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2025-apr-q2",
+      "title": "JKUAT LSC 2101 (Apr 2025) Q2: Historical evolution of Kenya's legal system & judiciary",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Prepare a discussion paper for newly appointed magistrates tracing the rise of legal systems in Kenya and the historical factors that influenced the evolution of the Kenyan judiciary.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-sources-of-kenyan-law",
+            "terms": [
+              "1897",
+              "reception",
+              "colonial"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "Judicature Act",
+              "section 3"
+            ]
+          },
+          {
+            "sourceId": "const-kenya-constitutional-history",
+            "terms": [
+              "constitutional history",
+              "independence"
+            ]
+          }
+        ],
+        "outline": [
+          "Pre-colonial indigenous dispute resolution & coastal Islamic/Kadhi courts.",
+          "Colonial dual court system (1897 East Africa Order in Council — English courts vs Native/African courts; repugnancy clause).",
+          "Post-independence unification (1967 Judicature Act & Magistrates' Courts Act) and 2010 Constitution judicial transformation (Art. 159-173, JSC, Supreme Court, vetting)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2025-apr-q3",
+      "title": "JKUAT LSC 2101 (Apr 2025) Q3: Harris nose-biting ('stab, cut or wound') — interpretation",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "During an altercation in the Cayman Islands, Harris bit off Mark's nose. The applicable statute criminalizes 'to stab, cut or wound another'. Discuss the rules of statutory interpretation and advise on their application to Harris's charge.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-statutory-interpretation-rules",
+            "terms": [
+              "literal rule",
+              "golden rule",
+              "mischief rule",
+              "ejusdem generis"
+            ]
+          },
+          {
+            "sourceId": "heydons-case",
+            "terms": [
+              "Heydon's Case",
+              "mischief"
+            ]
+          },
+          {
+            "sourceId": "grey-v-pearson",
+            "terms": [
+              "golden rule"
+            ]
+          }
+        ],
+        "outline": [
+          "Based on R v Harris (1836): literal rule + noscitur a sociis ('stab, cut or wound' implies use of an external instrument/weapon, excluding teeth).",
+          "Contrast with Golden Rule, Mischief Rule (Heydon's Case), and modern Purposive Approach (Art. 259 CoK 2010), plus strict construction of penal statutes in favour of the accused."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2025-apr-q4",
+      "title": "JKUAT LSC 2101 (Apr 2025) Q4: Four divisions of Kenyan law under s.3 Judicature Act",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Discuss the four main sources/divisions of Kenyan law under section 3 of the Judicature Act (Cap. 8): Constitution & legislation, common law, doctrines of equity, and African customary law.",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "section 3",
+              "Judicature Act"
+            ]
+          },
+          {
+            "sourceId": "cap8-s3",
+            "terms": [
+              "section 3",
+              "common law",
+              "equity",
+              "customary law"
+            ]
+          },
+          {
+            "sourceId": "lsm-sources-of-kenyan-law",
+            "terms": [
+              "sources of law",
+              "hierarchy"
+            ]
+          }
+        ],
+        "outline": [
+          "Constitution (Art. 2 supreme law) and Acts of Parliament / delegated legislation (s.3(1)(a)-(b)).",
+          "Substance of common law, doctrines of equity, and statutes of general application in force in England on 12 August 1897, subject to local circumstances (s.3(1)(c)).",
+          "African customary law in civil cases where one or more parties is subject to it, not repugnant to justice and morality or inconsistent with written law (s.3(2))."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2025-apr-q5",
+      "title": "JKUAT LSC 2101 (Apr 2025) Q5: Classifications & comparisons of legal systems and law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Compare and contrast: (a) Adversarial vs Inquisitorial systems (5 Marks); (b) Civil law vs Common law systems (5 Marks); (c) Substantive vs Procedural law (5 Marks); (d) Public vs Private law (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-adversarial-vs-inquisitorial",
+            "terms": [
+              "adversarial",
+              "inquisitorial"
+            ]
+          },
+          {
+            "sourceId": "lsm-common-vs-civil-law",
+            "terms": [
+              "common law",
+              "civil law"
+            ]
+          },
+          {
+            "sourceId": "lsm-intro-law-classification",
+            "terms": [
+              "substantive",
+              "procedural",
+              "public",
+              "private"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Adversarial (party-driven, neutral umpire judge) vs Inquisitorial (judge-led investigation).",
+          "(b) Common law (judge-made precedent, uncodified/hybrid) vs Civil law (Roman-law codified statutes, persuasive jurisprudence).",
+          "(c) Substantive law (defines rights/duties) vs Procedural law (mechanisms to enforce rights, e.g., Civil Procedure Act).",
+          "(d) Public law (state-citizen relations: constitutional, administrative, criminal) vs Private law (citizen-citizen: contract, tort, property)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2024-dec-q1",
+      "title": "JKUAT LSC 2101 (Dec 2024) Q1: Waqo (Borana custom & marriage) — sources & functions of law",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 30,
+      "question": "(a) Waqo, from the Borana community, harvests honey near Marsabit National Park despite county rules prohibiting all human activities in the forest. He also married 17-year-old Fatma with both families' blessings; a baby was born after Fatma turned 18, and police and activists seek to arrest him for defilement. Discuss the sources of law involved and the extent to which each applies (20 Marks). (b) Explain five functions of law in society (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-sources-of-kenyan-law",
+            "terms": [
+              "customary law",
+              "written law",
+              "county legislation"
+            ]
+          },
+          {
+            "sourceId": "judicature-cap8",
+            "terms": [
+              "section 3(2)",
+              "repugnancy"
+            ]
+          },
+          {
+            "sourceId": "sfl-functions-dysfunctions-of-law",
+            "terms": [
+              "functions of law"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Honey harvesting: Written law / county bylaws (Art. 185, Wildlife/Forest laws) override customary practices under s.3(2) Judicature Act.",
+          "(a) Marriage to 17-year-old Fatma: Written statute (Marriage Act 2014 s.4 minimum age 18; Sexual Offences Act defilement of under-18s; Art. 53 Children's rights) overrides Borana customary law; customary marriage to a minor is void and inconsistent with written law.",
+          "(b) Five functions: Maintaining order, resolving disputes, protecting rights/liberties, facilitating social change, and allocating authority/structuring government."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2024-dec-q2",
+      "title": "JKUAT LSC 2101 (Dec 2024) Q2: Legislative process & four subordinate courts in Kenya",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "(a) Outline the legislative law-making process in Kenya (10 Marks). (b) Describe the structure and jurisdiction of the four subordinate courts in Kenya under Article 169 of the Constitution (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-legislative-process-delegated",
+            "terms": [
+              "Bill",
+              "First Reading",
+              "Presidential Assent"
+            ]
+          },
+          {
+            "sourceId": "lsm-kenyan-court-hierarchy",
+            "terms": [
+              "subordinate courts",
+              "Article 169"
+            ]
+          },
+          {
+            "sourceId": "cok-art169",
+            "terms": [
+              "Article 169",
+              "Magistrates",
+              "Kadhis",
+              "Martial"
+            ]
+          }
+        ],
+        "outline": [
+          "(a) Legislative process (Arts. 109-116 CoK 2010): Drafting & publication, First Reading, Second Reading (debate), Committee Stage (public participation Art. 118), Third Reading, Senate concurrence (where affecting counties), Presidential Assent (Art. 115) & Gazette publication.",
+          "(b) Four subordinate courts (Art. 169): Magistrates' Courts, Kadhis' Courts (personal status/marriage/inheritance for Muslims), Courts Martial (KDF discipline), and Tribunals established by Parliament."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2024-dec-q4",
+      "title": "JKUAT LSC 2101 (Dec 2024) Q4: Common law, civil law & adversarial vs inquisitorial",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Explain the key features of: (i) the Common law system (5 Marks); (ii) the Civil law system (5 Marks); (iii) the advantages and disadvantages of the adversarial and inquisitorial trial systems (10 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-common-vs-civil-law",
+            "terms": [
+              "common law",
+              "civil law",
+              "codification"
+            ]
+          },
+          {
+            "sourceId": "lsm-adversarial-vs-inquisitorial",
+            "terms": [
+              "adversarial",
+              "inquisitorial"
+            ]
+          }
+        ],
+        "outline": [
+          "(i) Common law: precedent/stare decisis, inductive reasoning, uncodified/case-led development.",
+          "(ii) Civil law: Roman law heritage, comprehensive codes, deductive reasoning from general principles.",
+          "(iii) Adversarial (pros: judicial impartiality, party autonomy; cons: inequality of counsel, truth-seeking limits) vs Inquisitorial (pros: active truth-finding, lower cost/delay; cons: risk of judicial bias)."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2101-2024-dec-q5",
+      "title": "JKUAT LSC 2101 (Dec 2024) Q5: Stare decisis, ratio, distinguishing & losing authority",
+      "institution": "JKUAT Karen Campus",
+      "year": 2024,
+      "unitId": "legal-systems",
+      "level": "LLB",
+      "marks": 20,
+      "question": "Write concise legal notes on: (i) Stare decisis (5 Marks); (ii) Ratio decidendi vs obiter dicta (5 Marks); (iii) Distinguishing precedent (5 Marks); (iv) How cases lose binding authority (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "lsm-precedent-stare-decisis",
+            "terms": [
+              "stare decisis",
+              "ratio decidendi",
+              "obiter dicta",
+              "per incuriam"
+            ]
+          }
+        ],
+        "outline": [
+          "(i) Stare decisis: stand by decided matters; hierarchy of courts (Art. 163(7)).",
+          "(ii) Ratio decidendi (binding legal principle necessary for decision) vs obiter dicta (incidental remarks, persuasive only).",
+          "(iii) Distinguishing: showing material facts differ so earlier ratio does not apply.",
+          "(iv) Losing authority: overruling by higher court/Supreme Court, statutory reversal, per incuriam (decided in ignorance of binding statute/precedent), or changed constitutional order."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2105-2025-apr-cat-q1-q2",
+      "title": "JKUAT LSC 2105 (Apr 2025 CAT) Q1–Q2: Constitutional concepts & key distinctions",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 16,
+      "question": "Q1: Explain any four of the following: (a) Meaning of a constitution; (b) A republic; (c) Socio-economic rights; (d) Entrenchment; (e) Functions of parliament (8 Marks). Q2: Distinguish between: (a) Constitutional law and administrative law; (b) Parliamentary sovereignty and constitutional supremacy; (c) Unitary and federal constitutions; (d) A lawyer, an advocate, a solicitor, and a paralegal (8 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "const-nature-meaning-supremacy",
+            "terms": [
+              "constitution",
+              "supremacy",
+              "entrenchment"
+            ]
+          },
+          {
+            "sourceId": "const-types-classifications",
+            "terms": [
+              "unitary",
+              "federal",
+              "republic"
+            ]
+          },
+          {
+            "sourceId": "const-rule-of-law-separation-of-powers",
+            "terms": [
+              "parliament",
+              "administrative law"
+            ]
+          }
+        ],
+        "outline": [
+          "Q1: Constitution (supreme legal/political charter); Republic (Art. 4 CoK 2010 — sovereign people, no monarch); Socio-economic rights (Art. 43 progressive realization); Entrenchment (Chapter 16 referendum/supermajority); Functions of Parliament (Art. 94-96 legislation, oversight, representation).",
+          "Q2: Constitutional vs administrative law (macro structure vs executive action/Art. 47); Parliamentary sovereignty (UK) vs Constitutional supremacy (Art. 2 CoK 2010); Unitary vs Federal (note Kenya's devolved unitary state); Lawyer/Advocate/Solicitor/Paralegal roles under Advocates Act Cap. 16."
+        ]
+      }
+    },
+    {
+      "id": "jkuat-lsc2105-2025-apr-cat-q3-q6",
+      "title": "JKUAT LSC 2105 (Apr 2025 CAT) Q3–Q6: Classifications, formal/substantive & constitutionalism",
+      "institution": "JKUAT Karen Campus",
+      "year": 2025,
+      "unitId": "constitutional",
+      "level": "LLB",
+      "marks": 14,
+      "question": "Q3: Explain supreme, subordinate, and non-supreme constitutions, showing how the UK has all three (3 Marks). Q4: Contrast formal and substantive perspectives to understanding constitutions (3 Marks). Q5: Discuss classifications of constitutions as effective or ineffective (3 Marks). Q6: Compare political constitutionalism and legal constitutionalism and their relationship to democracy (5 Marks).",
+      "key": {
+        "authorities": [
+          {
+            "sourceId": "const-types-classifications",
+            "terms": [
+              "supreme",
+              "subordinate",
+              "effective"
+            ]
+          },
+          {
+            "sourceId": "const-constitutionalism-democracy-intl-law",
+            "terms": [
+              "constitutionalism",
+              "democracy"
+            ]
+          }
+        ],
+        "outline": [
+          "Q3: UK parliamentary sovereignty (non-supreme uncodified constitution), devolved assemblies/Human Rights Act/pre-Brexit EU law (subordinate/higher-order rules), and Overseas Territories' written supreme constitutions.",
+          "Q4: Formal (written document & amendment rules) vs Substantive (actual distribution of power and living constitutional practice).",
+          "Q5: Karl Loewenstein's classification — normative (effective), nominal (aspirational), semantic (facade/ineffective).",
+          "Q6: Political constitutionalism (accountability through Parliament/elections) vs Legal constitutionalism (judicial review & entrenched Bill of Rights limiting majoritarian excess)."
+        ]
+      }
     }
   ]
 }
