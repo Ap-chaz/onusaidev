@@ -632,7 +632,14 @@ export function endorseBrief(id: string, on: boolean) {
 export const endorsedIds = () => Object.keys(getEndorsements());
 
 // ---- M-Pesa (simulated STK push) -------------------------------------------------------------
-const PRICE = { exam_crunch: 150, semester_scholar: 450 } as const;
+const PRICE: Record<MpesaCheckoutRequest["plan"], number> = {
+  topup_15: 50,
+  exam_pass: 150,
+  semester_pass: 750,
+  annual_pro: 2800,
+  exam_crunch: 150,
+  semester_scholar: 450,
+};
 const stk = new Map<string, { plan: MpesaCheckoutRequest["plan"]; polls: number; receipt: string }>();
 export function initiateStk(req: MpesaCheckoutRequest): MpesaPaymentStatus {
   requireUser();

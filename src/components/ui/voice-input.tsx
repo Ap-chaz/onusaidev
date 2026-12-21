@@ -157,7 +157,7 @@ export function VoiceMicButton({
         for (let i = 0; i < event.results.length; i += 1) {
           const res = event.results[i];
           const text = res?.[0]?.transcript?.trim() ?? "";
-          if (!text) continue;
+          if (!res || !text) continue;
           if (res.isFinal) {
             finals.push(text);
           } else {

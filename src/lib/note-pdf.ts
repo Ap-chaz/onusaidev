@@ -103,7 +103,7 @@ function layoutMarkdownLines(body: string): PdfLine[] {
 
     const bulletMatch = trimmed.match(/^[-*]\s+(.+)$/);
     if (bulletMatch) {
-      const content = stripInlineMarkdown(bulletMatch[1]);
+      const content = stripInlineMarkdown(bulletMatch[1] ?? "");
       const wrapped = wrapLine(content, 82);
       wrapped.forEach((w, idx) =>
         out.push({
@@ -211,7 +211,7 @@ export function buildNotePdfBytes(note: {
 
   const chunks: string[] = ["%PDF-1.4\n"];
   const offsets: number[] = [0];
-  let byteLen = chunks[0].length;
+  let byteLen = chunks[0]?.length ?? 0;
 
   for (const obj of objects) {
     offsets.push(byteLen);

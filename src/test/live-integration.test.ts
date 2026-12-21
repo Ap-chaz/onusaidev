@@ -209,6 +209,7 @@ describe("Frontend-backend live integration", () => {
     const signedUp = await api.register({
       fullName: "New Student",
       email: "new@onus.test",
+      phoneNumber: "0712345678",
       password: "correct horse battery",
       studyLevel: "LLB_1",
     });
