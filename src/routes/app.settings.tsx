@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { api, AUTH_API_LIVE } from "@/services/api";
 import { pageHead } from "@/lib/onus";
 import type { MpesaCheckoutRequest, StudyLevel, SubscriptionTier } from "@/types/api";
@@ -37,6 +38,7 @@ const PLANS: { id: SubscriptionTier; name: string; price: string; blurb: string 
 ];
 function Settings() {
   const { user, setUser } = useAuth();
+  const client = useQueryClient();
   const { t, lang, setLang, lowData, setLowData } = usePrefs();
   const navigate = useNavigate();
   const [saved, setSaved] = useState("");
@@ -209,7 +211,13 @@ function Settings() {
         <MpesaModal
           initial={pay}
           onClose={() => setPay(null)}
-          onPaid={() => api.me().then((u) => u && setUser(u))}
+          onPaid={async () => {
+            const [updated] = await Promise.all([
+              api.me(),
+              client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+            ]);
+            if (updated) setUser(updated);
+          }}
         />
       )}
       {del && (

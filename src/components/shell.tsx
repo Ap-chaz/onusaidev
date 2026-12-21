@@ -462,8 +462,12 @@ export function AppShell() {
             onClose={() => setPaywallPlan(null)}
             onPaid={async () => {
               setPaywallPlan(null);
-              await client.invalidateQueries({ queryKey: ["session"] });
-              await client.invalidateQueries({ queryKey: ["billing-subscription"] });
+              const [updated] = await Promise.all([
+                api.me(),
+                client.invalidateQueries({ queryKey: ["session"] }),
+                client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+              ]);
+              if (updated) setUser(updated);
             }}
           />
         )}

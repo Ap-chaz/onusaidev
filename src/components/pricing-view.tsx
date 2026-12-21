@@ -65,7 +65,7 @@ const COPY = {
 } as const;
 
 export function PricingView() {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const { lang } = usePrefs();
   const navigate = useNavigate();
   const c = COPY[lang];
@@ -277,7 +277,13 @@ export function PricingView() {
           initial={payPlan}
           billingCycle={cycle}
           onClose={() => setPayPlan(null)}
-          onPaid={() => client.invalidateQueries({ queryKey: ["billing-subscription"] })}
+          onPaid={async () => {
+            const [updated] = await Promise.all([
+              api.me(),
+              client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+            ]);
+            if (updated) setUser(updated);
+          }}
         />
       )}
     </div>
