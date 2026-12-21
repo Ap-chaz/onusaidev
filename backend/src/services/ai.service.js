@@ -1227,26 +1227,8 @@ export function createAiService({
       const isGeneralReference =
         /General legal reference/i.test(generated.verification?.note ?? "") ||
         /General legal reference/i.test(generated.contentMarkdown ?? "");
-      if (isGeneralReference) {
-        sources = [];
-        courseNotes = [];
-        if (generated.verification) {
-          generated.verification.verifiedCount = 0;
-          generated.verification.citationsVerified = false;
-          generated.verification.verificationStage = "partial";
-          generated.verification.note =
-            "General legal reference — not yet in Onus's verified Kenyan corpus.";
-        }
-        if (!cachedHit && typeof aiRepo.logCorpusGap === "function") {
-          aiRepo
-            .logCorpusGap({
-              query: input.question,
-              issueTag: "general_reference_gap",
-              unitId: effectiveUnitId ?? input.unitId ?? null,
-            })
-            .catch(() => undefined);
-        }
-      } else if (sources.length > 1 && generated.contentMarkdown) {
+
+      if (sources.length > 0 && generated.contentMarkdown) {
         const bodyLower = generated.contentMarkdown.toLowerCase();
         const citedIds = new Set(
           (Array.isArray(generated.citations) ? generated.citations : [])
@@ -1266,11 +1248,37 @@ export function createAiService({
             .toLowerCase();
           return lead.length >= 5 && bodyLower.includes(lead);
         });
-        if (used.length > 0 && used.length < sources.length) {
+        if (isGeneralReference) {
+          sources = used;
+        } else if (used.length > 0 && used.length < sources.length) {
           sources = used;
           if (generated.verification) {
             generated.verification.verifiedCount = used.length;
           }
+        }
+      }
+
+      if (isGeneralReference) {
+        if (sources.length === 0) {
+          courseNotes = [];
+        }
+        if (generated.verification) {
+          generated.verification.verifiedCount = sources.length;
+          generated.verification.citationsVerified = false;
+          generated.verification.verificationStage = "partial";
+          generated.verification.note =
+            sources.length > 0
+              ? `Mixed grounding: ${sources.length} verified corpus source(s) cited alongside general legal reference for uncovered concepts.`
+              : "General legal reference — not yet in Onus's verified Kenyan corpus.";
+        }
+        if (!cachedHit && typeof aiRepo.logCorpusGap === "function") {
+          aiRepo
+            .logCorpusGap({
+              query: input.question,
+              issueTag: "general_reference_gap",
+              unitId: effectiveUnitId ?? input.unitId ?? null,
+            })
+            .catch(() => undefined);
         }
       }
 
