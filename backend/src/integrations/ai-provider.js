@@ -736,9 +736,10 @@ export function createAiProvider({ config, logger, repos = null }) {
 
       const looksLikeFictionalOrNonLegal =
         /\b(imaginary|fictional|fake|made-up|2099)\b/i.test(String(input.question ?? "")) ||
-        !/\b(law|legal|contract|tort|constitution|constitutional|statute|act|section|article|court|judge|case|rights?|duty|breach|offer|acceptance|consideration|estoppel|negligence|defamation|murder|crime|criminal|equity|trust|property|land|evidence|jurisprudence|positivism|natural law|doctrine|rule|approach|principle|remedy|damages|injunction|liability|parliament|executive|judiciary|kenya|cap\.?|eklr|sheria|mkataba|katiba|mahakama)\b/i.test(
-          String(input.question ?? ""),
-        );
+        (!/\b[a-z0-9'’.-]+\s+vs?\.?\s+[a-z0-9'’.-]+/i.test(String(input.question ?? "")) &&
+          !/\b(law|legal|contract|tort|constitution|constitutional|statute|act|section|article|court|judge|case|rights?|duty|breach|offer|acceptance|consideration|estoppel|negligence|defamation|murder|crime|criminal|equity|trust|property|land|evidence|jurisprudence|positivism|natural law|doctrine|rule|approach|principle|remedy|damages|injunction|liability|parliament|executive|judiciary|kenya|cap\.?|eklr|sheria|mkataba|katiba|mahakama)\b/i.test(
+            String(input.question ?? ""),
+          ));
 
       if (
         !input.attachment &&
