@@ -80,9 +80,16 @@ const LABELS = {
 function buildGroundedMarkdown(input) {
   const swa = input.language === "sw";
   const lang = swa ? LABELS.sw : LABELS.en;
-  const primary = input.sources[0];
+  const primary = input.sources?.[0];
   const topic = input.topic;
   const brief = input.brief;
+
+  if (!primary) {
+    const msg = input.attachment
+      ? "External AI providers are temporarily busy right now and could not read your uploaded file. Your credits have been refunded—please try again in a moment or paste the question text directly."
+      : "No matching Kenyan legal sources were found and external AI providers are temporarily unavailable. Your credits have been refunded—please try again in a moment.";
+    return `${msg}\n\n${swa ? DISCLAIMER_SW : DISCLAIMER_EN}`;
+  }
 
   const verifiedQuote = primary
     ? `**Verified source (${primary.title}, ${primary.citation}):** ${primary.ratio ?? primary.excerpt}`
