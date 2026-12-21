@@ -64,7 +64,7 @@ const CASE_OR_STATUTE_GUARD =
   /(?:\b[A-Z][a-z]+\s+v\.?\s+[A-Z][a-z]+|\[\d{4}\]\s*(?:eKLR|KLR|QB|AC|WLR|EA|All\s*ER)|\b(?:s|sec|art|cap)\.?\s*\d+|\b(?:19|20)\d{2}\b)/;
 
 const LEGAL_FOLLOWUP_GUARD =
-  /\b(simplify|simpler|explain|summarize|summarise|elaborate|break\s+down|clarify|expand|shorter|longer|deeper|in\s+depth|more\s+detail(?:ed|s)?|in\s+simple\s+terms|give\s+(?:me\s+)?examples?|irac|make\s+it|rewrite|rephrase|turn\s+it\s+into|convert\s+(?:it\s+)?to|essay|pages?|argu(?:e)?ment|outline|bullet\s+points?|table|compare|contrast|add\s+more)\b/i;
+  /\b(simplify|simpler|explain|summarize|summarise|elaborate|break\s+down|clarify|expand|shorter|longer|deeper|in\s+depth|more\s+detail(?:ed|s)?|in\s+simple\s+terms|give\s+(?:me\s+)?examples?|irac|make\s+it|rewrite|rephrase|turn\s+it\s+into|convert\s+(?:it\s+)?to|essay|pages?|argu(?:e)?ment|outline|bullet\s+points?|table|compare|contrast|add\s+more|(?:what|which)\s+(?:statutes?|acts?|laws?|sections?|articles?|cases?)|name\s+the\s+(?:statutes?|acts?|laws?|cases?)|(?:sorry,?\s*)?i\s+meant)\b/i;
 
 const CONVERSATIONAL_META_SIGNAL =
   /(?:\b(?:who\s+(?:created|built|made)\s+you|how\s+accurate\s+are\s+you|can\s+i\s+trust\s+(?:you|your)|are\s+you\s+(?:accurate|reliable|better)|how\s+do\s+you\s+work|what\s+are\s+you|tell\s+me\s+about\s+yourself|onus|this\s+app|this\s+platform|chatbot|hallucinat|chatgpt|claude|gemini|work\s+offline|which\s+units|what\s+units|which\s+subjects|how\s+do\s+i\s+study|study\s+tips|exam\s+tips|prepare\s+for\s+my\s+(?:exam|cat)|stressed|overwhelmed|tell\s+me\s+a\s+joke|who\s+made|who\s+built|alvan)\b)/i;

@@ -428,6 +428,16 @@ export function isProblemQuestion(question, mode) {
     .replace(/^Explain the law behind this problem question:\s*[^.]+\.\s*/i, "")
     .trim();
   if (!q) return false;
+  // Direct statute/Act lookup prompts (e.g. "Under what Act do these fall...") are conceptual lookups,
+  // even when pasted lecture notes mention words like "liable" or "liability".
+  if (
+    /^(?:under\s+(?:what|which)\s+(?:act|statute|law|section|article)|(?:what|which)\s+(?:acts?|statutes?|laws?|sections?|articles?)\s+(?:do|does|govern|governs|cover|covers|apply|applies))/i.test(
+      q,
+    ) &&
+    !/\badvise\b|\blegal position\b|\bdiscuss the rights\b/i.test(q)
+  ) {
+    return false;
+  }
   if (
     /\badvise\b|\blegal position\b|\bdiscuss the rights\b|\bliable\b|\bconstitutionality of\b|\bcriminal liability\b/i.test(
       q,
