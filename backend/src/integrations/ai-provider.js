@@ -734,6 +734,7 @@ export function createAiProvider({ config, logger, repos = null }) {
         );
 
       if (
+        !input.attachment &&
         !input.sources.length &&
         !hasLecturerMaterials &&
         (!isExternal || !hasAnyExternalKey || looksLikeFictionalOrNonLegal)
@@ -979,7 +980,8 @@ export function createAiProvider({ config, logger, repos = null }) {
      */
     async extractTextFromImage(imageDataUrl, question = "", { signal } = {}) {
       if (!isExternal || !hasAnyExternalKey || !imageDataUrl) return "";
-      const activeModel = resolveModelForMode(config, "explain_simply", false);
+      const activeModel =
+        config.aiModelProblem ?? resolveModelForMode(config, "exam_answer", false);
       try {
         const text = await callExternal({
           model: activeModel,
