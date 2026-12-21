@@ -217,6 +217,36 @@ export async function readChatCompletionStream(res, onDelta) {
  *
  * @param {{ config: import("../config/env.js").AppConfig, logger: import("pino").Logger, repos?: any }} deps
  */
+/**
+ * Compact long retrieved source/brief blocks when routing to Groq so free-tier
+ * TPM/request-size limits do not reject the fallback with HTTP 413.
+ */
+function compactPromptForGroq(prompt, maxChars = 13_500) {
+  const text = String(prompt ?? "");
+  if (text.length <= maxChars) return text;
+  // First trim long <verified_source> and <case_brief> bodies to 450 chars each.
+  let compacted = text.replace(
+    /(<(?:verified_source|case_brief)\b[^>]*>)([\s\S]*?)(<\/(?:verified_source|case_brief)>)/gi,
+    (_m, open, inner, close) => {
+      if (inner.length <= 450) return `${open}${inner}${close}`;
+      return `${open}${inner.slice(0, 450)}…${close}`;
+    },
+  );
+  if (compacted.length <= maxChars) return compacted;
+  // If still over budget, drop trailing <case_brief> / <verified_source> blocks from the middle.
+  const marker = "Retrieved Verified Sources";
+  const idx = compacted.indexOf(marker);
+  if (idx !== -1) {
+    const tailMarker = compacted.indexOf("\n\nReturn strict JSON:", idx);
+    const head = compacted.slice(0, idx);
+    const tail = tailMarker !== -1 ? compacted.slice(tailMarker) : "";
+    const budgetForSources = Math.max(1500, maxChars - head.length - tail.length - 64);
+    const middle = compacted.slice(idx, tailMarker !== -1 ? tailMarker : compacted.length);
+    return `${head}${middle.slice(0, budgetForSources)}\n[Context trimmed for fast fallback]${tail}`;
+  }
+  return `${compacted.slice(0, maxChars - 32)}\n[Context trimmed]`;
+}
+
 export function createAiProvider({ config, logger, repos = null }) {
   const provider = config.aiProvider ?? "grounded";
   const isExternal =
@@ -293,14 +323,20 @@ export function createAiProvider({ config, logger, repos = null }) {
         if (repos?.platformUsage) {
           await repos.platformUsage.incrementExternalCalls(1);
         }
+        const effectiveSystemPrompt =
+          target.provider === "groq" ? String(systemPrompt ?? "").slice(0, 3500) : systemPrompt;
+        const effectiveUserPrompt =
+          target.provider === "groq" ? compactPromptForGroq(userPrompt) : userPrompt;
+        const effectiveMaxTokens =
+          target.provider === "groq" ? Math.min(maxTokens, 3072) : maxTokens;
         const body = {
           model: target.model,
           temperature,
-          max_tokens: maxTokens,
+          max_tokens: effectiveMaxTokens,
           messages: [
-            { role: "system", content: systemPrompt },
+            { role: "system", content: effectiveSystemPrompt },
             ...safeHistory,
-            { role: "user", content: userPrompt },
+            { role: "user", content: effectiveUserPrompt },
           ],
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
           ...(onDelta ? { stream: true } : {}),
@@ -543,7 +579,7 @@ export function createAiProvider({ config, logger, repos = null }) {
           temperature: 0.1,
           jsonMode: true,
           maxTokens: 8192,
-          attemptTimeoutMs: Math.min(problemTimeout, 30_000),
+          attemptTimeoutMs: Math.min(problemTimeout, 20_000),
           deadlineMs: effectiveDeadline,
           systemPrompt,
           userPrompt,

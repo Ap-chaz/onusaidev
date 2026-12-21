@@ -327,23 +327,29 @@ export function loadEnv(source = process.env) {
     aiModelProblem: env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiModelIrac: env.AI_MODEL_IRAC ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiModelMoot:
-      env.AI_MODEL_MOOT && env.AI_MODEL_MOOT !== "gemini-3.5-flash"
+      env.AI_MODEL_MOOT &&
+      env.AI_MODEL_MOOT !== "gemini-3.5-flash" &&
+      env.AI_MODEL_MOOT !== "gemini-2.5-flash"
         ? env.AI_MODEL_MOOT
-        : "gemini-2.5-flash",
+        : "gemini-3.1-flash-lite-preview",
     aiModelRouting: env.AI_MODEL_ROUTING !== "off",
     aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
     aiFallbackModels: env.AI_FALLBACK_MODELS
       ? env.AI_FALLBACK_MODELS.split(/[\s,]+/)
           .map((s) => s.trim())
-          .filter((s) => Boolean(s) && s !== "llama-3.3-70b-versatile")
+          .filter(
+            (s) =>
+              Boolean(s) &&
+              s !== "llama-3.3-70b-versatile" &&
+              s !== "gemini-2.5-flash",
+          )
       : aiProvider === "openrouter"
         ? ["openrouter/free"]
         : aiProvider === "gemini"
           ? [
               "gemini-3.1-flash-lite-preview",
               "openai/gpt-oss-20b",
-              "gemini-2.5-flash",
-              "openrouter/free",
+              "llama-3.1-8b-instant",
             ]
           : [],
     globalExternalAiDailyLimit: env.GLOBAL_EXTERNAL_AI_DAILY_LIMIT,
