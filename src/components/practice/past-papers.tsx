@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { MessageSquare, Sparkles } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/services/api";
 import type { PastPaperSolveResponse } from "@/types/api";
@@ -61,18 +62,17 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
               <div className="answer-actions">
                 <button
                   type="button"
-                  className="primary"
+                  className="solve-onus-btn"
                   disabled={isSolving}
                   onClick={() => solveMut.mutate(p.id)}
                 >
-                  {isSolving
-                    ? "Solving…"
-                    : p.hasCachedSolution
-                      ? "Solve with Onus (Cached · Free on Pass)"
-                      : "Solve with Onus (3 credits)"}
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>{isSolving ? "Asking Onus…" : "Ask Onus"}</span>
+                  <span className="solve-onus-badge">
+                    {p.hasCachedSolution ? "Cached · Free on Pass" : "3 credits"}
+                  </span>
                 </button>
                 <button className="ghost" onClick={() => onAttempt(p.id)}>Attempt in IRAC Marker</button>
-                <Link className="ghost" to="/app" search={{ q: `Explain the law behind this problem question: ${p.title}. ${p.question}`, unit: p.unitId }}>Ask Onus to Explain</Link>
               </div>
               {err && <p className="field-error" style={{ marginTop: 8 }}>{err}</p>}
               {solved && !solved.locked && solved.solution && (
@@ -83,6 +83,17 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
                       : `Generated & Verified IRAC Solution · ${solved.creditsCharged} credits charged`}
                   </div>
                   <Markdown text={solved.solution} />
+                  <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "flex-end" }}>
+                    <Link
+                      className="ghost"
+                      to="/app"
+                      search={{ q: `Explain the law behind this problem question: ${p.title}. ${p.question}`, unit: p.unitId }}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 34, fontSize: 11 }}
+                    >
+                      <MessageSquare size={13} aria-hidden="true" />
+                      Ask follow-up in Tutor Chat (1 credit)
+                    </Link>
+                  </div>
                 </div>
               )}
               {solved && solved.locked && (
@@ -100,7 +111,7 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
                     </span>
                     <button
                       type="button"
-                      className="primary"
+                      className="solve-onus-btn"
                       onClick={() => window.dispatchEvent(new CustomEvent("onus:insufficient-credits"))}
                     >
                       Unlock with M-Pesa
