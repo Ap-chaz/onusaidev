@@ -570,7 +570,7 @@ export function resolveProviderEndpoint(config, rawModel) {
     };
   }
   if (
-    /^(?:openai\/gpt-oss|qwen\/qwen3|llama-|mixtral-|allam-)/i.test(m) &&
+    /^(?:openai\/gpt-oss|qwen\/qwen3|meta-llama\/|llama-|mixtral-|allam-)/i.test(m) &&
     (config.groqApiKey || config.aiProvider === "groq")
   ) {
     return {
