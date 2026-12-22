@@ -709,7 +709,12 @@ export function createAdminConsoleRepository(pool) {
           status: r.status,
           receipt: r.mpesa_receipt ?? null,
           message: r.status_message ?? "",
-          createdAt: toIso(r.created_at),
+          createdAt:
+            r.created_at instanceof Date
+              ? r.created_at.toISOString()
+              : r.created_at
+                ? new Date(r.created_at).toISOString()
+                : "",
         })),
       };
     },
