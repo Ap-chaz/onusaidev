@@ -647,8 +647,8 @@ export function createAdminConsoleRepository(pool) {
     async listPayments({ status, q } = {}) {
       const [summaryRows] = await pool.execute(
         `SELECT
-           COALESCE(SUM(CASE WHEN status = 'confirmed' THEN amount_kes ELSE 0 END), 0) AS total_revenue_kes,
-           SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed_count,
+           COALESCE(SUM(CASE WHEN status IN ('completed', 'confirmed') THEN amount_kes ELSE 0 END), 0) AS total_revenue_kes,
+           SUM(CASE WHEN status IN ('completed', 'confirmed') THEN 1 ELSE 0 END) AS confirmed_count,
            SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,
            SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed_count
          FROM payment_transactions`,
@@ -663,8 +663,12 @@ export function createAdminConsoleRepository(pool) {
       const conditions = [];
       const params = [];
       if (status && status !== "all") {
-        conditions.push("pt.status = ?");
-        params.push(status);
+        if (status === "completed" || status === "confirmed") {
+          conditions.push("pt.status IN ('completed', 'confirmed')");
+        } else {
+          conditions.push("pt.status = ?");
+          params.push(status);
+        }
       }
       if (q && q.trim()) {
         const like = `%${q.trim().toLowerCase()}%`;

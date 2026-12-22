@@ -511,33 +511,33 @@ export function PaymentsPanel() {
   const rows = data.data?.payments ?? [];
 
   return (
-    <div className="admin-section">
+    <div style={{ display: "grid", gap: 16 }}>
       {summary && (
-        <div className="kpi-grid">
-          <div className="kpi-card">
-            <span className="eyebrow">TOTAL REVENUE</span>
+        <div className="kpi-strip">
+          <div className="kpi">
+            <span className="micro">TOTAL REVENUE</span>
             <strong>KES {summary.totalRevenueKes.toLocaleString()}</strong>
-            <span className="micro">{summary.confirmedCount} confirmed payments</span>
+            <span className="micro">{summary.confirmedCount} completed</span>
           </div>
-          <div className="kpi-card">
-            <span className="eyebrow">ACTIVE PAID PASSES</span>
+          <div className="kpi">
+            <span className="micro">ACTIVE PAID PASSES</span>
             <strong>{summary.activePaidPasses}</strong>
-            <span className="micro">Exam, Semester &amp; Annual Pro</span>
+            <span className="micro">Exam, Semester &amp; Pro</span>
           </div>
-          <div className="kpi-card">
-            <span className="eyebrow">PENDING</span>
+          <div className="kpi">
+            <span className="micro">PENDING</span>
             <strong>{summary.pendingCount}</strong>
-            <span className="micro">Awaiting M-Pesa PIN / callback</span>
+            <span className="micro">Awaiting M-Pesa PIN</span>
           </div>
-          <div className="kpi-card">
-            <span className="eyebrow">FAILED / CANCELLED</span>
+          <div className="kpi">
+            <span className="micro">FAILED / CANCELLED</span>
             <strong>{summary.failedCount}</strong>
             <span className="micro">Timed out or cancelled</span>
           </div>
         </div>
       )}
 
-      <div className="admin-filters" style={{ marginTop: 16 }}>
+      <div className="admin-filters">
         <input
           type="search"
           placeholder="Search student, email, phone, or M-Pesa receipt…"
@@ -546,7 +546,7 @@ export function PaymentsPanel() {
         />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="all">All statuses</option>
-          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
           <option value="pending">Pending</option>
           <option value="failed">Failed</option>
         </select>
