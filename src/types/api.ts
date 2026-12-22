@@ -662,9 +662,34 @@ export interface AdminUser {
   id: string;
   name: string;
   email: string;
+  phoneNumber?: string | null | undefined;
   role: UserRole;
   status: "active" | "suspended";
   institution: string;
+}
+export interface AdminPaymentTransaction {
+  checkoutId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  phoneNumber: string;
+  planId: string;
+  billingCycle: string;
+  amountKes: number;
+  status: "pending" | "confirmed" | "failed" | string;
+  receipt: string | null;
+  message: string;
+  createdAt: string;
+}
+export interface AdminPaymentsOverview {
+  summary: {
+    totalRevenueKes: number;
+    confirmedCount: number;
+    pendingCount: number;
+    failedCount: number;
+    activePaidPasses: number;
+  };
+  payments: AdminPaymentTransaction[];
 }
 export interface EvalHistoryPoint {
   ranAt: string;

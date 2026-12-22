@@ -185,6 +185,7 @@ export function adminRouter({
     );
 
     router.get("/institutions", consoleController.listInstitutions);
+    router.get("/payments", consoleController.listPayments);
     router.patch(
       "/institutions/:id",
       validate({ params: institutionIdParamSchema, body: updateInstitutionSchema }),

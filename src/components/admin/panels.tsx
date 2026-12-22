@@ -375,7 +375,10 @@ export function UsersPanel() {
                 <td data-label="Name">
                   {u.name}
                   <br />
-                  <span className="micro">{u.email}</span>
+                  <span className="micro">
+                    {u.email}
+                    {u.phoneNumber ? ` · ${u.phoneNumber}` : ""}
+                  </span>
                 </td>
                 <td data-label="Institution">{u.institution}</td>
                 <td data-label="Role">
@@ -492,6 +495,118 @@ export function UsersPanel() {
             </button>
           </form>
         </Modal>
+      )}
+    </div>
+  );
+}
+
+export function PaymentsPanel() {
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const data = useQuery({
+    queryKey: ["admin-payments", statusFilter, search],
+    queryFn: () => api.getAdminPayments({ status: statusFilter, q: search }),
+  });
+  const summary = data.data?.summary;
+  const rows = data.data?.payments ?? [];
+
+  return (
+    <div className="admin-section">
+      {summary && (
+        <div className="kpi-grid">
+          <div className="kpi-card">
+            <span className="eyebrow">TOTAL REVENUE</span>
+            <strong>KES {summary.totalRevenueKes.toLocaleString()}</strong>
+            <span className="micro">{summary.confirmedCount} confirmed payments</span>
+          </div>
+          <div className="kpi-card">
+            <span className="eyebrow">ACTIVE PAID PASSES</span>
+            <strong>{summary.activePaidPasses}</strong>
+            <span className="micro">Exam, Semester &amp; Annual Pro</span>
+          </div>
+          <div className="kpi-card">
+            <span className="eyebrow">PENDING</span>
+            <strong>{summary.pendingCount}</strong>
+            <span className="micro">Awaiting M-Pesa PIN / callback</span>
+          </div>
+          <div className="kpi-card">
+            <span className="eyebrow">FAILED / CANCELLED</span>
+            <strong>{summary.failedCount}</strong>
+            <span className="micro">Timed out or cancelled</span>
+          </div>
+        </div>
+      )}
+
+      <div className="admin-filters" style={{ marginTop: 16 }}>
+        <input
+          type="search"
+          placeholder="Search student, email, phone, or M-Pesa receipt…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <option value="all">All statuses</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+
+      {data.isLoading && <p className="micro">Loading payments…</p>}
+      {data.isError && (
+        <p role="alert" className="form-error">
+          {data.error.message}
+        </p>
+      )}
+      {!data.isLoading && !rows.length && (
+        <div className="empty-state">
+          <h2>No payments found</h2>
+          <p>M-Pesa checkout attempts will appear here automatically.</p>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Phone</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Receipt</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((tx) => (
+                <tr key={tx.checkoutId}>
+                  <td data-label="Student">
+                    {tx.userName}
+                    <br />
+                    <span className="micro">{tx.userEmail}</span>
+                  </td>
+                  <td data-label="Phone" className="mono">
+                    {tx.phoneNumber}
+                  </td>
+                  <td data-label="Plan">{tx.planId}</td>
+                  <td data-label="Amount" className="mono">
+                    KES {tx.amountKes}
+                  </td>
+                  <td data-label="Receipt" className="mono">
+                    {tx.receipt ?? "—"}
+                  </td>
+                  <td data-label="Status">
+                    <span className="neutral-badge">{tx.status}</span>
+                  </td>
+                  <td data-label="Date" className="micro">
+                    {tx.createdAt ? tx.createdAt.slice(0, 16).replace("T", " ") : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

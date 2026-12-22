@@ -302,6 +302,11 @@ export function AuthScreen({
             Back to log in
           </Link>
         )}
+        <p className="micro" style={{ marginTop: 14, textAlign: "center" }}>
+          Need help? Call / WhatsApp{" "}
+          <a href="tel:+254714637437">+254 714 637 437</a> ·{" "}
+          <a href="mailto:onusai.dev@gmail.com">onusai.dev@gmail.com</a>
+        </p>
       </div>
       <Disclaimer />
     </div>

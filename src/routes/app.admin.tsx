@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Users,
   BarChart3,
+  CreditCard,
   LayoutDashboard,
   Gauge,
   Building2,
@@ -26,6 +27,7 @@ import {
   EvalPanel,
   InstitutionsPanel,
   OverviewPanel,
+  PaymentsPanel,
   SyncLog,
   UsagePanel,
   UsersPanel,
@@ -43,6 +45,7 @@ const TABS = [
   "connect",
   "eval",
   "users",
+  "payments",
   "usage",
   "institutions",
   "audit",
@@ -121,6 +124,7 @@ function Admin() {
               ["connect", "Onus Connect", Globe2],
               ["eval", "Evaluation", Gauge],
               ["users", "Users & Roles", Users],
+              ["payments", "Payments", CreditCard],
               ["usage", "Usage & Cost", BarChart3],
               ["institutions", "Institutions", Building2],
               ["audit", "Audit Log", ScrollText],
@@ -152,6 +156,7 @@ function Admin() {
       {tab === "connect" && <ConnectAdminPanel />}
       {tab === "eval" && <EvalPanel />}
       {tab === "users" && <UsersPanel />}
+      {tab === "payments" && <PaymentsPanel />}
       {tab === "usage" && <UsagePanel />}
       {tab === "institutions" && <InstitutionsPanel />}
       {tab === "audit" && <AuditPanel />}

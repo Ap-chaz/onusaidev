@@ -484,6 +484,11 @@ export function createAdminConsoleService({
       return consoleRepo.getUsageSettings();
     },
 
+    /** @param {{ status?: string, q?: string }} [filters] */
+    listPayments(filters) {
+      return consoleRepo.listPayments(filters);
+    },
+
     /**
      * @param {Record<string, number>} patch
      * @param {any} context

@@ -112,6 +112,14 @@ export function createAdminConsoleController({ consoleService }) {
     },
 
     /** @type {import("express").RequestHandler} */
+    async listPayments(req, res) {
+      res.setHeader("Cache-Control", "no-store");
+      const status = typeof req.query.status === "string" ? req.query.status : "all";
+      const q = typeof req.query.q === "string" ? req.query.q : "";
+      res.json({ data: await consoleService.listPayments({ status, q }) });
+    },
+
+    /** @type {import("express").RequestHandler} */
     async updateInstitution(req, res) {
       const inst = await consoleService.updateInstitution(
         req.params.id,

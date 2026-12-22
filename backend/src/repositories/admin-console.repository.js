@@ -639,5 +639,79 @@ export function createAdminConsoleRepository(pool) {
       );
       return this.findInstitutionById(institutionId);
     },
+
+    /**
+     * List M-Pesa payment transactions joined with user details plus revenue summary.
+     * @param {{ status?: string, q?: string }} [filters]
+     */
+    async listPayments({ status, q } = {}) {
+      const [summaryRows] = await pool.execute(
+        `SELECT
+           COALESCE(SUM(CASE WHEN status = 'confirmed' THEN amount_kes ELSE 0 END), 0) AS total_revenue_kes,
+           SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed_count,
+           SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending_count,
+           SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed_count
+         FROM payment_transactions`,
+      );
+      const [activePassRows] = await pool.execute(
+        `SELECT COUNT(*) AS active_paid_passes
+         FROM users
+         WHERE plan_tier IN ('exam_pass', 'semester_pass', 'annual_pro')
+           AND (plan_expires_at IS NULL OR plan_expires_at > NOW())`,
+      );
+
+      const conditions = [];
+      const params = [];
+      if (status && status !== "all") {
+        conditions.push("pt.status = ?");
+        params.push(status);
+      }
+      if (q && q.trim()) {
+        const like = `%${q.trim().toLowerCase()}%`;
+        conditions.push(
+          "(LOWER(COALESCE(u.full_name, '')) LIKE ? OR LOWER(COALESCE(u.email, '')) LIKE ? OR LOWER(COALESCE(pt.phone_number, '')) LIKE ? OR LOWER(COALESCE(pt.mpesa_receipt, '')) LIKE ?)",
+        );
+        params.push(like, like, like, like);
+      }
+      const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+      const [rows] = await pool.execute(
+        `SELECT pt.checkout_id, pt.user_id, pt.plan_id, pt.billing_cycle, pt.phone_number,
+                pt.amount_kes, pt.status, pt.mpesa_receipt, pt.status_message, pt.created_at,
+                u.full_name, u.email
+         FROM payment_transactions pt
+         LEFT JOIN users u ON u.id = pt.user_id
+         ${where}
+         ORDER BY pt.created_at DESC
+         LIMIT 200`,
+        params,
+      );
+
+      const s = summaryRows[0] ?? {};
+      const ap = activePassRows[0] ?? {};
+      return {
+        summary: {
+          totalRevenueKes: Number(s.total_revenue_kes ?? 0),
+          confirmedCount: Number(s.confirmed_count ?? 0),
+          pendingCount: Number(s.pending_count ?? 0),
+          failedCount: Number(s.failed_count ?? 0),
+          activePaidPasses: Number(ap.active_paid_passes ?? 0),
+        },
+        payments: rows.map((r) => ({
+          checkoutId: r.checkout_id,
+          userId: r.user_id,
+          userName: r.full_name ?? "Unknown User",
+          userEmail: r.email ?? "",
+          phoneNumber: r.phone_number,
+          planId: r.plan_id,
+          billingCycle: r.billing_cycle,
+          amountKes: Number(r.amount_kes),
+          status: r.status,
+          receipt: r.mpesa_receipt ?? null,
+          message: r.status_message ?? "",
+          createdAt: toIso(r.created_at),
+        })),
+      };
+    },
   };
 }

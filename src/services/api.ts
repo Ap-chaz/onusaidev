@@ -14,6 +14,7 @@ import type {
   AskTutorRequest,
   AskTutorStreamHandlers,
   AskTutorResponse,
+  AdminPaymentsOverview,
   BillingPlan,
   CaseBrief,
   ChatSession,
@@ -1566,6 +1567,7 @@ export const api = {
           status: string;
           institutionId: string | null;
           institution?: string | null;
+          phoneNumber?: string | null;
           lastLoginAt?: string | null;
         }[];
       }>("/api/admin/users?pageSize=100"),
@@ -1576,6 +1578,7 @@ export const api = {
       id: u.id,
       name: u.fullName,
       email: u.email,
+      phoneNumber: u.phoneNumber ?? null,
       role: u.role.toLowerCase() as UserRole,
       status: u.status === "SUSPENDED" ? "suspended" : "active",
       institution:
@@ -1583,6 +1586,29 @@ export const api = {
         (u.institution?.trim() || "Unassigned"),
       ...(u.lastLoginAt ? { lastActiveAt: u.lastLoginAt } : {}),
     }));
+  },
+  getAdminPayments: async (params?: {
+    status?: string;
+    q?: string;
+  }): Promise<AdminPaymentsOverview> => {
+    if (!ADMIN_API_LIVE) {
+      return {
+        summary: {
+          totalRevenueKes: 0,
+          confirmedCount: 0,
+          pendingCount: 0,
+          failedCount: 0,
+          activePaidPasses: 0,
+        },
+        payments: [],
+      };
+    }
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== "all") qs.set("status", params.status);
+    if (params?.q?.trim()) qs.set("q", params.q.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    const res = await liveJson<{ data: AdminPaymentsOverview }>(`/api/admin/payments${suffix}`);
+    return res.data;
   },
   updateUser: async (
     id: string,
