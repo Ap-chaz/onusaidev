@@ -1565,6 +1565,7 @@ export const api = {
           role: string;
           status: string;
           institutionId: string | null;
+          institution?: string | null;
           lastLoginAt?: string | null;
         }[];
       }>("/api/admin/users?pageSize=100"),
@@ -1577,7 +1578,9 @@ export const api = {
       email: u.email,
       role: u.role.toLowerCase() as UserRole,
       status: u.status === "SUSPENDED" ? "suspended" : "active",
-      institution: (u.institutionId ? instMap.get(u.institutionId) : undefined) ?? "Unassigned",
+      institution:
+        (u.institutionId ? instMap.get(u.institutionId) : undefined) ??
+        (u.institution?.trim() || "Unassigned"),
       ...(u.lastLoginAt ? { lastActiveAt: u.lastLoginAt } : {}),
     }));
   },
