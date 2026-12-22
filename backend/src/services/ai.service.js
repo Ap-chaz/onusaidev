@@ -946,7 +946,20 @@ export function createAiService({
             emit({ type: "status", data: { stage, ...(detail ? { detail } : {}) } }),
         });
         topic = pipe.primaryTopic;
-        sources = pipe.sources;
+        const citedSectionIds = new Set(
+          (pipe.draft?.sections ?? []).flatMap((sec) => [
+            ...(Array.isArray(sec?.authority_ids) ? sec.authority_ids : []),
+            ...(Array.isArray(sec?.case_authorities)
+              ? sec.case_authorities.map((ca) => ca?.authority_id).filter(Boolean)
+              : []),
+          ]),
+        );
+        sources =
+          citedSectionIds.size > 0
+            ? pipe.sources
+                .filter((s) => citedSectionIds.has(s.id))
+                .map((s, idx) => ({ ...s, index: idx + 1 }))
+            : pipe.sources;
 
         const contentMarkdown = renderProblemDraftToMarkdown(pipe.draft, sources);
         const forwardCiteCheck = verifyAllCitationsAgainstSources(contentMarkdown, sources);

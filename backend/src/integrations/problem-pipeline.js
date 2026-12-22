@@ -1296,7 +1296,17 @@ export function renderProblemDraftToMarkdown(draft, sources) {
   }
 
   for (const sec of draft.sections ?? []) {
-    const heading = sec.party ? `## ${sec.party}: ${sec.doctrine}` : `## ${sec.doctrine}`;
+    const rawParty = String(sec.party ?? "").trim();
+    const rawDoctrine = String(sec.doctrine ?? "").trim();
+    const isGenericParty = /^(claimant|plaintiff|defendant|respondent|appellant|applicant|petitioner|party)$/i.test(
+      rawParty,
+    );
+    const heading =
+      rawParty &&
+      !isGenericParty &&
+      rawParty.toLowerCase() !== rawDoctrine.toLowerCase()
+        ? `## ${rawParty}: ${rawDoctrine}`
+        : `## ${rawDoctrine || rawParty}`;
     if (!sec.covered) {
       blocks.push(
         [
