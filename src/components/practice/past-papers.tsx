@@ -60,18 +60,22 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
               <h2>{p.title}</h2>
               <p>{p.question}</p>
               <div className="answer-actions">
-                <button
-                  type="button"
+                <Link
                   className="solve-onus-btn"
-                  disabled={isSolving}
-                  onClick={() => solveMut.mutate(p.id)}
+                  to="/app"
+                  search={{
+                    q: `${p.title}. ${p.question}`.trim(),
+                    unit: p.unitId,
+                    mode: "exam_answer",
+                    autoAsk: "1",
+                  }}
                 >
                   <Sparkles size={14} aria-hidden="true" />
-                  <span>{isSolving ? "Asking Onus…" : "Ask Onus"}</span>
+                  <span>Ask Onus</span>
                   <span className="solve-onus-badge">
                     {p.hasCachedSolution ? "Cached · Free on Pass" : "3 credits"}
                   </span>
-                </button>
+                </Link>
                 <button className="ghost" onClick={() => onAttempt(p.id)}>Attempt in IRAC Marker</button>
               </div>
               {err && <p className="field-error" style={{ marginTop: 8 }}>{err}</p>}

@@ -261,10 +261,12 @@ export function TutorHome({
   prefill,
   initialUnit,
   initialMode,
+  autoAsk = false,
 }: {
   prefill: string;
   initialUnit?: string | undefined;
   initialMode?: TutorMode | undefined;
+  autoAsk?: boolean | undefined;
 }) {
   const { user } = useAuth();
   const { data: units } = useSuspenseQuery(unitQuery);
@@ -279,6 +281,7 @@ export function TutorHome({
   const [file, setFile] = useState<File | null>(null);
   const [cancelled, setCancelled] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const didAutoAskRef = useRef(false);
   const navigate = useNavigate();
   const client = useQueryClient();
   const sub = useQuery({
@@ -333,6 +336,17 @@ export function TutorHome({
   function cancelAsk() {
     abortRef.current?.abort();
   }
+  useEffect(() => {
+    if (autoAsk && prefill.trim() && !didAutoAskRef.current && !ask.isPending) {
+      didAutoAskRef.current = true;
+      ask.mutate({
+        question: prefill.trim(),
+        unitId: resolvedInitialUnit ?? "all",
+        mode: initialMode ?? "exam_answer",
+        language: lang,
+      });
+    }
+  }, [autoAsk, prefill, resolvedInitialUnit, initialMode, lang, ask]);
   const llb1Units = units
     .filter((u) => UNIT_ORDER.has(u.id))
     .sort((a, b) => (UNIT_ORDER.get(a.id) ?? 99) - (UNIT_ORDER.get(b.id) ?? 99));

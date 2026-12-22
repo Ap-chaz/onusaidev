@@ -12,11 +12,12 @@ export const Route = createFileRoute("/app/")({
     ...(typeof s["mode"] === "string" && VALID_MODES.has(s["mode"] as TutorMode)
       ? { mode: s["mode"] as TutorMode }
       : {}),
+    ...(s["autoAsk"] === "1" || s["autoAsk"] === true ? { autoAsk: "1" } : {}),
   }),
   head: () => pageHead("Tutor Workspace"),
   component: Home,
 });
 function Home() {
-  const { q, unit, mode } = Route.useSearch();
-  return <TutorHome prefill={q} initialUnit={unit} initialMode={mode} />;
+  const { q, unit, mode, autoAsk } = Route.useSearch();
+  return <TutorHome prefill={q} initialUnit={unit} initialMode={mode} autoAsk={autoAsk === "1"} />;
 }
