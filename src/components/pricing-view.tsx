@@ -31,11 +31,11 @@ const COPY = {
     paymentsTitle: "Payment history",
     noPayments: "No M-Pesa checkout transactions yet.",
     rows: [
-      ["Daily Study Credits (resets 00:00 EAT)", "4", "25", "25 (40 Annual Pro)"],
-      ["Cached case briefs & flashcards", "Unlimited", "Unlimited", "Unlimited"],
-      ["IRAC practice & Solo Moot Court", "Starter", "Full", "Full + Critic"],
-      ["Turn into Notes + PDF export", "—", "Included", "Included"],
-      ["Onus Connect Pro & offline packs", "—", "—", "Included"],
+      ["Daily Study Credits (resets 00:00 EAT)", "4", "25", "25", "40"],
+      ["Cached case briefs & flashcards", "Unlimited", "Unlimited", "Unlimited", "Unlimited"],
+      ["IRAC practice & Solo Moot Court", "Starter", "Full", "Full", "Full + Priority Critic"],
+      ["Turn into Notes + PDF export", "—", "Included", "Included", "Included"],
+      ["Onus Connect Pro & offline packs", "—", "—", "Included", "Included"],
     ],
   },
   sw: {
@@ -58,11 +58,11 @@ const COPY = {
     paymentsTitle: "Historia ya malipo",
     noPayments: "Hakuna miamala ya M-Pesa bado.",
     rows: [
-      ["Mikopo ya Masomo kwa siku", "4", "25", "25 (40 Annual Pro)"],
-      ["Muhtasari wa kesi na kadi", "Bila kikomo", "Bila kikomo", "Bila kikomo"],
-      ["Mazoezi ya IRAC na Moot Court", "Msingi", "Kamili", "Kamili + Uhakiki"],
-      ["Hifadhi maelezo na pakua PDF", "—", "Imejumuishwa", "Imejumuishwa"],
-      ["Onus Connect Pro na vifurushi", "—", "—", "Imejumuishwa"],
+      ["Mikopo ya Masomo kwa siku", "4", "25", "25", "40"],
+      ["Muhtasari wa kesi na kadi", "Bila kikomo", "Bila kikomo", "Bila kikomo", "Bila kikomo"],
+      ["Mazoezi ya IRAC na Moot Court", "Msingi", "Kamili", "Kamili", "Kamili + Uhakiki"],
+      ["Hifadhi maelezo na pakua PDF", "—", "Imejumuishwa", "Imejumuishwa", "Imejumuishwa"],
+      ["Onus Connect Pro na vifurushi", "—", "—", "Imejumuishwa", "Imejumuishwa"],
     ],
   },
 } as const;
@@ -95,31 +95,15 @@ export function PricingView() {
     <div className="page-content wide">
       <PageHead eyebrow={c.eyebrow} title={c.title} desc={c.desc} />
 
-      <div className="pricing-toolbar">
-        <div className="segmented" role="group" aria-label="Billing cycle">
-          <button
-            type="button"
-            className={cycle === "monthly" ? "on" : ""}
-            onClick={() => setCycle("monthly")}
-          >
-            {c.monthly}
-          </button>
-          <button
-            type="button"
-            className={cycle === "exam_season" ? "on" : ""}
-            onClick={() => setCycle("exam_season")}
-          >
-            {c.examSeason}
-          </button>
-        </div>
-        {sub.data && (
+      {sub.data && (
+        <div className="pricing-toolbar">
           <p className="micro">
             <Sparkles size={13} aria-hidden="true" />{" "}
             {c.quotaLabel(sub.data.remainingToday, sub.data.dailyLimit, sub.data.bonusCredits ?? 0)}
             {sub.data.expiresAt ? ` · Expires ${sub.data.expiresAt.slice(0, 10)}` : ""}
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       {plans.isLoading && <p className="micro">Loading plans…</p>}
       {plans.isError && (
@@ -220,18 +204,20 @@ export function PricingView() {
             <thead>
               <tr>
                 <th>Feature</th>
-                <th>Free</th>
-                <th>Student</th>
-                <th>Exam Pass</th>
+                <th>Free Starter (KES 0)</th>
+                <th>7-Day Exam Pass (KES 150)</th>
+                <th>120-Day Semester Pass (KES 750)</th>
+                <th>Annual / KSL Pro (KES 2,800)</th>
               </tr>
             </thead>
             <tbody>
-              {c.rows.map(([feat, freeVal, stuVal, examVal]) => (
+              {c.rows.map(([feat, freeVal, examVal, semVal, proVal]) => (
                 <tr key={feat}>
                   <td>{feat}</td>
                   <td>{freeVal}</td>
-                  <td>{stuVal}</td>
                   <td>{examVal}</td>
+                  <td>{semVal}</td>
+                  <td>{proVal}</td>
                 </tr>
               ))}
             </tbody>

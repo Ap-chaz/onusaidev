@@ -16,18 +16,24 @@ export const Route = createFileRoute("/app/settings")({
   component: Settings,
 });
 const PLANS: { id: SubscriptionTier; name: string; price: string; blurb: string }[] = [
-  { id: "free", name: "Free Starter", price: "KES 0", blurb: "Daily grounded queries" },
+  { id: "free", name: "Free Starter", price: "KES 0", blurb: "4 daily study credits & cached briefs" },
   {
-    id: "exam_crunch",
-    name: "Exam Crunch Pass",
-    price: "KES 150 / week",
-    blurb: "Unlimited grounded queries and IRAC marking for exam week",
+    id: "exam_pass",
+    name: "7-Day Exam Pass",
+    price: "KES 150 / 7 days",
+    blurb: "25 daily credits, PDF notes, IRAC & Solo Moot access",
   },
   {
-    id: "semester_scholar",
-    name: "Semester Scholar",
-    price: "KES 450 / month",
-    blurb: "Everything in Exam Crunch, plus offline packs and group workspaces",
+    id: "semester_pass",
+    name: "120-Day Semester Pass",
+    price: "KES 750 / 120 days",
+    blurb: "25 daily credits, Onus Connect Pro & offline packs",
+  },
+  {
+    id: "annual_pro",
+    name: "KSL & Annual Pro",
+    price: "KES 2,800 / 365 days",
+    blurb: "40 daily credits, priority reasoning & KSL Bar prep",
   },
   {
     id: "institutional",
@@ -174,7 +180,7 @@ function Settings() {
               <p className="muted">{p.blurb}</p>
               {user.subscriptionTier === p.id ? (
                 <span className="verified-badge">CURRENT PLAN</span>
-              ) : p.id === "exam_crunch" || p.id === "semester_scholar" ? (
+              ) : p.id === "exam_pass" || p.id === "semester_pass" || p.id === "annual_pro" ? (
                 <button
                   className="ghost"
                   onClick={() => setPay(p.id as MpesaCheckoutRequest["plan"])}
