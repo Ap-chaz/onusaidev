@@ -188,7 +188,7 @@ function Settings() {
                   Pay with M-Pesa
                 </button>
               ) : p.id === "institutional" ? (
-                <a className="ghost" href="mailto:hello@onus.example">
+                <a className="ghost" href="mailto:onusai.dev@gmail.com">
                   Contact us
                 </a>
               ) : null}
