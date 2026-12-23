@@ -1,6 +1,22 @@
 import { normalizePlanTier, resolvePlanDailyCredits } from "../config/plans.js";
 
 /**
+ * Normalize legacy/alias institution names (e.g. "JKUAT Karen" -> "JKUAT Karen Campus")
+ * so leaderboards, user directories, and profile displays match consistently.
+ *
+ * @param {string | null | undefined} rawName
+ * @param {string} [fallback="Kenyan Law School"]
+ */
+export function canonicalInstitution(rawName, fallback = "Kenyan Law School") {
+  const trimmed = String(rawName || fallback).trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === "jkuat karen" || lower === "jkuat karen campus") {
+    return { key: "jkuat-karen-campus", label: "JKUAT Karen Campus" };
+  }
+  return { key: lower, label: trimmed };
+}
+
+/**
  * Public shape of a user. Roles, statuses and tiers are lower case, matching the frontend DTOs.
  * Password hash, TOTP secret and lockout counters never leave the service.
  *
@@ -27,7 +43,7 @@ export function toUserDto(user) {
     creditsResetAt: user.creditsResetAt ?? null,
     freeCreditsEligible: user.freeCreditsEligible !== false,
     phoneNumber: user.phoneNumber ?? null,
-    institution: user.institution ?? null,
+    institution: user.institution ? canonicalInstitution(user.institution).label : null,
     studyYear: user.studyYear ?? null,
     isVerifiedStudent: Boolean(user.isVerifiedStudent || String(user.email ?? "").toLowerCase().endsWith(".ac.ke")),
     studentIdProofUrl: user.studentIdProofUrl ?? null,

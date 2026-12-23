@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { computeStreakDays } from "../utils/streak.js";
+import { canonicalInstitution } from "../utils/dto.js";
 
 const toIso = (d) => (d instanceof Date ? d.toISOString() : d ? String(d) : null);
 
@@ -529,15 +530,6 @@ export function createConnectRepository(pool) {
           .replace(/^_+|_+$/g, "")
           .slice(0, 24);
         return raw || "student";
-      };
-
-      const canonicalInstitution = (rawName) => {
-        const trimmed = String(rawName || "Kenyan Law School").trim();
-        const lower = trimmed.toLowerCase();
-        if (lower === "jkuat karen" || lower === "jkuat karen campus") {
-          return { key: "jkuat-karen-campus", label: "JKUAT Karen Campus" };
-        }
-        return { key: lower, label: trimmed };
       };
 
       const byUser = new Map(
