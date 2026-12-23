@@ -212,6 +212,18 @@ export function AuthScreen({
                   <option value="Kabarak Law">Kabarak Law</option>
                   <option value="CUEA">CUEA</option>
                   <option value="Mount Kenya University">Mount Kenya University</option>
+                  <option value="Umma University">Umma University</option>
+                  <option value="Africa Nazarene University">Africa Nazarene University</option>
+                  <option value="Chuka University">Chuka University</option>
+                  <option value="Daystar University">Daystar University</option>
+                  <option value="Egerton University">Egerton University</option>
+                  <option value="Kisii University">Kisii University</option>
+                  <option value="Maseno University">Maseno University</option>
+                  <option value="SEKU">South Eastern Kenya University (SEKU)</option>
+                  <option value="Tharaka University">Tharaka University</option>
+                  <option value="Tom Mboya University">Tom Mboya University</option>
+                  <option value="University of Embu">University of Embu</option>
+                  <option value="Zetech University">Zetech University</option>
                   <option value="Kenya School of Law (KSL)">Kenya School of Law (KSL)</option>
                   <option value="Other Kenyan Law School">Other Kenyan Law School</option>
                 </select>
