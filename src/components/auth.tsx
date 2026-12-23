@@ -202,8 +202,8 @@ export function AuthScreen({
             <>
               <label>
                 School
-                <select name="institution" defaultValue="JKUAT Karen">
-                  <option value="JKUAT Karen">JKUAT Karen</option>
+                <select name="institution" defaultValue="JKUAT Karen Campus">
+                  <option value="JKUAT Karen Campus">JKUAT Karen Campus</option>
                   <option value="UoN Parklands">UoN Parklands</option>
                   <option value="Strathmore Law">Strathmore Law</option>
                   <option value="Kenyatta University">Kenyatta University</option>

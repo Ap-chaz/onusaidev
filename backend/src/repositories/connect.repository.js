@@ -660,13 +660,22 @@ export function createConnectRepository(pool) {
         e.mootCount * 15 + e.iracCount * 10 + e.quizCorrect * 2 + e.streakDays * 3;
 
       if (scope === "universities") {
+        const canonicalInstitution = (rawName) => {
+          const trimmed = String(rawName || "Kenyan Law School").trim();
+          const lower = trimmed.toLowerCase();
+          if (lower === "jkuat karen" || lower === "jkuat karen campus") {
+            return { key: "jkuat-karen-campus", label: "JKUAT Karen Campus" };
+          }
+          return { key: lower, label: trimmed };
+        };
+
         const byInst = new Map();
         for (const s of byUser.values()) {
-          const key = s.institutionId ?? s.institutionName;
+          const { key, label } = canonicalInstitution(s.institutionName);
           const prev = byInst.get(key) ?? {
-            id: key,
-            label: s.institutionName,
-            institutionName: s.institutionName,
+            id: s.institutionId ?? key,
+            label,
+            institutionName: label,
             points: 0,
             mootCount: 0,
             quizCorrect: 0,
