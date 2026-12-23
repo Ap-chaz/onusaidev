@@ -531,21 +531,33 @@ export function createConnectRepository(pool) {
         return raw || "student";
       };
 
+      const canonicalInstitution = (rawName) => {
+        const trimmed = String(rawName || "Kenyan Law School").trim();
+        const lower = trimmed.toLowerCase();
+        if (lower === "jkuat karen" || lower === "jkuat karen campus") {
+          return { key: "jkuat-karen-campus", label: "JKUAT Karen Campus" };
+        }
+        return { key: lower, label: trimmed };
+      };
+
       const byUser = new Map(
-        profiles.map((p) => [
-          p.user_id,
-          {
-            id: p.user_id,
-            handle: p.handle || fallbackHandle(p),
-            institutionId: p.institution_id ?? null,
-            institutionName: p.institution_name ?? "Kenyan Law School",
-            studyLevel: p.study_level ?? "LLB_1",
-            mootCount: 0,
-            quizCorrect: 0,
-            iracCount: 0,
-            streakDays: 0,
-          },
-        ]),
+        profiles.map((p) => {
+          const { label } = canonicalInstitution(p.institution_name);
+          return [
+            p.user_id,
+            {
+              id: p.user_id,
+              handle: p.handle || fallbackHandle(p),
+              institutionId: p.institution_id ?? null,
+              institutionName: label,
+              studyLevel: p.study_level ?? "LLB_1",
+              mootCount: 0,
+              quizCorrect: 0,
+              iracCount: 0,
+              streakDays: 0,
+            },
+          ];
+        }),
       );
 
       const soloWhere = ["status = 'complete'"];
@@ -660,15 +672,6 @@ export function createConnectRepository(pool) {
         e.mootCount * 15 + e.iracCount * 10 + e.quizCorrect * 2 + e.streakDays * 3;
 
       if (scope === "universities") {
-        const canonicalInstitution = (rawName) => {
-          const trimmed = String(rawName || "Kenyan Law School").trim();
-          const lower = trimmed.toLowerCase();
-          if (lower === "jkuat karen" || lower === "jkuat karen campus") {
-            return { key: "jkuat-karen-campus", label: "JKUAT Karen Campus" };
-          }
-          return { key: lower, label: trimmed };
-        };
-
         const byInst = new Map();
         for (const s of byUser.values()) {
           const { key, label } = canonicalInstitution(s.institutionName);
