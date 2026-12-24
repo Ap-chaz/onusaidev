@@ -446,6 +446,15 @@ export function isProblemQuestion(question, mode) {
   ) {
     return true;
   }
+  // Essay / critical-discussion prompts without party-advice triggers belong in the standard
+  // grounded answer flow, not the party-vs-party problem-question IRAC pipeline.
+  if (
+    /\b(?:critically\s+)?(?:discuss|examine|evaluate|analyse|analyze|assess|compare|outline)\b/i.test(
+      q,
+    )
+  ) {
+    return false;
+  }
   const sentences = q.split(/[.!?]+/).filter((s) => s.trim().length > 10);
   const properNames = q.match(/\b[A-Z][a-z]{2,}\b/g) ?? [];
   const uniqueNames = new Set(

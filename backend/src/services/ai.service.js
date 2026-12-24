@@ -295,6 +295,23 @@ export function createAiService({
         });
         if (!primaryTopic && res.topic) primaryTopic = res.topic;
         issSources = res.sources;
+        if (
+          unitId &&
+          unitId !== "all" &&
+          findCoveringSourcesForIssue(iss, issSources).length === 0
+        ) {
+          const crossRes = await retrieval.retrieve({
+            question: queryStr,
+            unitId: "all",
+            allSources,
+            allTopics,
+            mode,
+          });
+          if (crossRes.sources?.length) {
+            const seenIds = new Set(issSources.map((s) => s.id));
+            issSources = [...issSources, ...crossRes.sources.filter((s) => !seenIds.has(s.id))];
+          }
+        }
       } else {
         // The topic tag gives the core authorities; a free-text pass also finds neighbours
         // (e.g. Routledge v Grant for a revocation-before-deadline issue). They join the pool
