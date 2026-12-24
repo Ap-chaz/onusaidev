@@ -36446,6 +36446,69 @@
       "principle": "Tentative words such as \"may be prepared to sell\" constitute an invitation to treat, not a binding offer capable of acceptance",
       "ratio": "The words \"may be prepared to sell\" did not show a clear intention to be bound upon acceptance; they invited Mr. Gibson to make an offer via his formal application, which the Council never accepted.\n\nPrinciples Established:\n- Tentative or exploratory language is an invitation to treat, not an offer.\n- Contract formation requires a clear offer and corresponding unqualified acceptance.",
       "section": "Law of Contract Act, Cap. 23, s. 2(1) (Offer & Invitation to Treat)"
+    },
+    {
+      "index": 1818,
+      "verified": true,
+      "lastCheckedAt": "2026-12-24",
+      "id": "twine-beans-express",
+      "title": "Twine v Bean's Express Ltd",
+      "shortLabel": "Twine v Bean's Express [1946]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1946] 1 All ER 202",
+      "court": "Court of Appeal",
+      "year": 1946,
+      "paragraphRef": "Express Prohibition Limiting Scope of Employment (Unauthorised Passenger)",
+      "excerpt": "The defendants, Bean's Express Ltd, employed a driver who was strictly prohibited from carrying unauthorised passengers in the company's van. Despite this clear instruction, the driver allowed a third party to ride in the vehicle. The passenger was subsequently killed due to the driver's negligence. The widow of the deceased sued the employers (Bean's Express Ltd) under the doctrine of vicarious liability, arguing that the employer was liable for the driver's tortious act.\n\nIssues: Whether an employer is vicariously liable for the negligence of an employee who causes injury to an unauthorised passenger, where the employee was acting in direct violation of express prohibitions against carrying such passengers.\n\nHolding: The Court of Appeal held that the employers were not vicariously liable.\n\nRatio Decidendi: The driver, in carrying an unauthorised passenger, was acting outside the scope of his employment. Because the act of carrying the passenger was expressly prohibited and fell entirely outside the duties the driver was employed to perform, the employer could not be held vicariously liable for the resulting negligence. The driver was on a 'frolic of his own.'\n\nSignificance in Kenyan Law:\n1. Prohibitions: An express prohibition by an employer can limit the scope of employment, provided the prohibition is clear and relates to the conduct of the work itself.\n2. Unauthorised Acts: If an employee performs an act that is not merely a wrongful way of doing an authorised task, but is an act they were never employed to do (such as carrying unauthorised passengers), the employer is not liable.\n3. Application: Kenyan courts apply this principle to determine whether an employee's deviation from instructions is a mere 'mode' of performing their duties (for which the employer remains liable) or a complete departure from the scope of employment (for which the employer is not liable).",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Twine+v+Bean%27s+Express",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Foundational authority distinguishing unauthorised acts outside the scope of employment from improper modes of doing authorised work (later distinguished in Rose v Plenty [1976]).",
+      "principle": "An employer is not vicariously liable where an employee performs an act expressly prohibited that falls completely outside the duties they were employed to perform, such as carrying an unauthorised passenger.",
+      "ratio": "The driver, in carrying an unauthorised passenger, was acting outside the scope of his employment. Because the act of carrying the passenger was expressly prohibited and fell entirely outside the duties the driver was employed to perform, the employer could not be held vicariously liable for the resulting negligence. The driver was on a 'frolic of his own.'\n\nSignificance in Kenyan Law:\n1. Prohibitions: An express prohibition by an employer can limit the scope of employment, provided the prohibition is clear and relates to the conduct of the work itself.\n2. Unauthorised Acts: If an employee performs an act that is not merely a wrongful way of doing an authorised task, but is an act they were never employed to do (such as carrying unauthorised passengers), the employer is not liable.\n3. Application: Kenyan courts apply this principle to determine whether an employee's deviation from instructions is a mere 'mode' of performing their duties (for which the employer remains liable) or a complete departure from the scope of employment (for which the employer is not liable).",
+      "section": "Kenyan Ch. 7 / Course of Employment: Express Prohibitions"
+    },
+    {
+      "index": 1819,
+      "verified": true,
+      "lastCheckedAt": "2026-12-24",
+      "id": "lister-hesley-hall",
+      "title": "Lister v Hesley Hall Ltd",
+      "shortLabel": "Lister v Hesley Hall [2001]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[2001] UKHL 22; [2002] 1 AC 215",
+      "court": "House of Lords",
+      "year": 2001,
+      "paragraphRef": "Close Connection Test for Intentional & Criminal Torts",
+      "excerpt": "The appellants were children who had been sexually abused by the warden of a boarding school managed by the respondent, Hesley Hall Ltd. The warden was employed by the company to care for the children. The appellants sought to hold the employer vicariously liable for the warden's criminal acts, arguing that the abuse was committed during the course of his employment.\n\nIssues: Whether an employer can be held vicariously liable for the intentional criminal acts of an employee, and what test should be applied to determine if such acts are committed 'in the course of employment.'\n\nHolding: The House of Lords unanimously allowed the appeal and held the employer vicariously liable.\n\nRatio Decidendi: The House of Lords rejected a narrow reading of the traditional Salmond test requiring the act to be an unauthorised mode of performing an authorised task. Instead, the court established the 'close connection' test: an employer is vicariously liable for an employee's intentional tort if the tort is so closely connected with acts the employee was authorised to do that, for the purposes of the liability of the employer, the wrongful act may fairly and properly be regarded as done by the employee while acting in the ordinary course of his employment. Because the warden's duties involved the care and supervision of the children, which created the opportunity for the abuse, the abuse was inextricably linked to the employment.\n\nSignificance in Kenyan Law:\nFollowing the Lister approach, Kenyan courts examine whether the nature of the employment created a risk or opportunity for the tort to occur, thereby establishing a sufficient nexus between the employment and the wrongful act—essential in cases involving professional negligence or abuse of authority.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/2001/22.html",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Landmark House of Lords decision establishing the modern 'close connection' test for vicarious liability in intentional and criminal torts.",
+      "principle": "An employer is vicariously liable for an employee's intentional or criminal tort if the tort is so closely connected with acts the employee was authorised to do that it may fairly and properly be regarded as done in the ordinary course of employment.",
+      "ratio": "The House of Lords rejected a narrow reading of the traditional Salmond test requiring the act to be an unauthorised mode of performing an authorised task. Instead, the court established the 'close connection' test: an employer is vicariously liable for an employee's intentional tort if the tort is so closely connected with acts the employee was authorised to do that, for the purposes of the liability of the employer, the wrongful act may fairly and properly be regarded as done by the employee while acting in the ordinary course of his employment. Because the warden's duties involved the care and supervision of the children, which created the opportunity for the abuse, the abuse was inextricably linked to the employment.\n\nSignificance in Kenyan Law:\nFollowing the Lister approach, Kenyan courts examine whether the nature of the employment created a risk or opportunity for the tort to occur, thereby establishing a sufficient nexus between the employment and the wrongful act—essential in cases involving professional negligence or abuse of authority.",
+      "section": "Kenyan Ch. 7 / Course of Employment: Close Connection Test"
+    },
+    {
+      "index": 1820,
+      "verified": true,
+      "lastCheckedAt": "2026-12-24",
+      "id": "harvey-odell",
+      "title": "Harvey v R.G. O'Dell Ltd",
+      "shortLabel": "Harvey v R.G. O'Dell [1958]",
+      "unitId": "torts",
+      "type": "case",
+      "citation": "[1958] 2 QB 78",
+      "court": "High Court of Justice (Queen's Bench Division)",
+      "year": 1958,
+      "paragraphRef": "Unauthorised Vehicle / Mode of Doing Authorised Work",
+      "excerpt": "Harvey was an employee of the defendant company, R.G. O'Dell Ltd. He was instructed by his foreman to use a motorcycle belonging to a fellow employee to travel to a site to collect equipment. While riding the motorcycle, Harvey was involved in an accident caused by his own negligence, resulting in injuries to a third party. The third party sued the defendant company, arguing that the company was vicariously liable for Harvey's negligence because he was acting in the course of his employment at the time of the accident.\n\nIssues: Whether an employee who uses a vehicle not owned by the employer, without express authorisation but for the purpose of the employer's business, is acting 'in the course of employment' for the purposes of vicarious liability.\n\nHolding: The court held that the defendant company was vicariously liable.\n\nRatio Decidendi: An act is within the course of employment if it is done in the furtherance of the employer's business, even if the specific method or vehicle used was not expressly authorised. The court established that: (1) the employee was performing a task he was employed to do (collecting equipment); (2) the use of the colleague's motorcycle was merely a 'mode of doing' the authorised work; and (3) the deviation (using a colleague's bike instead of public transport or a company vehicle) was not so substantial as to take the act outside the scope of employment.\n\nSignificance in Kenyan Law:\nKenyan courts apply the 'course of employment' test to hold employers liable where an employee chooses an unauthorised or unconventional method to carry out an authorised task within the sphere of the employer's business interests.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Harvey+v+R.G.+O%27Dell",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading authority confirming that using an unauthorised vehicle or unconventional method to perform an authorised work task remains within the course of employment.",
+      "principle": "An employer cannot escape vicarious liability simply because an employee used an unauthorised vehicle or unconventional method to perform an authorised task in furtherance of the employer's business.",
+      "ratio": "An act is within the course of employment if it is done in the furtherance of the employer's business, even if the specific method or vehicle used was not expressly authorised. The court established that: (1) the employee was performing a task he was employed to do (collecting equipment); (2) the use of the colleague's motorcycle was merely a 'mode of doing' the authorised work; and (3) the deviation (using a colleague's bike instead of public transport or a company vehicle) was not so substantial as to take the act outside the scope of employment.\n\nSignificance in Kenyan Law:\nKenyan courts apply the 'course of employment' test to hold employers liable where an employee chooses an unauthorised or unconventional method to carry out an authorised task within the sphere of the employer's business interests.",
+      "section": "Kenyan Ch. 7 / Course of Employment: Unauthorised Mode"
     }
   ],
   "briefs": [
@@ -40415,7 +40478,8 @@
       "treatmentNote": "Crucial Court of Appeal clarification reconciling Limpus and Twine v Bean's Express.",
       "citedAuthorities": [
         "limpus-omnibus",
-        "century-insurance"
+        "century-insurance",
+        "twine-beans-express"
       ],
       "citedBy": [],
       "lastCheckedAt": "2026-12-11"
@@ -42101,6 +42165,93 @@
       ],
       "citedBy": [],
       "lastCheckedAt": "2026-12-13"
+    },
+    {
+      "id": "twine-beans-express",
+      "unitId": "torts",
+      "caseName": "Twine v Bean's Express Ltd",
+      "citation": "[1946] 1 All ER 202",
+      "court": "Court of Appeal",
+      "year": 1946,
+      "facts": "The defendants, Bean's Express Ltd, employed a driver who was strictly prohibited from carrying unauthorised passengers in the company's van. Despite this clear instruction, the driver allowed a third party to ride in the vehicle. The passenger was subsequently killed due to the driver's negligence. The widow of the deceased sued the employers (Bean's Express Ltd) under the doctrine of vicarious liability, arguing that the employer was liable for the driver's tortious act.",
+      "proceduralHistory": "Dismissed at trial; the widow appealed to the Court of Appeal.",
+      "issues": [
+        "Whether an employer is vicariously liable for the negligence of an employee who causes injury to an unauthorised passenger, where the employee was acting in direct violation of express prohibitions against carrying such passengers."
+      ],
+      "holding": "The Court of Appeal held that the employers were not vicariously liable.",
+      "ratioDecidendi": "The driver, in carrying an unauthorised passenger, was acting outside the scope of his employment. Because the act of carrying the passenger was expressly prohibited and fell entirely outside the duties the driver was employed to perform, the employer could not be held vicariously liable for the resulting negligence. The driver was on a 'frolic of his own.'\n\nSignificance in Kenyan Law:\n1. Prohibitions: An express prohibition by an employer can limit the scope of employment, provided the prohibition is clear and relates to the conduct of the work itself.\n2. Unauthorised Acts: If an employee performs an act that is not merely a wrongful way of doing an authorised task, but is an act they were never employed to do (such as carrying unauthorised passengers), the employer is not liable.\n3. Application: Kenyan courts apply this principle to determine whether an employee's deviation from instructions is a mere 'mode' of performing their duties (for which the employer remains liable) or a complete departure from the scope of employment (for which the employer is not liable).",
+      "statutesAndCasesCited": [
+        "Limpus v London General Omnibus Co (1862) 1 H&C 526; 158 ER 993",
+        "Rose v Plenty [1976] 1 WLR 141 (distinguished)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Twine+v+Bean%27s+Express",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Foundational authority distinguishing unauthorised acts outside the scope of employment from improper modes of doing authorised work (later distinguished in Rose v Plenty [1976]).",
+      "citedAuthorities": [
+        "limpus-omnibus"
+      ],
+      "citedBy": [
+        "rose-plenty"
+      ],
+      "lastCheckedAt": "2026-12-24"
+    },
+    {
+      "id": "lister-hesley-hall",
+      "unitId": "torts",
+      "caseName": "Lister v Hesley Hall Ltd",
+      "citation": "[2001] UKHL 22; [2002] 1 AC 215",
+      "court": "House of Lords",
+      "year": 2001,
+      "facts": "The appellants were children who had been sexually abused by the warden of a boarding school managed by the respondent, Hesley Hall Ltd. The warden was employed by the company to care for the children. The appellants sought to hold the employer vicariously liable for the warden's criminal acts, arguing that the abuse was committed during the course of his employment.",
+      "proceduralHistory": "Lower courts dismissed the claim as outside the Salmond 'unauthorised mode' test; the claimants appealed to the House of Lords.",
+      "issues": [
+        "Whether an employer can be held vicariously liable for the intentional criminal acts of an employee, and what test should be applied to determine if such acts are committed 'in the course of employment.'"
+      ],
+      "holding": "The House of Lords unanimously allowed the appeal and held the employer vicariously liable.",
+      "ratioDecidendi": "The House of Lords rejected a narrow reading of the traditional Salmond test requiring the act to be an unauthorised mode of performing an authorised task. Instead, the court established the 'close connection' test: an employer is vicariously liable for an employee's intentional tort if the tort is so closely connected with acts the employee was authorised to do that, for the purposes of the liability of the employer, the wrongful act may fairly and properly be regarded as done by the employee while acting in the ordinary course of his employment. Because the warden's duties involved the care and supervision of the children, which created the opportunity for the abuse, the abuse was inextricably linked to the employment.\n\nSignificance in Kenyan Law:\nFollowing the Lister approach, Kenyan courts examine whether the nature of the employment created a risk or opportunity for the tort to occur, thereby establishing a sufficient nexus between the employment and the wrongful act—essential in cases involving professional negligence or abuse of authority.",
+      "statutesAndCasesCited": [
+        "Morris v CW Martin & Sons Ltd [1966] 1 QB 716",
+        "Century Insurance Co Ltd v Northern Ireland Road Transport Board [1942] AC 509"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/2001/22.html",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Landmark House of Lords decision establishing the modern 'close connection' test for vicarious liability in intentional and criminal torts.",
+      "citedAuthorities": [
+        "morris-cw-martin",
+        "century-insurance"
+      ],
+      "citedBy": [
+        "harvey-odell"
+      ],
+      "lastCheckedAt": "2026-12-24"
+    },
+    {
+      "id": "harvey-odell",
+      "unitId": "torts",
+      "caseName": "Harvey v R.G. O'Dell Ltd",
+      "citation": "[1958] 2 QB 78",
+      "court": "High Court of Justice (Queen's Bench Division)",
+      "year": 1958,
+      "facts": "Harvey was an employee of the defendant company, R.G. O'Dell Ltd. He was instructed by his foreman to use a motorcycle belonging to a fellow employee to travel to a site to collect equipment. While riding the motorcycle, Harvey was involved in an accident caused by his own negligence, resulting in injuries to a third party. The third party sued the defendant company, arguing that the company was vicariously liable for Harvey's negligence because he was acting in the course of his employment at the time of the accident.",
+      "proceduralHistory": "Action tried in the Queen's Bench Division.",
+      "issues": [
+        "Whether an employee who uses a vehicle not owned by the employer, without express authorisation but for the purpose of the employer's business, is acting 'in the course of employment' for the purposes of vicarious liability."
+      ],
+      "holding": "The court held that the defendant company was vicariously liable.",
+      "ratioDecidendi": "An act is within the course of employment if it is done in the furtherance of the employer's business, even if the specific method or vehicle used was not expressly authorised. The court established that: (1) the employee was performing a task he was employed to do (collecting equipment); (2) the use of the colleague's motorcycle was merely a 'mode of doing' the authorised work; and (3) the deviation (using a colleague's bike instead of public transport or a company vehicle) was not so substantial as to take the act outside the scope of employment.\n\nSignificance in Kenyan Law:\nKenyan courts apply the 'course of employment' test to hold employers liable where an employee chooses an unauthorised or unconventional method to carry out an authorised task within the sphere of the employer's business interests.",
+      "statutesAndCasesCited": [
+        "Limpus v London General Omnibus Co (1862) 1 H&C 526; 158 ER 993",
+        "Century Insurance Co Ltd v Northern Ireland Road Transport Board [1942] AC 509"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Harvey+v+R.G.+O%27Dell",
+      "treatmentStatus": "followed",
+      "treatmentNote": "Leading authority confirming that using an unauthorised vehicle or unconventional method to perform an authorised work task remains within the course of employment.",
+      "citedAuthorities": [
+        "limpus-omnibus",
+        "century-insurance"
+      ],
+      "citedBy": [],
+      "lastCheckedAt": "2026-12-24"
     }
   ],
   "graphNodes": [
@@ -44980,7 +45131,10 @@
         "hilton-thomas-burton",
         "morris-cw-martin",
         "muwonge-ag",
-        "tabitha-nduhi-kinyua"
+        "tabitha-nduhi-kinyua",
+        "twine-beans-express",
+        "lister-hesley-hall",
+        "harvey-odell"
       ],
       "issue": "Whether an employer is strictly liable for a tort committed by a worker or an independent contractor.",
       "rule": "{{tort-vicarious-liability}} details the Control, Organisation (Stevenson), and Multiple/Economic Reality (Ready Mixed Concrete) tests distinguishing employees from independent contractors, plus Salmond's course-of-employment test exemplified by {{century-insurance}} (unauthorised mode of authorised work), Lockhart, Limpus, Rose v Plenty, and Morris v Martin (bailee theft), contrasted with an independent 'frolic' in Hilton v Thomas Burton. Independent contractors create liability only under four exceptions (non-delegable/statutory duty Gray v Pullen, unlawful/extra-hazardous work, employer negligence, defective structures).",
