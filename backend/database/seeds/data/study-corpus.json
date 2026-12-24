@@ -36509,6 +36509,46 @@
       "principle": "An employer cannot escape vicarious liability simply because an employee used an unauthorised vehicle or unconventional method to perform an authorised task in furtherance of the employer's business.",
       "ratio": "An act is within the course of employment if it is done in the furtherance of the employer's business, even if the specific method or vehicle used was not expressly authorised. The court established that: (1) the employee was performing a task he was employed to do (collecting equipment); (2) the use of the colleague's motorcycle was merely a 'mode of doing' the authorised work; and (3) the deviation (using a colleague's bike instead of public transport or a company vehicle) was not so substantial as to take the act outside the scope of employment.\n\nSignificance in Kenyan Law:\nKenyan courts apply the 'course of employment' test to hold employers liable where an employee chooses an unauthorised or unconventional method to carry out an authorised task within the sphere of the employer's business interests.",
       "section": "Kenyan Ch. 7 / Course of Employment: Unauthorised Mode"
+    },
+    {
+      "index": 1821,
+      "verified": true,
+      "lastCheckedAt": "2026-12-25",
+      "id": "tort-employers-liability",
+      "title": "Employer’s Liability: Direct Common-Law & Statutory Duties vs. Vicarious Liability",
+      "shortLabel": "Employer’s Liability (Direct & Statutory)",
+      "unitId": "torts",
+      "type": "theory",
+      "citation": "Occupational Safety and Health Act (No. 15 of 2007); WIBA (Cap. 236); Employment Act (Cap. 226); Wilsons & Clyde Coal Co v English [1938] AC 57",
+      "court": "House of Lords, Kenyan Courts & Statutory Framework",
+      "year": 2026,
+      "paragraphRef": "Employer’s Direct Duty (Safe System, Plant, Staff, Place) & Kenyan Labour Statutes vs. Vicarious Liability",
+      "excerpt": "1. Employer’s Liability vs. Vicarious Liability (Crucial Distinction): Vicarious liability is SECONDARY liability imposed on an employer toward a THIRD PARTY for a tort committed by an employee in the course of employment. Employer’s liability, by contrast, is the employer’s DIRECT / PERSONAL liability toward its OWN EMPLOYEE for workplace safety, health, welfare, and injury.\n\n2. Employer’s Non-Delegable Common-Law Duty of Care (Wilsons & Clyde Coal Co Ltd v English [1938] AC 57): An employer owes each employee a personal, non-delegable duty to take reasonable care for their safety across four heads: (i) competent staff, (ii) adequate plant, machinery, and protective equipment (Smith v Charles Baker & Sons [1891] AC 325; Paris v Stepney BC [1951] AC 367), (iii) a safe place of work (Latimer v A.E.C. Ltd [1953] AC 643), and (iv) a safe system of work with proper supervision and training.\n\n3. Kenyan Statutory Framework for Employer’s Liability:\n- Occupational Safety and Health Act, 2007 (OSHA, No. 15 of 2007): Imposes direct statutory duties on every occupier/employer to ensure workplace safety, health, and welfare, guard dangerous machinery, provide personal protective equipment (PPE), and train workers. Requiring an employee to operate dangerous machinery without protective equipment breaches statutory duty under OSHA.\n- Work Injury Benefits Act (WIBA, Cap. 236): Requires compulsory employer insurance (s. 7) and establishes strict no-fault statutory compensation for work injuries/occupational diseases arising out of and in the course of employment (s. 10). Under s. 16 (upheld in Law Society of Kenya v Attorney General & COTU [2019] eKLR), no civil action for damages lies against the employer for occupational accidents/diseases covered by WIBA; claims are lodged with the Director of Occupational Safety and Health Services.\n- Employment Act (Cap. 226), Labour Relations Act (No. 14 of 2007), and Retirement Benefits Act (No. 3 of 1997): Govern statutory duties regarding medical attention, sick leave, terms of employment, collective labour rights, and retirement/pension benefits.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Occupational+Safety+and+Health+Act+2007",
+      "treatmentStatus": "good_law",
+      "principle": "Distinguishes Employer’s Liability (direct common-law and statutory duties owed to employees) from Vicarious Liability (liability to third parties), covering Wilsons & Clyde Coal, Smith v Baker, OSHA 2007, WIBA Cap. 236 (ss. 7, 10, 16), Employment Act Cap. 226, Labour Relations Act, and Retirement Benefits Act.",
+      "ratio": "Employer’s liability is direct personal liability owed to employees under common law (safe plant, place, staff, and system of work) and Kenyan statutes (OSHA 2007, WIBA Cap. 236, Employment Act Cap. 226), distinct from vicarious liability owed to third parties; under WIBA s. 16, workplace injury compensation is channelled through the statutory WIBA process rather than ordinary civil damages suits.",
+      "section": "Kenyan Tort Law: Employer’s Liability & Workplace Safety"
+    },
+    {
+      "index": 1822,
+      "verified": true,
+      "lastCheckedAt": "2026-12-25",
+      "id": "osha-2007",
+      "title": "Occupational Safety and Health Act, 2007",
+      "shortLabel": "OSHA 2007 (No. 15 of 2007)",
+      "unitId": "torts",
+      "type": "statute",
+      "citation": "Act No. 15 of 2007, Laws of Kenya",
+      "court": "Parliament of Kenya",
+      "year": 2007,
+      "paragraphRef": "General Duties of Occupiers/Employers & Provision of Protective Equipment (PPE)",
+      "excerpt": "Provides for the safety, health and welfare of workers and all persons lawfully present at workplaces. Imposes statutory duties on every occupier/employer to ensure, so far as is reasonably practicable, the safety, health and welfare at work of all persons working in the workplace — including safe plant and systems of work, guarding of dangerous machinery, information, instruction, training and supervision, and provision of adequate protective clothing and appliances (PPE) free of charge.",
+      "sourceUrl": "https://new.kenyalaw.org/akn/ke/act/2007/15/eng@2022-12-31",
+      "treatmentStatus": "good_law",
+      "principle": "Imposes non-delegable statutory duties on Kenyan employers/occupiers to maintain safe workplaces, guard dangerous machinery, and supply personal protective equipment.",
+      "ratio": "An employer who requires a worker to operate dangerous machinery without protective equipment or safe systems breaches statutory duties under the Occupational Safety and Health Act, 2007.",
+      "section": "OSHA 2007 — Employer Workplace Safety Duties"
     }
   ],
   "briefs": [
@@ -45473,6 +45513,28 @@
       ],
       "bench": [
         "Is there an express honour clause or clear commitment showing legal intent?"
+      ]
+    },
+    {
+      "id": "tort-t-employers-liability",
+      "title": "Employer’s Liability: Common-Law Duty of Care, OSHA 2007 & WIBA (Cap. 236)",
+      "unitId": "torts",
+      "sourceIds": [
+        "tort-employers-liability",
+        "osha-2007",
+        "smith-baker",
+        "paris-stepney",
+        "latimer-aec"
+      ],
+      "issue": "Whether an employer is directly liable to an injured employee at common law or for breach of statutory duty (OSHA 2007 / WIBA Cap. 236), as distinct from vicarious liability to third parties.",
+      "rule": "{{tort-employers-liability}} explains that Employer’s Liability is direct liability to employees (distinct from vicarious liability to third parties). At common law, an employer owes a non-delegable duty to provide competent staff, safe plant and protective equipment ({{smith-baker}}, {{paris-stepney}}), a safe place of work ({{latimer-aec}}), and a safe system of work. Statutorily, {{osha-2007}} mandates safe machinery and protective equipment, while WIBA (Cap. 236 ss. 7, 10, 16) provides no-fault workplace injury compensation and substitutes statutory benefits for civil damages.",
+      "application": "First distinguish direct Employer’s Liability (harm to employee) from Vicarious Liability (harm to third party). Then assess breach of common-law duty / {{osha-2007}} (e.g. unguarded machinery or missing PPE) and note that workplace injury compensation claims in Kenya are governed by WIBA Cap. 236 s. 10 and s. 16.",
+      "bench": [
+        "How does Employer’s Liability differ from Vicarious Liability?",
+        "What is the effect of WIBA s. 16 on common-law negligence claims by employees in Kenya?"
+      ],
+      "counter": [
+        "Under WIBA s. 16 (upheld in LSK v AG & COTU [2019] eKLR), an employee’s workplace injury remedy lies through WIBA statutory compensation rather than an ordinary civil tort suit for damages."
       ]
     }
   ],

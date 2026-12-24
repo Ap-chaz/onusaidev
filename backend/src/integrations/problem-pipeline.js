@@ -428,10 +428,10 @@ export function isProblemQuestion(question, mode) {
     .replace(/^Explain the law behind this problem question:\s*[^.]+\.\s*/i, "")
     .trim();
   if (!q) return false;
-  // Direct statute/Act lookup prompts (e.g. "Under what Act do these fall...") are conceptual lookups,
-  // even when pasted lecture notes mention words like "liable" or "liability".
+  // Direct statute/Act lookup or conceptual/lecture-note explanation prompts are conceptual lookups,
+  // even when pasted notes mention words like "liable" or "liability" or multiple capitalized statute names.
   if (
-    /^(?:under\s+(?:what|which)\s+(?:act|statute|law|section|article)|(?:what|which)\s+(?:acts?|statutes?|laws?|sections?|articles?)\s+(?:do|does|govern|governs|cover|covers|apply|applies))/i.test(
+    /^(?:under\s+(?:what|which)\s+(?:act|statute|law|section|article)|(?:what|which)\s+(?:acts?|statutes?|laws?|sections?|articles?)\s+(?:do|does|govern|governs|cover|covers|apply|applies)|(?:what\s+is|what\s+are|what\s+does)\s+(?:this|that)\b|explain\s+(?:this|that|the\s+difference|the\s+distinction)\b)/i.test(
       q,
     ) &&
     !/\badvise\b|\blegal position\b|\bdiscuss the rights\b/i.test(q)
@@ -493,6 +493,26 @@ export function isProblemQuestion(question, mode) {
           "Natural",
           "Theory",
           "Theories",
+          "For",
+          "Example",
+          "Employer",
+          "Employee",
+          "Liability",
+          "Employment",
+          "Labour",
+          "Relations",
+          "Occupational",
+          "Safety",
+          "Health",
+          "Work",
+          "Injury",
+          "Benefits",
+          "Retirement",
+          "Statutory",
+          "Duty",
+          "Care",
+          "Vicarious",
+          "Common",
         ].includes(w),
     ),
   );

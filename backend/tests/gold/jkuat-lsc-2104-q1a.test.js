@@ -55,6 +55,12 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a & unit-neutral pipeline",
   it("detects problem questions, resolves per-mode models, and configures 60-90s problem timeouts", () => {
     expect(isProblemQuestion(JKUAT_LSC_2104_Q1A, "explain_simply")).toBe(true);
     expect(isProblemQuestion("What is consideration?", "explain_simply")).toBe(false);
+    expect(
+      isProblemQuestion(
+        'What is this then "Employer’s Liability was distinguished from vicarious liability. It was described as statutory liability arising under legislation, including the Employment Act, the Labour Relations Act, the Occupational Safety and Health Act, the Work Injury Benefits Act, and the Retirement Benefits Act. For example, if an employee is required to operate dangerous machinery without protective equipment and is injured, the employee may claim that the employer breached its statutory duty of care"',
+        "explain_simply",
+      ),
+    ).toBe(false);
 
     const openrouterCfg = testConfig({
       aiProvider: "openrouter",
