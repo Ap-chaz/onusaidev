@@ -545,7 +545,8 @@ export function createRetrievalService({
         matchedCount += 1;
       }
       const coverage = matched / coreTotal;
-      const titleAny = core.some((t) => d.titleTokens.has(t));
+      const titleHits = core.filter((t) => d.titleTokens.has(t)).length;
+      const titleAny = titleHits > 0;
       const rareDf = Math.max(1, Math.round(index.n * 0.02));
       const titleHit = core.some((t) => d.titleTokens.has(t) && (index.df.get(t) ?? 0) <= rareDf);
       // A lone body-text mention is not evidence of relevance: require two core terms, or a
@@ -554,7 +555,16 @@ export function createRetrievalService({
         (matchedCount >= 2 && coverage >= opt.minCoverage) ||
         (titleAny && coverage >= 0.5) ||
         (core.length === 1 && matchedCount === 1 && (d.tf.get(core[0]) ?? 0) >= 2);
-      return { doc: d, bm25, coverage, titleHit, lexicalOk, lexScore: bm25 * (0.4 + coverage) };
+      return {
+        doc: d,
+        bm25,
+        coverage,
+        titleHit,
+        titleHits,
+        coreCount: core.length,
+        lexicalOk,
+        lexScore: bm25 * (0.4 + coverage),
+      };
     });
   }
 
@@ -799,7 +809,8 @@ export function createRetrievalService({
             kind === "source" &&
             ([...q.refs].some((ref) => r.doc.refs.has(ref)) ||
               [...q.citations].some((c) => r.doc.citations.has(c)) ||
-              (r.titleHit && r.coverage >= 0.5));
+              (r.titleHit && r.coverage >= 0.5) ||
+              (r.coreCount >= 2 && r.titleHits === r.coreCount));
           const eligible = r.lexicalOk || cosine >= opt.semanticFloor || Boolean(exact);
           const strong =
             r.coverage >= opt.strongCoverage || cosine >= opt.semanticStrong || Boolean(exact);
@@ -837,7 +848,7 @@ export function createRetrievalService({
           {
             ids: eligible
               .filter((r) => r.exact)
-              .sort((a, b) => b.lexScore - a.lexScore)
+              .sort((a, b) => (b.titleHits ?? 0) - (a.titleHits ?? 0) || b.lexScore - a.lexScore)
               .map((r) => r.doc.id),
             weight: 2,
           },
