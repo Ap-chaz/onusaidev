@@ -195,6 +195,18 @@ export function VaultHome({
     });
   }, [materials.data, filters, query, unitName]);
 
+  const published = materials.data ?? [];
+  const scopedPublished = useMemo(() => {
+    if (activeInstitutionId === "all") return published;
+    return published.filter(
+      (m) => !m.institutionId || m.institutionId === activeInstitutionId,
+    );
+  }, [published, activeInstitutionId]);
+  const institutionName = useCallback(
+    (id?: string) => (id ? institutions.data?.find((i) => i.id === id)?.name : undefined),
+    [institutions.data],
+  );
+
   const failed = [materials, units, programmes, years, semesters, saved, entitlements].find(
     (q) => q.isError,
   );
@@ -225,13 +237,6 @@ export function VaultHome({
       />
     );
 
-  const published = materials.data ?? [];
-  const scopedPublished = useMemo(() => {
-    if (activeInstitutionId === "all") return published;
-    return published.filter(
-      (m) => !m.institutionId || m.institutionId === activeInstitutionId,
-    );
-  }, [published, activeInstitutionId]);
   const myUploadsList = myUploads.data ?? [];
   const savedMaterials = savedIds
     .map((id) => published.find((material) => material.id === id))
@@ -241,11 +246,6 @@ export function VaultHome({
     .slice()
     .sort((a, b) => b.downloads - a.downloads)
     .slice(0, 3);
-
-  const institutionName = useCallback(
-    (id?: string) => (id ? institutions.data?.find((i) => i.id === id)?.name : undefined),
-    [institutions.data],
-  );
 
   const toggleSave = (id: string, isSaved: boolean) => save.mutate({ id, isSaved });
   const cardProps = { savedIds, premiumUnlocked, saving: save.isPending, onToggleSave: toggleSave };
