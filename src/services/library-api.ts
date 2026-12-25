@@ -6,6 +6,7 @@ import type {
   AcademicProgramme,
   AcademicUnit,
   AcademicYear,
+  Institution,
   LearningMaterial,
   MaterialAccessGrant,
   MaterialEntitlements,
@@ -13,6 +14,7 @@ import type {
   MaterialFilters,
   SavedMaterial,
   Semester,
+  StudentUploadMaterialRequest,
   UploadMaterialRequest,
   UpdateMaterialRequest,
   VaultOverview,
@@ -30,6 +32,7 @@ export const PDF_MIME = "application/pdf";
 
 interface BackendProgrammeDto {
   id: string;
+  institutionId?: string;
   name: string;
   awardLevel?: string | null;
 }
@@ -51,6 +54,7 @@ interface BackendUnitDto {
   code: string;
   title: string;
   description?: string | null;
+  institutionId?: string | null;
   programmeId: string;
   yearId: string;
   semesterId: string;
@@ -86,6 +90,7 @@ function toProgramme(row: BackendProgrammeDto): AcademicProgramme {
   const award = row.awardLevel ?? "";
   return {
     id: row.id,
+    ...(row.institutionId ? { institutionId: row.institutionId } : {}),
     name: row.name,
     level: award.toUpperCase().includes("KSL") ? "KSL" : "LLB",
     description: "",
@@ -117,6 +122,7 @@ function toUnit(row: BackendUnitDto): AcademicUnit {
     code: row.code,
     name: row.title,
     description: row.description ?? "",
+    ...(row.institutionId ? { institutionId: row.institutionId } : {}),
     programmeId: row.programmeId,
     yearId: row.yearId,
     semesterId: row.semesterId,
@@ -133,6 +139,7 @@ function buildMaterialsQuery(filters?: MaterialFilters): string {
   if (!filters) return "";
   const params = new URLSearchParams();
   if (filters.q?.trim()) params.set("q", filters.q.trim());
+  if (filters.institutionId) params.set("institutionId", filters.institutionId);
   if (filters.programmeId) params.set("programmeId", filters.programmeId);
   if (filters.yearId) params.set("yearId", filters.yearId);
   if (filters.semesterId) params.set("semesterId", filters.semesterId);
@@ -145,6 +152,13 @@ function buildMaterialsQuery(filters?: MaterialFilters): string {
 }
 
 export const libraryApi = {
+  getInstitutions: (): Promise<Institution[]> =>
+    LIBRARY_LIVE
+      ? liveList<Institution, Institution>("/api/library/institutions", (row) => row)
+      : Promise.resolve([
+          { id: "jkuat", name: "JKUAT Karen Campus", slug: "jkuat-karen-campus", country: "Kenya" },
+        ]),
+
   getProgrammes: (): Promise<AcademicProgramme[]> =>
     LIBRARY_LIVE
       ? liveList<BackendProgrammeDto, AcademicProgramme>("/api/library/programmes", toProgramme)
@@ -174,6 +188,35 @@ export const libraryApi = {
     const base = filters?.includeDrafts ? "/api/admin/library/materials" : "/api/library/materials";
     const payload = await liveJson<{ data: LearningMaterial[] }>(
       `${base}${buildMaterialsQuery(filters)}`,
+    );
+    return payload.data;
+  },
+
+  getMyUploads: async (): Promise<LearningMaterial[]> => {
+    if (!LIBRARY_LIVE) return [];
+    const payload = await liveJson<{ data: LearningMaterial[] }>("/api/library/my-uploads");
+    return payload.data;
+  },
+
+  uploadStudentMaterial: async (
+    input: StudentUploadMaterialRequest,
+    onProgress?: (pct: number) => void,
+  ): Promise<LearningMaterial> => {
+    if (!LIBRARY_LIVE) {
+      throw new Error("Student uploads require live backend mode.");
+    }
+    const form = new FormData();
+    form.append("title", input.title);
+    form.append("description", input.description);
+    form.append("unitId", input.unitId);
+    form.append("category", input.category);
+    if (input.lectureDate) form.append("lectureDate", input.lectureDate);
+    form.append("file", input.rawFile);
+    const payload = await liveUpload<{ data: LearningMaterial }>(
+      "/api/library/materials",
+      "POST",
+      form,
+      onProgress,
     );
     return payload.data;
   },

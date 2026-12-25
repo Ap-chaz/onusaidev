@@ -15,8 +15,16 @@ export type MaterialAccess = "free" | "premium";
 export type PublicationStatus = "draft" | "published" | "unpublished" | "archived";
 export type ProgrammeLevel = "LLB" | "KSL";
 
+export interface Institution {
+  id: string;
+  name: string;
+  slug: string;
+  country: string;
+}
+
 export interface AcademicProgramme {
   id: string;
+  institutionId?: string;
   name: string;
   level: ProgrammeLevel;
   description: string;
@@ -43,6 +51,7 @@ export interface AcademicUnit {
   code: string;
   name: string;
   description: string;
+  institutionId?: string;
   programmeId: string;
   yearId: string;
   semesterId: string;
@@ -60,6 +69,7 @@ export interface LearningMaterial {
   id: string;
   title: string;
   description: string;
+  institutionId?: string;
   programmeId: string;
   yearId: string;
   semesterId: string;
@@ -87,6 +97,7 @@ export interface SavedMaterial {
 
 export interface MaterialFilters {
   q?: string;
+  institutionId?: string;
   programmeId?: string;
   yearId?: string;
   semesterId?: string;
@@ -95,6 +106,15 @@ export interface MaterialFilters {
   access?: MaterialAccess;
   status?: PublicationStatus;
   includeDrafts?: boolean;
+}
+
+export interface StudentUploadMaterialRequest {
+  title: string;
+  description: string;
+  unitId: string;
+  category: MaterialCategory;
+  lectureDate?: string;
+  rawFile: File;
 }
 
 export interface UploadMaterialRequest {

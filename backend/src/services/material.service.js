@@ -388,6 +388,43 @@ export function createMaterialService({
       };
     },
 
+    /** @param {string} userId @param {Record<string, any>} [filters] */
+    async listMyUploads(userId, filters = {}) {
+      const result = await repos.materials.list({
+        ...filters,
+        createdBy: userId,
+        publishedOnly: false,
+      });
+      return {
+        data: result.data.map(toMaterialDto),
+        meta: {
+          page: filters.page ?? 1,
+          pageSize: filters.pageSize ?? 50,
+          total: result.total,
+        },
+      };
+    },
+
+    /**
+     * Student upload: forces free access and auto-publishes immediately, indexing into Onus AI.
+     *
+     * @param {{ body: Record<string, any>, file: any }} input
+     * @param {Record<string, any>} context
+     */
+    createStudentMaterial({ body, file }, context) {
+      return this.createMaterial(
+        {
+          body: {
+            ...body,
+            access: "free",
+            status: "published",
+          },
+          file,
+        },
+        context,
+      );
+    },
+
     /** @param {Record<string, any>} filters */
     async listAdminMaterials(filters) {
       const result = await repos.materials.list({ ...filters, publishedOnly: false });

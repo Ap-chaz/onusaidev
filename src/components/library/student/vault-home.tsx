@@ -1,6 +1,17 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, BookOpen, Info, LibraryBig, Lock, SearchX, Unlock } from "lucide-react";
+import {
+  Bookmark,
+  BookOpen,
+  Building2,
+  Info,
+  LibraryBig,
+  Lock,
+  SearchX,
+  Unlock,
+  UploadCloud,
+} from "lucide-react";
+import { useAuth } from "@/components/auth";
 import { ErrorState, Loading } from "@/components/common";
 import { PageHead, Tabs } from "@/components/layout/tabs";
 import { libraryApi, USE_MOCK_LIBRARY } from "@/services/library-api";
@@ -15,10 +26,11 @@ import { MaterialCard } from "../shared/material-card";
 import { MaterialFiltersBar } from "../shared/material-filters";
 import { MaterialSearch } from "../shared/material-search";
 import { SavedMaterials } from "./saved-materials";
+import { StudentUploadModal } from "./student-upload-modal";
 import { UnitMaterials } from "./unit-materials";
 
 export interface LibrarySearch {
-  tab: "browse" | "saved";
+  tab: "browse" | "saved" | "uploads";
   unit: string;
   q: string;
 }
@@ -35,9 +47,38 @@ export function VaultHome({
   onSearch: (patch: Partial<LibrarySearch>) => void;
 }) {
   const client = useQueryClient();
+  const { user } = useAuth();
+  const institutions = useQuery({
+    queryKey: ["library-institutions"],
+    queryFn: libraryApi.getInstitutions,
+  });
+  const [institutionId, setInstitutionId] = useState<string>("");
+  const [uploadOpen, setUploadOpen] = useState(false);
+
+  // Default to the signed-in student's law school once institutions load, while allowing switching.
+  useEffect(() => {
+    const list = institutions.data ?? [];
+    if (!list.length || institutionId) return;
+    const userSchool = (user?.institution ?? "").trim().toLowerCase();
+    const matched = userSchool
+      ? list.find(
+          (i) =>
+            i.name.toLowerCase() === userSchool ||
+            i.name.toLowerCase().includes(userSchool) ||
+            userSchool.includes(i.name.toLowerCase()),
+        )
+      : undefined;
+    setInstitutionId(matched?.id ?? "all");
+  }, [institutions.data, institutionId, user?.institution]);
+
   const materials = useQuery({
     queryKey: ["library-materials"],
     queryFn: () => libraryApi.getMaterials(),
+  });
+  const myUploads = useQuery({
+    queryKey: ["library-my-uploads"],
+    queryFn: libraryApi.getMyUploads,
+    enabled: Boolean(user),
   });
   const units = useQuery({ queryKey: ["library-units"], queryFn: libraryApi.getAcademicUnits });
   const years = useQuery({ queryKey: ["library-years"], queryFn: () => libraryApi.getYears() });
@@ -93,6 +134,33 @@ export function VaultHome({
     if (Object.keys(next).length) setFilters((prev) => ({ ...prev, ...next }));
   };
 
+  const activeInstitutionId = institutionId || "all";
+  const scopedProgrammes = useMemo(() => {
+    const all = programmes.data ?? [];
+    if (activeInstitutionId === "all") return all;
+    return all.filter((p) => !p.institutionId || p.institutionId === activeInstitutionId);
+  }, [programmes.data, activeInstitutionId]);
+  const scopedProgrammeIds = useMemo(
+    () => new Set(scopedProgrammes.map((p) => p.id)),
+    [scopedProgrammes],
+  );
+  const scopedYears = useMemo(
+    () => (years.data ?? []).filter((y) => scopedProgrammeIds.has(y.programmeId)),
+    [years.data, scopedProgrammeIds],
+  );
+  const scopedYearIds = useMemo(() => new Set(scopedYears.map((y) => y.id)), [scopedYears]);
+  const scopedSemesters = useMemo(
+    () => (semesters.data ?? []).filter((s) => scopedYearIds.has(s.yearId)),
+    [semesters.data, scopedYearIds],
+  );
+  const scopedUnits = useMemo(() => {
+    const all = units.data ?? [];
+    if (activeInstitutionId === "all") return all;
+    return all.filter((u) =>
+      u.institutionId ? u.institutionId === activeInstitutionId : scopedProgrammeIds.has(u.programmeId),
+    );
+  }, [units.data, activeInstitutionId, scopedProgrammeIds]);
+
   const activeUnit: AcademicUnit | undefined = search.unit ? unitById(search.unit) : undefined;
   const query = search.q.trim().toLowerCase();
   const narrowed =
@@ -105,6 +173,13 @@ export function VaultHome({
 
   const matching = useMemo(() => {
     return (materials.data ?? []).filter((material) => {
+      if (
+        activeInstitutionId !== "all" &&
+        material.institutionId &&
+        material.institutionId !== activeInstitutionId
+      ) {
+        return false;
+      }
       if (query) {
         const haystack =
           `${material.title} ${unitName(material.unitId)} ${categoryLabel(material.category)} ${material.lectureDate ?? ""} ${material.description}`.toLowerCase();
@@ -151,14 +226,26 @@ export function VaultHome({
     );
 
   const published = materials.data ?? [];
+  const scopedPublished = useMemo(() => {
+    if (activeInstitutionId === "all") return published;
+    return published.filter(
+      (m) => !m.institutionId || m.institutionId === activeInstitutionId,
+    );
+  }, [published, activeInstitutionId]);
+  const myUploadsList = myUploads.data ?? [];
   const savedMaterials = savedIds
     .map((id) => published.find((material) => material.id === id))
     .filter((material): material is LearningMaterial => Boolean(material));
-  const recent = published.slice(0, 4);
-  const popular = published
+  const recent = scopedPublished.slice(0, 4);
+  const popular = scopedPublished
     .slice()
     .sort((a, b) => b.downloads - a.downloads)
     .slice(0, 3);
+
+  const institutionName = useCallback(
+    (id?: string) => (id ? institutions.data?.find((i) => i.id === id)?.name : undefined),
+    [institutions.data],
+  );
 
   const toggleSave = (id: string, isSaved: boolean) => save.mutate({ id, isSaved });
   const cardProps = { savedIds, premiumUnlocked, saving: save.isPending, onToggleSave: toggleSave };
@@ -168,19 +255,26 @@ export function VaultHome({
       <PageHead
         eyebrow="THE ONUS SHELF"
         title="Academic Library"
-        desc="Lecture notes, past papers and revision material, organised by programme, year, semester and unit."
+        desc="Kenyan law school notes, daily lectures, past papers and revision materials — switch between schools or upload your own lecture notes."
         right={
-          USE_MOCK_LIBRARY ? (
-            <button
-              className="ghost vault-premium-toggle"
-              aria-pressed={premiumUnlocked}
-              disabled={premium.isPending}
-              onClick={() => premium.mutate(!premiumUnlocked)}
-            >
-              {premiumUnlocked ? <Unlock size={14} /> : <Lock size={14} />}
-              Demo premium access: {premiumUnlocked ? "on" : "off"}
-            </button>
-          ) : undefined
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            {user && (
+              <button type="button" className="btn" onClick={() => setUploadOpen(true)}>
+                <UploadCloud size={15} /> Upload Lecture Notes
+              </button>
+            )}
+            {USE_MOCK_LIBRARY && (
+              <button
+                className="ghost vault-premium-toggle"
+                aria-pressed={premiumUnlocked}
+                disabled={premium.isPending}
+                onClick={() => premium.mutate(!premiumUnlocked)}
+              >
+                {premiumUnlocked ? <Unlock size={14} /> : <Lock size={14} />}
+                Demo premium access: {premiumUnlocked ? "on" : "off"}
+              </button>
+            )}
+          </div>
         }
       />
 
@@ -216,12 +310,51 @@ export function VaultHome({
               </>
             ),
           },
+          ...(user
+            ? [
+                {
+                  id: "uploads" as const,
+                  label: (
+                    <>
+                      <UploadCloud size={14} /> My uploads ({myUploadsList.length})
+                    </>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
 
       <div className="tab-body">
         <div className="vault-toolbar">
           <MaterialSearch value={search.q} onChange={(q) => onSearch({ q })} />
+          <div className="vault-field vault-programme-field">
+            <label htmlFor="vault-institution">
+              <Building2 size={13} style={{ display: "inline", marginRight: 4 }} />
+              Law School
+            </label>
+            <select
+              id="vault-institution"
+              value={activeInstitutionId}
+              onChange={(event) => {
+                setInstitutionId(event.target.value);
+                setFilters((prev) => ({
+                  ...prev,
+                  programmeId: "all",
+                  yearId: "all",
+                  semesterId: "all",
+                }));
+                if (search.unit) onSearch({ unit: "" });
+              }}
+            >
+              <option value="all">All Kenyan Law Schools</option>
+              {(institutions.data ?? []).map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="vault-field vault-programme-field">
             <label htmlFor="vault-programme">Programme</label>
             <select
@@ -237,9 +370,11 @@ export function VaultHome({
               }
             >
               <option value="all">All programmes</option>
-              {(programmes.data ?? []).map((programme) => (
+              {scopedProgrammes.map((programme) => (
                 <option key={programme.id} value={programme.id}>
-                  {programme.name}
+                  {activeInstitutionId === "all" && institutionName(programme.institutionId)
+                    ? `${institutionName(programme.institutionId)} — ${programme.name}`
+                    : programme.name}
                 </option>
               ))}
             </select>
@@ -248,14 +383,46 @@ export function VaultHome({
         <MaterialFiltersBar
           filters={{ ...filters, q: search.q, unitId: search.unit || "all" }}
           onChange={onChange}
-          years={years.data ?? []}
-          semesters={semesters.data ?? []}
-          units={units.data ?? []}
-          programmes={programmes.data ?? []}
+          years={scopedYears}
+          semesters={scopedSemesters}
+          units={scopedUnits}
+          programmes={scopedProgrammes}
         />
 
         {search.tab === "saved" ? (
           <SavedMaterials materials={savedMaterials} unitName={unitName} {...cardProps} />
+        ) : search.tab === "uploads" ? (
+          <section aria-label="My uploaded materials">
+            <h2 className="section-title">
+              <UploadCloud size={15} aria-hidden="true" /> My uploaded lecture notes
+            </h2>
+            {myUploadsList.length === 0 ? (
+              <div className="empty-state compact">
+                <UploadCloud size={26} />
+                <h2>No uploads yet</h2>
+                <p>Share daily lecture notes with your class — they publish immediately and feed Onus AI.</p>
+                {user && (
+                  <button type="button" className="btn" onClick={() => setUploadOpen(true)}>
+                    <UploadCloud size={15} /> Upload Lecture Notes
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="material-grid">
+                {myUploadsList.map((material) => (
+                  <MaterialCard
+                    key={material.id}
+                    material={material}
+                    unitName={unitName(material.unitId)}
+                    saved={savedIds.includes(material.id)}
+                    locked={false}
+                    saving={save.isPending}
+                    onToggleSave={() => toggleSave(material.id, savedIds.includes(material.id))}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
         ) : activeUnit ? (
           <UnitMaterials
             unit={activeUnit}
@@ -361,29 +528,31 @@ export function VaultHome({
 
             <section className="vault-section" aria-label="Browse by programme">
               <h2 className="section-title">Browse the shelves</h2>
-              {(programmes.data ?? [])
+              {scopedProgrammes
                 .filter(
                   (programme) =>
                     filters.programmeId === "all" || programme.id === filters.programmeId,
                 )
                 .map((programme) => {
-                  const programmeYears = (years.data ?? []).filter(
+                  const programmeYears = scopedYears.filter(
                     (year) => year.programmeId === programme.id,
                   );
                   const rows = programmeYears.flatMap((year) =>
-                    (semesters.data ?? [])
+                    scopedSemesters
                       .filter((semester) => semester.yearId === year.id)
                       .map((semester) => ({
                         year,
                         semester,
-                        units: (units.data ?? []).filter((unit) => unit.semesterId === semester.id),
+                        units: scopedUnits.filter((unit) => unit.semesterId === semester.id),
                       }))
                       .filter((row) => row.units.length > 0),
                   );
                   return (
                     <div className="vault-programme" key={programme.id}>
                       <h3>
-                        {programme.name}
+                        {activeInstitutionId === "all" && institutionName(programme.institutionId)
+                          ? `${institutionName(programme.institutionId)} — ${programme.name}`
+                          : programme.name}
                         {programme.sample && <span className="tag tag-draft">Sample</span>}
                       </h3>
                       <p className="micro">{programme.description}</p>
@@ -422,6 +591,22 @@ export function VaultHome({
           </>
         )}
       </div>
+      {uploadOpen && (
+        <StudentUploadModal
+          institutions={institutions.data ?? []}
+          programmes={programmes.data ?? []}
+          years={years.data ?? []}
+          semesters={semesters.data ?? []}
+          units={units.data ?? []}
+          defaultInstitutionId={activeInstitutionId}
+          defaultUnitId={activeUnit?.id}
+          onClose={() => setUploadOpen(false)}
+          onUploaded={() => {
+            void client.invalidateQueries({ queryKey: ["library-materials"] });
+            void client.invalidateQueries({ queryKey: ["library-my-uploads"] });
+          }}
+        />
+      )}
     </div>
   );
 }

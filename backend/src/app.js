@@ -174,7 +174,7 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
       studyService,
     }),
   );
-  app.use("/api/library", libraryRouter({ auth, academicService, materialService }));
+  app.use("/api/library", libraryRouter({ auth, academicService, materialService, uploadPdf }));
   app.use(
     "/api/admin/library",
     adminLibraryRouter({ auth, academicService, materialService, uploadPdf }),

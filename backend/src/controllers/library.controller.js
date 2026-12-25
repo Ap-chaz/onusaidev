@@ -1,3 +1,4 @@
+import { cleanupUploadedFile } from "../middleware/upload.js";
 import { notFound } from "../utils/app-error.js";
 import { requestContext } from "../utils/request-context.js";
 
@@ -120,6 +121,27 @@ export function createLibraryController({ academicService, materialService }) {
     async getEntitlements(req, res) {
       res.setHeader("Cache-Control", "no-store");
       res.json(await materialService.getUserEntitlements(req.user));
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async listMyUploads(req, res) {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await materialService.listMyUploads(req.user.id, req.validatedQuery));
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async uploadMaterial(req, res) {
+      try {
+        const material = await materialService.createStudentMaterial(
+          { body: req.validatedBody, file: req.file },
+          { actor: req.user, ...requestContext(req) },
+        );
+        res.status(201).json({ data: material });
+      } finally {
+        if (req.file?.path) {
+          await cleanupUploadedFile(req.file.path);
+        }
+      }
     },
   };
 }

@@ -4,7 +4,12 @@ import { VaultHome, type LibrarySearch } from "@/components/library/student/vaul
 
 export const Route = createFileRoute("/app/library/")({
   validateSearch: (search: Record<string, unknown>): LibrarySearch => ({
-    tab: search["tab"] === "saved" ? "saved" : "browse",
+    tab:
+      search["tab"] === "saved"
+        ? "saved"
+        : search["tab"] === "uploads"
+          ? "uploads"
+          : "browse",
     unit: typeof search["unit"] === "string" ? search["unit"] : "",
     q: typeof search["q"] === "string" ? search["q"] : "",
   }),

@@ -130,6 +130,10 @@ function buildMaterialFilters(filters = {}) {
     values.push(String(filters.status).toUpperCase());
   }
 
+  if (filters.createdBy) {
+    clauses.push("m.created_by = ?");
+    values.push(filters.createdBy);
+  }
   if (filters.institutionId) {
     clauses.push("m.institution_id = ?");
     values.push(filters.institutionId);
