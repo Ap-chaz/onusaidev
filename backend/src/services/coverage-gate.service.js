@@ -87,7 +87,7 @@ function sourceCoversArticle(s, art) {
 function sourceCoversSection(s, sec) {
   const blob = sourceBlob(s);
   const esc = sec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`\\b(?:section|s\\.?)\\s*${esc}\\b`, "i").test(blob);
+  return new RegExp(`\\b(?:section|s\\.?)\\s*${esc}(?![a-z0-9(])`, "i").test(blob);
 }
 
 /** Key representative articles per chapter so multi-chapter queries get rich, accurate coverage. */
