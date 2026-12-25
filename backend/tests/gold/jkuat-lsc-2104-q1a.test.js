@@ -61,6 +61,12 @@ describe("Gold regression suite — JKUAT LSC 2104 Q1a & unit-neutral pipeline",
         "explain_simply",
       ),
     ).toBe(false);
+    expect(
+      isProblemQuestion(
+        "Extinction of Liability The lecture identified several events or mechanisms that may extinguish or eliminate liability: Waiver of rights: A claimant may waive rights. Accord and satisfaction: Listed as a way liability may be brought to an end. Release: A release may extinguish liability. Limitation of actions: The lecture referred to the Law Reform Act, Chapter 26, and the Limitation of Actions Act, Chapter 22. Subrogation: In insurance, after compensating the claimant, an insurer acquires or receives the claimant's relevant rights. Page 6 of 7 Law of Torts – Lesson 2",
+        "explain_simply",
+      ),
+    ).toBe(false);
 
     const openrouterCfg = testConfig({
       aiProvider: "openrouter",

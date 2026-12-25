@@ -428,13 +428,17 @@ export function isProblemQuestion(question, mode) {
     .replace(/^Explain the law behind this problem question:\s*[^.]+\.\s*/i, "")
     .trim();
   if (!q) return false;
-  // Direct statute/Act lookup or conceptual/lecture-note explanation prompts are conceptual lookups,
-  // even when pasted notes mention words like "liable" or "liability" or multiple capitalized statute names.
+  // Direct statute/Act lookup, conceptual/lecture-note explanation prompts, or pasted lecture excerpts
+  // without party-advice triggers belong in standard grounded explanation, never the IRAC pipeline.
+  const hasAdviceTrigger = /\badvise\b|\blegal position\b|\bdiscuss the rights\b/i.test(q);
   if (
-    /^(?:under\s+(?:what|which)\s+(?:act|statute|law|section|article)|(?:what|which)\s+(?:acts?|statutes?|laws?|sections?|articles?)\s+(?:do|does|govern|governs|cover|covers|apply|applies)|(?:what\s+is|what\s+are|what\s+does)\s+(?:this|that)\b|explain\s+(?:this|that|the\s+difference|the\s+distinction)\b)/i.test(
+    !hasAdviceTrigger &&
+    (/^(?:under\s+(?:what|which)\s+(?:act|statute|law|section|article)|(?:what|which)\s+(?:acts?|statutes?|laws?|sections?|articles?)\s+(?:do|does|govern|governs|cover|covers|apply|applies)|(?:what\s+is|what\s+are|what\s+does)\s+(?:this|that)\b|(?:explain|summarize|summarise|simplify|clarify|break\s+down)\b)/i.test(
       q,
-    ) &&
-    !/\badvise\b|\blegal position\b|\bdiscuss the rights\b/i.test(q)
+    ) ||
+      /\b(?:the\s+lecture|the\s+instructor|the\s+lecturer|lesson\s+\d+|page\s+\d+\s+of\s+\d+|\[unclear\])\b/i.test(
+        q,
+      ))
   ) {
     return false;
   }
@@ -456,7 +460,9 @@ export function isProblemQuestion(question, mode) {
     return false;
   }
   const sentences = q.split(/[.!?]+/).filter((s) => s.trim().length > 10);
-  const properNames = q.match(/\b[A-Z][a-z]{2,}\b/g) ?? [];
+  // Only count mid-clause proper nouns (preceded by a lowercase word/comma + space) so
+  // sentence-starting words and heading labels in pasted lecture notes aren't mistaken for parties.
+  const properNames = q.match(/(?<=[a-z,]\s)[A-Z][a-z]{2,}\b/g) ?? [];
   const uniqueNames = new Set(
     properNames.filter(
       (w) =>
@@ -480,6 +486,13 @@ export function isProblemQuestion(question, mode) {
           "Section",
           "Article",
           "Act",
+          "Chapter",
+          "Page",
+          "Lesson",
+          "Reform",
+          "Actions",
+          "Torts",
+          "Contract",
           "Constitution",
           "Constitutional",
           "Court",
