@@ -5683,6 +5683,10 @@ html[data-low-data] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.upload-remove-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .field-error {
   color: #b42318;
   font-size: 12px;
@@ -5726,6 +5730,10 @@ html[data-low-data] {
     justify-content: center;
   }
   .vault-upload-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+  .upload-remove-btn {
     width: 100%;
     justify-content: center;
   }
@@ -5788,6 +5796,10 @@ html[data-low-data] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.upload-remove-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .field-error {
   color: #b42318;
   font-size: 12px;
@@ -5831,6 +5843,10 @@ html[data-low-data] {
     justify-content: center;
   }
   .vault-upload-trigger {
+    width: 100%;
+    justify-content: center;
+  }
+  .upload-remove-btn {
     width: 100%;
     justify-content: center;
   }

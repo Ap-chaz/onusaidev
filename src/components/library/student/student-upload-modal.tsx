@@ -335,13 +335,13 @@ export function StudentUploadModal({
           />
           {file ? (
             <div className="upload-file-row">
-              <FileText size={16} />
+              <FileText size={16} style={{ flexShrink: 0 }} />
               <span>
                 {file.name} ({formatBytes(file.size)})
               </span>
               <button
                 type="button"
-                className="ghost"
+                className="ghost upload-remove-btn"
                 onClick={() => setFile(null)}
                 disabled={upload.isPending}
               >

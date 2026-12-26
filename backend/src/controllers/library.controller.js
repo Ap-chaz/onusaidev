@@ -133,7 +133,7 @@ export function createLibraryController({ academicService, materialService }) {
     async uploadMaterial(req, res) {
       try {
         const material = await materialService.createStudentMaterial(
-          { body: req.validatedBody, file: req.file },
+          { body: req.body, file: req.file },
           { actor: req.user, ...requestContext(req) },
         );
         res.status(201).json({ data: material });
