@@ -71961,6 +71961,25 @@
           "Conclusion: State a reasoned conclusion addressing all parts of the question."
         ]
       }
+    },
+    {
+      "id": "ku-crim-2019-cat2",
+      "title": "KU Criminal Law 1 (2019/2020 CAT 2): Accomplice liability, inchoate offences & conspiracy",
+      "institution": "Kenyatta University",
+      "year": 2019,
+      "unitId": "criminal",
+      "level": "LLB",
+      "marks": 15,
+      "question": "There is an array of how one could be charged with a criminal offence under the Kenyan Penal Code. This includes the various forms of accomplice liability, inchoate offences and general conspiracy crimes.\n\nProceed to work on a research paper ensuring to demonstrate, explain and analyze the following:\n1. A most appropriate title for your work.\n2. The style of criminalization of offences under the Penal Code.\n3. Your assessment of how this form of criminalization affects justice.\n4. Ensure to use examples, cases, and other materials to show your arguments.",
+      "key": {
+        "authorities": [],
+        "outline": [
+          "Issue: How Kenyan Penal Code criminalizes participation (ss. 20–22), common intention, attempts (ss. 388–390), incitement (s. 391), and conspiracy (ss. 393–395), and its impact on justice.",
+          "Rule: Principal offenders and accessories (ss. 20–21 Penal Code); inchoate offences (attempt, conspiracy, incitement) criminalize preparatory or incomplete conduct before substantive harm occurs.",
+          "Application: Analyze over-criminalization, constructive/vicarious liability risks under s. 21 common intention, preventive policing vs fair labelling, and evidentiary safeguards with Kenyan and common-law cases.",
+          "Conclusion: Evaluate whether the Penal Code strikes a just balance between crime prevention and proportionality/mens rea culpability."
+        ]
+      }
     }
   ]
 }
