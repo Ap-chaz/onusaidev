@@ -165,7 +165,7 @@ export function AuthScreen({
                 <input name="name" autoComplete="name" required placeholder="Your full name" />
               </label>
               <label>
-                Kenyan mobile number (M-Pesa)
+                Mobile number (for M-Pesa & alerts)
                 <input
                   name="phoneNumber"
                   type="tel"
@@ -225,7 +225,7 @@ export function AuthScreen({
                   <option value="University of Embu">University of Embu</option>
                   <option value="Zetech University">Zetech University</option>
                   <option value="Kenya School of Law (KSL)">Kenya School of Law (KSL)</option>
-                  <option value="Other Kenyan Law School">Other Kenyan Law School</option>
+                  <option value="Other Kenyan Law School">Other Law School</option>
                 </select>
               </label>
               <label>

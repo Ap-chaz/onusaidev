@@ -78,7 +78,7 @@ export function Composer({
       }}
     >
       <textarea
-        aria-label="Your Kenyan law question"
+        aria-label="Your legal question"
         rows={2}
         placeholder={t("tutor.placeholder")}
         value={question}
@@ -376,7 +376,7 @@ export function TutorHome({
           <span>onus</span>
         </div>
         <p className="tutor-tagline">
-          Kenyan Law Study Tutor <span>·</span> Verified Corpus
+          Legal Study Tutor <span>·</span> Verified Corpus
         </p>
         <h1>{t("tutor.heading")}</h1>
         <p className="muted">{t("tutor.sub")}</p>
@@ -862,7 +862,7 @@ function Answer({
   async function copy() {
     try {
       await navigator.clipboard.writeText(
-        `${stripTokens(message.contentMarkdown, message.sources ?? [])}\n\nSources:\n${message.sources?.map((s) => `[${s.index}] ${s.title} ${s.citation} — ${s.sourceUrl}`).join("\n") ?? ""}\n\nStudy aid for Kenyan law students — not legal advice.`,
+        `${stripTokens(message.contentMarkdown, message.sources ?? [])}\n\nSources:\n${message.sources?.map((s) => `[${s.index}] ${s.title} ${s.citation} — ${s.sourceUrl}`).join("\n") ?? ""}\n\nLegal study aid — not legal advice.`,
       );
       setCopied(true);
     } catch {
@@ -881,7 +881,7 @@ function Answer({
       {refused ? (
         <div className="refusal">
           <ShieldQuestion size={28} />
-          <h2>Not found in verified Kenyan sources</h2>
+          <h2>Not found in verified sources</h2>
           <p>{message.contentMarkdown.replace(/(^|\s)_([^_]+)_(?=\s|$)/g, "$1$2")}</p>
           <p className="muted">
             Onus AI won’t fabricate a case name, statutory section, or holding. We only cite
@@ -932,10 +932,7 @@ function Answer({
               <span className="treatment">Unreviewed</span>
             )}
             <span>
-              {message.verification?.verifiedCount ?? 0}{" "}
-              {message.sources?.some((s) => s.court?.includes("England"))
-                ? "legal"
-                : "Kenyan legal"}{" "}
+              {message.verification?.verifiedCount ?? 0} verified legal{" "}
               source{message.verification?.verifiedCount === 1 ? "" : "s"} ·{" "}
               {message.verification?.unverifiedFilteredCount ?? 0} unverified citations filtered
             </span>

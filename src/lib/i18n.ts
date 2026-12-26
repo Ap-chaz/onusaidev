@@ -21,7 +21,7 @@ const dict = {
   "side.signout": { en: "Sign out", sw: "Toka" },
   "tutor.heading": { en: "What would you like to understand?", sw: "Ungependa kuelewa nini?" },
   "tutor.sub": { en: "A case, a principle, a point of law. Let’s find its foundation.", sw: "Kesi, kanuni, au hoja ya kisheria. Tutafute msingi wake." },
-  "tutor.placeholder": { en: "Ask about a Kenyan statute, case holding, or legal principle...", sw: "Uliza kuhusu sheria ya Kenya, uamuzi wa kesi, au kanuni ya kisheria..." },
+  "tutor.placeholder": { en: "Ask about a statute, case holding, or legal principle...", sw: "Uliza kuhusu sheria, uamuzi wa kesi, au kanuni ya kisheria..." },
   "tutor.allunits": { en: "All Units", sw: "Masomo Yote" },
   "mode.explain_simply": { en: "Explain Simply", sw: "Eleza Rahisi" },
   "mode.exam_answer": { en: "Exam Answer", sw: "Jibu la Mtihani" },
@@ -47,7 +47,7 @@ const dict = {
   "lecturer.heading": { en: "Lecturer Portal", sw: "Lango la Mhadhiri" },
   "settings.heading": { en: "Settings & Billing", sw: "Mipangilio na Malipo" },
   "admin.heading": { en: "Admin & Eval", sw: "Msimamizi na Tathmini" },
-  "disclaimer": { en: "Study aid for Kenyan law students — not legal advice.", sw: "Msaada wa kusoma kwa wanafunzi wa sheria wa Kenya — si ushauri wa kisheria." },
+  "disclaimer": { en: "Legal study aid — not legal advice.", sw: "Msaada wa kusoma sheria — si ushauri wa kisheria." },
   "demo": { en: "Demo Corpus Active", sw: "Data ya Majaribio" },
 } as const;
 export type I18nKey = keyof typeof dict;

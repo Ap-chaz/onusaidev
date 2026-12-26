@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Onus AI" },
       {
         name: "description",
-        content: "Source-grounded Kenyan law study for LLB and KSL students.",
+        content: "Source-grounded legal study, case briefs, and IRAC coaching for law students.",
       },
       { name: "author", content: "Onus AI" },
       { name: "application-name", content: "Onus AI" },
@@ -94,7 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Onus AI" },
       {
         property: "og:description",
-        content: "Source-grounded Kenyan law study for LLB and KSL students.",
+        content: "Source-grounded legal study, case briefs, and IRAC coaching for law students.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -267,7 +267,7 @@ export function VaultHome({
       <PageHead
         eyebrow="THE ONUS SHELF"
         title="Academic Library"
-        desc="Kenyan law school notes, daily lectures, past papers and revision materials — switch between schools or upload your own lecture notes."
+        desc="Law school notes, daily lectures, past papers and revision materials — switch between schools or upload your own lecture notes."
         right={
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", flexShrink: 0 }}>
             {user && (
@@ -363,7 +363,7 @@ export function VaultHome({
                 if (search.unit) onSearch({ unit: "" });
               }}
             >
-              <option value="all">All Kenyan Law Schools</option>
+              <option value="all">All Law Schools</option>
               {(institutions.data ?? []).map((inst) => (
                 <option key={inst.id} value={inst.id}>
                   {inst.name}

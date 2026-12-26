@@ -20,20 +20,20 @@ function BotanicalImg({ loading, fetchPriority, fallback = true }: { loading?: "
 }
 
 const COVERAGE = [
-  { label: "Constitution of Kenya 2010", Icon: Scale },
-  { label: "Law of Contract Act (Cap. 23)", Icon: FileText },
+  { label: "Constitutions & Statutes", Icon: Scale },
+  { label: "Contract & Commercial Law", Icon: FileText },
   { label: "Supreme Court", Icon: Landmark },
   { label: "Court of Appeal", Icon: Gavel },
   { label: "High Court", Icon: Building2 },
-  { label: "Kenya Law Reports", Icon: BookOpen },
-  { label: "KSL Syllabus", Icon: GraduationCap },
+  { label: "Verified Law Reports", Icon: BookOpen },
+  { label: "LLB & Bar Syllabi", Icon: GraduationCap },
 ];
 
 export const Route = createFileRoute("/")({
   head: () => ({
     ...pageHead(
-      "Kenyan Law, Verified.",
-      "A calmer way to study Kenyan law. Source-grounded explanations and case briefs for LLB and KSL students.",
+      "Law, Verified.",
+      "A calmer way to study law. Source-grounded explanations, case briefs, and IRAC coaching for law students.",
       "/",
     ),
     links: [{ rel: "canonical", href: "https://onusai.co.ke/" }],
@@ -111,8 +111,8 @@ function Landing() {
         {/* 1. Hero */}
         <section className="hp-hero">
           <div className="hp-wrap hp-hero-top">
-            <p className="hp-eyebrow">KENYAN LAW STUDY TUTOR</p>
-            <h1>Verified Kenyan law for every student.</h1>
+            <p className="hp-eyebrow">VERIFIED LEGAL STUDY TUTOR</p>
+            <h1>Verified law for every student.</h1>
           </div>
           <div className="hp-band" aria-hidden="true">
             <BotanicalImg fetchPriority="high" fallback={false} />
@@ -121,7 +121,7 @@ function Landing() {
           <div className="hp-wrap hp-hero-bottom">
             <div>
               <p className="hp-lede">
-                Ask, read, and revise with verified Kenyan statutes and case law.{" "}
+                Ask, read, and revise with verified statutes and case law.{" "}
                 <span>Every citation checked before you see it.</span>
               </p>
               <div className="hp-actions">
@@ -294,7 +294,7 @@ function Landing() {
               <div className="hp-engine-copy">
                 <span className="hp-mono-ink">ONUS VERIFICATION ENGINE</span>
                 <p>
-                  Answers are generated strictly from retrieved Kenyan legal passages and checked
+                  Answers are generated strictly from retrieved legal passages and checked
                   before display.
                 </p>
                 <Link to="/app" search={{ q: "" }} className="hp-link">
@@ -342,7 +342,7 @@ function Landing() {
                   briefs: false,
                 },
                 {
-                  h: "Kenya School of Law",
+                  h: "Bar & Vocational Study",
                   p: "Revise statutory provisions, pinpoint paragraph citations, and crisp case briefs faster.",
                   cta: "Browse KSL Briefs",
                   briefs: true,
@@ -395,7 +395,7 @@ function Landing() {
                   admin: false,
                   label: "Included in the V1 student launch:",
                   items: [
-                    "Grounded Q&A with clickable Kenyan source cards",
+                    "Grounded Q&A with clickable verified source cards",
                     "Explain Simply, Exam Answer, and Case Brief modes",
                     "Automatic citation check & honest “Not Found” boundary",
                     "Saved study history & Data Protection Act 2019 notice",
@@ -464,7 +464,7 @@ function Landing() {
               Onus AI
             </Link>
             <p>
-              Study aid for Kenyan law students — grounded in verified sources, not legal advice.
+              Legal study aid — grounded in verified sources, not legal advice.
             </p>
             <div className="hp-footer-contact">
               <a href="tel:+254714637437">+254 714 637 437</a>

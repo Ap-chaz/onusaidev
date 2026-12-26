@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Globe } from "lucide-react";
 
-const OTHERS = ["Uganda", "Tanzania", "Ghana", "Nigeria"];
-/** Country-agnostic jurisdiction selector: Kenya is live, others reuse the same engine later. */
+const OTHERS = ["United Kingdom", "Uganda", "Tanzania", "Ghana", "Nigeria", "Global Common Law"];
+/** Country-agnostic jurisdiction selector: Kenya is live, others reuse the same engine. */
 export function JurisdictionPill() {
   const [open, setOpen] = useState(false);
   return (
@@ -14,7 +14,7 @@ export function JurisdictionPill() {
         onClick={() => setOpen(!open)}
       >
         <Globe size={13} />
-        Kenya <span className="status-chip">Active</span>
+        Global <span className="status-chip">KE Active</span>
       </button>
       {open && (
         <ul className="jurisdiction-menu" role="listbox" aria-label="Jurisdiction">
@@ -24,7 +24,7 @@ export function JurisdictionPill() {
           {OTHERS.map((c) => (
             <li key={c} role="option" aria-selected="false" aria-disabled="true">
               {c}
-              <small>Coming Soon — Same Engine, Local Corpus</small>
+              <small>Expanding — Same Engine, Local Corpus</small>
             </li>
           ))}
         </ul>

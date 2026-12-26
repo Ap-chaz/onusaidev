@@ -12,7 +12,7 @@ export function LegalNotice({ privacy }: { privacy: boolean }) {
       <p className="form-notice">
         {privacy
           ? "Onus AI is operated by AlvanInc (onusai.dev@gmail.com) in accordance with the Kenya Data Protection Act, 2019."
-          : "Onus AI is an educational legal study aid for Kenyan LLB and KSL students — not legal advice."}
+          : "Onus AI is an educational legal study aid for law students — not legal advice."}
       </p>
       {privacy ? (
         <>
@@ -37,7 +37,7 @@ export function LegalNotice({ privacy }: { privacy: boolean }) {
         <>
           <h2>For learning, not legal advice</h2>
           <p>
-            Onus AI is a study aid for Kenyan LLB and KSL students. It is not a lawyer, does not
+            Onus AI is a study aid for law students. It is not a lawyer, does not
             provide legal advice, and is not a substitute for lectures, independent research, or
             reading original authorities.
           </p>
