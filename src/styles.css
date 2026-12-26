@@ -5738,6 +5738,30 @@ html[data-low-data] {
     justify-content: center;
   }
 }
+@media (max-width: 640px) {
+  .segmented.tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .segmented.tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .segmented.tabs button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .segmented.tabs button svg {
+    flex-shrink: 0;
+  }
+}
 @media (max-width: 960px) {
   .connect-tabs {
     display: flex;
@@ -5849,5 +5873,29 @@ html[data-low-data] {
   .upload-remove-btn {
     width: 100%;
     justify-content: center;
+  }
+}
+@media (max-width: 640px) {
+  .segmented.tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .segmented.tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .segmented.tabs button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .segmented.tabs button svg {
+    flex-shrink: 0;
   }
 }
