@@ -38295,6 +38295,696 @@
       "principle": "Insanity, intoxication, mistake, self-defence, provocation, common intention & attempts",
       "ratio": "Penal Code defences include mistake of fact (s. 10), insanity (s. 12, M'Naghten), intoxication (s. 13, Majewski), compulsion (s. 16), self-defence/necessity (s. 17, Mungai v R), and provocation (ss. 207–208). Parties are governed by ss. 20–21 (aiding/abetting & common intention).",
       "section": "Criminal Law — Defences & Participation"
+    },
+    {
+      "index": 1899,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "knuller-dpp",
+      "title": "Knuller (Publishing, Printing and Promotions) Ltd v DPP",
+      "shortLabel": "Knuller v DPP [1973]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1973] AC 435",
+      "court": "House of Lords",
+      "year": 1972,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Constitution Art. 50(2)(n); Principle of Legality",
+      "excerpt": "The appellants published a magazine containing advertisements inviting men to meet other men for homosexual acts, at a time when private consensual homosexual acts between adults had been decriminalised. They were convicted of conspiracy to corrupt public morals and conspiracy to outrage public decency.\n\nArguments:\nAppellants' Argument\nCreating or expanding vague moral offences violates the principle of legality (nullum crimen sine lege) because citizens cannot predict what is criminal.\nCrown's Argument\nCourts retain a residual power as custos morum (guardian of public morals) to punish conduct outraging public decency.\n\nProcedural History: Convicted at Central Criminal Court; Court of Appeal dismissed appeal; House of Lords allowed appeal on outrage public decency and dismissed on conspiracy to corrupt public morals.\n\nIssues: Whether courts possess a residual power to create new criminal offences or expand common-law morality offences.\n\nHolding: The House of Lords held that:\nCourts have NO power to create new criminal offences; certainty and parliamentary supremacy govern criminalisation.\n\nRatio Decidendi: Lord Reid, Lord Diplock, and Lord Simon affirmed that whatever residual common-law offences existed historically, the courts cannot invent new crimes today. In Kenya, this is constitutionally entrenched by Article 50(2)(n) of the Constitution of Kenya, 2010 and s. 3(1) Judicature Act: all criminal offences must be defined by written law with a prescribed penalty.\n\nPrinciples Established:\n- Judicial restraint: courts cannot create new crimes.\n- In Kenya, Art. 50(2)(n) strictly bars unwritten or retroactive offences (unlike English common-law offences).\n- Contrasted with Shaw v DPP [1962] AC 220.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1972/4.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "House of Lords authority affirming that courts cannot invent new criminal offences.",
+      "principle": "Courts cannot invent new criminal offences or widen existing ones retroactively — only Parliament creates crimes",
+      "ratio": "Lord Reid, Lord Diplock, and Lord Simon affirmed that whatever residual common-law offences existed historically, the courts cannot invent new crimes today. In Kenya, this is constitutionally entrenched by Article 50(2)(n) of the Constitution of Kenya, 2010 and s. 3(1) Judicature Act: all criminal offences must be defined by written law with a prescribed penalty.",
+      "section": "Constitution Art. 50(2)(n); Principle of Legality"
+    },
+    {
+      "index": 1900,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "kelly-kases-bunjika",
+      "title": "Kelly Kases Bunjika v Director of Public Prosecutions",
+      "shortLabel": "Kelly Kases Bunjika v DPP [2020]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[2020] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2020,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Constitution Arts. 49 & 50(2); CPC",
+      "excerpt": "The petitioner challenged criminal proceedings instituted against him, alleging defects in the charge, arrest procedures, and infringement of his constitutional fair-trial rights under Articles 49 and 50.\n\nArguments:\nPetitioner's Argument\nProsecuting an accused on a defective or unconstitutional charge violates Article 50(2) and the rule of law.\nDPP's Argument\nThe DPP exercised independent prosecutorial authority under Article 157 based on sufficient evidence.\n\nProcedural History: Constitutional petition in the High Court of Kenya.\n\nIssues: When does High Court constitutional review intervene in a criminal prosecution to protect Art. 49 and Art. 50(2) rights?\n\nHolding: The High Court held that:\nWhile the DPP enjoys independence under Art. 157, prosecutions must strictly conform to constitutional legality, fair notice of charges, and Article 49/50 safeguards.\n\nRatio Decidendi: The High Court balanced Article 157(10) prosecutorial independence with Article 157(11) (duty to have regard to public interest, administration of justice, and prevention of abuse of legal process).\nWhere a charge fails to disclose a valid statutory offence or abuses process, the High Court will intervene.\n\nPrinciples Established:\n- DPP independence (Art. 157) is subject to constitutional legality and Art. 157(11).\n- Fair-trial rights under Art. 50(2) apply from arrest and charging.\n- Cited in Kenyan Criminal Law on constitutional limits of criminalisation.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kelly+Kases+Bunjika",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court authority on Art. 157 prosecutorial power and Art. 50 fair-trial limits.",
+      "principle": "Constitutional boundaries of arrest, charge validity, and fair-trial rights in Kenyan criminal prosecutions",
+      "ratio": "The High Court balanced Article 157(10) prosecutorial independence with Article 157(11) (duty to have regard to public interest, administration of justice, and prevention of abuse of legal process).\nWhere a charge fails to disclose a valid statutory offence or abuses process, the High Court will intervene.",
+      "section": "Constitution Arts. 49 & 50(2); CPC"
+    },
+    {
+      "index": 1901,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "mary-kinya-rukwaru",
+      "title": "Mary Kinya Rukwaru v Office of the Director of Public Prosecutions",
+      "shortLabel": "Mary Kinya Rukwaru v ODPP [2016]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[2016] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2016,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Constitution Art. 157(11); Abuse of Criminal Process",
+      "excerpt": "Following a civil/commercial disagreement, criminal charges were preferred against Mary Kinya Rukwaru. She petitioned the High Court to quash the prosecution as an abuse of process aimed at pressuring her in a civil dispute.\n\nArguments:\nPetitioner's Argument\nThe dispute was purely civil/commercial, and initiating criminal charges violated Art. 157(11) by abusing the criminal process.\nODPP's Argument\nThe existence of a civil remedy does not automatically bar criminal prosecution if a criminal offence was also disclosed.\n\nProcedural History: Judicial review / constitutional petition in the High Court of Kenya.\n\nIssues: When is a criminal prosecution barred as an abuse of process for attempting to litigate a civil dispute in criminal court?\n\nHolding: The High Court held that:\nCriminal proceedings mounted primarily to harass or coerce settlement of a civil dispute constitute an abuse of court process and violate Article 157(11).\n\nRatio Decidendi: While section 193A of the Criminal Procedure Code allows concurrent civil and criminal proceedings where a genuine crime exists, the High Court will prohibit a prosecution where the dominant purpose is collateral pressure in a civil matter rather than bona fide enforcement of the Penal Code.\n\nPrinciples Established:\n- Criminal law protects public order, not private debt collection.\n- Article 157(11) forbids abuse of the legal process by the DPP.\n- Distinguish genuine concurrent liability (CPC s. 193A) from collateral abuse.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Mary+Kinya+Rukwaru",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Key Kenyan High Court authority barring weaponisation of criminal charges in civil disputes.",
+      "principle": "Criminal law must not be weaponised to settle purely civil or commercial disputes",
+      "ratio": "While section 193A of the Criminal Procedure Code allows concurrent civil and criminal proceedings where a genuine crime exists, the High Court will prohibit a prosecution where the dominant purpose is collateral pressure in a civil matter rather than bona fide enforcement of the Penal Code.",
+      "section": "Constitution Art. 157(11); Abuse of Criminal Process"
+    },
+    {
+      "index": 1902,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "gibbons-proctor",
+      "title": "R v Gibbons & Proctor",
+      "shortLabel": "R v Gibbons & Proctor (1918)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "(1918) 13 Cr App R 134",
+      "court": "Court of Criminal Appeal",
+      "year": 1918,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 216 (Duty of head of family)",
+      "excerpt": "Walter Gibbons had a seven-year-old daughter, Nelly, from a previous relationship and lived with Edith Proctor. Gibbons gave Proctor money to buy food for the household, but Proctor hated Nelly, locked her in an upstairs room, and starved her to death while Gibbons did nothing.\n\nArguments:\nAppellants' Argument\nProctor was not the child's biological mother and owed no legal duty; Gibbons claimed he gave Proctor money and did not personally starve the child.\nCrown's Argument\nBoth owed a legal duty — Gibbons as parent and Proctor by living in the household and taking money to feed the family — and deliberately starved Nelly.\n\nProcedural History: Both convicted of murder; appealed to the Court of Criminal Appeal.\n\nIssues: Whether murder can be committed by omission where a parent and a cohabiting partner deliberately withhold food from a child.\n\nHolding: Appeals dismissed; murder convictions affirmed.\nThe Court held that:\nBoth Gibbons (parental duty) and Proctor (assumed duty) owed a legal duty of care and committed murder by deliberate omission.\n\nRatio Decidendi: Darling J held that Gibbons had a clear legal duty as a father, and Proctor had assumed a legal duty by living with him as his partner and receiving money for household food.\nBecause they withheld food deliberately knowing death or grievous harm would result, the omission satisfied the actus reus of murder.\n\nPrinciples Established:\n- Murder (not just manslaughter) can be committed by omission if accompanied by malice aforethought.\n- Duty arises both from parent-child status (Penal Code s. 216) and assumed domestic responsibility.\n- Crucial authority on omission liability.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority proving that murder can be committed by deliberate omission.",
+      "principle": "Parent and cohabiting partner owe a legal duty to feed a dependent child; deliberate starvation is murder",
+      "ratio": "Darling J held that Gibbons had a clear legal duty as a father, and Proctor had assumed a legal duty by living with him as his partner and receiving money for household food.\nBecause they withheld food deliberately knowing death or grievous harm would result, the omission satisfied the actus reus of murder.",
+      "section": "Penal Code Cap. 63 s. 216 (Duty of head of family)"
+    },
+    {
+      "index": 1903,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "santa-bermudez",
+      "title": "DPP v Santa-Bermudez",
+      "shortLabel": "DPP v Santa-Bermudez [2003]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[2003] EWHC 2908 (Admin)",
+      "court": "Queen's Bench Divisional Court",
+      "year": 2003,
+      "jurisdiction": "UK",
+      "authorityWeight": "persuasive_comparative",
+      "paragraphRef": "Penal Code Cap. 63 ss. 215 & 251",
+      "excerpt": "A policewoman stopped Santa-Bermudez and asked him to empty his pockets and whether he had any needles or sharp objects. He said 'no', knowing he had an uncapped hypodermic syringe in his pocket. When the officer reached into his pocket, the needle pierced her finger.\n\nArguments:\nDefence Argument\nBattery/assault requires a positive physical act, whereas Santa-Bermudez merely stood still and omitted to warn.\nDPP's Argument\nHaving created a foreseeable danger by lying and letting the officer search a pocket containing a hidden needle, he owed a duty to warn.\n\nProcedural History: Crown Court allowed appeal against conviction; DPP appealed by case stated to the Divisional Court.\n\nIssues: Whether failing to warn of a hidden danger one created can constitute the actus reus of assault occasioning actual bodily harm.\n\nHolding: Appeal allowed.\nThe Divisional Court held that:\nCreating a danger (knowing an exposed needle was in the pocket) and failing to act to avert harm when the officer reached in satisfied the actus reus of ABH.\n\nRatio Decidendi: Maurice Kay J extended the R v Miller [1983] duty principle from arson to non-fatal offences against the person: where someone by act or word creates a danger and thereby exposes another to a reasonably foreseeable risk of injury, they come under a legal duty to take steps to prevent it.\n\nPrinciples Established:\n- Extends R v Miller danger-creation duty to offences against the person (assault/ABH).\n- Lying ('no needles') plus failing to warn when harm is imminent satisfies actus reus.\n- Illustrates how omissions can underpin battery/ABH.",
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Admin/2003/2908.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Key authority extending R v Miller's danger-creation duty to assault occasioning ABH.",
+      "principle": "Duty to warn after creating a danger applies to assault occasioning actual bodily harm (extending R v Miller)",
+      "ratio": "Maurice Kay J extended the R v Miller [1983] duty principle from arson to non-fatal offences against the person: where someone by act or word creates a danger and thereby exposes another to a reasonably foreseeable risk of injury, they come under a legal duty to take steps to prevent it.",
+      "section": "Penal Code Cap. 63 ss. 215 & 251"
+    },
+    {
+      "index": 1904,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "winzar",
+      "title": "Winzar v Chief Constable of Kent",
+      "shortLabel": "Winzar v Chief Constable of Kent (1983)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "(1983) The Times, 28 March 1983",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1983,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 9 (Situational / State-of-Affairs Offences)",
+      "excerpt": "Winzar was taken to hospital on a stretcher, found to be drunk rather than ill, and told to leave. Police officers later removed him from the hospital corridor and placed him on the roadway outside, then immediately arrested and charged him with 'being found drunk in a highway'.\n\nArguments:\nAppellant's (Winzar's) Argument\nHe did not voluntarily go onto the highway — the police themselves carried him there.\nProsecution Argument\nThe statute punished a 'state of affairs' (being found drunk on a highway), requiring no voluntary act of entering the highway.\n\nProcedural History: Convicted by magistrates; Divisional Court dismissed appeal.\n\nIssues: Whether a 'state-of-affairs' offence requires voluntary action by the accused to bring about the prohibited situation.\n\nHolding: Appeal dismissed; conviction upheld.\nThe Divisional Court held that:\nIt was enough that Winzar was 'found drunk in a highway', even though police had placed him there.\n\nRatio Decidendi: Goff LJ held that the offence was a pure 'state-of-affairs' offence analogous to R v Larsonneur (1933) 24 Cr App R 74. While heavily criticised by scholars for undermining the voluntariness principle (Penal Code s. 9), it illustrates the rare category of situational offences.\n\nPrinciples Established:\n- State-of-affairs offences punish a status/location rather than a positive act.\n- Heavily criticised contrast to the general voluntariness rule in Penal Code s. 9 and Hill v Baxter.\n- Classic exam illustration of situational liability.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic (controversial) authority on 'state-of-affairs' offences.",
+      "principle": "State-of-affairs liability: conviction upheld even where police physically placed the drunk defendant on the highway",
+      "ratio": "Goff LJ held that the offence was a pure 'state-of-affairs' offence analogous to R v Larsonneur (1933) 24 Cr App R 74. While heavily criticised by scholars for undermining the voluntariness principle (Penal Code s. 9), it illustrates the rare category of situational offences.",
+      "section": "Penal Code Cap. 63 s. 9 (Situational / State-of-Affairs Offences)"
+    },
+    {
+      "index": 1905,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-pittwood",
+      "title": "R v Pittwood",
+      "shortLabel": "R v Pittwood (1902)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "(1902) 19 TLR 37",
+      "court": "Taunton Assizes",
+      "year": 1902,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 ss. 202 & 215 (Contractual Duty)",
+      "excerpt": "Pittwood was employed by a railway company as a gatekeeper at a level crossing. One afternoon he left the gate open and went to lunch without securing it. A haycart crossed the line and was struck by a passing train, killing the driver.\n\nArguments:\nDefence Argument\nPittwood owed a contractual duty only to his employer, not to road users, and mere omission could not support manslaughter.\nCrown's Argument\nHaving undertaken a paid safety-critical role, his gross neglect caused the death.\n\nProcedural History: Tried at Taunton Assizes before Wright J.\n\nIssues: Whether breach of a contractual employment duty can ground criminal liability for manslaughter by omission.\n\nHolding: Convicted of manslaughter.\nWright J held that:\nA man might incur criminal liability from a duty arising out of contract when his gross negligence in performing it causes death.\n\nRatio Decidendi: Wright J rejected the argument that contractual duties are purely private: where a person is paid to protect public safety at a level crossing, failing to shut the gate is gross negligence equivalent to misfeasance.\n\nPrinciples Established:\n- Contractual duty is one of the classic exceptions to the rule against omission liability.\n- Extends to third parties endangered by the breach, not just the contracting employer.\n- Aligns with Kenyan Penal Code s. 215 / s. 218.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority establishing contractual duty as a basis for criminal omission liability.",
+      "principle": "Contractual duty of care grounds criminal omission liability when breach endangers the public",
+      "ratio": "Wright J rejected the argument that contractual duties are purely private: where a person is paid to protect public safety at a level crossing, failing to shut the gate is gross negligence equivalent to misfeasance.",
+      "section": "Penal Code Cap. 63 ss. 202 & 215 (Contractual Duty)"
+    },
+    {
+      "index": 1906,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-caldwell",
+      "title": "Metropolitan Police Commissioner v Caldwell",
+      "shortLabel": "MPC v Caldwell [1982] (Overruled)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1982] AC 341",
+      "court": "House of Lords",
+      "year": 1981,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 332",
+      "excerpt": "James Caldwell worked at a hotel and had a grievance against the owner. After getting very drunk, he set fire to the hotel; the fire was extinguished with minor damage. Charged with aggravated arson (being reckless as to endangering life), Caldwell pleaded he was so drunk that the thought of endangering guests' lives never crossed his mind.\n\nArguments:\nDefence Argument\nUnder Cunningham, recklessness requires subjective awareness of the risk; drunkenness prevented Caldwell from foreseeing danger to life.\nCrown's Argument\n'Reckless' in ordinary speech includes failing to consider an obvious risk that any sober person would see.\n\nProcedural History: Convicted; Court of Appeal quashed aggravated arson; House of Lords restored conviction (later overruled in R v G [2004]).\n\nIssues: Whether recklessness includes failing to consider an obvious risk (objective) or requires subjective foresight.\n\nHolding: House of Lords (Lord Diplock) adopted objective recklessness — subsequently OVERRULED in R v G [2004] AC 1034.\n\nRatio Decidendi: Lord Diplock created 'Caldwell lacuna' objective recklessness: failing to think about an obvious and serious risk counted as recklessness. However, because this unfairly convicted children and mentally disabled defendants (Elliott v C), the House of Lords overruled Caldwell in R v G [2004].\n\nPrinciples Established:\n- Historical origin of objective recklessness (now OVERRULED by R v G [2004]).\n- Subjective Cunningham recklessness is the prevailing standard.\n- Note: Kenyan courts also distinguish criminal recklessness from civil negligence.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1981/1.html",
+      "treatmentStatus": "overruled",
+      "treatmentNote": "Overruled by R v G [2004] AC 1034; essential to know for the subjective vs objective recklessness debate.",
+      "principle": "Introduced objective recklessness (failure to give thought to an obvious risk) — later OVERRULED by R v G [2004]",
+      "ratio": "Lord Diplock created 'Caldwell lacuna' objective recklessness: failing to think about an obvious and serious risk counted as recklessness. However, because this unfairly convicted children and mentally disabled defendants (Elliott v C), the House of Lords overruled Caldwell in R v G [2004].",
+      "section": "Penal Code Cap. 63 s. 332"
+    },
+    {
+      "index": 1907,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "dpp-morgan",
+      "title": "DPP v Morgan",
+      "shortLabel": "DPP v Morgan [1976]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1976] AC 182",
+      "court": "House of Lords",
+      "year": 1975,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 10 (Mistake of Fact); Sexual Offences Act",
+      "excerpt": "Morgan invited three younger airmen to have sex with his wife, falsely telling them she was 'kinky' and would struggle only to heighten her pleasure. All three had intercourse with her despite her protests and were convicted of rape.\n\nArguments:\nAppellants' Argument\nIf a defendant honestly believed the woman consented, he lacked the mens rea for rape, even if his belief was unreasonable.\nCrown's Argument\nA mistaken belief in consent must be both honest AND based on reasonable grounds.\n\nProcedural History: Convicted of rape; Court of Appeal dismissed; House of Lords dismissed appeals applying the proviso (nobody could genuinely believe such a story).\n\nIssues: Whether a mistaken belief that negates mens rea must be reasonable or merely honest.\n\nHolding: The House of Lords held (by 3-2) that:\nAt common law, an honest mistake negates mens rea even if unreasonable — though the convictions were upheld because no jury would believe their story.\n\nRatio Decidendi: Lord Hailsham held that if the crime requires intent or recklessness as to lack of consent, an honest (even unreasonable) belief negates mens rea.\nCRUCIAL KENYAN CONTRAST: Under section 10 of the Kenyan Penal Code, a mistake of fact excuses ONLY if it is 'honest AND reasonable' (and Sexual Offences Act s. 43 imposes strict statutory rules on consent).\n\nPrinciples Established:\n- Common law (Morgan): honest mistake suffices (no reasonableness requirement for subjective mens rea).\n- Kenyan statutory law (Penal Code s. 10): mistake of fact must be BOTH honest AND reasonable.\n- Essential Kenyan vs English comparative exam point.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1975/3.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Famous House of Lords authority on honest mistake (contrast with Kenya Penal Code s. 10 'honest and reasonable').",
+      "principle": "Common-law rule that an honest mistake negates mens rea even if unreasonable — contrasted with Penal Code s. 10 ('honest AND reasonable')",
+      "ratio": "Lord Hailsham held that if the crime requires intent or recklessness as to lack of consent, an honest (even unreasonable) belief negates mens rea.\nCRUCIAL KENYAN CONTRAST: Under section 10 of the Kenyan Penal Code, a mistake of fact excuses ONLY if it is 'honest AND reasonable' (and Sexual Offences Act s. 43 imposes strict statutory rules on consent).",
+      "section": "Penal Code Cap. 63 s. 10 (Mistake of Fact); Sexual Offences Act"
+    },
+    {
+      "index": 1908,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-kingston",
+      "title": "R v Kingston",
+      "shortLabel": "R v Kingston [1994]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1994] 3 All ER 353; [1995] 2 AC 355",
+      "court": "House of Lords",
+      "year": 1994,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 13 (Involuntary Intoxication)",
+      "excerpt": "A blackmailer named Penn lured Kingston (who had paedophilic tendencies he normally controlled) to a flat, secretly drugged his coffee, and brought a 15-year-old boy into a bedroom so he could photograph Kingston abusing the boy.\n\nArguments:\nAppellant's (Kingston's) Argument\nBecause he was drugged involuntarily without his knowledge, he lacked moral blameworthiness and should be acquitted.\nCrown's Argument\nKingston still knew what he was doing and formed the intent to indecently assault the boy; drugging only removed his inhibitions.\n\nProcedural History: Convicted of indecent assault; Court of Appeal quashed; House of Lords restored conviction.\n\nIssues: Whether involuntary intoxication excuses a crime when the accused still formed the requisite mens rea.\n\nHolding: Appeal allowed; conviction restored.\nThe House of Lords held that:\nA drunken intent is still an intent — involuntary intoxication is no defence unless it negated mens rea.\n\nRatio Decidendi: Lord Mustill held that criminal law does not recognise a general defence of 'disinhibition' caused by spiked drinks. If the accused retained sufficient awareness to form the mens rea, involuntary intoxication is merely relevant to mitigation in sentencing, not an acquittal.\n\nPrinciples Established:\n- Involuntary intoxication excuses ONLY when it prevents formation of mens rea (or triggers temporary insanity under Penal Code s. 13(2)(a)).\n- 'A drunken intent is still an intent'.\n- Lowering of inhibitions by a third party's drugging goes to sentencing mitigation, not liability.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1994/9.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading House of Lords authority on involuntary intoxication and mens rea.",
+      "principle": "'A drunken intent is still an intent': involuntary intoxication is NO defence if the accused still formed mens rea",
+      "ratio": "Lord Mustill held that criminal law does not recognise a general defence of 'disinhibition' caused by spiked drinks. If the accused retained sufficient awareness to form the mens rea, involuntary intoxication is merely relevant to mitigation in sentencing, not an acquittal.",
+      "section": "Penal Code Cap. 63 s. 13 (Involuntary Intoxication)"
+    },
+    {
+      "index": 1909,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "sherras-de-rutzen",
+      "title": "Sherras v De Rutzen",
+      "shortLabel": "Sherras v De Rutzen [1895]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1895] 1 QB 918",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1895,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 9 (Strict Liability Exceptions)",
+      "excerpt": "A pub licensee served liquor to a police constable on duty. Because the constable had removed his armlet (the usual sign of being on duty), the licensee reasonably believed he was off duty. He was convicted under s. 16(2) of the Licensing Act 1872.\n\nArguments:\nAppellant's Argument\nBecause he had no knowledge the constable was on duty, mens rea was absent.\nCrown's Argument\nSubsection (2) omitted 'knowingly' (unlike subsection (1)), creating strict liability.\n\nProcedural History: Convicted by magistrate; Quarter Sessions affirmed; Divisional Court quashed conviction.\n\nIssues: When does a statutory regulatory offence require proof of mens rea versus imposing strict liability?\n\nHolding: Appeal allowed; conviction quashed.\nThe Divisional Court held that:\nThe presumption of mens rea was not displaced; a pub owner could not reasonably guard against a constable concealing his armlet.\n\nRatio Decidendi: Wright J formulated the classic test: there is a presumption that mens rea is an essential ingredient in every offence, displaced only where the statute regulates acts that are 'not criminal in any real sense, but are acts which in the public interest are prohibited under a penalty' (e.g. nuisance, food adulteration, traffic).\n\nPrinciples Established:\n- Classic precursor to Sweet v Parsley [1970] on strict liability.\n- Identifies the narrow categories where strict liability applies (public health, safety, licensing).\n- Where the accused could do nothing reasonable to avoid the breach, strict liability is rarely inferred.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Foundational authority on the presumption of mens rea vs strict liability.",
+      "principle": "Presumption of mens rea unless displaced by statutory subject-matter (licensing, public health, quasi-crimes)",
+      "ratio": "Wright J formulated the classic test: there is a presumption that mens rea is an essential ingredient in every offence, displaced only where the statute regulates acts that are 'not criminal in any real sense, but are acts which in the public interest are prohibited under a penalty' (e.g. nuisance, food adulteration, traffic).",
+      "section": "Penal Code Cap. 63 s. 9 (Strict Liability Exceptions)"
+    },
+    {
+      "index": 1910,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-windle",
+      "title": "R v Windle",
+      "shortLabel": "R v Windle [1952]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1952] 2 QB 826",
+      "court": "Court of Criminal Appeal",
+      "year": 1952,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 12 (Insanity — 'wrong')",
+      "excerpt": "Edward Windle killed his mentally ill wife by giving her 100 aspirins. When arrested, he told police: 'I suppose they will hang me for this.' Medical evidence showed he suffered from communicated insanity (folie à deux), but knew killing was illegal.\n\nArguments:\nAppellant's (Windle's) Argument\n'Wrong' in M'Naghten means morally wrong; his mental illness made him believe mercy-killing was morally right.\nCrown's Argument\nSaying 'I suppose they will hang me' proved he knew the act was contrary to law.\n\nProcedural History: Convicted of murder; Court of Criminal Appeal dismissed appeal.\n\nIssues: Whether 'wrong' in the M'Naghten Rules means morally wrong or legally wrong (contrary to law).\n\nHolding: Appeal dismissed.\nThe Court held that:\n'Wrong' in the M'Naghten Rules means contrary to law — knowing the act is illegal defeats insanity.\n\nRatio Decidendi: Lord Goddard CJ held that courts administer law, not subjective morality: 'In the M'Naghten Rules \"wrong\" means contrary to law and not \"wrong\" according to the opinion of one man or of a number of people.'\n(Note: Australian law in Stapleton v R and some East African cases allow broader moral-wrongfulness analysis, making Windle a classic comparative point with Penal Code s. 12.)\n\nPrinciples Established:\n- 'Wrong' = legally wrong (contrary to law) under Windle.\n- Admissions like 'they will hang me' or hiding the body negate the second limb of M'Naghten.\n- Compare with Kenya Penal Code s. 12 ('ought not to do the act').",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority defining 'wrong' in M'Naghten insanity as 'contrary to law'.",
+      "principle": "'Wrong' in M'Naghten insanity means LEGALLY wrong (contrary to law), not merely morally wrong",
+      "ratio": "Lord Goddard CJ held that courts administer law, not subjective morality: 'In the M'Naghten Rules \"wrong\" means contrary to law and not \"wrong\" according to the opinion of one man or of a number of people.'\n(Note: Australian law in Stapleton v R and some East African cases allow broader moral-wrongfulness analysis, making Windle a classic comparative point with Penal Code s. 12.)",
+      "section": "Penal Code Cap. 63 s. 12 (Insanity — 'wrong')"
+    },
+    {
+      "index": 1911,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "dpp-beard",
+      "title": "DPP v Beard",
+      "shortLabel": "DPP v Beard [1920]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1920] AC 479",
+      "court": "House of Lords",
+      "year": 1920,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 13 (Intoxication)",
+      "excerpt": "Arthur Beard raped a 13-year-old girl while drunk and placed his hand over her mouth to stop her screaming, suffocating her to death. He pleaded he was too drunk to form the intent for murder.\n\nArguments:\nDefence Argument\nDrunkenness prevented Beard from intending death or grievous bodily harm.\nCrown's Argument\nBeard was still capable of forming intent to commit the violent felony of rape.\n\nProcedural History: Convicted of murder; Court of Criminal Appeal substituted manslaughter; House of Lords restored murder conviction.\n\nIssues: When does voluntary intoxication negate specific intent in murder?\n\nHolding: Appeal allowed; murder conviction restored.\nThe House of Lords held that:\nIntoxication excuses specific-intent offences only when it renders the accused incapable of forming that specific intent (and insanity caused by drink is governed by M'Naghten).\n\nRatio Decidendi: Lord Birkenhead LC formulated three propositions: (1) insanity caused by drunkenness (delirium tremens) falls under M'Naghten; (2) evidence of drunkenness rendering the accused incapable of forming specific intent should be considered; (3) drunkenness falling short of incapacity does NOT rebut the presumption that a man intends the natural consequences of his acts.\n(Later codified in Kenya Penal Code s. 13(2) & (4) and refined by Majewski.)",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Foundational House of Lords authority directly codified into Kenya Penal Code s. 13.",
+      "principle": "Foundational House of Lords authority: intoxication is a defence only if it renders the accused incapable of forming specific intent",
+      "ratio": "Lord Birkenhead LC formulated three propositions: (1) insanity caused by drunkenness (delirium tremens) falls under M'Naghten; (2) evidence of drunkenness rendering the accused incapable of forming specific intent should be considered; (3) drunkenness falling short of incapacity does NOT rebut the presumption that a man intends the natural consequences of his acts.\n(Later codified in Kenya Penal Code s. 13(2) & (4) and refined by Majewski.)",
+      "section": "Penal Code Cap. 63 s. 13 (Intoxication)"
+    },
+    {
+      "index": 1912,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "lynch-dpp",
+      "title": "Lynch v DPP for Northern Ireland",
+      "shortLabel": "Lynch v DPP [1975] (Overruled by Howe)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1975] AC 653",
+      "court": "House of Lords",
+      "year": 1975,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 16 (Compulsion / Duress)",
+      "excerpt": "Lynch was ordered by Meehan, a ruthless IRA gunman, to drive a car carrying gunmen to murder a police officer. Fearful of being shot himself if he refused, Lynch drove the car and waited while Meehan shot the officer.\n\nArguments:\nAppellant's Argument\nA person compelled by threat of instant death to act as a mere driver/aider in a murder should be able to plead duress.\nCrown's Argument\nDuress is never a defence to murder.\n\nProcedural History: Convicted of murder; House of Lords allowed appeal (later overruled by R v Howe [1987]).\n\nIssues: Whether duress is available as a defence to a secondary party (aider and abettor) in murder.\n\nHolding: House of Lords (3-2) allowed duress for a secondary party — subsequently OVERRULED in R v Howe [1987] AC 417.\n\nRatio Decidendi: Although Lord Morris distinguished driving a car from pulling the trigger, the House of Lords later reversed this in R v Howe [1987] AC 417, holding duress is NEVER a defence to murder (neither principal nor accessory). Kenya's Penal Code s. 16 similarly excludes murder ('not being murder or treason').\n\nPrinciples Established:\n- Duress/compulsion is NOT a defence to murder (R v Howe; Kenya Penal Code s. 16).\n- Demonstrates the strict limits of compulsion even for reluctant accomplices.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1975/2.html",
+      "treatmentStatus": "overruled",
+      "treatmentNote": "Overruled by R v Howe [1987]; aligns with Kenya Penal Code s. 16 excluding murder from compulsion.",
+      "principle": "Held duress was available to an aider/abettor of murder — later OVERRULED by R v Howe [1987]; Kenya s. 16 excludes all murder",
+      "ratio": "Although Lord Morris distinguished driving a car from pulling the trigger, the House of Lords later reversed this in R v Howe [1987] AC 417, holding duress is NEVER a defence to murder (neither principal nor accessory). Kenya's Penal Code s. 16 similarly excludes murder ('not being murder or treason').",
+      "section": "Penal Code Cap. 63 s. 16 (Compulsion / Duress)"
+    },
+    {
+      "index": 1913,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-willer",
+      "title": "R v Willer",
+      "shortLabel": "R v Willer (1986)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "(1986) 83 Cr App R 225",
+      "court": "Court of Appeal (Criminal Division)",
+      "year": 1986,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 17 (Duress of Circumstances / Necessity)",
+      "excerpt": "Willer was driving his car when a gang of 20–30 aggressive youths surrounded the car, banging on the windows and shouting threats to kill him and his passenger. To escape, Willer drove slowly onto the pavement around the front of a shopping precinct.\n\nArguments:\nAppellant's Argument\nHe only drove on the pavement to escape imminent death/serious injury from the mob.\nCrown's Argument\nNo one ordered him to commit reckless driving, so traditional duress did not apply.\n\nProcedural History: Convicted of reckless driving; Court of Appeal quashed conviction.\n\nIssues: Whether necessity / duress of circumstances excuses an otherwise unlawful act done to escape imminent violence.\n\nHolding: Appeal allowed; conviction quashed.\nThe Court of Appeal held that:\nDuress of circumstances / necessity should have been left to the jury.\n\nRatio Decidendi: Watkins LJ held that the defendant was 'wholly driven by the force of circumstance' into doing what he did to save himself and his passenger from imminent serious harm.\n\nPrinciples Established:\n- Recognises 'duress of circumstances' (necessity) for non-homicide offences.\n- Force/action must be proportionate and cease as soon as the threat passes.\n- Contrast with Southwark LBC v Williams [1971] (homelessness ≠ necessity).",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading authority on duress of circumstances / necessity.",
+      "principle": "Duress of circumstances (necessity): driving recklessly on a pavement to escape a violent mob",
+      "ratio": "Watkins LJ held that the defendant was 'wholly driven by the force of circumstance' into doing what he did to save himself and his passenger from imminent serious harm.",
+      "section": "Penal Code Cap. 63 s. 17 (Duress of Circumstances / Necessity)"
+    },
+    {
+      "index": 1914,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "southwark-williams",
+      "title": "Southwark London Borough Council v Williams",
+      "shortLabel": "Southwark LBC v Williams [1971]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1971] Ch 734; [1971] 2 All ER 175",
+      "court": "Court of Appeal",
+      "year": 1971,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 (Limits of Necessity)",
+      "excerpt": "Homeless families squatted in empty council-owned houses in Southwark and resisted possession orders, pleading necessity because they had nowhere else to live.\n\nArguments:\nAppellants' Argument\nExtreme homelessness and risk to their children's health justified occupying empty council houses under the doctrine of necessity.\nCouncil's Argument\nEconomic hardship cannot legally justify invading another's property.\n\nProcedural History: Possession order granted; Court of Appeal dismissed appeal.\n\nIssues: Whether homelessness or extreme poverty can constitute legal necessity justifying unlawful occupation or theft.\n\nHolding: Appeal dismissed.\nThe Court of Appeal held that:\nNecessity does not excuse squatting or stealing due to poverty or homelessness.\n\nRatio Decidendi: Lord Denning MR warned: 'If hunger were once allowed to be an excuse for stealing, it would open a door through which all kinds of disorder and lawlessness would pass.'\nNecessity is confined to acute, sudden emergencies of life and limb, not ongoing socio-economic hardship.\n\nPrinciples Established:\n- Economic necessity (poverty, hunger, homelessness) is NO legal defence to theft or trespass.\n- Courts confine necessity narrowly to avoid undermining property and public order.\n- Frequently cited alongside R v Dudley & Stephens.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic Court of Appeal authority rejecting poverty/homelessness as a defence of necessity.",
+      "principle": "Extreme poverty or homelessness is NOT legal necessity justifying trespass or theft",
+      "ratio": "Lord Denning MR warned: 'If hunger were once allowed to be an excuse for stealing, it would open a door through which all kinds of disorder and lawlessness would pass.'\nNecessity is confined to acute, sudden emergencies of life and limb, not ongoing socio-economic hardship.",
+      "section": "Penal Code Cap. 63 (Limits of Necessity)"
+    },
+    {
+      "index": 1915,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-kumwaka",
+      "title": "R v Kumwaka wa Mulumbi & 69 Others",
+      "shortLabel": "R v Kumwaka (1932)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "(1932) 14 KLR 137",
+      "court": "Supreme Court of Kenya / Court of Appeal",
+      "year": 1932,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Penal Code Cap. 63 ss. 207–208 (Provocation & Witchcraft)",
+      "excerpt": "Kumwaka and 69 villagers believed an elderly woman had bewitched Kumwaka's wife, rendering her mute. They seized the woman, beat her to death, and pleaded provocation and traditional belief in witchcraft.\n\nArguments:\nAppellants' Argument\nUnder Kamba custom, killing a witch who refused to lift a spell was justified or provoked.\nCrown's Argument\nPast belief in witchcraft without an immediate overt act cannot justify or excuse murder.\n\nProcedural History: Convicted of murder in Kenya; appeal dismissed (death sentences later commuted by Governor).\n\nIssues: Whether a community belief in witchcraft constitutes provocation or justification for killing a suspected witch.\n\nHolding: Convictions for murder upheld.\nThe Court held that:\nBelief in witchcraft does not constitute legal provocation absent an immediate overt act in the accused's presence (later distinguished in R v Fabiano Kinene).\n\nRatio Decidendi: The Court refused to allow customary witch-killing to override statutory homicide law. Only where the victim is caught in the immediate act of performing fatal witchcraft in the accused's presence (R v Fabiano Kinene (1941)) can provocation apply.\n\nPrinciples Established:\n- Mere suspicion or belief in witchcraft is NEVER a defence or provocation to murder.\n- Contrast directly with R v Fabiano Kinene (1941) 8 EACA 96 (overt nocturnal act in accused's presence).\n- Landmark Kenyan Criminal Law authority.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kumwaka+Mulumbi",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Landmark Kenyan authority holding belief in witchcraft alone is not provocation (contrast Fabiano Kinene).",
+      "principle": "Mere belief that a person is a witch is NOT provocation; killing a suspected witch is murder",
+      "ratio": "The Court refused to allow customary witch-killing to override statutory homicide law. Only where the victim is caught in the immediate act of performing fatal witchcraft in the accused's presence (R v Fabiano Kinene (1941)) can provocation apply.",
+      "section": "Penal Code Cap. 63 ss. 207–208 (Provocation & Witchcraft)"
+    },
+    {
+      "index": 1916,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "yowana-sebuzukira",
+      "title": "Yowana Sebuzukira v Uganda",
+      "shortLabel": "Yowana Sebuzukira v Uganda [1965]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1965] EA 684",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1965,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Penal Code Cap. 63 ss. 207–208",
+      "excerpt": "The appellant killed the deceased following intense provocation in a domestic/community dispute and appealed a murder conviction on the ground that the trial judge failed to properly consider provocation.\n\nArguments:\nAppellant's Argument\nThe sequence of provocative acts deprived him of self-control without cooling time.\nState's Argument\nThe lapse of time and weapon used negated provocation.\n\nProcedural History: Appeal to the Court of Appeal for Eastern Africa.\n\nIssues: How East African courts assess cooling-off time and cumulative provocation under the Penal Code.\n\nHolding: The Court of Appeal for Eastern Africa clarified that provocation must be left to the court's full evaluation whenever evidence of sudden loss of control exists.\n\nRatio Decidendi: Reinforces ss. 207–208 Penal Code: once provocation is fairly raised by the evidence, the prosecution must disprove it beyond reasonable doubt.\n\nPrinciples Established:\n- Cooling-off period is assessed realistically in light of the accused's emotional state.\n- Burden lies on the prosecution to disprove provocation.\n- Cited across East African Criminal Law textbooks.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Yowana+Sebuzukira",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "East African authority on provocation and cooling-off time.",
+      "principle": "Cumulative provocation and subjective loss of control before cooling in East African homicide law",
+      "ratio": "Reinforces ss. 207–208 Penal Code: once provocation is fairly raised by the evidence, the prosecution must disprove it beyond reasonable doubt.",
+      "section": "Penal Code Cap. 63 ss. 207–208"
+    },
+    {
+      "index": 1917,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "collins-otieno-obako",
+      "title": "Republic v Collins Otieno Obako",
+      "shortLabel": "R v Collins Obako [2019]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[2019] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2019,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Penal Code Cap. 63 ss. 13 & 206",
+      "excerpt": "Collins Otieno Obako was charged with murder after a fatal incident involving heavy alcohol consumption. The High Court examined whether intoxication negated malice aforethought under section 13(4) of the Penal Code.\n\nArguments:\nDefence Argument\nHeavy intoxication prevented the accused from forming specific intent to kill or cause grievous harm.\nProsecution Argument\nThe accused's coordinated conduct showed he retained malice aforethought.\n\nProcedural History: Criminal trial in the High Court of Kenya.\n\nIssues: How section 13(4) of the Penal Code applies to intoxication in Kenyan murder trials.\n\nHolding: The High Court applied s. 13(4) Penal Code, holding that intoxication is relevant strictly to whether specific intent under s. 206 was formed.\n\nRatio Decidendi: Under s. 13(4) Penal Code, if intoxication prevented the accused from forming malice aforethought (specific intent), murder is reduced to manslaughter (basic intent); if the accused still formed intent despite drinking, murder stands.\n\nPrinciples Established:\n- Kenyan application of s. 13(4) Penal Code (mirroring Majewski and Beard).\n- Intoxication never excuses manslaughter (basic intent).\n- Cited in Kenyan Criminal Law Vol. 3.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Collins+Otieno+Obako",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court decision applying Penal Code s. 13(4) intoxication in murder.",
+      "principle": "Kenyan High Court application of intoxication (s. 13) in murder trials",
+      "ratio": "Under s. 13(4) Penal Code, if intoxication prevented the accused from forming malice aforethought (specific intent), murder is reduced to manslaughter (basic intent); if the accused still formed intent despite drinking, murder stands.",
+      "section": "Penal Code Cap. 63 ss. 13 & 206"
+    },
+    {
+      "index": 1918,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "wilcox-jeffery",
+      "title": "Wilcox v Jeffery",
+      "shortLabel": "Wilcox v Jeffery [1951]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1951] 1 All ER 464",
+      "court": "King's Bench Divisional Court",
+      "year": 1951,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 20 (Aiding & Abetting)",
+      "excerpt": "American saxophonist Coleman Hawkins was admitted to the UK on condition that he would not take employment. He gave an illegal concert in London. Wilcox, owner of a jazz magazine, met Hawkins at the airport, bought a ticket to the concert, applauded, and wrote a glowing review.\n\nArguments:\nAppellant's (Wilcox's) Argument\nHe was merely a passive spectator in the audience and did not organise the illegal concert.\nCrown's Argument\nBuying a ticket, applauding, and publicising the concert encouraged Hawkins to breach his immigration condition.\n\nProcedural History: Convicted by magistrate of aiding and abetting; Divisional Court dismissed appeal.\n\nIssues: When does presence at an unlawful event cross from passive spectatorship into aiding and abetting?\n\nHolding: Appeal dismissed.\nThe Divisional Court held that:\nWilcox's deliberate attendance as a paying spectator and journalist constituted encouragement and abetting.\n\nRatio Decidendi: Lord Goddard CJ distinguished accidental presence from purposeful attendance: by paying for a ticket and cheering, Wilcox encouraged Hawkins to perform illegally. (Compare Coney (1882) on prize-fighting spectators.)\n\nPrinciples Established:\n- Encouragement by paying, cheering, or purposeful presence = abetting (Penal Code s. 20).\n- Contrast with mere accidental/passive presence (Eunice Musenya Ndui v R).",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority on encouragement vs passive presence in aiding and abetting.",
+      "principle": "Paying to watch and applauding an unlawful performance constitutes encouragement (abetting) — not mere passive presence",
+      "ratio": "Lord Goddard CJ distinguished accidental presence from purposeful attendance: by paying for a ticket and cheering, Wilcox encouraged Hawkins to perform illegally. (Compare Coney (1882) on prize-fighting spectators.)",
+      "section": "Penal Code Cap. 63 s. 20 (Aiding & Abetting)"
+    },
+    {
+      "index": 1919,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "ncb-gamble",
+      "title": "National Coal Board v Gamble",
+      "shortLabel": "NCB v Gamble [1959]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1959] 1 QB 11",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1958,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 20 (Aiding & Abetting Mens Rea)",
+      "excerpt": "A haulier's lorry was loaded with coal at an NCB colliery and weighed by an NCB weighbridge operator, who saw the lorry was overloaded above the legal limit. When the driver said he would take the risk, the operator issued the weighbridge ticket allowing him to drive onto the public road.\n\nArguments:\nAppellants' (NCB's) Argument\nThe weighbridge operator had no desire or purpose to break traffic laws — he was indifferent.\nCrown's Argument\nHe knew the lorry was overloaded and supplied the ticket enabling the unlawful journey.\n\nProcedural History: NCB convicted of aiding and abetting; Divisional Court dismissed appeal.\n\nIssues: Whether an accessory must desire the crime to succeed, or whether knowing assistance with indifference suffices.\n\nHolding: Appeal dismissed.\nThe Divisional Court held that:\nKnowing assistance (supplying the ticket/means) with indifference as to whether the crime occurs suffices for aiding and abetting.\n\nRatio Decidendi: Devlin J gave the famous example: if one man deliberately sells a gun to another knowing he intends to commit murder, he is guilty of aiding and abetting murder even if he cares only about the price of the gun and wishes no harm.\n\nPrinciples Established:\n- Knowing supply of means + indifference = aiding and abetting (Penal Code s. 20).\n- Motive or personal desire for the crime is irrelevant.\n- Contrast with returning a bailor's own property under legal compulsion.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority that indifference does not excuse knowing assistance in aiding and abetting.",
+      "principle": "Indifference to the crime does not excuse an aider who knowingly supplies the means",
+      "ratio": "Devlin J gave the famous example: if one man deliberately sells a gun to another knowing he intends to commit murder, he is guilty of aiding and abetting murder even if he cares only about the price of the gun and wishes no harm.",
+      "section": "Penal Code Cap. 63 s. 20 (Aiding & Abetting Mens Rea)"
+    },
+    {
+      "index": 1920,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "tuck-robson",
+      "title": "Tuck v Robson",
+      "shortLabel": "Tuck v Robson [1970]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1970] 1 WLR 741",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1970,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 20 (Aiding by Omission)",
+      "excerpt": "A pub licensee saw customers continuing to drink alcohol after closing time, made no real effort to turn them out or stop them, and was convicted of aiding and abetting after-hours drinking.\n\nArguments:\nAppellant's Argument\nHe did nothing active to assist them — he merely failed to stop them.\nCrown's Argument\nAs licensee with legal control of the premises, failing to exercise his authority encouraged the offence.\n\nProcedural History: Convicted by magistrates; Divisional Court dismissed appeal.\n\nIssues: Whether a person with control over premises can be liable as an aider and abettor by omission.\n\nHolding: Appeal dismissed.\nThe Divisional Court held that:\nPassive failure to exercise legal control over premises where an offence is occurring constitutes aiding and abetting.\n\nRatio Decidendi: Lord Parker CJ held that a licensee or owner who has the right to control what happens on their property and knowingly permits an unlawful act (analogous to Du Cros v Lambourne [1907] where a car owner let a friend drive dangerously) aids and abets by omission.\n\nPrinciples Established:\n- Aiding and abetting can occur by omission when the accused has power and duty to control.\n- Applies to car owners, pub landlords, and supervisors.\n- Key exception to passive presence.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading authority on aiding and abetting by omission where the accused controls premises or property.",
+      "principle": "Aiding and abetting by omission where the accused has a legal right/duty to control premises",
+      "ratio": "Lord Parker CJ held that a licensee or owner who has the right to control what happens on their property and knowingly permits an unlawful act (analogous to Du Cros v Lambourne [1907] where a car owner let a friend drive dangerously) aids and abets by omission.",
+      "section": "Penal Code Cap. 63 s. 20 (Aiding by Omission)"
+    },
+    {
+      "index": 1921,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "cogan-leak",
+      "title": "R v Cogan & Leak",
+      "shortLabel": "R v Cogan & Leak [1976]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1976] QB 217",
+      "court": "Court of Appeal (Criminal Division)",
+      "year": 1975,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 20 (Innocent Agency / Procuring)",
+      "excerpt": "Leak terrorised his wife and coerced his drunken friend Cogan into having intercourse with her, telling Cogan that she wanted it and was consenting. Both were convicted of rape, but Cogan's conviction was quashed under DPP v Morgan because he honestly believed she consented.\n\nArguments:\nAppellant's (Leak's) Argument\nBecause Cogan (the physical actor) was acquitted of rape, there was no principal offence for Leak to aid or procure.\nCrown's Argument\nThe actus reus of rape occurred (non-consensual intercourse), and Leak procured it using Cogan as an innocent agent.\n\nProcedural History: Cogan's conviction quashed; Leak's conviction upheld by the Court of Appeal.\n\nIssues: Whether a secondary party who procures an unlawful act can be convicted even if the physical perpetrator is acquitted for lack of mens rea.\n\nHolding: Leak's conviction upheld.\nThe Court of Appeal held that:\nThe actus reus had been committed, and Leak procured it through Cogan as an innocent agent.\n\nRatio Decidendi: Lawton LJ held that Leak used Cogan's body as an instrument to commit non-consensual intercourse on Leak's wife; Cogan's lack of mens rea did not erase the unlawful actus reus.\n\nPrinciples Established:\n- Doctrine of innocent agency / procuring (Penal Code s. 20(1)(d)).\n- Acquittal of the physical actor for lack of mens rea does not bar convicting the procurer.\n- Contrast with Thornton v Mitchell [1940] where no actus reus occurred at all.",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading authority on procuring an offence through an innocent agent.",
+      "principle": "An accessory who procures an offence through an unwitting/innocent agent can still be convicted even if the physical actor is acquitted",
+      "ratio": "Lawton LJ held that Leak used Cogan's body as an instrument to commit non-consensual intercourse on Leak's wife; Cogan's lack of mens rea did not erase the unlawful actus reus.",
+      "section": "Penal Code Cap. 63 s. 20 (Innocent Agency / Procuring)"
+    },
+    {
+      "index": 1922,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "thornton-mitchell",
+      "title": "Thornton v Mitchell",
+      "shortLabel": "Thornton v Mitchell [1940]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1940] 1 All ER 339",
+      "court": "King's Bench Divisional Court",
+      "year": 1940,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 20",
+      "excerpt": "A bus conductor negligently signalled to the bus driver that the road behind was clear while reversing, causing the bus to strike pedestrians. The driver was acquitted of careless driving because he relied reasonably on the conductor, but the conductor was convicted of aiding and abetting careless driving.\n\nArguments:\nAppellant's (Conductor's) Argument\nOne cannot aid and abet an offence that was never committed by any principal.\nCrown's Argument\nThe conductor's negligent signal caused the dangerous reversal.\n\nProcedural History: Conductor convicted by justices; Divisional Court quashed conviction.\n\nIssues: Whether a person can be convicted of aiding and abetting an offence when the principal committed neither actus reus nor mens rea.\n\nHolding: Appeal allowed; conviction quashed.\nThe Divisional Court held that:\nSince the driver did not drive carelessly (no actus reus), there was no principal offence to aid and abet.\n\nRatio Decidendi: Lord Hewart CJ held that you cannot aid and abet a principal to commit an act that the principal did not commit (unlike Cogan & Leak where the physical actus reus of rape WAS committed).\n\nPrinciples Established:\n- Secondary liability for aiding/abetting requires that the principal's actus reus actually occurred.\n- Contrast directly with R v Cogan & Leak [1976].",
+      "sourceUrl": "https://www.bailii.org/",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority contrasting derivative accessory liability (no actus reus) with Cogan & Leak.",
+      "principle": "If no actus reus of the principal offence occurred at all, a person cannot be convicted of aiding and abetting it",
+      "ratio": "Lord Hewart CJ held that you cannot aid and abet a principal to commit an act that the principal did not commit (unlike Cogan & Leak where the physical actus reus of rape WAS committed).",
+      "section": "Penal Code Cap. 63 s. 20"
+    },
+    {
+      "index": 1923,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "dpp-maxwell",
+      "title": "DPP for Northern Ireland v Maxwell",
+      "shortLabel": "DPP (NI) v Maxwell [1978]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1978] 1 WLR 1350",
+      "court": "House of Lords",
+      "year": 1978,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 20 (Scope of Accessory Knowledge)",
+      "excerpt": "Maxwell, a member of a paramilitary group, was ordered to guide a car of armed men to a remote country pub at night. He did not know whether they intended to shoot people or plant a bomb, though he knew it was a violent terrorist attack. They threw a pipe bomb into the pub.\n\nArguments:\nAppellant's (Maxwell's) Argument\nUnder R v Bainbridge, he had to know the specific type of crime (bombing vs shooting).\nCrown's Argument\nBombing fell squarely within the narrow list of violent attacks Maxwell knew the group was about to carry out.\n\nProcedural History: Convicted as principal/accessory; House of Lords dismissed appeal.\n\nIssues: Whether an accessory is liable when they knew the principal intended one of a range of possible offences.\n\nHolding: Appeal dismissed.\nThe House of Lords held that:\nKnowledge that the principal intended to commit one of a limited range of crimes suffices if the crime committed is on that list.\n\nRatio Decidendi: Lord Scarman held that guilt should not turn on whether the accessory knew the exact weapon (gun vs bomb) when they knowingly guided terrorists to carry out an attack.\n\nPrinciples Established:\n- Refines R v Bainbridge: knowledge of a narrow 'shopping list' of contemplated offences suffices.\n- Applies to Kenyan Penal Code s. 20 (aiding/enabling) and s. 21 (common intention).",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1978/4.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "House of Lords authority extending Bainbridge to a known range of contemplated crimes.",
+      "principle": "Accessory is liable if the crime committed was within a known range of contemplated offences",
+      "ratio": "Lord Scarman held that guilt should not turn on whether the accessory knew the exact weapon (gun vs bomb) when they knowingly guided terrorists to carry out an attack.",
+      "section": "Penal Code Cap. 63 s. 20 (Scope of Accessory Knowledge)"
+    },
+    {
+      "index": 1924,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "dpp-newbury",
+      "title": "DPP v Newbury & Jones",
+      "shortLabel": "DPP v Newbury & Jones [1977]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1977] AC 500",
+      "court": "House of Lords",
+      "year": 1976,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 s. 202 (Unlawful Act Manslaughter)",
+      "excerpt": "Two 15-year-old boys pushed a concrete paving slab off a railway bridge onto an oncoming train, striking and killing the guard sitting in the cab. They claimed they did not intend to harm anyone or foresee hitting the guard.\n\nArguments:\nAppellants' Argument\nManslaughter required subjective foresight that throwing the slab might injure someone.\nCrown's Argument\nThrowing a heavy slab off a bridge onto a moving train is an unlawful act that any sober, reasonable person would recognise as dangerous.\n\nProcedural History: Convicted of manslaughter; Court of Appeal and House of Lords dismissed appeals.\n\nIssues: Whether unlawful act manslaughter requires subjective foresight of harm or an objective test of dangerousness.\n\nHolding: Appeals dismissed.\nThe House of Lords held that:\nUnlawful act manslaughter requires: (1) an intentional unlawful act, (2) that is objectively dangerous (all sober and reasonable people would recognise it subjects another to risk of some harm), and (3) causes death.\n\nRatio Decidendi: Lord Salmon affirmed R v Church [1966] 1 QB 59: the test of dangerousness is objective, not whether the teenage defendants personally realised the risk.\n\nPrinciples Established:\n- 4 elements of unlawful act manslaughter (Penal Code s. 202): intentional act + unlawful + objectively dangerous + causes death.\n- Subjective foresight of harm is NOT required for unlawful act manslaughter (unlike murder under s. 206).",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1976/3.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading House of Lords authority on the elements of unlawful act manslaughter.",
+      "principle": "Unlawful act manslaughter requires an intentional unlawful act that an objective reasonable person would recognise as dangerous",
+      "ratio": "Lord Salmon affirmed R v Church [1966] 1 QB 59: the test of dangerousness is objective, not whether the teenage defendants personally realised the risk.",
+      "section": "Penal Code Cap. 63 s. 202 (Unlawful Act Manslaughter)"
+    },
+    {
+      "index": 1925,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "r-adomako",
+      "title": "R v Adomako",
+      "shortLabel": "R v Adomako [1995]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1995] 1 AC 171",
+      "court": "House of Lords",
+      "year": 1994,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "paragraphRef": "Penal Code Cap. 63 ss. 202 & 218 (Gross Negligence Manslaughter)",
+      "excerpt": "Dr John Adomako, an anaesthetist, failed for over six minutes to notice that an oxygen tube had disconnected from a patient during an eye operation, despite alarms sounding and the patient turning blue. The patient suffered cardiac arrest and died.\n\nArguments:\nAppellant's Argument\nNegligence without Caldwell recklessness should not support manslaughter.\nCrown's Argument\nAdomako's failure to notice a disconnected oxygen tube for six minutes was an 'abysmal' gross breach of duty.\n\nProcedural History: Convicted of manslaughter; Court of Appeal and House of Lords dismissed appeal.\n\nIssues: What is the legal test for gross negligence manslaughter?\n\nHolding: Appeal dismissed.\nThe House of Lords established the four-stage test for gross negligence manslaughter.\n\nRatio Decidendi: Lord Mackay LC held that the test requires: (1) existence of a duty of care, (2) breach of that duty, (3) that the breach caused death, and (4) that the breach was so 'gross' — having regard to the risk of death — that it deserves criminal punishment.\n\nPrinciples Established:\n- Definitive 4-part test for gross negligence manslaughter (Penal Code s. 202 & s. 218).\n- Applies to doctors, drivers, and anyone owing a duty of care.\n- Ordinary civil carelessness is not enough; negligence must be 'gross' / criminal.",
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1994/6.html",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Landmark House of Lords authority establishing the test for gross negligence manslaughter.",
+      "principle": "Four-stage test for gross negligence manslaughter: duty of care, breach, death caused, and gross negligence",
+      "ratio": "Lord Mackay LC held that the test requires: (1) existence of a duty of care, (2) breach of that duty, (3) that the breach caused death, and (4) that the breach was so 'gross' — having regard to the risk of death — that it deserves criminal punishment.",
+      "section": "Penal Code Cap. 63 ss. 202 & 218 (Gross Negligence Manslaughter)"
+    },
+    {
+      "index": 1926,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "sukha-singh",
+      "title": "R v Sukha Singh s/o Wazir Singh & Others",
+      "shortLabel": "R v Sukha Singh (1939)",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "(1939) 6 EACA 145",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1939,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Penal Code Cap. 63 ss. 203 & 206",
+      "excerpt": "Sukha Singh and co-accused attacked the deceased in a violent assault inflicting fatal injuries, and contended on appeal that they did not intend to kill.\n\nArguments:\nAppellants' Argument\nThey lacked intent to kill and should only be convicted of manslaughter.\nCrown's Argument\nInflicting severe injuries with dangerous weapons proved malice aforethought (intent to cause grievous harm).\n\nProcedural History: Appeal to the Court of Appeal for Eastern Africa.\n\nIssues: Whether intent to cause grievous harm suffices for murder under the East African Penal Code.\n\nHolding: The Court reaffirmed that intent to cause grievous harm satisfies malice aforethought for murder.\n\nRatio Decidendi: Under section 206(a) of the Penal Code, malice aforethought is proved by either intent to cause death OR intent to cause grievous harm — the prosecution need not prove a desire to kill.\n\nPrinciples Established:\n- Intent to cause grievous harm (s. 206(a)) is full malice aforethought for murder.\n- Frequently cited in East African Criminal Law alongside R v Tubere.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Sukha+Singh+1939+EACA",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Early East African authority on intent to cause grievous harm in murder (s. 206(a)).",
+      "principle": "Early East African authority on malice aforethought and joint assault in homicide",
+      "ratio": "Under section 206(a) of the Penal Code, malice aforethought is proved by either intent to cause death OR intent to cause grievous harm — the prosecution need not prove a desire to kill.",
+      "section": "Penal Code Cap. 63 ss. 203 & 206"
+    },
+    {
+      "index": 1927,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "ssentale-uganda",
+      "title": "Ssentale v Uganda",
+      "shortLabel": "Ssentale v Uganda [1968]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[1968] EA 365",
+      "court": "High Court of Uganda / East Africa",
+      "year": 1968,
+      "jurisdiction": "KE",
+      "authorityWeight": "persuasive_comparative",
+      "paragraphRef": "Penal Code Cap. 63 (Homicide & Causation / Manslaughter)",
+      "excerpt": "The accused struck the deceased during a dispute without intending death or grievous harm, and the deceased died from the resulting injury.\n\nArguments:\nDefence Argument\nDeath was an unforeseen accident because the blow was not intended to be fatal.\nProsecution Argument\nBecause the blow itself was an unlawful assault, causing death made it manslaughter.\n\nProcedural History: Criminal appeal in East Africa.\n\nIssues: Whether an unexpected death resulting from an unlawful non-lethal blow constitutes manslaughter.\n\nHolding: Held to be manslaughter (unlawful act causing death).\n\nRatio Decidendi: Under East African Penal Codes (Kenya s. 202), causing death by an unlawful act (such as an unlawful assault) is manslaughter even if the accused did not foresee death.\n\nPrinciples Established:\n- Reinforces unlawful act manslaughter under s. 202 Penal Code.\n- Thin-skull / unexpected death from an unlawful blow does not reduce liability below manslaughter.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Ssentale+v+Uganda+1968",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "East African authority on unlawful act manslaughter.",
+      "principle": "East African authority on unlawful act manslaughter and assault causation",
+      "ratio": "Under East African Penal Codes (Kenya s. 202), causing death by an unlawful act (such as an unlawful assault) is manslaughter even if the accused did not foresee death.",
+      "section": "Penal Code Cap. 63 (Homicide & Causation / Manslaughter)"
+    },
+    {
+      "index": 1928,
+      "verified": true,
+      "lastCheckedAt": "2026-12-26",
+      "id": "john-kimita-mwaniki",
+      "title": "Republic v John Kimita Mwaniki",
+      "shortLabel": "R v John Kimita Mwaniki [2011]",
+      "unitId": "criminal",
+      "type": "case",
+      "citation": "[2011] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2011,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "paragraphRef": "Penal Code Cap. 63 ss. 203 & 206",
+      "excerpt": "John Kimita Mwaniki was tried in the High Court for murder contrary to sections 203 and 204 of the Penal Code. The court set out the canonical three-part framework for Kenyan murder trials.\n\nArguments:\nDefence Argument\nThe prosecution failed to prove all three mandatory ingredients beyond reasonable doubt.\nProsecution Argument\nMedical and eyewitness evidence proved death, unlawful act by the accused, and malice aforethought.\n\nProcedural History: Murder trial in the High Court of Kenya.\n\nIssues: What are the three mandatory ingredients the prosecution must prove in every murder trial in Kenya?\n\nHolding: The High Court restated that:\nEvery murder prosecution requires proof beyond reasonable doubt of (1) the fact and cause of death, (2) actus reus by the accused, and (3) malice aforethought under s. 206.\n\nRatio Decidendi: Synthesising Kenyan Penal Code ss. 203, 204, and 206 with Anthony Ndegwa Ngari v R and Tubere, the High Court confirmed that failure to prove any one of the three ingredients is fatal to a murder charge.\n\nPrinciples Established:\n- The 3 mandatory elements of murder in Kenya: (1) death & cause, (2) unlawful act/omission by accused, (3) malice aforethought (s. 206).\n- Standard of proof for all three is beyond reasonable doubt.\n- Widely cited template in Kenyan High Court murder judgments.",
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=John+Kimita+Mwaniki",
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Widely cited Kenyan High Court authority stating the 3 ingredients of murder.",
+      "principle": "Kenyan High Court synthesis of malice aforethought (s. 206) and circumstantial proof in murder",
+      "ratio": "Synthesising Kenyan Penal Code ss. 203, 204, and 206 with Anthony Ndegwa Ngari v R and Tubere, the High Court confirmed that failure to prove any one of the three ingredients is fatal to a murder charge.",
+      "section": "Penal Code Cap. 63 ss. 203 & 206"
     }
   ],
   "briefs": [
@@ -46186,6 +46876,868 @@
       "sourceUrl": "https://new.kenyalaw.org/search/?q=Kuria+Wagachira+1957+EA+808",
       "lastCheckedAt": "2026-12-26",
       "treatmentNote": "Kenyan authority on the mens rea ('wilfully and unlawfully') of arson under Penal Code s. 332."
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "House of Lords authority affirming that courts cannot invent new criminal offences.",
+      "citedAuthorities": [
+        "Constitution of Kenya Art. 50(2)(n)"
+      ],
+      "citedBy": [],
+      "id": "knuller-dpp",
+      "unitId": "criminal",
+      "caseName": "Knuller (Publishing, Printing and Promotions) Ltd v DPP",
+      "citation": "[1973] AC 435",
+      "court": "House of Lords",
+      "year": 1972,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "The appellants published a magazine containing advertisements inviting men to meet other men for homosexual acts, at a time when private consensual homosexual acts between adults had been decriminalised. They were convicted of conspiracy to corrupt public morals and conspiracy to outrage public decency.\n\nArguments:\nAppellants' Argument\nCreating or expanding vague moral offences violates the principle of legality (nullum crimen sine lege) because citizens cannot predict what is criminal.\nCrown's Argument\nCourts retain a residual power as custos morum (guardian of public morals) to punish conduct outraging public decency.",
+      "proceduralHistory": "Convicted at Central Criminal Court; Court of Appeal dismissed appeal; House of Lords allowed appeal on outrage public decency and dismissed on conspiracy to corrupt public morals.",
+      "issues": [
+        "Whether courts possess a residual power to create new criminal offences or expand common-law morality offences."
+      ],
+      "holding": "The House of Lords held that:\nCourts have NO power to create new criminal offences; certainty and parliamentary supremacy govern criminalisation.",
+      "ratioDecidendi": "Lord Reid, Lord Diplock, and Lord Simon affirmed that whatever residual common-law offences existed historically, the courts cannot invent new crimes today. In Kenya, this is constitutionally entrenched by Article 50(2)(n) of the Constitution of Kenya, 2010 and s. 3(1) Judicature Act: all criminal offences must be defined by written law with a prescribed penalty.\n\nPrinciples Established:\n- Judicial restraint: courts cannot create new crimes.\n- In Kenya, Art. 50(2)(n) strictly bars unwritten or retroactive offences (unlike English common-law offences).\n- Contrasted with Shaw v DPP [1962] AC 220.",
+      "statutesAndCasesCited": [
+        "Constitution of Kenya Art. 50(2)(n)"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1972/4.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court authority on Art. 157 prosecutorial power and Art. 50 fair-trial limits.",
+      "citedAuthorities": [
+        "Constitution of Kenya Art. 157",
+        "Constitution of Kenya Art. 50(2)"
+      ],
+      "citedBy": [],
+      "id": "kelly-kases-bunjika",
+      "unitId": "criminal",
+      "caseName": "Kelly Kases Bunjika v Director of Public Prosecutions",
+      "citation": "[2020] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2020,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "The petitioner challenged criminal proceedings instituted against him, alleging defects in the charge, arrest procedures, and infringement of his constitutional fair-trial rights under Articles 49 and 50.\n\nArguments:\nPetitioner's Argument\nProsecuting an accused on a defective or unconstitutional charge violates Article 50(2) and the rule of law.\nDPP's Argument\nThe DPP exercised independent prosecutorial authority under Article 157 based on sufficient evidence.",
+      "proceduralHistory": "Constitutional petition in the High Court of Kenya.",
+      "issues": [
+        "When does High Court constitutional review intervene in a criminal prosecution to protect Art. 49 and Art. 50(2) rights?"
+      ],
+      "holding": "The High Court held that:\nWhile the DPP enjoys independence under Art. 157, prosecutions must strictly conform to constitutional legality, fair notice of charges, and Article 49/50 safeguards.",
+      "ratioDecidendi": "The High Court balanced Article 157(10) prosecutorial independence with Article 157(11) (duty to have regard to public interest, administration of justice, and prevention of abuse of legal process).\nWhere a charge fails to disclose a valid statutory offence or abuses process, the High Court will intervene.\n\nPrinciples Established:\n- DPP independence (Art. 157) is subject to constitutional legality and Art. 157(11).\n- Fair-trial rights under Art. 50(2) apply from arrest and charging.\n- Cited in Kenyan Criminal Law on constitutional limits of criminalisation.",
+      "statutesAndCasesCited": [
+        "Constitution of Kenya Art. 157",
+        "Constitution of Kenya Art. 50(2)"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kelly+Kases+Bunjika",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Key Kenyan High Court authority barring weaponisation of criminal charges in civil disputes.",
+      "citedAuthorities": [
+        "Constitution of Kenya Art. 157(11)",
+        "Criminal Procedure Code Cap. 75 s. 193A"
+      ],
+      "citedBy": [],
+      "id": "mary-kinya-rukwaru",
+      "unitId": "criminal",
+      "caseName": "Mary Kinya Rukwaru v Office of the Director of Public Prosecutions",
+      "citation": "[2016] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2016,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "Following a civil/commercial disagreement, criminal charges were preferred against Mary Kinya Rukwaru. She petitioned the High Court to quash the prosecution as an abuse of process aimed at pressuring her in a civil dispute.\n\nArguments:\nPetitioner's Argument\nThe dispute was purely civil/commercial, and initiating criminal charges violated Art. 157(11) by abusing the criminal process.\nODPP's Argument\nThe existence of a civil remedy does not automatically bar criminal prosecution if a criminal offence was also disclosed.",
+      "proceduralHistory": "Judicial review / constitutional petition in the High Court of Kenya.",
+      "issues": [
+        "When is a criminal prosecution barred as an abuse of process for attempting to litigate a civil dispute in criminal court?"
+      ],
+      "holding": "The High Court held that:\nCriminal proceedings mounted primarily to harass or coerce settlement of a civil dispute constitute an abuse of court process and violate Article 157(11).",
+      "ratioDecidendi": "While section 193A of the Criminal Procedure Code allows concurrent civil and criminal proceedings where a genuine crime exists, the High Court will prohibit a prosecution where the dominant purpose is collateral pressure in a civil matter rather than bona fide enforcement of the Penal Code.\n\nPrinciples Established:\n- Criminal law protects public order, not private debt collection.\n- Article 157(11) forbids abuse of the legal process by the DPP.\n- Distinguish genuine concurrent liability (CPC s. 193A) from collateral abuse.",
+      "statutesAndCasesCited": [
+        "Constitution of Kenya Art. 157(11)",
+        "Criminal Procedure Code Cap. 75 s. 193A"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Mary+Kinya+Rukwaru",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority proving that murder can be committed by deliberate omission.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 216",
+        "Penal Code Cap. 63 s. 203"
+      ],
+      "citedBy": [],
+      "id": "gibbons-proctor",
+      "unitId": "criminal",
+      "caseName": "R v Gibbons & Proctor",
+      "citation": "(1918) 13 Cr App R 134",
+      "court": "Court of Criminal Appeal",
+      "year": 1918,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Walter Gibbons had a seven-year-old daughter, Nelly, from a previous relationship and lived with Edith Proctor. Gibbons gave Proctor money to buy food for the household, but Proctor hated Nelly, locked her in an upstairs room, and starved her to death while Gibbons did nothing.\n\nArguments:\nAppellants' Argument\nProctor was not the child's biological mother and owed no legal duty; Gibbons claimed he gave Proctor money and did not personally starve the child.\nCrown's Argument\nBoth owed a legal duty — Gibbons as parent and Proctor by living in the household and taking money to feed the family — and deliberately starved Nelly.",
+      "proceduralHistory": "Both convicted of murder; appealed to the Court of Criminal Appeal.",
+      "issues": [
+        "Whether murder can be committed by omission where a parent and a cohabiting partner deliberately withhold food from a child."
+      ],
+      "holding": "Appeals dismissed; murder convictions affirmed.\nThe Court held that:\nBoth Gibbons (parental duty) and Proctor (assumed duty) owed a legal duty of care and committed murder by deliberate omission.",
+      "ratioDecidendi": "Darling J held that Gibbons had a clear legal duty as a father, and Proctor had assumed a legal duty by living with him as his partner and receiving money for household food.\nBecause they withheld food deliberately knowing death or grievous harm would result, the omission satisfied the actus reus of murder.\n\nPrinciples Established:\n- Murder (not just manslaughter) can be committed by omission if accompanied by malice aforethought.\n- Duty arises both from parent-child status (Penal Code s. 216) and assumed domestic responsibility.\n- Crucial authority on omission liability.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 216",
+        "Penal Code Cap. 63 s. 203"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Key authority extending R v Miller's danger-creation duty to assault occasioning ABH.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 251"
+      ],
+      "citedBy": [],
+      "id": "santa-bermudez",
+      "unitId": "criminal",
+      "caseName": "DPP v Santa-Bermudez",
+      "citation": "[2003] EWHC 2908 (Admin)",
+      "court": "Queen's Bench Divisional Court",
+      "year": 2003,
+      "jurisdiction": "UK",
+      "authorityWeight": "persuasive_comparative",
+      "facts": "A policewoman stopped Santa-Bermudez and asked him to empty his pockets and whether he had any needles or sharp objects. He said 'no', knowing he had an uncapped hypodermic syringe in his pocket. When the officer reached into his pocket, the needle pierced her finger.\n\nArguments:\nDefence Argument\nBattery/assault requires a positive physical act, whereas Santa-Bermudez merely stood still and omitted to warn.\nDPP's Argument\nHaving created a foreseeable danger by lying and letting the officer search a pocket containing a hidden needle, he owed a duty to warn.",
+      "proceduralHistory": "Crown Court allowed appeal against conviction; DPP appealed by case stated to the Divisional Court.",
+      "issues": [
+        "Whether failing to warn of a hidden danger one created can constitute the actus reus of assault occasioning actual bodily harm."
+      ],
+      "holding": "Appeal allowed.\nThe Divisional Court held that:\nCreating a danger (knowing an exposed needle was in the pocket) and failing to act to avert harm when the officer reached in satisfied the actus reus of ABH.",
+      "ratioDecidendi": "Maurice Kay J extended the R v Miller [1983] duty principle from arson to non-fatal offences against the person: where someone by act or word creates a danger and thereby exposes another to a reasonably foreseeable risk of injury, they come under a legal duty to take steps to prevent it.\n\nPrinciples Established:\n- Extends R v Miller danger-creation duty to offences against the person (assault/ABH).\n- Lying ('no needles') plus failing to warn when harm is imminent satisfies actus reus.\n- Illustrates how omissions can underpin battery/ABH.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 251"
+      ],
+      "sourceUrl": "https://www.bailii.org/ew/cases/EWHC/Admin/2003/2908.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic (controversial) authority on 'state-of-affairs' offences.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 9"
+      ],
+      "citedBy": [],
+      "id": "winzar",
+      "unitId": "criminal",
+      "caseName": "Winzar v Chief Constable of Kent",
+      "citation": "(1983) The Times, 28 March 1983",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1983,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Winzar was taken to hospital on a stretcher, found to be drunk rather than ill, and told to leave. Police officers later removed him from the hospital corridor and placed him on the roadway outside, then immediately arrested and charged him with 'being found drunk in a highway'.\n\nArguments:\nAppellant's (Winzar's) Argument\nHe did not voluntarily go onto the highway — the police themselves carried him there.\nProsecution Argument\nThe statute punished a 'state of affairs' (being found drunk on a highway), requiring no voluntary act of entering the highway.",
+      "proceduralHistory": "Convicted by magistrates; Divisional Court dismissed appeal.",
+      "issues": [
+        "Whether a 'state-of-affairs' offence requires voluntary action by the accused to bring about the prohibited situation."
+      ],
+      "holding": "Appeal dismissed; conviction upheld.\nThe Divisional Court held that:\nIt was enough that Winzar was 'found drunk in a highway', even though police had placed him there.",
+      "ratioDecidendi": "Goff LJ held that the offence was a pure 'state-of-affairs' offence analogous to R v Larsonneur (1933) 24 Cr App R 74. While heavily criticised by scholars for undermining the voluntariness principle (Penal Code s. 9), it illustrates the rare category of situational offences.\n\nPrinciples Established:\n- State-of-affairs offences punish a status/location rather than a positive act.\n- Heavily criticised contrast to the general voluntariness rule in Penal Code s. 9 and Hill v Baxter.\n- Classic exam illustration of situational liability.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 9"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority establishing contractual duty as a basis for criminal omission liability.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 202",
+        "Penal Code Cap. 63 s. 215"
+      ],
+      "citedBy": [],
+      "id": "r-pittwood",
+      "unitId": "criminal",
+      "caseName": "R v Pittwood",
+      "citation": "(1902) 19 TLR 37",
+      "court": "Taunton Assizes",
+      "year": 1902,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Pittwood was employed by a railway company as a gatekeeper at a level crossing. One afternoon he left the gate open and went to lunch without securing it. A haycart crossed the line and was struck by a passing train, killing the driver.\n\nArguments:\nDefence Argument\nPittwood owed a contractual duty only to his employer, not to road users, and mere omission could not support manslaughter.\nCrown's Argument\nHaving undertaken a paid safety-critical role, his gross neglect caused the death.",
+      "proceduralHistory": "Tried at Taunton Assizes before Wright J.",
+      "issues": [
+        "Whether breach of a contractual employment duty can ground criminal liability for manslaughter by omission."
+      ],
+      "holding": "Convicted of manslaughter.\nWright J held that:\nA man might incur criminal liability from a duty arising out of contract when his gross negligence in performing it causes death.",
+      "ratioDecidendi": "Wright J rejected the argument that contractual duties are purely private: where a person is paid to protect public safety at a level crossing, failing to shut the gate is gross negligence equivalent to misfeasance.\n\nPrinciples Established:\n- Contractual duty is one of the classic exceptions to the rule against omission liability.\n- Extends to third parties endangered by the breach, not just the contracting employer.\n- Aligns with Kenyan Penal Code s. 215 / s. 218.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 202",
+        "Penal Code Cap. 63 s. 215"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "overruled",
+      "treatmentNote": "Overruled by R v G [2004] AC 1034; essential to know for the subjective vs objective recklessness debate.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 332"
+      ],
+      "citedBy": [],
+      "id": "r-caldwell",
+      "unitId": "criminal",
+      "caseName": "Metropolitan Police Commissioner v Caldwell",
+      "citation": "[1982] AC 341",
+      "court": "House of Lords",
+      "year": 1981,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "James Caldwell worked at a hotel and had a grievance against the owner. After getting very drunk, he set fire to the hotel; the fire was extinguished with minor damage. Charged with aggravated arson (being reckless as to endangering life), Caldwell pleaded he was so drunk that the thought of endangering guests' lives never crossed his mind.\n\nArguments:\nDefence Argument\nUnder Cunningham, recklessness requires subjective awareness of the risk; drunkenness prevented Caldwell from foreseeing danger to life.\nCrown's Argument\n'Reckless' in ordinary speech includes failing to consider an obvious risk that any sober person would see.",
+      "proceduralHistory": "Convicted; Court of Appeal quashed aggravated arson; House of Lords restored conviction (later overruled in R v G [2004]).",
+      "issues": [
+        "Whether recklessness includes failing to consider an obvious risk (objective) or requires subjective foresight."
+      ],
+      "holding": "House of Lords (Lord Diplock) adopted objective recklessness — subsequently OVERRULED in R v G [2004] AC 1034.",
+      "ratioDecidendi": "Lord Diplock created 'Caldwell lacuna' objective recklessness: failing to think about an obvious and serious risk counted as recklessness. However, because this unfairly convicted children and mentally disabled defendants (Elliott v C), the House of Lords overruled Caldwell in R v G [2004].\n\nPrinciples Established:\n- Historical origin of objective recklessness (now OVERRULED by R v G [2004]).\n- Subjective Cunningham recklessness is the prevailing standard.\n- Note: Kenyan courts also distinguish criminal recklessness from civil negligence.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 332"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1981/1.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Famous House of Lords authority on honest mistake (contrast with Kenya Penal Code s. 10 'honest and reasonable').",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 10",
+        "Sexual Offences Act No. 3 of 2006 s. 43"
+      ],
+      "citedBy": [],
+      "id": "dpp-morgan",
+      "unitId": "criminal",
+      "caseName": "DPP v Morgan",
+      "citation": "[1976] AC 182",
+      "court": "House of Lords",
+      "year": 1975,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Morgan invited three younger airmen to have sex with his wife, falsely telling them she was 'kinky' and would struggle only to heighten her pleasure. All three had intercourse with her despite her protests and were convicted of rape.\n\nArguments:\nAppellants' Argument\nIf a defendant honestly believed the woman consented, he lacked the mens rea for rape, even if his belief was unreasonable.\nCrown's Argument\nA mistaken belief in consent must be both honest AND based on reasonable grounds.",
+      "proceduralHistory": "Convicted of rape; Court of Appeal dismissed; House of Lords dismissed appeals applying the proviso (nobody could genuinely believe such a story).",
+      "issues": [
+        "Whether a mistaken belief that negates mens rea must be reasonable or merely honest."
+      ],
+      "holding": "The House of Lords held (by 3-2) that:\nAt common law, an honest mistake negates mens rea even if unreasonable — though the convictions were upheld because no jury would believe their story.",
+      "ratioDecidendi": "Lord Hailsham held that if the crime requires intent or recklessness as to lack of consent, an honest (even unreasonable) belief negates mens rea.\nCRUCIAL KENYAN CONTRAST: Under section 10 of the Kenyan Penal Code, a mistake of fact excuses ONLY if it is 'honest AND reasonable' (and Sexual Offences Act s. 43 imposes strict statutory rules on consent).\n\nPrinciples Established:\n- Common law (Morgan): honest mistake suffices (no reasonableness requirement for subjective mens rea).\n- Kenyan statutory law (Penal Code s. 10): mistake of fact must be BOTH honest AND reasonable.\n- Essential Kenyan vs English comparative exam point.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 10",
+        "Sexual Offences Act No. 3 of 2006 s. 43"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1975/3.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading House of Lords authority on involuntary intoxication and mens rea.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 13"
+      ],
+      "citedBy": [],
+      "id": "r-kingston",
+      "unitId": "criminal",
+      "caseName": "R v Kingston",
+      "citation": "[1994] 3 All ER 353; [1995] 2 AC 355",
+      "court": "House of Lords",
+      "year": 1994,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "A blackmailer named Penn lured Kingston (who had paedophilic tendencies he normally controlled) to a flat, secretly drugged his coffee, and brought a 15-year-old boy into a bedroom so he could photograph Kingston abusing the boy.\n\nArguments:\nAppellant's (Kingston's) Argument\nBecause he was drugged involuntarily without his knowledge, he lacked moral blameworthiness and should be acquitted.\nCrown's Argument\nKingston still knew what he was doing and formed the intent to indecently assault the boy; drugging only removed his inhibitions.",
+      "proceduralHistory": "Convicted of indecent assault; Court of Appeal quashed; House of Lords restored conviction.",
+      "issues": [
+        "Whether involuntary intoxication excuses a crime when the accused still formed the requisite mens rea."
+      ],
+      "holding": "Appeal allowed; conviction restored.\nThe House of Lords held that:\nA drunken intent is still an intent — involuntary intoxication is no defence unless it negated mens rea.",
+      "ratioDecidendi": "Lord Mustill held that criminal law does not recognise a general defence of 'disinhibition' caused by spiked drinks. If the accused retained sufficient awareness to form the mens rea, involuntary intoxication is merely relevant to mitigation in sentencing, not an acquittal.\n\nPrinciples Established:\n- Involuntary intoxication excuses ONLY when it prevents formation of mens rea (or triggers temporary insanity under Penal Code s. 13(2)(a)).\n- 'A drunken intent is still an intent'.\n- Lowering of inhibitions by a third party's drugging goes to sentencing mitigation, not liability.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 13"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1994/9.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Foundational authority on the presumption of mens rea vs strict liability.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 9"
+      ],
+      "citedBy": [],
+      "id": "sherras-de-rutzen",
+      "unitId": "criminal",
+      "caseName": "Sherras v De Rutzen",
+      "citation": "[1895] 1 QB 918",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1895,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "A pub licensee served liquor to a police constable on duty. Because the constable had removed his armlet (the usual sign of being on duty), the licensee reasonably believed he was off duty. He was convicted under s. 16(2) of the Licensing Act 1872.\n\nArguments:\nAppellant's Argument\nBecause he had no knowledge the constable was on duty, mens rea was absent.\nCrown's Argument\nSubsection (2) omitted 'knowingly' (unlike subsection (1)), creating strict liability.",
+      "proceduralHistory": "Convicted by magistrate; Quarter Sessions affirmed; Divisional Court quashed conviction.",
+      "issues": [
+        "When does a statutory regulatory offence require proof of mens rea versus imposing strict liability?"
+      ],
+      "holding": "Appeal allowed; conviction quashed.\nThe Divisional Court held that:\nThe presumption of mens rea was not displaced; a pub owner could not reasonably guard against a constable concealing his armlet.",
+      "ratioDecidendi": "Wright J formulated the classic test: there is a presumption that mens rea is an essential ingredient in every offence, displaced only where the statute regulates acts that are 'not criminal in any real sense, but are acts which in the public interest are prohibited under a penalty' (e.g. nuisance, food adulteration, traffic).\n\nPrinciples Established:\n- Classic precursor to Sweet v Parsley [1970] on strict liability.\n- Identifies the narrow categories where strict liability applies (public health, safety, licensing).\n- Where the accused could do nothing reasonable to avoid the breach, strict liability is rarely inferred.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 9"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority defining 'wrong' in M'Naghten insanity as 'contrary to law'.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 12"
+      ],
+      "citedBy": [],
+      "id": "r-windle",
+      "unitId": "criminal",
+      "caseName": "R v Windle",
+      "citation": "[1952] 2 QB 826",
+      "court": "Court of Criminal Appeal",
+      "year": 1952,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Edward Windle killed his mentally ill wife by giving her 100 aspirins. When arrested, he told police: 'I suppose they will hang me for this.' Medical evidence showed he suffered from communicated insanity (folie à deux), but knew killing was illegal.\n\nArguments:\nAppellant's (Windle's) Argument\n'Wrong' in M'Naghten means morally wrong; his mental illness made him believe mercy-killing was morally right.\nCrown's Argument\nSaying 'I suppose they will hang me' proved he knew the act was contrary to law.",
+      "proceduralHistory": "Convicted of murder; Court of Criminal Appeal dismissed appeal.",
+      "issues": [
+        "Whether 'wrong' in the M'Naghten Rules means morally wrong or legally wrong (contrary to law)."
+      ],
+      "holding": "Appeal dismissed.\nThe Court held that:\n'Wrong' in the M'Naghten Rules means contrary to law — knowing the act is illegal defeats insanity.",
+      "ratioDecidendi": "Lord Goddard CJ held that courts administer law, not subjective morality: 'In the M'Naghten Rules \"wrong\" means contrary to law and not \"wrong\" according to the opinion of one man or of a number of people.'\n(Note: Australian law in Stapleton v R and some East African cases allow broader moral-wrongfulness analysis, making Windle a classic comparative point with Penal Code s. 12.)\n\nPrinciples Established:\n- 'Wrong' = legally wrong (contrary to law) under Windle.\n- Admissions like 'they will hang me' or hiding the body negate the second limb of M'Naghten.\n- Compare with Kenya Penal Code s. 12 ('ought not to do the act').",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 12"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Foundational House of Lords authority directly codified into Kenya Penal Code s. 13.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 13"
+      ],
+      "citedBy": [],
+      "id": "dpp-beard",
+      "unitId": "criminal",
+      "caseName": "DPP v Beard",
+      "citation": "[1920] AC 479",
+      "court": "House of Lords",
+      "year": 1920,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Arthur Beard raped a 13-year-old girl while drunk and placed his hand over her mouth to stop her screaming, suffocating her to death. He pleaded he was too drunk to form the intent for murder.\n\nArguments:\nDefence Argument\nDrunkenness prevented Beard from intending death or grievous bodily harm.\nCrown's Argument\nBeard was still capable of forming intent to commit the violent felony of rape.",
+      "proceduralHistory": "Convicted of murder; Court of Criminal Appeal substituted manslaughter; House of Lords restored murder conviction.",
+      "issues": [
+        "When does voluntary intoxication negate specific intent in murder?"
+      ],
+      "holding": "Appeal allowed; murder conviction restored.\nThe House of Lords held that:\nIntoxication excuses specific-intent offences only when it renders the accused incapable of forming that specific intent (and insanity caused by drink is governed by M'Naghten).",
+      "ratioDecidendi": "Lord Birkenhead LC formulated three propositions: (1) insanity caused by drunkenness (delirium tremens) falls under M'Naghten; (2) evidence of drunkenness rendering the accused incapable of forming specific intent should be considered; (3) drunkenness falling short of incapacity does NOT rebut the presumption that a man intends the natural consequences of his acts.\n(Later codified in Kenya Penal Code s. 13(2) & (4) and refined by Majewski.)",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 13"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "overruled",
+      "treatmentNote": "Overruled by R v Howe [1987]; aligns with Kenya Penal Code s. 16 excluding murder from compulsion.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 16"
+      ],
+      "citedBy": [],
+      "id": "lynch-dpp",
+      "unitId": "criminal",
+      "caseName": "Lynch v DPP for Northern Ireland",
+      "citation": "[1975] AC 653",
+      "court": "House of Lords",
+      "year": 1975,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Lynch was ordered by Meehan, a ruthless IRA gunman, to drive a car carrying gunmen to murder a police officer. Fearful of being shot himself if he refused, Lynch drove the car and waited while Meehan shot the officer.\n\nArguments:\nAppellant's Argument\nA person compelled by threat of instant death to act as a mere driver/aider in a murder should be able to plead duress.\nCrown's Argument\nDuress is never a defence to murder.",
+      "proceduralHistory": "Convicted of murder; House of Lords allowed appeal (later overruled by R v Howe [1987]).",
+      "issues": [
+        "Whether duress is available as a defence to a secondary party (aider and abettor) in murder."
+      ],
+      "holding": "House of Lords (3-2) allowed duress for a secondary party — subsequently OVERRULED in R v Howe [1987] AC 417.",
+      "ratioDecidendi": "Although Lord Morris distinguished driving a car from pulling the trigger, the House of Lords later reversed this in R v Howe [1987] AC 417, holding duress is NEVER a defence to murder (neither principal nor accessory). Kenya's Penal Code s. 16 similarly excludes murder ('not being murder or treason').\n\nPrinciples Established:\n- Duress/compulsion is NOT a defence to murder (R v Howe; Kenya Penal Code s. 16).\n- Demonstrates the strict limits of compulsion even for reluctant accomplices.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 16"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1975/2.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading authority on duress of circumstances / necessity.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 17"
+      ],
+      "citedBy": [],
+      "id": "r-willer",
+      "unitId": "criminal",
+      "caseName": "R v Willer",
+      "citation": "(1986) 83 Cr App R 225",
+      "court": "Court of Appeal (Criminal Division)",
+      "year": 1986,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Willer was driving his car when a gang of 20–30 aggressive youths surrounded the car, banging on the windows and shouting threats to kill him and his passenger. To escape, Willer drove slowly onto the pavement around the front of a shopping precinct.\n\nArguments:\nAppellant's Argument\nHe only drove on the pavement to escape imminent death/serious injury from the mob.\nCrown's Argument\nNo one ordered him to commit reckless driving, so traditional duress did not apply.",
+      "proceduralHistory": "Convicted of reckless driving; Court of Appeal quashed conviction.",
+      "issues": [
+        "Whether necessity / duress of circumstances excuses an otherwise unlawful act done to escape imminent violence."
+      ],
+      "holding": "Appeal allowed; conviction quashed.\nThe Court of Appeal held that:\nDuress of circumstances / necessity should have been left to the jury.",
+      "ratioDecidendi": "Watkins LJ held that the defendant was 'wholly driven by the force of circumstance' into doing what he did to save himself and his passenger from imminent serious harm.\n\nPrinciples Established:\n- Recognises 'duress of circumstances' (necessity) for non-homicide offences.\n- Force/action must be proportionate and cease as soon as the threat passes.\n- Contrast with Southwark LBC v Williams [1971] (homelessness ≠ necessity).",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 17"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic Court of Appeal authority rejecting poverty/homelessness as a defence of necessity.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 268"
+      ],
+      "citedBy": [],
+      "id": "southwark-williams",
+      "unitId": "criminal",
+      "caseName": "Southwark London Borough Council v Williams",
+      "citation": "[1971] Ch 734; [1971] 2 All ER 175",
+      "court": "Court of Appeal",
+      "year": 1971,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Homeless families squatted in empty council-owned houses in Southwark and resisted possession orders, pleading necessity because they had nowhere else to live.\n\nArguments:\nAppellants' Argument\nExtreme homelessness and risk to their children's health justified occupying empty council houses under the doctrine of necessity.\nCouncil's Argument\nEconomic hardship cannot legally justify invading another's property.",
+      "proceduralHistory": "Possession order granted; Court of Appeal dismissed appeal.",
+      "issues": [
+        "Whether homelessness or extreme poverty can constitute legal necessity justifying unlawful occupation or theft."
+      ],
+      "holding": "Appeal dismissed.\nThe Court of Appeal held that:\nNecessity does not excuse squatting or stealing due to poverty or homelessness.",
+      "ratioDecidendi": "Lord Denning MR warned: 'If hunger were once allowed to be an excuse for stealing, it would open a door through which all kinds of disorder and lawlessness would pass.'\nNecessity is confined to acute, sudden emergencies of life and limb, not ongoing socio-economic hardship.\n\nPrinciples Established:\n- Economic necessity (poverty, hunger, homelessness) is NO legal defence to theft or trespass.\n- Courts confine necessity narrowly to avoid undermining property and public order.\n- Frequently cited alongside R v Dudley & Stephens.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 268"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Landmark Kenyan authority holding belief in witchcraft alone is not provocation (contrast Fabiano Kinene).",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 207",
+        "Penal Code Cap. 63 s. 208"
+      ],
+      "citedBy": [],
+      "id": "r-kumwaka",
+      "unitId": "criminal",
+      "caseName": "R v Kumwaka wa Mulumbi & 69 Others",
+      "citation": "(1932) 14 KLR 137",
+      "court": "Supreme Court of Kenya / Court of Appeal",
+      "year": 1932,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "Kumwaka and 69 villagers believed an elderly woman had bewitched Kumwaka's wife, rendering her mute. They seized the woman, beat her to death, and pleaded provocation and traditional belief in witchcraft.\n\nArguments:\nAppellants' Argument\nUnder Kamba custom, killing a witch who refused to lift a spell was justified or provoked.\nCrown's Argument\nPast belief in witchcraft without an immediate overt act cannot justify or excuse murder.",
+      "proceduralHistory": "Convicted of murder in Kenya; appeal dismissed (death sentences later commuted by Governor).",
+      "issues": [
+        "Whether a community belief in witchcraft constitutes provocation or justification for killing a suspected witch."
+      ],
+      "holding": "Convictions for murder upheld.\nThe Court held that:\nBelief in witchcraft does not constitute legal provocation absent an immediate overt act in the accused's presence (later distinguished in R v Fabiano Kinene).",
+      "ratioDecidendi": "The Court refused to allow customary witch-killing to override statutory homicide law. Only where the victim is caught in the immediate act of performing fatal witchcraft in the accused's presence (R v Fabiano Kinene (1941)) can provocation apply.\n\nPrinciples Established:\n- Mere suspicion or belief in witchcraft is NEVER a defence or provocation to murder.\n- Contrast directly with R v Fabiano Kinene (1941) 8 EACA 96 (overt nocturnal act in accused's presence).\n- Landmark Kenyan Criminal Law authority.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 207",
+        "Penal Code Cap. 63 s. 208"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Kumwaka+Mulumbi",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "East African authority on provocation and cooling-off time.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 207",
+        "Penal Code Cap. 63 s. 208"
+      ],
+      "citedBy": [],
+      "id": "yowana-sebuzukira",
+      "unitId": "criminal",
+      "caseName": "Yowana Sebuzukira v Uganda",
+      "citation": "[1965] EA 684",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1965,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "The appellant killed the deceased following intense provocation in a domestic/community dispute and appealed a murder conviction on the ground that the trial judge failed to properly consider provocation.\n\nArguments:\nAppellant's Argument\nThe sequence of provocative acts deprived him of self-control without cooling time.\nState's Argument\nThe lapse of time and weapon used negated provocation.",
+      "proceduralHistory": "Appeal to the Court of Appeal for Eastern Africa.",
+      "issues": [
+        "How East African courts assess cooling-off time and cumulative provocation under the Penal Code."
+      ],
+      "holding": "The Court of Appeal for Eastern Africa clarified that provocation must be left to the court's full evaluation whenever evidence of sudden loss of control exists.",
+      "ratioDecidendi": "Reinforces ss. 207–208 Penal Code: once provocation is fairly raised by the evidence, the prosecution must disprove it beyond reasonable doubt.\n\nPrinciples Established:\n- Cooling-off period is assessed realistically in light of the accused's emotional state.\n- Burden lies on the prosecution to disprove provocation.\n- Cited across East African Criminal Law textbooks.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 207",
+        "Penal Code Cap. 63 s. 208"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Yowana+Sebuzukira",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Kenyan High Court decision applying Penal Code s. 13(4) intoxication in murder.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 13",
+        "Penal Code Cap. 63 s. 206"
+      ],
+      "citedBy": [],
+      "id": "collins-otieno-obako",
+      "unitId": "criminal",
+      "caseName": "Republic v Collins Otieno Obako",
+      "citation": "[2019] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2019,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "Collins Otieno Obako was charged with murder after a fatal incident involving heavy alcohol consumption. The High Court examined whether intoxication negated malice aforethought under section 13(4) of the Penal Code.\n\nArguments:\nDefence Argument\nHeavy intoxication prevented the accused from forming specific intent to kill or cause grievous harm.\nProsecution Argument\nThe accused's coordinated conduct showed he retained malice aforethought.",
+      "proceduralHistory": "Criminal trial in the High Court of Kenya.",
+      "issues": [
+        "How section 13(4) of the Penal Code applies to intoxication in Kenyan murder trials."
+      ],
+      "holding": "The High Court applied s. 13(4) Penal Code, holding that intoxication is relevant strictly to whether specific intent under s. 206 was formed.",
+      "ratioDecidendi": "Under s. 13(4) Penal Code, if intoxication prevented the accused from forming malice aforethought (specific intent), murder is reduced to manslaughter (basic intent); if the accused still formed intent despite drinking, murder stands.\n\nPrinciples Established:\n- Kenyan application of s. 13(4) Penal Code (mirroring Majewski and Beard).\n- Intoxication never excuses manslaughter (basic intent).\n- Cited in Kenyan Criminal Law Vol. 3.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 13",
+        "Penal Code Cap. 63 s. 206"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Collins+Otieno+Obako",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority on encouragement vs passive presence in aiding and abetting.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "citedBy": [],
+      "id": "wilcox-jeffery",
+      "unitId": "criminal",
+      "caseName": "Wilcox v Jeffery",
+      "citation": "[1951] 1 All ER 464",
+      "court": "King's Bench Divisional Court",
+      "year": 1951,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "American saxophonist Coleman Hawkins was admitted to the UK on condition that he would not take employment. He gave an illegal concert in London. Wilcox, owner of a jazz magazine, met Hawkins at the airport, bought a ticket to the concert, applauded, and wrote a glowing review.\n\nArguments:\nAppellant's (Wilcox's) Argument\nHe was merely a passive spectator in the audience and did not organise the illegal concert.\nCrown's Argument\nBuying a ticket, applauding, and publicising the concert encouraged Hawkins to breach his immigration condition.",
+      "proceduralHistory": "Convicted by magistrate of aiding and abetting; Divisional Court dismissed appeal.",
+      "issues": [
+        "When does presence at an unlawful event cross from passive spectatorship into aiding and abetting?"
+      ],
+      "holding": "Appeal dismissed.\nThe Divisional Court held that:\nWilcox's deliberate attendance as a paying spectator and journalist constituted encouragement and abetting.",
+      "ratioDecidendi": "Lord Goddard CJ distinguished accidental presence from purposeful attendance: by paying for a ticket and cheering, Wilcox encouraged Hawkins to perform illegally. (Compare Coney (1882) on prize-fighting spectators.)\n\nPrinciples Established:\n- Encouragement by paying, cheering, or purposeful presence = abetting (Penal Code s. 20).\n- Contrast with mere accidental/passive presence (Eunice Musenya Ndui v R).",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority that indifference does not excuse knowing assistance in aiding and abetting.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "citedBy": [],
+      "id": "ncb-gamble",
+      "unitId": "criminal",
+      "caseName": "National Coal Board v Gamble",
+      "citation": "[1959] 1 QB 11",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1958,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "A haulier's lorry was loaded with coal at an NCB colliery and weighed by an NCB weighbridge operator, who saw the lorry was overloaded above the legal limit. When the driver said he would take the risk, the operator issued the weighbridge ticket allowing him to drive onto the public road.\n\nArguments:\nAppellants' (NCB's) Argument\nThe weighbridge operator had no desire or purpose to break traffic laws — he was indifferent.\nCrown's Argument\nHe knew the lorry was overloaded and supplied the ticket enabling the unlawful journey.",
+      "proceduralHistory": "NCB convicted of aiding and abetting; Divisional Court dismissed appeal.",
+      "issues": [
+        "Whether an accessory must desire the crime to succeed, or whether knowing assistance with indifference suffices."
+      ],
+      "holding": "Appeal dismissed.\nThe Divisional Court held that:\nKnowing assistance (supplying the ticket/means) with indifference as to whether the crime occurs suffices for aiding and abetting.",
+      "ratioDecidendi": "Devlin J gave the famous example: if one man deliberately sells a gun to another knowing he intends to commit murder, he is guilty of aiding and abetting murder even if he cares only about the price of the gun and wishes no harm.\n\nPrinciples Established:\n- Knowing supply of means + indifference = aiding and abetting (Penal Code s. 20).\n- Motive or personal desire for the crime is irrelevant.\n- Contrast with returning a bailor's own property under legal compulsion.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading authority on aiding and abetting by omission where the accused controls premises or property.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "citedBy": [],
+      "id": "tuck-robson",
+      "unitId": "criminal",
+      "caseName": "Tuck v Robson",
+      "citation": "[1970] 1 WLR 741",
+      "court": "Queen's Bench Divisional Court",
+      "year": 1970,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "A pub licensee saw customers continuing to drink alcohol after closing time, made no real effort to turn them out or stop them, and was convicted of aiding and abetting after-hours drinking.\n\nArguments:\nAppellant's Argument\nHe did nothing active to assist them — he merely failed to stop them.\nCrown's Argument\nAs licensee with legal control of the premises, failing to exercise his authority encouraged the offence.",
+      "proceduralHistory": "Convicted by magistrates; Divisional Court dismissed appeal.",
+      "issues": [
+        "Whether a person with control over premises can be liable as an aider and abettor by omission."
+      ],
+      "holding": "Appeal dismissed.\nThe Divisional Court held that:\nPassive failure to exercise legal control over premises where an offence is occurring constitutes aiding and abetting.",
+      "ratioDecidendi": "Lord Parker CJ held that a licensee or owner who has the right to control what happens on their property and knowingly permits an unlawful act (analogous to Du Cros v Lambourne [1907] where a car owner let a friend drive dangerously) aids and abets by omission.\n\nPrinciples Established:\n- Aiding and abetting can occur by omission when the accused has power and duty to control.\n- Applies to car owners, pub landlords, and supervisors.\n- Key exception to passive presence.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading authority on procuring an offence through an innocent agent.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "citedBy": [],
+      "id": "cogan-leak",
+      "unitId": "criminal",
+      "caseName": "R v Cogan & Leak",
+      "citation": "[1976] QB 217",
+      "court": "Court of Appeal (Criminal Division)",
+      "year": 1975,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Leak terrorised his wife and coerced his drunken friend Cogan into having intercourse with her, telling Cogan that she wanted it and was consenting. Both were convicted of rape, but Cogan's conviction was quashed under DPP v Morgan because he honestly believed she consented.\n\nArguments:\nAppellant's (Leak's) Argument\nBecause Cogan (the physical actor) was acquitted of rape, there was no principal offence for Leak to aid or procure.\nCrown's Argument\nThe actus reus of rape occurred (non-consensual intercourse), and Leak procured it using Cogan as an innocent agent.",
+      "proceduralHistory": "Cogan's conviction quashed; Leak's conviction upheld by the Court of Appeal.",
+      "issues": [
+        "Whether a secondary party who procures an unlawful act can be convicted even if the physical perpetrator is acquitted for lack of mens rea."
+      ],
+      "holding": "Leak's conviction upheld.\nThe Court of Appeal held that:\nThe actus reus had been committed, and Leak procured it through Cogan as an innocent agent.",
+      "ratioDecidendi": "Lawton LJ held that Leak used Cogan's body as an instrument to commit non-consensual intercourse on Leak's wife; Cogan's lack of mens rea did not erase the unlawful actus reus.\n\nPrinciples Established:\n- Doctrine of innocent agency / procuring (Penal Code s. 20(1)(d)).\n- Acquittal of the physical actor for lack of mens rea does not bar convicting the procurer.\n- Contrast with Thornton v Mitchell [1940] where no actus reus occurred at all.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Classic authority contrasting derivative accessory liability (no actus reus) with Cogan & Leak.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "citedBy": [],
+      "id": "thornton-mitchell",
+      "unitId": "criminal",
+      "caseName": "Thornton v Mitchell",
+      "citation": "[1940] 1 All ER 339",
+      "court": "King's Bench Divisional Court",
+      "year": 1940,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "A bus conductor negligently signalled to the bus driver that the road behind was clear while reversing, causing the bus to strike pedestrians. The driver was acquitted of careless driving because he relied reasonably on the conductor, but the conductor was convicted of aiding and abetting careless driving.\n\nArguments:\nAppellant's (Conductor's) Argument\nOne cannot aid and abet an offence that was never committed by any principal.\nCrown's Argument\nThe conductor's negligent signal caused the dangerous reversal.",
+      "proceduralHistory": "Conductor convicted by justices; Divisional Court quashed conviction.",
+      "issues": [
+        "Whether a person can be convicted of aiding and abetting an offence when the principal committed neither actus reus nor mens rea."
+      ],
+      "holding": "Appeal allowed; conviction quashed.\nThe Divisional Court held that:\nSince the driver did not drive carelessly (no actus reus), there was no principal offence to aid and abet.",
+      "ratioDecidendi": "Lord Hewart CJ held that you cannot aid and abet a principal to commit an act that the principal did not commit (unlike Cogan & Leak where the physical actus reus of rape WAS committed).\n\nPrinciples Established:\n- Secondary liability for aiding/abetting requires that the principal's actus reus actually occurred.\n- Contrast directly with R v Cogan & Leak [1976].",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 20"
+      ],
+      "sourceUrl": "https://www.bailii.org/",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "House of Lords authority extending Bainbridge to a known range of contemplated crimes.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 20",
+        "Penal Code Cap. 63 s. 21"
+      ],
+      "citedBy": [],
+      "id": "dpp-maxwell",
+      "unitId": "criminal",
+      "caseName": "DPP for Northern Ireland v Maxwell",
+      "citation": "[1978] 1 WLR 1350",
+      "court": "House of Lords",
+      "year": 1978,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Maxwell, a member of a paramilitary group, was ordered to guide a car of armed men to a remote country pub at night. He did not know whether they intended to shoot people or plant a bomb, though he knew it was a violent terrorist attack. They threw a pipe bomb into the pub.\n\nArguments:\nAppellant's (Maxwell's) Argument\nUnder R v Bainbridge, he had to know the specific type of crime (bombing vs shooting).\nCrown's Argument\nBombing fell squarely within the narrow list of violent attacks Maxwell knew the group was about to carry out.",
+      "proceduralHistory": "Convicted as principal/accessory; House of Lords dismissed appeal.",
+      "issues": [
+        "Whether an accessory is liable when they knew the principal intended one of a range of possible offences."
+      ],
+      "holding": "Appeal dismissed.\nThe House of Lords held that:\nKnowledge that the principal intended to commit one of a limited range of crimes suffices if the crime committed is on that list.",
+      "ratioDecidendi": "Lord Scarman held that guilt should not turn on whether the accessory knew the exact weapon (gun vs bomb) when they knowingly guided terrorists to carry out an attack.\n\nPrinciples Established:\n- Refines R v Bainbridge: knowledge of a narrow 'shopping list' of contemplated offences suffices.\n- Applies to Kenyan Penal Code s. 20 (aiding/enabling) and s. 21 (common intention).",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 20",
+        "Penal Code Cap. 63 s. 21"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1978/4.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Leading House of Lords authority on the elements of unlawful act manslaughter.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 202"
+      ],
+      "citedBy": [],
+      "id": "dpp-newbury",
+      "unitId": "criminal",
+      "caseName": "DPP v Newbury & Jones",
+      "citation": "[1977] AC 500",
+      "court": "House of Lords",
+      "year": 1976,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Two 15-year-old boys pushed a concrete paving slab off a railway bridge onto an oncoming train, striking and killing the guard sitting in the cab. They claimed they did not intend to harm anyone or foresee hitting the guard.\n\nArguments:\nAppellants' Argument\nManslaughter required subjective foresight that throwing the slab might injure someone.\nCrown's Argument\nThrowing a heavy slab off a bridge onto a moving train is an unlawful act that any sober, reasonable person would recognise as dangerous.",
+      "proceduralHistory": "Convicted of manslaughter; Court of Appeal and House of Lords dismissed appeals.",
+      "issues": [
+        "Whether unlawful act manslaughter requires subjective foresight of harm or an objective test of dangerousness."
+      ],
+      "holding": "Appeals dismissed.\nThe House of Lords held that:\nUnlawful act manslaughter requires: (1) an intentional unlawful act, (2) that is objectively dangerous (all sober and reasonable people would recognise it subjects another to risk of some harm), and (3) causes death.",
+      "ratioDecidendi": "Lord Salmon affirmed R v Church [1966] 1 QB 59: the test of dangerousness is objective, not whether the teenage defendants personally realised the risk.\n\nPrinciples Established:\n- 4 elements of unlawful act manslaughter (Penal Code s. 202): intentional act + unlawful + objectively dangerous + causes death.\n- Subjective foresight of harm is NOT required for unlawful act manslaughter (unlike murder under s. 206).",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 202"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1976/3.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Landmark House of Lords authority establishing the test for gross negligence manslaughter.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 202",
+        "Penal Code Cap. 63 s. 218"
+      ],
+      "citedBy": [],
+      "id": "r-adomako",
+      "unitId": "criminal",
+      "caseName": "R v Adomako",
+      "citation": "[1995] 1 AC 171",
+      "court": "House of Lords",
+      "year": 1994,
+      "jurisdiction": "UK",
+      "authorityWeight": "received_common_law",
+      "facts": "Dr John Adomako, an anaesthetist, failed for over six minutes to notice that an oxygen tube had disconnected from a patient during an eye operation, despite alarms sounding and the patient turning blue. The patient suffered cardiac arrest and died.\n\nArguments:\nAppellant's Argument\nNegligence without Caldwell recklessness should not support manslaughter.\nCrown's Argument\nAdomako's failure to notice a disconnected oxygen tube for six minutes was an 'abysmal' gross breach of duty.",
+      "proceduralHistory": "Convicted of manslaughter; Court of Appeal and House of Lords dismissed appeal.",
+      "issues": [
+        "What is the legal test for gross negligence manslaughter?"
+      ],
+      "holding": "Appeal dismissed.\nThe House of Lords established the four-stage test for gross negligence manslaughter.",
+      "ratioDecidendi": "Lord Mackay LC held that the test requires: (1) existence of a duty of care, (2) breach of that duty, (3) that the breach caused death, and (4) that the breach was so 'gross' — having regard to the risk of death — that it deserves criminal punishment.\n\nPrinciples Established:\n- Definitive 4-part test for gross negligence manslaughter (Penal Code s. 202 & s. 218).\n- Applies to doctors, drivers, and anyone owing a duty of care.\n- Ordinary civil carelessness is not enough; negligence must be 'gross' / criminal.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 202",
+        "Penal Code Cap. 63 s. 218"
+      ],
+      "sourceUrl": "https://www.bailii.org/uk/cases/UKHL/1994/6.html",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Early East African authority on intent to cause grievous harm in murder (s. 206(a)).",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 206"
+      ],
+      "citedBy": [],
+      "id": "sukha-singh",
+      "unitId": "criminal",
+      "caseName": "R v Sukha Singh s/o Wazir Singh & Others",
+      "citation": "(1939) 6 EACA 145",
+      "court": "Court of Appeal for Eastern Africa",
+      "year": 1939,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "Sukha Singh and co-accused attacked the deceased in a violent assault inflicting fatal injuries, and contended on appeal that they did not intend to kill.\n\nArguments:\nAppellants' Argument\nThey lacked intent to kill and should only be convicted of manslaughter.\nCrown's Argument\nInflicting severe injuries with dangerous weapons proved malice aforethought (intent to cause grievous harm).",
+      "proceduralHistory": "Appeal to the Court of Appeal for Eastern Africa.",
+      "issues": [
+        "Whether intent to cause grievous harm suffices for murder under the East African Penal Code."
+      ],
+      "holding": "The Court reaffirmed that intent to cause grievous harm satisfies malice aforethought for murder.",
+      "ratioDecidendi": "Under section 206(a) of the Penal Code, malice aforethought is proved by either intent to cause death OR intent to cause grievous harm — the prosecution need not prove a desire to kill.\n\nPrinciples Established:\n- Intent to cause grievous harm (s. 206(a)) is full malice aforethought for murder.\n- Frequently cited in East African Criminal Law alongside R v Tubere.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 206"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Sukha+Singh+1939+EACA",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "East African authority on unlawful act manslaughter.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 202"
+      ],
+      "citedBy": [],
+      "id": "ssentale-uganda",
+      "unitId": "criminal",
+      "caseName": "Ssentale v Uganda",
+      "citation": "[1968] EA 365",
+      "court": "High Court of Uganda / East Africa",
+      "year": 1968,
+      "jurisdiction": "KE",
+      "authorityWeight": "persuasive_comparative",
+      "facts": "The accused struck the deceased during a dispute without intending death or grievous harm, and the deceased died from the resulting injury.\n\nArguments:\nDefence Argument\nDeath was an unforeseen accident because the blow was not intended to be fatal.\nProsecution Argument\nBecause the blow itself was an unlawful assault, causing death made it manslaughter.",
+      "proceduralHistory": "Criminal appeal in East Africa.",
+      "issues": [
+        "Whether an unexpected death resulting from an unlawful non-lethal blow constitutes manslaughter."
+      ],
+      "holding": "Held to be manslaughter (unlawful act causing death).",
+      "ratioDecidendi": "Under East African Penal Codes (Kenya s. 202), causing death by an unlawful act (such as an unlawful assault) is manslaughter even if the accused did not foresee death.\n\nPrinciples Established:\n- Reinforces unlawful act manslaughter under s. 202 Penal Code.\n- Thin-skull / unexpected death from an unlawful blow does not reduce liability below manslaughter.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 202"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=Ssentale+v+Uganda+1968",
+      "lastCheckedAt": "2026-12-26"
+    },
+    {
+      "treatmentStatus": "good_law",
+      "treatmentNote": "Widely cited Kenyan High Court authority stating the 3 ingredients of murder.",
+      "citedAuthorities": [
+        "Penal Code Cap. 63 s. 203",
+        "Penal Code Cap. 63 s. 206"
+      ],
+      "citedBy": [],
+      "id": "john-kimita-mwaniki",
+      "unitId": "criminal",
+      "caseName": "Republic v John Kimita Mwaniki",
+      "citation": "[2011] eKLR",
+      "court": "High Court of Kenya",
+      "year": 2011,
+      "jurisdiction": "KE",
+      "authorityWeight": "binding_kenya",
+      "facts": "John Kimita Mwaniki was tried in the High Court for murder contrary to sections 203 and 204 of the Penal Code. The court set out the canonical three-part framework for Kenyan murder trials.\n\nArguments:\nDefence Argument\nThe prosecution failed to prove all three mandatory ingredients beyond reasonable doubt.\nProsecution Argument\nMedical and eyewitness evidence proved death, unlawful act by the accused, and malice aforethought.",
+      "proceduralHistory": "Murder trial in the High Court of Kenya.",
+      "issues": [
+        "What are the three mandatory ingredients the prosecution must prove in every murder trial in Kenya?"
+      ],
+      "holding": "The High Court restated that:\nEvery murder prosecution requires proof beyond reasonable doubt of (1) the fact and cause of death, (2) actus reus by the accused, and (3) malice aforethought under s. 206.",
+      "ratioDecidendi": "Synthesising Kenyan Penal Code ss. 203, 204, and 206 with Anthony Ndegwa Ngari v R and Tubere, the High Court confirmed that failure to prove any one of the three ingredients is fatal to a murder charge.\n\nPrinciples Established:\n- The 3 mandatory elements of murder in Kenya: (1) death & cause, (2) unlawful act/omission by accused, (3) malice aforethought (s. 206).\n- Standard of proof for all three is beyond reasonable doubt.\n- Widely cited template in Kenyan High Court murder judgments.",
+      "statutesAndCasesCited": [
+        "Penal Code Cap. 63 s. 203",
+        "Penal Code Cap. 63 s. 206"
+      ],
+      "sourceUrl": "https://new.kenyalaw.org/search/?q=John+Kimita+Mwaniki",
+      "lastCheckedAt": "2026-12-26"
     }
   ],
   "graphNodes": [
@@ -48218,6 +49770,18 @@
             {
               "id": "mohamed-abdow",
               "label": "R v Mohamed Abdow"
+            },
+            {
+              "id": "knuller-dpp",
+              "label": "Knuller v DPP [1973]"
+            },
+            {
+              "id": "kelly-kases-bunjika",
+              "label": "Kelly Kases Bunjika v DPP [2020]"
+            },
+            {
+              "id": "mary-kinya-rukwaru",
+              "label": "Mary Kinya Rukwaru v ODPP [2016]"
             }
           ]
         },
@@ -48286,6 +49850,22 @@
             {
               "id": "adhiambo-oneya",
               "label": "R v Getrude Oneya"
+            },
+            {
+              "id": "gibbons-proctor",
+              "label": "R v Gibbons & Proctor"
+            },
+            {
+              "id": "santa-bermudez",
+              "label": "DPP v Santa-Bermudez [2003]"
+            },
+            {
+              "id": "winzar",
+              "label": "Winzar v Chief Constable of Kent"
+            },
+            {
+              "id": "r-pittwood",
+              "label": "R v Pittwood"
             }
           ]
         },
@@ -48346,6 +49926,22 @@
             {
               "id": "taj-din",
               "label": "Taj Din v Rex"
+            },
+            {
+              "id": "r-caldwell",
+              "label": "MPC v Caldwell [1982]"
+            },
+            {
+              "id": "dpp-morgan",
+              "label": "DPP v Morgan [1976]"
+            },
+            {
+              "id": "r-kingston",
+              "label": "R v Kingston [1994]"
+            },
+            {
+              "id": "sherras-de-rutzen",
+              "label": "Sherras v De Rutzen [1895]"
             }
           ]
         },
@@ -48426,6 +50022,38 @@
             {
               "id": "musa-r",
               "label": "Musa & Others v R"
+            },
+            {
+              "id": "r-windle",
+              "label": "R v Windle [1952]"
+            },
+            {
+              "id": "dpp-beard",
+              "label": "DPP v Beard [1920]"
+            },
+            {
+              "id": "lynch-dpp",
+              "label": "Lynch v DPP [1975]"
+            },
+            {
+              "id": "r-willer",
+              "label": "R v Willer"
+            },
+            {
+              "id": "southwark-williams",
+              "label": "Southwark LBC v Williams [1971]"
+            },
+            {
+              "id": "r-kumwaka",
+              "label": "R v Kumwaka"
+            },
+            {
+              "id": "yowana-sebuzukira",
+              "label": "Yowana Sebuzukira v Uganda [1965]"
+            },
+            {
+              "id": "collins-otieno-obako",
+              "label": "R v Collins Obako [2019]"
             }
           ]
         },
@@ -48466,6 +50094,30 @@
             {
               "id": "mukundi-thiongo",
               "label": "Mukundi Thiong'o v R"
+            },
+            {
+              "id": "wilcox-jeffery",
+              "label": "Wilcox v Jeffery [1951]"
+            },
+            {
+              "id": "ncb-gamble",
+              "label": "NCB v Gamble [1959]"
+            },
+            {
+              "id": "tuck-robson",
+              "label": "Tuck v Robson [1970]"
+            },
+            {
+              "id": "cogan-leak",
+              "label": "R v Cogan & Leak [1976]"
+            },
+            {
+              "id": "thornton-mitchell",
+              "label": "Thornton v Mitchell [1940]"
+            },
+            {
+              "id": "dpp-maxwell",
+              "label": "DPP (NI) v Maxwell [1978]"
             }
           ]
         },
@@ -48534,11 +50186,31 @@
             {
               "id": "kuria-wagachira",
               "label": "Kuria Wagachira v R"
+            },
+            {
+              "id": "dpp-newbury",
+              "label": "DPP v Newbury & Jones [1977]"
+            },
+            {
+              "id": "r-adomako",
+              "label": "R v Adomako [1995]"
+            },
+            {
+              "id": "sukha-singh",
+              "label": "R v Sukha Singh"
+            },
+            {
+              "id": "ssentale-uganda",
+              "label": "Ssentale v Uganda [1968]"
+            },
+            {
+              "id": "john-kimita-mwaniki",
+              "label": "R v John Kimita Mwaniki [2011]"
             }
           ]
         }
       ],
-      "documentCount": 76
+      "documentCount": 106
     }
   ],
   "topics": [
