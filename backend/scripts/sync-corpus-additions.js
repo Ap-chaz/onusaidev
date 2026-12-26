@@ -74,12 +74,21 @@ async function main() {
     let insertedSources = 0;
 
     for (const s of raw.sources ?? []) {
-      if (existingSources.has(s.id)) continue;
+      const isNew = !existingSources.has(s.id);
+      if (!isNew && s.unitId !== "criminal") continue;
       const { jurisdiction, authorityWeight } = inferJurisdictionAndWeight(s);
       await pool.execute(
-        `INSERT IGNORE INTO legal_sources
+        `INSERT INTO legal_sources
           (id, title, short_label, unit_id, source_type, citation, court, jurisdiction, authority_weight, doc_year, paragraph_ref, excerpt, source_url, treatment_status, treatment_note, principle, ratio, section_ref, verified, review_status, last_checked_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title), short_label = VALUES(short_label), citation = VALUES(citation), court = VALUES(court),
+           jurisdiction = VALUES(jurisdiction), authority_weight = VALUES(authority_weight),
+           doc_year = VALUES(doc_year), paragraph_ref = VALUES(paragraph_ref), excerpt = VALUES(excerpt),
+           source_url = VALUES(source_url), treatment_status = VALUES(treatment_status),
+           treatment_note = VALUES(treatment_note), principle = VALUES(principle),
+           ratio = VALUES(ratio), section_ref = VALUES(section_ref),
+           last_checked_at = VALUES(last_checked_at)`,
         [
           s.id,
           s.title,
@@ -104,7 +113,7 @@ async function main() {
           s.lastCheckedAt ?? raw.checked,
         ],
       );
-      insertedSources += 1;
+      if (isNew) insertedSources += 1;
     }
 
     const [existingTopicRows] = await pool.query("SELECT id FROM study_topics");
@@ -136,12 +145,21 @@ async function main() {
     let insertedBriefs = 0;
 
     for (const b of raw.briefs ?? []) {
-      if (existingBriefs.has(b.id)) continue;
+      const isNew = !existingBriefs.has(b.id);
+      if (!isNew && b.unitId !== "criminal") continue;
       const { jurisdiction, authorityWeight } = inferJurisdictionAndWeight(b);
       await pool.execute(
-        `INSERT IGNORE INTO case_briefs
+        `INSERT INTO case_briefs
           (id, case_name, citation, court, jurisdiction, authority_weight, doc_year, unit_id, facts, procedural_history, issues_json, holding, ratio_decidendi, statutes_cited_json, source_url, treatment_status, treatment_note, last_checked_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           case_name = VALUES(case_name), citation = VALUES(citation), court = VALUES(court),
+           jurisdiction = VALUES(jurisdiction), authority_weight = VALUES(authority_weight),
+           doc_year = VALUES(doc_year), facts = VALUES(facts), procedural_history = VALUES(procedural_history),
+           issues_json = VALUES(issues_json), holding = VALUES(holding), ratio_decidendi = VALUES(ratio_decidendi),
+           statutes_cited_json = VALUES(statutes_cited_json), source_url = VALUES(source_url),
+           treatment_status = VALUES(treatment_status), treatment_note = VALUES(treatment_note),
+           last_checked_at = VALUES(last_checked_at)`,
         [
           b.id,
           b.caseName,
@@ -163,7 +181,7 @@ async function main() {
           b.lastCheckedAt ?? raw.checked,
         ],
       );
-      insertedBriefs += 1;
+      if (isNew) insertedBriefs += 1;
     }
 
     console.log(
