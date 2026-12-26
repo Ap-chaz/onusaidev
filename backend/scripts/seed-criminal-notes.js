@@ -89,7 +89,7 @@ async function main() {
         const storageKey = `library/official/criminal-law/${target.institution_id.slice(0, 8)}-${sha256.slice(0, 12)}-${note.filename}`;
         await storage.putPdf({ key: storageKey, buffer, mimeType: "application/pdf" });
 
-        const created = await materialRepo.createMaterial({
+        const created = await materialRepo.createMaterialWithVersion({
           material: {
             title: note.title,
             description: note.description,
