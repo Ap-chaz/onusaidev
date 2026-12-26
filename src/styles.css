@@ -4112,11 +4112,13 @@ form label textarea::placeholder {
   display: none;
   width: 100%;
 }
+.segmented .unit-selector-trigger,
 .unit-selector-trigger {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  text-align: left;
   gap: 8px;
 }
 .unit-selector-pills .unit-selector-trigger {
@@ -4139,8 +4141,9 @@ form label textarea::placeholder {
 .unit-selector-menu {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  left: auto;
   right: 0;
+  min-width: 240px;
   z-index: 40;
   background: var(--paper);
   border: 1px solid var(--border);
@@ -4149,9 +4152,13 @@ form label textarea::placeholder {
   padding: 6px;
   display: grid;
   gap: 2px;
-  max-height: 300px;
+  max-height: 360px;
   overflow-y: auto;
 }
+.unit-menu-mobile-only {
+  display: none;
+}
+.segmented .unit-menu-item,
 .unit-menu-item {
   width: 100%;
   text-align: left;
@@ -4163,7 +4170,7 @@ form label textarea::placeholder {
   background: transparent;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 .unit-menu-item:hover {
   background: var(--muted);
@@ -4178,6 +4185,15 @@ form label textarea::placeholder {
   }
   .unit-selector-dropdown {
     display: block;
+  }
+  .unit-selector-menu {
+    left: 0;
+    right: 0;
+    min-width: 0;
+  }
+  .segmented .unit-menu-mobile-only,
+  .unit-menu-mobile-only {
+    display: flex;
   }
   .unit-selector.segmented.unit-seg {
     width: 100%;

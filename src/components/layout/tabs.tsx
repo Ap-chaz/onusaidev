@@ -87,31 +87,6 @@ export function UnitSelector({
           <span>{activeUnit ? activeUnit.label : allLabel}</span>
           <ChevronDown size={14} className={open ? "unit-chevron open" : "unit-chevron"} />
         </button>
-        {open && (
-          <div className="unit-selector-menu" role="listbox" aria-label={label}>
-            <button
-              type="button"
-              role="option"
-              aria-selected={value === "all"}
-              className={value === "all" ? "unit-menu-item selected" : "unit-menu-item"}
-              onClick={() => pick("all")}
-            >
-              {allLabel}
-            </button>
-            {units.map((u) => (
-              <button
-                type="button"
-                key={u.id}
-                role="option"
-                aria-selected={value === u.id}
-                className={value === u.id ? "unit-menu-item selected" : "unit-menu-item"}
-                onClick={() => pick(u.id)}
-              >
-                {u.label}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
       <div className="unit-selector-inline">
         <button
@@ -146,6 +121,43 @@ export function UnitSelector({
           </div>
         )}
       </div>
+      {open && (
+        <div className="unit-selector-menu" role="listbox" aria-label={label}>
+          <button
+            type="button"
+            role="option"
+            aria-selected={value === "all"}
+            className={value === "all" ? "unit-menu-item unit-menu-mobile-only selected" : "unit-menu-item unit-menu-mobile-only"}
+            onClick={() => pick("all")}
+          >
+            {allLabel}
+          </button>
+          {primary.map((u) => (
+            <button
+              type="button"
+              key={u.id}
+              role="option"
+              aria-selected={value === u.id}
+              className={value === u.id ? "unit-menu-item unit-menu-mobile-only selected" : "unit-menu-item unit-menu-mobile-only"}
+              onClick={() => pick(u.id)}
+            >
+              {u.label}
+            </button>
+          ))}
+          {surplus.map((u) => (
+            <button
+              type="button"
+              key={u.id}
+              role="option"
+              aria-selected={value === u.id}
+              className={value === u.id ? "unit-menu-item selected" : "unit-menu-item"}
+              onClick={() => pick(u.id)}
+            >
+              {u.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
