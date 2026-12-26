@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,101 +42,119 @@ async function main() {
   const lecRepo = createLecturerRepository(pool);
 
   try {
-    const [llbUnits] = await pool.query(
-      `SELECT i.id AS institution_id, i.name AS institution_name,
-              p.id AS programme_id, y.id AS year_id, s.id AS semester_id, u.id AS unit_id
+    const [[anchorUnit]] = await pool.query(
+      `SELECT i.id AS institution_id, p.id AS programme_id, y.id AS year_id, s.id AS semester_id, u.id AS unit_id
        FROM institutions i
        JOIN academic_programmes p ON p.institution_id = i.id AND p.award_level = 'LLB'
        JOIN academic_years y ON y.programme_id = p.id AND y.year_number = 1
        JOIN semesters s ON s.year_id = y.id AND s.semester_number = 2
        JOIN units u ON u.semester_id = s.id AND u.code = 'LLB112'
-       ORDER BY i.name ASC`,
+       ORDER BY (i.slug = 'uon-parklands') DESC, i.name ASC
+       LIMIT 1`,
     );
 
-    if (llbUnits.length === 0) {
-      console.log("[seed-criminal-notes] No LLB112 units found.");
+    if (!anchorUnit) {
+      console.log("[seed-criminal-notes] No LLB112 unit found.");
       return;
     }
 
+    let keptCount = 0;
+    let deletedDuplicates = 0;
+    let deletedObjects = 0;
     let createdCount = 0;
-    let indexedCount = 0;
+    let indexedChunks = 0;
 
     for (const note of CRIMINAL_NOTES) {
+      // Find all existing materials with this title (including any previously duplicated per-school rows)
+      const [existingRows] = await pool.execute(
+        `SELECT m.id, mv.file_object_id, fo.storage_key,
+                (SELECT COUNT(*) FROM lecturer_document_chunks c WHERE c.document_id = m.id) AS chunk_cnt
+         FROM materials m
+         LEFT JOIN material_versions mv ON mv.id = m.current_version_id
+         LEFT JOIN file_objects fo ON fo.id = mv.file_object_id
+         WHERE m.title = ? AND m.deleted_at IS NULL
+         ORDER BY chunk_cnt DESC, m.created_at ASC`,
+        [note.title],
+      );
+
+      if (existingRows.length > 0) {
+        const keeper = existingRows[0];
+        await pool.execute(
+          `UPDATE materials SET shared_unit_code = 'LLB112' WHERE id = ?`,
+          [keeper.id],
+        );
+        keptCount += 1;
+
+        for (const dup of existingRows.slice(1)) {
+          await pool.execute(`DELETE FROM materials WHERE id = ?`, [dup.id]);
+          deletedDuplicates += 1;
+          if (dup.file_object_id && dup.file_object_id !== keeper.file_object_id) {
+            await pool.execute(`DELETE FROM file_objects WHERE id = ?`, [dup.file_object_id]);
+          }
+          if (dup.storage_key && dup.storage_key !== keeper.storage_key) {
+            try {
+              await storage.deleteObject(dup.storage_key);
+              deletedObjects += 1;
+            } catch (err) {
+              logger.warn({ err, key: dup.storage_key }, "Failed to delete duplicate R2 object");
+            }
+          }
+        }
+        continue;
+      }
+
+      // Fresh creation: upload once, create 1 shared material row
       const filePath = path.join(dataDir, note.filename);
       const buffer = fs.readFileSync(filePath);
       const sha256 = createHash("sha256").update(buffer).digest("hex");
+      const storageKey = `library/official/criminal-law/${sha256.slice(0, 16)}-${note.filename}`;
+      await storage.putPdf({ key: storageKey, buffer, mimeType: "application/pdf" });
 
-      // Check if chunks already exist for this sha256
-      const [[existingChunkRow]] = await pool.execute(
-        `SELECT c.document_id
-         FROM lecturer_document_chunks c
-         JOIN materials m ON m.id = c.document_id
-         JOIN material_versions mv ON mv.id = m.current_version_id
-         JOIN file_objects fo ON fo.id = mv.file_object_id
-         WHERE fo.sha256 = ? AND m.status = 'PUBLISHED' AND m.review_status = 'APPROVED' AND m.deleted_at IS NULL
-         LIMIT 1`,
-        [sha256],
-      );
-      let indexedDocId = existingChunkRow?.document_id ?? null;
+      const created = await materialRepo.createMaterialWithVersion({
+        material: {
+          title: note.title,
+          description: note.description,
+          institutionId: anchorUnit.institution_id,
+          programmeId: anchorUnit.programme_id,
+          yearId: anchorUnit.year_id,
+          semesterId: anchorUnit.semester_id,
+          unitId: anchorUnit.unit_id,
+          sharedUnitCode: "LLB112",
+          category: note.category,
+          accessLevel: "FREE",
+          status: "PUBLISHED",
+          reviewStatus: "APPROVED",
+          uploaderRole: "ADMIN",
+          indexingStatus: "INDEXED",
+          lectureDate: null,
+          createdBy: null,
+          publishedAt: new Date(),
+        },
+        fileObject: {
+          storageKey,
+          originalFilename: note.filename,
+          mimeType: "application/pdf",
+          byteSize: buffer.length,
+          sha256,
+          scanStatus: "CLEAN",
+          quarantined: false,
+          scanDetail: "Seeded official Criminal Law material",
+          uploadedBy: null,
+        },
+      });
+      createdCount += 1;
 
-      for (const target of llbUnits) {
-        const [[existingMat]] = await pool.execute(
-          `SELECT id FROM materials WHERE unit_id = ? AND title = ? AND deleted_at IS NULL LIMIT 1`,
-          [target.unit_id, note.title],
-        );
-        if (existingMat) continue;
-
-        const storageKey = `library/official/criminal-law/${target.institution_id.slice(0, 8)}-${sha256.slice(0, 12)}-${note.filename}`;
-        await storage.putPdf({ key: storageKey, buffer, mimeType: "application/pdf" });
-
-        const created = await materialRepo.createMaterialWithVersion({
-          material: {
-            title: note.title,
-            description: note.description,
-            institutionId: target.institution_id,
-            programmeId: target.programme_id,
-            yearId: target.year_id,
-            semesterId: target.semester_id,
-            unitId: target.unit_id,
-            category: note.category,
-            accessLevel: "FREE",
-            status: "PUBLISHED",
-            reviewStatus: "APPROVED",
-            uploaderRole: "ADMIN",
-            indexingStatus: "INDEXED",
-            lectureDate: null,
-            createdBy: null,
-            publishedAt: new Date(),
-          },
-          fileObject: {
-            storageKey,
-            originalFilename: note.filename,
-            mimeType: "application/pdf",
-            byteSize: buffer.length,
-            sha256,
-            scanStatus: "CLEAN",
-            quarantined: false,
-            scanDetail: "Seeded official Criminal Law material",
-            uploadedBy: null,
-          },
-        });
-        createdCount += 1;
-
-        if (!indexedDocId) {
-          const res = await indexPdfForCorpus({
-            lecRepo,
-            documentId: created.id,
-            sourceFile: note.filename,
-            buffer,
-          });
-          indexedDocId = created.id;
-          indexedCount += res.chunkCount ?? 0;
-        }
-      }
+      const res = await indexPdfForCorpus({
+        lecRepo,
+        documentId: created.id,
+        sourceFile: note.filename,
+        buffer,
+      });
+      indexedChunks += res.chunkCount ?? 0;
     }
 
     console.log(
-      `[seed-criminal-notes] LLB112 schools=${llbUnits.length}, created=${createdCount}, indexedChunks=${indexedCount}`,
+      `[seed-criminal-notes] kept=${keptCount}, created=${createdCount}, deletedDuplicates=${deletedDuplicates}, deletedObjects=${deletedObjects}, indexedChunks=${indexedChunks}`,
     );
   } finally {
     await pool.end();

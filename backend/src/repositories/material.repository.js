@@ -9,6 +9,7 @@ const UPDATABLE = Object.freeze({
   yearId: "year_id",
   semesterId: "semester_id",
   unitId: "unit_id",
+  sharedUnitCode: "shared_unit_code",
   category: "category",
   accessLevel: "access_level",
   status: "status",
@@ -48,6 +49,7 @@ function materialRow(row) {
     yearId: row.year_id,
     semesterId: row.semester_id,
     unitId: row.unit_id,
+    sharedUnitCode: row.shared_unit_code ?? null,
     category: row.category,
     accessLevel: row.access_level,
     status: row.status,
@@ -158,24 +160,52 @@ function buildMaterialFilters(filters = {}) {
     values.push(filters.createdBy);
   }
   if (filters.institutionId) {
-    clauses.push("m.institution_id = ?");
-    values.push(filters.institutionId);
+    clauses.push(
+      `(m.institution_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
+         SELECT 1 FROM units su
+         JOIN semesters ss ON ss.id = su.semester_id
+         JOIN academic_years sy ON sy.id = ss.year_id
+         JOIN academic_programmes sp ON sp.id = sy.programme_id
+         WHERE su.code = m.shared_unit_code AND sp.institution_id = ?
+       )))`,
+    );
+    values.push(filters.institutionId, filters.institutionId);
   }
   if (filters.programmeId) {
-    clauses.push("m.programme_id = ?");
-    values.push(filters.programmeId);
+    clauses.push(
+      `(m.programme_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
+         SELECT 1 FROM units su
+         JOIN semesters ss ON ss.id = su.semester_id
+         JOIN academic_years sy ON sy.id = ss.year_id
+         WHERE su.code = m.shared_unit_code AND sy.programme_id = ?
+       )))`,
+    );
+    values.push(filters.programmeId, filters.programmeId);
   }
   if (filters.yearId) {
-    clauses.push("m.year_id = ?");
-    values.push(filters.yearId);
+    clauses.push(
+      `(m.year_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
+         SELECT 1 FROM units su
+         JOIN semesters ss ON ss.id = su.semester_id
+         WHERE su.code = m.shared_unit_code AND ss.year_id = ?
+       )))`,
+    );
+    values.push(filters.yearId, filters.yearId);
   }
   if (filters.semesterId) {
-    clauses.push("m.semester_id = ?");
-    values.push(filters.semesterId);
+    clauses.push(
+      `(m.semester_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
+         SELECT 1 FROM units su
+         WHERE su.code = m.shared_unit_code AND su.semester_id = ?
+       )))`,
+    );
+    values.push(filters.semesterId, filters.semesterId);
   }
   if (filters.unitId) {
-    clauses.push("m.unit_id = ?");
-    values.push(filters.unitId);
+    clauses.push(
+      `(m.unit_id = ? OR (m.shared_unit_code IS NOT NULL AND m.shared_unit_code = (SELECT code FROM units WHERE id = ? LIMIT 1)))`,
+    );
+    values.push(filters.unitId, filters.unitId);
   }
   if (filters.category) {
     clauses.push("m.category = ?");
@@ -299,10 +329,10 @@ export function createMaterialRepository(pool) {
 
         await conn.execute(
           `INSERT INTO materials
-           (id, title, description, institution_id, programme_id, year_id, semester_id, unit_id,
+           (id, title, description, institution_id, programme_id, year_id, semester_id, unit_id, shared_unit_code,
             category, access_level, status, review_status, uploader_role, indexing_status,
             lecture_date, current_version_id, created_by, published_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             materialId,
             material.title,
@@ -312,6 +342,7 @@ export function createMaterialRepository(pool) {
             material.yearId,
             material.semesterId,
             material.unitId,
+            material.sharedUnitCode ?? null,
             material.category,
             material.accessLevel,
             material.status,

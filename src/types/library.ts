@@ -77,6 +77,7 @@ export interface LearningMaterial {
   yearId: string;
   semesterId: string;
   unitId: string;
+  sharedUnitCode?: string | null;
   category: MaterialCategory;
   access: MaterialAccess;
   status: PublicationStatus;
@@ -123,6 +124,7 @@ export interface StudentUploadMaterialRequest {
   title: string;
   description: string;
   unitId: string;
+  sharedUnitCode?: string | null;
   category: MaterialCategory;
   lectureDate?: string;
   rawFile: File;
@@ -135,6 +137,7 @@ export interface UploadMaterialRequest {
   yearId: string;
   semesterId: string;
   unitId: string;
+  sharedUnitCode?: string | null;
   category: MaterialCategory;
   access: MaterialAccess;
   status: PublicationStatus;

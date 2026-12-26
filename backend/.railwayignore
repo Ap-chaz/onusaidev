@@ -1,0 +1,3 @@
+database/seeds/data/criminal-law/
+node_modules/
+.env

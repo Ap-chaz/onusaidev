@@ -171,12 +171,20 @@ export function VaultHome({
     filters.category !== "all" ||
     filters.access !== "all";
 
+  const scopedUnitCodes = useMemo(
+    () => new Set(scopedUnits.map((u) => u.code)),
+    [scopedUnits],
+  );
   const matching = useMemo(() => {
     return (materials.data ?? []).filter((material) => {
+      const sharedMatch = Boolean(
+        material.sharedUnitCode && scopedUnitCodes.has(material.sharedUnitCode),
+      );
       if (
         activeInstitutionId !== "all" &&
         material.institutionId &&
-        material.institutionId !== activeInstitutionId
+        material.institutionId !== activeInstitutionId &&
+        !sharedMatch
       ) {
         return false;
       }
@@ -185,23 +193,27 @@ export function VaultHome({
           `${material.title} ${unitName(material.unitId)} ${categoryLabel(material.category)} ${material.lectureDate ?? ""} ${material.description}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
-      if (filters.programmeId !== "all" && material.programmeId !== filters.programmeId)
+      if (filters.programmeId !== "all" && material.programmeId !== filters.programmeId && !sharedMatch)
         return false;
-      if (filters.yearId !== "all" && material.yearId !== filters.yearId) return false;
-      if (filters.semesterId !== "all" && material.semesterId !== filters.semesterId) return false;
+      if (filters.yearId !== "all" && material.yearId !== filters.yearId && !sharedMatch) return false;
+      if (filters.semesterId !== "all" && material.semesterId !== filters.semesterId && !sharedMatch)
+        return false;
       if (filters.category !== "all" && material.category !== filters.category) return false;
       if (filters.access !== "all" && material.access !== filters.access) return false;
       return true;
     });
-  }, [materials.data, filters, query, unitName]);
+  }, [materials.data, filters, query, unitName, activeInstitutionId, scopedUnitCodes]);
 
   const published = materials.data ?? [];
   const scopedPublished = useMemo(() => {
     if (activeInstitutionId === "all") return published;
     return published.filter(
-      (m) => !m.institutionId || m.institutionId === activeInstitutionId,
+      (m) =>
+        !m.institutionId ||
+        m.institutionId === activeInstitutionId ||
+        Boolean(m.sharedUnitCode && scopedUnitCodes.has(m.sharedUnitCode)),
     );
-  }, [published, activeInstitutionId]);
+  }, [published, activeInstitutionId, scopedUnitCodes]);
   const institutionName = useCallback(
     (id?: string) => (id ? institutions.data?.find((i) => i.id === id)?.name : undefined),
     [institutions.data],
@@ -605,7 +617,11 @@ export function VaultHome({
                             </span>
                             <div className="vault-shelf-units">
                               {row.units.map((unit) => {
-                                const count = published.filter((m) => m.unitId === unit.id).length;
+                                const count = published.filter(
+                                  (m) =>
+                                    m.unitId === unit.id ||
+                                    Boolean(m.sharedUnitCode && m.sharedUnitCode === unit.code),
+                                ).length;
                                 return (
                                   <button
                                     key={unit.id}
