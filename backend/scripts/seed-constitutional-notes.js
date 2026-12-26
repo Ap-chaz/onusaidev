@@ -73,7 +73,7 @@ async function main() {
        FROM units u
        JOIN semesters s ON s.id = u.semester_id
        JOIN academic_years y ON y.id = s.year_id
-       JOIN programmes p ON p.id = y.programme_id
+       JOIN academic_programmes p ON p.id = y.programme_id
        JOIN institutions i ON i.id = p.institution_id
        WHERE i.slug = 'kenyatta-university'
          AND u.code = ?
