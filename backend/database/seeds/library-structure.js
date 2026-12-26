@@ -242,6 +242,19 @@ async function main() {
     const [semRows] = await pool.query("SELECT id, year_id, semester_number FROM semesters");
     const yearById = new Map(yearRows.map((y) => [y.id, y]));
 
+    const jkuatId = instBySlug.get("jkuat-karen-campus") ?? instByKey.get("jkuat karen campus");
+    if (jkuatId) {
+      await pool.execute(
+        `DELETE u FROM units u
+         JOIN semesters s ON s.id = u.semester_id
+         JOIN academic_years y ON y.id = s.year_id
+         JOIN academic_programmes p ON p.id = y.programme_id
+         WHERE p.institution_id = ? AND u.code = 'LLB106'
+           AND NOT EXISTS (SELECT 1 FROM materials m WHERE m.unit_id = u.id)`,
+        [jkuatId],
+      );
+    }
+
     const unitValues = [];
     for (const sem of semRows) {
       const yr = yearById.get(sem.year_id);
@@ -249,6 +262,7 @@ async function main() {
       if (!yr || !prog) continue;
       const catalog = prog.award_level === "KSL" ? KSL_ATP_UNITS : LLB_UNITS;
       for (const u of catalog) {
+        if (jkuatId && prog.institution_id === jkuatId && u.code === "LLB106") continue;
         if (u.year === Number(yr.year_number) && u.semester === Number(sem.semester_number)) {
           unitValues.push([randomUUID(), sem.id, u.code, u.title]);
         }
