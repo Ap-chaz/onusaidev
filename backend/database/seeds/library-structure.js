@@ -255,15 +255,58 @@ async function main() {
       );
     }
 
+    const kuId = instBySlug.get("kenyatta-university") ?? instByKey.get("kenyatta university");
+    const uonId = instBySlug.get("uon-parklands") ?? instByKey.get("uon parklands");
+    const sem1ByInst = new Map();
+    for (const sem of semRows) {
+      const yr = yearById.get(sem.year_id);
+      const prog = yr ? progById.get(yr.programme_id) : null;
+      if (yr && prog && Number(yr.year_number) === 1 && Number(sem.semester_number) === 1) {
+        sem1ByInst.set(prog.institution_id, sem.id);
+      }
+    }
+
+    // KU and UoN take Criminal Law (LLB112) and Legal Research (LLB106) at 1.1, not 1.2
+    for (const instId of [kuId, uonId].filter(Boolean)) {
+      const sem1Id = sem1ByInst.get(instId);
+      if (sem1Id) {
+        await pool.execute(
+          `UPDATE units u
+           JOIN semesters s ON s.id = u.semester_id
+           JOIN academic_years y ON y.id = s.year_id
+           JOIN academic_programmes p ON p.id = y.programme_id
+           SET u.semester_id = ?
+           WHERE p.institution_id = ? AND u.code = 'LLB112'
+             AND NOT EXISTS (
+               SELECT 1 FROM (SELECT id, semester_id, code FROM units) u2
+               WHERE u2.semester_id = ? AND u2.code = 'LLB112'
+             )`,
+          [sem1Id, instId, sem1Id],
+        );
+      }
+      await pool.execute(
+        `DELETE u FROM units u
+         JOIN semesters s ON s.id = u.semester_id
+         JOIN academic_years y ON y.id = s.year_id
+         JOIN academic_programmes p ON p.id = y.programme_id
+         WHERE p.institution_id = ? AND u.code = 'LLB115'
+           AND NOT EXISTS (SELECT 1 FROM materials m WHERE m.unit_id = u.id)`,
+        [instId],
+      );
+    }
+
     const unitValues = [];
     for (const sem of semRows) {
       const yr = yearById.get(sem.year_id);
       const prog = yr ? progById.get(yr.programme_id) : null;
       if (!yr || !prog) continue;
+      const isKuOrUon = (kuId && prog.institution_id === kuId) || (uonId && prog.institution_id === uonId);
       const catalog = prog.award_level === "KSL" ? KSL_ATP_UNITS : LLB_UNITS;
       for (const u of catalog) {
         if (jkuatId && prog.institution_id === jkuatId && u.code === "LLB106") continue;
-        if (u.year === Number(yr.year_number) && u.semester === Number(sem.semester_number)) {
+        if (isKuOrUon && u.code === "LLB115") continue;
+        const targetSemester = isKuOrUon && u.code === "LLB112" ? 1 : u.semester;
+        if (u.year === Number(yr.year_number) && targetSemester === Number(sem.semester_number)) {
           unitValues.push([randomUUID(), sem.id, u.code, u.title]);
         }
       }
