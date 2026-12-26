@@ -24,7 +24,6 @@ import { modes, sessionQuery, unitQuery } from "@/lib/onus";
 import type { ChatMessage, FlagAnswerRequest, SourceCitation, TutorMode } from "@/types/api";
 import { useAuth } from "./auth";
 import { Mark, Modal } from "./common";
-import { UnitSelector } from "./layout/tabs";
 import { usePrefs } from "./prefs";
 import { ReviewedBadge, SourceCard } from "./tutor/source-card";
 import { appendTranscript, VoiceMicButton } from "./ui/voice-input";
@@ -36,7 +35,6 @@ const UNIT_OPTIONS = [
   { id: "social-foundations", name: "Social Foundations of Law" },
   { id: "constitutional", name: "Constitutional Law" },
   { id: "legal-systems", name: "Legal Systems and Methods" },
-  { id: "criminal", name: "Criminal Law" },
 ];
 const UNIT_ORDER = new Map(UNIT_OPTIONS.map((u, idx) => [u.id, idx]));
 const unitLabel = (id?: string) => UNIT_OPTIONS.find((u) => u.id === id)?.name ?? "Law";
@@ -252,13 +250,6 @@ const suggestions = [
     unit: "torts",
   },
   {
-    icon: Scale,
-    title: "Malice Aforethought & Causation",
-    description: "Tubere factors, Nzuki, and Penal Code s.213 causation",
-    q: "Explain malice aforethought under section 206 of the Penal Code using R v Tubere and Nzuki v R",
-    unit: "criminal",
-  },
-  {
     icon: ShieldQuestion,
     title: "What if there’s no verified source?",
     description: "Try an imaginary case. See an honest “Not Found”.",
@@ -362,18 +353,23 @@ export function TutorHome({
   const visibleUnits = llb1Units.length ? llb1Units : units;
   return (
     <div className="tutor-home">
-      <UnitSelector
-        units={visibleUnits.map((u) => ({ id: u.id, label: u.name }))}
-        value={filter}
-        onChange={(id) => {
-          setFilter(id);
-          if (id !== "all") setUnit(id);
-        }}
-        allLabel={t("tutor.allunits")}
-        label="Filter starter prompts by unit"
-        inlineCount={3}
-        variant="pills"
-      />
+      <div className="unit-filter">
+        <button className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>
+          {t("tutor.allunits")}
+        </button>
+        {visibleUnits.map((u) => (
+          <button
+            key={u.id}
+            className={filter === u.id ? "selected" : ""}
+            onClick={() => {
+              setFilter(u.id);
+              setUnit(u.id);
+            }}
+          >
+            {u.name}
+          </button>
+        ))}
+      </div>
       <div className="tutor-welcome">
         <div className="tutor-wordmark">
           <Mark size={34} />
