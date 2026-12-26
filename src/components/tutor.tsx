@@ -24,6 +24,7 @@ import { modes, sessionQuery, unitQuery } from "@/lib/onus";
 import type { ChatMessage, FlagAnswerRequest, SourceCitation, TutorMode } from "@/types/api";
 import { useAuth } from "./auth";
 import { Mark, Modal } from "./common";
+import { UnitSelector } from "./layout/tabs";
 import { usePrefs } from "./prefs";
 import { ReviewedBadge, SourceCard } from "./tutor/source-card";
 import { appendTranscript, VoiceMicButton } from "./ui/voice-input";
@@ -361,23 +362,18 @@ export function TutorHome({
   const visibleUnits = llb1Units.length ? llb1Units : units;
   return (
     <div className="tutor-home">
-      <div className="unit-filter">
-        <button className={filter === "all" ? "selected" : ""} onClick={() => setFilter("all")}>
-          {t("tutor.allunits")}
-        </button>
-        {visibleUnits.map((u) => (
-          <button
-            key={u.id}
-            className={filter === u.id ? "selected" : ""}
-            onClick={() => {
-              setFilter(u.id);
-              setUnit(u.id);
-            }}
-          >
-            {u.name}
-          </button>
-        ))}
-      </div>
+      <UnitSelector
+        units={visibleUnits.map((u) => ({ id: u.id, label: u.name }))}
+        value={filter}
+        onChange={(id) => {
+          setFilter(id);
+          if (id !== "all") setUnit(id);
+        }}
+        allLabel={t("tutor.allunits")}
+        label="Filter starter prompts by unit"
+        inlineCount={3}
+        variant="pills"
+      />
       <div className="tutor-welcome">
         <div className="tutor-wordmark">
           <Mark size={34} />

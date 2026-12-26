@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
 import { api } from "@/services/api";
+import { UnitSelector } from "../layout/tabs";
 import { SourceCard } from "../tutor/source-card";
 import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
@@ -32,9 +33,14 @@ export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) =>
   const res = submit.data;
   return (
     <div className="quiz">
-      <div className="segmented" role="group" aria-label="Quiz unit">
-        {UNITS.map((u) => <button key={u.id} className={unit === u.id ? "selected" : ""} onClick={() => onUnit(u.id)}>{u.label}</button>)}
-      </div>
+      <UnitSelector
+        units={UNITS.filter((u) => u.id !== "all")}
+        value={unit}
+        onChange={onUnit}
+        allLabel="All units"
+        label="Quiz unit"
+        inlineCount={3}
+      />
       {quiz.isLoading && <p className="micro">Loading questions…</p>}
       {quiz.isError && <p role="alert" className="form-error">{quiz.error.message}</p>}
       {quiz.data && quiz.data.length === 0 && (

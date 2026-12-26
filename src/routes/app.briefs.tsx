@@ -5,7 +5,7 @@ import { BookOpen, Search, ArrowUpRight } from "lucide-react";
 import { briefQuery, pageHead } from "@/lib/onus";
 import { Loading } from "@/components/common";
 import { usePrefs } from "@/components/prefs";
-import { PageHead, Tabs } from "@/components/layout/tabs";
+import { PageHead, Tabs, UnitSelector } from "@/components/layout/tabs";
 import { ReadingLists } from "@/components/briefs/reading-lists";
 import { BriefDetail } from "@/components/briefs/brief-detail";
 import { CitationGraph } from "@/components/briefs/citation-graph";
@@ -52,13 +52,14 @@ function Briefs() {
       <div className="library-toolbar">
         <Tabs<Tab> label="Briefs sections" active={search.tab} onChange={(tab) => set({ tab })} tabs={[{ id: "lists", label: "Reading Lists" }, { id: "briefs", label: "Case Briefs" }, { id: "graph", label: "Citation Graph" }]} />
         {search.tab !== "graph" && (
-          <div className="segmented unit-seg">
-            {UNITS.map((u) => (
-              <button key={u.id} className={search.unit === u.id ? "selected" : ""} onClick={() => set({ unit: u.id })}>
-                {u.label}
-              </button>
-            ))}
-          </div>
+          <UnitSelector
+            units={UNITS.filter((u) => u.id !== "all")}
+            value={search.unit}
+            onChange={(unit) => set({ unit })}
+            allLabel="All units"
+            label="Filter briefs and reading lists by unit"
+            inlineCount={3}
+          />
         )}
       </div>
       {search.tab === "lists" && (
