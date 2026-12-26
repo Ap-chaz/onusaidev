@@ -111,6 +111,10 @@ const ALIAS_CANONICAL = new Map([
   ["university of nairobi", "uon parklands"],
   ["jkuat karen", "jkuat karen campus"],
   ["south eastern kenya university (seku)", "seku"],
+  ["strathmore university", "strathmore law"],
+  ["strathmore law school", "strathmore law"],
+  ["riara university", "riara law"],
+  ["catholic university of eastern africa", "cuea"],
 ]);
 
 function canonicalKey(name) {
