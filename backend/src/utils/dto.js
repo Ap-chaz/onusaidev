@@ -97,6 +97,7 @@ export function toMaterialDto(material) {
     yearId: material.yearId,
     semesterId: material.semesterId,
     unitId: material.unitId,
+    sharedUnitCode: material.sharedUnitCode ?? null,
     category: material.category,
     access: String(material.accessLevel).toLowerCase(),
     status: String(material.status).toLowerCase(),
