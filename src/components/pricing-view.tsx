@@ -205,9 +205,9 @@ export function PricingView() {
               <tr>
                 <th>Feature</th>
                 <th>Free Starter (KES 0)</th>
-                <th>7-Day Exam Pass (KES 150)</th>
-                <th>120-Day Semester Pass (KES 750)</th>
-                <th>Annual / KSL Pro (KES 2,800)</th>
+                <th>7-Day Exam Pass (KES 149)</th>
+                <th>120-Day Semester Pass (KES 749)</th>
+                <th>Annual / KSL Pro (KES 2,799)</th>
               </tr>
             </thead>
             <tbody>

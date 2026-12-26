@@ -420,7 +420,7 @@ export function createStudyService({
           creditsCharged: 0,
           preview,
           message:
-            "Full Verified IRAC Solution ready — unlock with Exam Pass KES 150 or Semester Pass KES 750",
+            "Full Verified IRAC Solution ready — unlock with Exam Pass KES 149 or Semester Pass KES 749",
           cachedAt: paper.cachedAt,
         };
       }

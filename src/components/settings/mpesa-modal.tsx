@@ -13,23 +13,23 @@ const PLANS: {
 }[] = [
   {
     id: "topup_15",
-    monthlyLabel: "KES 50 Quick Top-Up — +15 bonus credits (never expires)",
-    examSeasonLabel: "KES 50 Quick Top-Up — +15 bonus credits (never expires)",
+    monthlyLabel: "KES 49 Quick Top-Up — +15 bonus credits (never expires)",
+    examSeasonLabel: "KES 49 Quick Top-Up — +15 bonus credits (never expires)",
   },
   {
     id: "exam_pass",
-    monthlyLabel: "7-Day Exam Pass — KES 150 (25 credits/day)",
-    examSeasonLabel: "7-Day Exam Pass — KES 150 (25 credits/day)",
+    monthlyLabel: "7-Day Exam Pass — KES 149 (25 credits/day)",
+    examSeasonLabel: "7-Day Exam Pass — KES 149 (25 credits/day)",
   },
   {
     id: "semester_pass",
-    monthlyLabel: "120-Day Semester Pass — KES 750 (25 credits/day)",
-    examSeasonLabel: "120-Day Semester Pass — KES 750 (25 credits/day)",
+    monthlyLabel: "120-Day Semester Pass — KES 749 (25 credits/day)",
+    examSeasonLabel: "120-Day Semester Pass — KES 749 (25 credits/day)",
   },
   {
     id: "annual_pro",
-    monthlyLabel: "KSL & Annual Pro — KES 2,800 (40 credits/day)",
-    examSeasonLabel: "KSL & Annual Pro — KES 2,800 (40 credits/day)",
+    monthlyLabel: "KSL & Annual Pro — KES 2,799 (40 credits/day)",
+    examSeasonLabel: "KSL & Annual Pro — KES 2,799 (40 credits/day)",
   },
 ];
 

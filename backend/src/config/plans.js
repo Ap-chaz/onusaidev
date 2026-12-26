@@ -15,7 +15,7 @@ const EAT_OFFSET_MS = 3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const QUICK_TOPUP_BONUS_CREDITS = 15;
-export const QUICK_TOPUP_KES = 50;
+export const QUICK_TOPUP_KES = 49;
 
 export const PLAN_DAILY_CREDITS = Object.freeze({
   free: FREE_DAILY_CREDITS,
@@ -66,8 +66,8 @@ export const BILLING_PLANS = [
     name: { en: "Quick Top-Up (+15 credits)", sw: "Nyongeza ya Haraka (+15)" },
     badge: { en: "Emergency Top-Up", sw: "Nyongeza ya Dharura" },
     blurb: {
-      en: "One-time KES 50 M-Pesa boost: +15 bonus credits that never reset at midnight.",
-      sw: "Ongeza mikopo 15 ya ziada kwa KES 50 — haiishi usiku wa manane.",
+      en: "One-time KES 49 M-Pesa boost: +15 bonus credits that never reset at midnight.",
+      sw: "Ongeza mikopo 15 ya ziada kwa KES 49 — haiishi usiku wa manane.",
     },
     monthlyKes: QUICK_TOPUP_KES,
     examSeasonKes: QUICK_TOPUP_KES,
@@ -98,9 +98,9 @@ export const BILLING_PLANS = [
       en: "One-time M-Pesa pass for CATs and finals: 25 daily credits, PDF notes, IRAC & Solo Moot.",
       sw: "Malipo ya mara moja kwa M-Pesa: mikopo 25 kwa siku, PDF, IRAC na Moot Court.",
     },
-    monthlyKes: 150,
-    examSeasonKes: 150,
-    priceKes: 150,
+    monthlyKes: 149,
+    examSeasonKes: 149,
+    priceKes: 149,
     durationDaysLabel: "7 days",
     dailyCredits: EXAM_PASS_DAILY_CREDITS,
     dailyTutorLimit: EXAM_PASS_DAILY_CREDITS,
@@ -126,9 +126,9 @@ export const BILLING_PLANS = [
       en: "Full semester access: 25 daily credits, Onus Connect Pro, and offline study packs.",
       sw: "Muhula mzima: mikopo 25 kwa siku, Onus Connect Pro na vifurushi vya nje ya mtandao.",
     },
-    monthlyKes: 750,
-    examSeasonKes: 750,
-    priceKes: 750,
+    monthlyKes: 749,
+    examSeasonKes: 749,
+    priceKes: 749,
     durationDaysLabel: "120 days",
     dailyCredits: SEMESTER_PASS_DAILY_CREDITS,
     dailyTutorLimit: SEMESTER_PASS_DAILY_CREDITS,
@@ -154,9 +154,9 @@ export const BILLING_PLANS = [
       en: "365 days of 40 daily credits, priority reasoning, and full KSL Bar & LLB prep.",
       sw: "Siku 365 za mikopo 40 kwa siku, uchambuzi wa kina na maandalizi ya KSL.",
     },
-    monthlyKes: 2800,
-    examSeasonKes: 2800,
-    priceKes: 2800,
+    monthlyKes: 2799,
+    examSeasonKes: 2799,
+    priceKes: 2799,
     durationDaysLabel: "365 days",
     dailyCredits: ANNUAL_PRO_DAILY_CREDITS,
     dailyTutorLimit: ANNUAL_PRO_DAILY_CREDITS,

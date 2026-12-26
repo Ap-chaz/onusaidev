@@ -84,7 +84,7 @@ describe("Billing, Pricing Plans & Daily Quota", () => {
       .send({ phone: "0712 345 678", plan: "exam_pass", billingCycle: "monthly" })
       .expect(201);
     expect(stk.body.data.state).toBe("pending");
-    expect(stk.body.data.amountKes).toBe(150);
+    expect(stk.body.data.amountKes).toBe(149);
 
     const status = await request(app)
       .get(`/api/billing/mpesa/stk/${stk.body.data.checkoutId}`)

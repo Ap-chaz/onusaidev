@@ -450,7 +450,7 @@ export function AppShell() {
               <span>
                 Free daily AI credits are already active on another account on this device. You can
                 still use cached case briefs &amp; flashcards for free, or unlock 25 credits/day
-                with a KES 150 Exam Pass.
+                with a KES 149 Exam Pass.
               </span>
               <button
                 type="button"

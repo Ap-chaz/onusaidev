@@ -633,11 +633,11 @@ export const endorsedIds = () => Object.keys(getEndorsements());
 
 // ---- M-Pesa (simulated STK push) -------------------------------------------------------------
 const PRICE: Record<MpesaCheckoutRequest["plan"], number> = {
-  topup_15: 50,
-  exam_pass: 150,
-  semester_pass: 750,
-  annual_pro: 2800,
-  exam_crunch: 150,
+  topup_15: 49,
+  exam_pass: 149,
+  semester_pass: 749,
+  annual_pro: 2799,
+  exam_crunch: 149,
   semester_scholar: 450,
 };
 const stk = new Map<string, { plan: MpesaCheckoutRequest["plan"]; polls: number; receipt: string }>();

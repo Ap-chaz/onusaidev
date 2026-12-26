@@ -111,7 +111,7 @@ export function PastPapers({ onAttempt }: { onAttempt: (id: string) => void }) {
                   <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                     <span className="micro">
                       {solved.message ??
-                        "Full Verified IRAC Solution ready — unlock with Exam Pass KES 150 or Semester Pass KES 750"}
+                        "Full Verified IRAC Solution ready — unlock with Exam Pass KES 149 or Semester Pass KES 749"}
                     </span>
                     <button
                       type="button"

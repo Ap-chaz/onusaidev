@@ -20,19 +20,19 @@ const PLANS: { id: SubscriptionTier; name: string; price: string; blurb: string 
   {
     id: "exam_pass",
     name: "7-Day Exam Pass",
-    price: "KES 150 / 7 days",
+    price: "KES 149 / 7 days",
     blurb: "25 daily credits, PDF notes, IRAC & Solo Moot access",
   },
   {
     id: "semester_pass",
     name: "120-Day Semester Pass",
-    price: "KES 750 / 120 days",
+    price: "KES 749 / 120 days",
     blurb: "25 daily credits, Onus Connect Pro & offline packs",
   },
   {
     id: "annual_pro",
     name: "KSL & Annual Pro",
-    price: "KES 2,800 / 365 days",
+    price: "KES 2,799 / 365 days",
     blurb: "40 daily credits, priority reasoning & KSL Bar prep",
   },
   {

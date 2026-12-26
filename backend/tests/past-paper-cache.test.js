@@ -194,7 +194,7 @@ describe("Past-paper cached IRAC solutions (Solve with Onus)", () => {
     expect(freeRes.body.data.creditsCharged).toBe(0);
     expect(freeRes.body.data.solution).toBeUndefined();
     expect(freeRes.body.data.preview.split("\n")).toHaveLength(3);
-    expect(freeRes.body.data.message).toContain("Exam Pass KES 150");
+    expect(freeRes.body.data.message).toContain("Exam Pass KES 149");
     expect(freeStudent.dailyCreditsRemaining).toBe(4);
     expect(getCachedHits()).toBe(2);
   });
