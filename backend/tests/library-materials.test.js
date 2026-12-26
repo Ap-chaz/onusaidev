@@ -441,7 +441,11 @@ describe("Academic Library materials, uploads, security, and entitlements", () =
     });
     expect(retrievedPending).toHaveLength(0);
 
-    // 2. Uploader and admin can preview/download; another student cannot (including signed URL).
+    // 2. Uploader and admin can view/preview/download; another student cannot (including signed URL).
+    expect((await uploaderLogin.agent.get(`/api/library/materials/${materialId}`)).status).toBe(200);
+    expect((await adminLogin.agent.get(`/api/library/materials/${materialId}`)).status).toBe(200);
+    expect((await otherLogin.agent.get(`/api/library/materials/${materialId}`)).status).toBe(404);
+
     const uploaderDownload = await uploaderLogin.agent.get(
       `/api/library/materials/${materialId}/download`,
     );

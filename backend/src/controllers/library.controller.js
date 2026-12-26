@@ -57,7 +57,7 @@ export function createLibraryController({ academicService, materialService }) {
     /** @type {import("express").RequestHandler} */
     async getMaterial(req, res) {
       res.setHeader("Cache-Control", "no-store");
-      res.json({ data: await materialService.getPublishedMaterial(req.params.id) });
+      res.json({ data: await materialService.getPublishedMaterial(req.params.id, req.user) });
     },
 
     /** @type {import("express").RequestHandler} */

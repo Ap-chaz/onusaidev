@@ -237,10 +237,12 @@ export function createMaterialService({
       };
     },
 
-    /** @param {string} id */
-    async getPublishedMaterial(id) {
+    /** @param {string} id @param {any} [user] */
+    async getPublishedMaterial(id, user = null) {
       const material = await requireMaterial(id);
-      if (!isPubliclyAvailable(material)) {
+      const isAdmin = user?.role === "ADMIN";
+      const isOwner = Boolean(user?.id && material.createdBy && material.createdBy === user.id);
+      if (!isPubliclyAvailable(material) && !isAdmin && !isOwner) {
         throw notFound("This material was not found.");
       }
       return toMaterialDto(material);
