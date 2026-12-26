@@ -52,6 +52,7 @@ const LLB_UNITS = [
   { year: 1, semester: 2, code: "LLB112", title: "Criminal Law" },
   { year: 1, semester: 2, code: "LLB113", title: "Constitutional Law II" },
   { year: 1, semester: 2, code: "LLB114", title: "Law of Torts II" },
+  { year: 1, semester: 2, code: "LLB115", title: "Legal Research and Systems" },
   // Year 2 Semester 1
   { year: 2, semester: 1, code: "LLB201", title: "Administrative Law" },
   { year: 2, semester: 1, code: "LLB202", title: "Law of Property (Land Law)" },
