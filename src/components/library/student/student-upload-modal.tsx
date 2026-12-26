@@ -370,7 +370,7 @@ export function StudentUploadModal({
           <button type="button" className="ghost" onClick={onClose} disabled={upload.isPending}>
             Cancel
           </button>
-          <button type="submit" className="btn" disabled={upload.isPending}>
+          <button type="submit" className="ink-button" disabled={upload.isPending}>
             <UploadCloud size={15} />
             {upload.isPending ? "Publishing…" : "Upload & Publish"}
           </button>

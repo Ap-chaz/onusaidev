@@ -257,9 +257,14 @@ export function VaultHome({
         title="Academic Library"
         desc="Kenyan law school notes, daily lectures, past papers and revision materials — switch between schools or upload your own lecture notes."
         right={
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", flexShrink: 0 }}>
             {user && (
-              <button type="button" className="btn" onClick={() => setUploadOpen(true)}>
+              <button
+                type="button"
+                className="ink-button"
+                style={{ whiteSpace: "nowrap" }}
+                onClick={() => setUploadOpen(true)}
+              >
                 <UploadCloud size={15} /> Upload Lecture Notes
               </button>
             )}
@@ -402,7 +407,12 @@ export function VaultHome({
                 <h2>No uploads yet</h2>
                 <p>Share daily lecture notes with your class — they publish immediately and feed Onus AI.</p>
                 {user && (
-                  <button type="button" className="btn" onClick={() => setUploadOpen(true)}>
+                  <button
+                    type="button"
+                    className="ink-button"
+                    style={{ whiteSpace: "nowrap" }}
+                    onClick={() => setUploadOpen(true)}
+                  >
                     <UploadCloud size={15} /> Upload Lecture Notes
                   </button>
                 )}
