@@ -351,7 +351,7 @@ export function StudentUploadModal({
           ) : (
             <button
               type="button"
-              className="ghost"
+              className="ghost upload-choose-btn"
               onClick={() => fileInputRef.current?.click()}
               disabled={upload.isPending}
             >
