@@ -22,14 +22,14 @@ const CRIMINAL_NOTES = [
     title: "Kenyan Criminal Law (African Criminal Law Series Vol. 3)",
     description:
       "Comprehensive textbook by Juliet O. Amenge & Evelyne O. Asaala (2024) covering principles of criminal liability, Penal Code Cap. 63, actus reus, mens rea, defences, parties, and substantive offences in Kenya.",
-    category: "COMPLETE_NOTES",
+    category: "complete_unit_notes",
   },
   {
     filename: "CRIMINAL_LAW_1_LEMUEL_ABISHUA.pdf",
     title: "Criminal Law I & II — Complete Lecture Notes (Lemuel Abishua)",
     description:
       "Detailed Kenyan LLB lecture notes covering legality, actus reus, causation, mens rea, general defences, inchoate offences, homicide, sexual offences, and property offences with Kenyan case law.",
-    category: "COMPLETE_NOTES",
+    category: "complete_unit_notes",
   },
 ];
 
