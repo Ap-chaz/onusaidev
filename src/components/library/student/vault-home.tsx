@@ -261,8 +261,7 @@ export function VaultHome({
             {user && (
               <button
                 type="button"
-                className="ink-button"
-                style={{ whiteSpace: "nowrap" }}
+                className="ink-button vault-upload-trigger"
                 onClick={() => setUploadOpen(true)}
               >
                 <UploadCloud size={15} /> Upload Lecture Notes
