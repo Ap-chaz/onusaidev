@@ -149,6 +149,8 @@ function scoreChunks(chunks, terms, rawWords, bigrams, max) {
       title: c.materialTitle || c.sourceFile || "Lecture notes",
       lectureDate: c.lectureDate ?? null,
       page: c.pageNumber || 0,
+      uploaderRole: String(c.uploaderRole ?? "ADMIN").toLowerCase(),
+      isStudentNote: String(c.uploaderRole ?? "").toUpperCase() === "STUDENT",
       text: bestSnippet(c.content, terms, bigrams),
     });
     if (out.length >= max) break;

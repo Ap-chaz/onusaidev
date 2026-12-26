@@ -104,6 +104,27 @@ export function createAdminLibraryController({ academicService, materialService 
     },
 
     /** @type {import("express").RequestHandler} */
+    async approveMaterial(req, res) {
+      const result = await materialService.approveMaterial(req.params.id, actorContext(req));
+      res.json(result);
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async retryIndexing(req, res) {
+      const result = await materialService.retryIndexing(req.params.id, actorContext(req));
+      res.json(result);
+    },
+
+    /** @type {import("express").RequestHandler} */
+    async rejectMaterial(req, res) {
+      const updated = await materialService.rejectMaterial(
+        { id: req.params.id, reason: req.body.reason },
+        actorContext(req),
+      );
+      res.json({ data: updated });
+    },
+
+    /** @type {import("express").RequestHandler} */
     async unpublishMaterial(req, res) {
       const updated = await materialService.setPublicationStatus(
         { id: req.params.id, status: "UNPUBLISHED" },

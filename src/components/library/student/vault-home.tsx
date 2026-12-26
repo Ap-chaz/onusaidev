@@ -404,12 +404,14 @@ export function VaultHome({
               <div className="empty-state compact">
                 <UploadCloud size={26} />
                 <h2>No uploads yet</h2>
-                <p>Share daily lecture notes with your class — they publish immediately and feed Onus AI.</p>
+                <p>
+                  Submit daily lecture notes for admin review — once approved, they publish to your
+                  school library and feed Onus AI.
+                </p>
                 {user && (
                   <button
                     type="button"
-                    className="ink-button"
-                    style={{ whiteSpace: "nowrap" }}
+                    className="ink-button vault-upload-trigger"
                     onClick={() => setUploadOpen(true)}
                   >
                     <UploadCloud size={15} /> Upload Lecture Notes
@@ -418,17 +420,45 @@ export function VaultHome({
               </div>
             ) : (
               <div className="material-grid">
-                {myUploadsList.map((material) => (
-                  <MaterialCard
-                    key={material.id}
-                    material={material}
-                    unitName={unitName(material.unitId)}
-                    saved={savedIds.includes(material.id)}
-                    locked={false}
-                    saving={save.isPending}
-                    onToggleSave={() => toggleSave(material.id, savedIds.includes(material.id))}
-                  />
-                ))}
+                {myUploadsList.map((material) => {
+                  const review =
+                    material.reviewStatus ??
+                    (material.status === "published" ? "approved" : "pending");
+                  return (
+                    <div key={material.id} className="upload-status-card">
+                      <div className="upload-status-bar">
+                        <span
+                          className={`tag ${
+                            review === "approved"
+                              ? "tag-published"
+                              : review === "rejected"
+                                ? "tag-rejected"
+                                : "tag-draft"
+                          }`}
+                        >
+                          {review === "approved"
+                            ? "Approved"
+                            : review === "rejected"
+                              ? "Rejected"
+                              : "Pending"}
+                        </span>
+                        {review === "rejected" && material.rejectionReason && (
+                          <p className="field-error" style={{ margin: 0 }}>
+                            Reason: {material.rejectionReason}
+                          </p>
+                        )}
+                      </div>
+                      <MaterialCard
+                        material={material}
+                        unitName={unitName(material.unitId)}
+                        saved={savedIds.includes(material.id)}
+                        locked={false}
+                        saving={save.isPending}
+                        onToggleSave={() => toggleSave(material.id, savedIds.includes(material.id))}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>

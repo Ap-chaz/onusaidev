@@ -114,7 +114,7 @@ export function createStorageClient({ config, logger }) {
      * @param {{ key: string, filename: string, disposition: "inline" | "attachment" }} input
      * @returns {Promise<{ url: string, expiresAt: string }>}
      */
-    async createSignedUrl({ key, filename, disposition }) {
+    async createSignedUrl({ key, filename, disposition, materialId = null }) {
       const safeName = sanitizePdfFilename(filename);
       const ttl = config.signedUrlTtlSeconds;
       const expiresAt = new Date(Date.now() + ttl * 1000);
@@ -131,7 +131,7 @@ export function createStorageClient({ config, logger }) {
       }
 
       const token = signStorageToken(
-        { key, filename: safeName, disposition, exp: expiresAt.getTime() },
+        { key, filename: safeName, disposition, materialId, exp: expiresAt.getTime() },
         config.sessionSecret,
       );
       return {
@@ -153,7 +153,12 @@ export function createStorageClient({ config, logger }) {
       try {
         const target = resolveSafeLocalPath(config.privateStorageDir, payload.key);
         const buffer = await readFile(target);
-        return { buffer, filename: payload.filename, disposition: payload.disposition };
+        return {
+          buffer,
+          filename: payload.filename,
+          disposition: payload.disposition,
+          materialId: payload.materialId ?? null,
+        };
       } catch {
         return null;
       }

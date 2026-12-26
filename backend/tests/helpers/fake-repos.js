@@ -430,10 +430,25 @@ export function createFakeRepos(seed = {}) {
     },
     async list(filters = {}) {
       let rows = materials.map(hydrateMaterial).filter(Boolean);
-      if (filters.publishedOnly) rows = rows.filter((m) => m.status === "PUBLISHED");
-      else if (filters.status) {
+      if (filters.publishedOnly) {
+        rows = rows.filter(
+          (m) => m.status === "PUBLISHED" && (m.reviewStatus ?? "APPROVED") === "APPROVED",
+        );
+      } else if (filters.status) {
         rows = rows.filter((m) => m.status === String(filters.status).toUpperCase());
       }
+      if (filters.reviewStatus) {
+        rows = rows.filter(
+          (m) => String(m.reviewStatus ?? "APPROVED") === String(filters.reviewStatus).toUpperCase(),
+        );
+      }
+      if (filters.uploaderRole) {
+        rows = rows.filter(
+          (m) => String(m.uploaderRole ?? "ADMIN") === String(filters.uploaderRole).toUpperCase(),
+        );
+      }
+      if (filters.createdBy) rows = rows.filter((m) => m.createdBy === filters.createdBy);
+      if (filters.institutionId) rows = rows.filter((m) => m.institutionId === filters.institutionId);
       if (filters.programmeId) rows = rows.filter((m) => m.programmeId === filters.programmeId);
       if (filters.yearId) rows = rows.filter((m) => m.yearId === filters.yearId);
       if (filters.semesterId) rows = rows.filter((m) => m.semesterId === filters.semesterId);
@@ -574,7 +589,12 @@ export function createFakeRepos(seed = {}) {
     materials: materialRepo,
     adminConsole: createFakeAdminConsoleRepo({ users, institutions, seed }),
     study: studyRepo,
-    lecturer: createFakeLecturerRepo({ briefEndorsements, seed }),
+    lecturer: createFakeLecturerRepo({
+      briefEndorsements,
+      seed,
+      resolveMaterial: (id) => materials.find((m) => m.id === id) ?? null,
+      resolveUnit: (id) => units.find((u) => u.id === id) ?? null,
+    }),
     ai: aiRepo,
     billing: createFakeBillingRepo(users),
     connect: connectRepo,

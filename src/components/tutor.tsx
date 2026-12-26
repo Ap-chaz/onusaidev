@@ -956,13 +956,25 @@ function Answer({
           />
           {message.courseNotes && message.courseNotes.length > 0 && (
             <aside className="course-notes" aria-label="Course notes">
-              <h3 className="micro">FROM YOUR LECTURER’S NOTES</h3>
+              <h3 className="micro">
+                {message.courseNotes.every((n) => n.isStudentNote)
+                  ? "FROM APPROVED STUDENT NOTES"
+                  : message.courseNotes.some((n) => n.isStudentNote)
+                    ? "FROM COURSE & STUDENT NOTES"
+                    : "FROM YOUR LECTURER’S NOTES"}
+              </h3>
               <p className="muted">
-                Course material, not verified law. Do not cite it as authority; use the sources
-                above for that.
+                Study material, not verified law. Do not cite it as authority; use the statutes and
+                case law above for that.
               </p>
               {message.courseNotes.map((n) => (
-                <blockquote key={n.id}>
+                <blockquote
+                  key={n.id}
+                  className={n.isStudentNote ? "course-note-student" : undefined}
+                >
+                  {n.isStudentNote && (
+                    <span className="student-notes-badge">Student notes</span>
+                  )}
                   <p>{n.text}</p>
                   <footer>
                     {n.title}

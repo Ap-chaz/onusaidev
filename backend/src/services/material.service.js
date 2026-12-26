@@ -162,6 +162,53 @@ export function createMaterialService({
     };
   }
 
+  const isPubliclyAvailable = (material) =>
+    material.status === "PUBLISHED" && (material.reviewStatus ?? "APPROVED") === "APPROVED";
+
+  async function clearMaterialChunks(materialId) {
+    if (typeof repos.lecturer?.deleteDocumentChunks === "function") {
+      await repos.lecturer.deleteDocumentChunks(materialId);
+    }
+  }
+
+  /**
+   * Index a published & approved material into lecturer_document_chunks.
+   * Persists indexingStatus / indexingError on the material row and returns { ok, error }.
+   */
+  async function indexMaterialById(material, bufferOverride = null) {
+    if (typeof repos.lecturer?.replaceDocumentChunks !== "function") {
+      return { ok: true, error: null };
+    }
+    try {
+      const buffer =
+        bufferOverride ?? (material.storageKey ? await storage.readObject(material.storageKey) : null);
+      if (!buffer) {
+        throw new Error("PDF file could not be read from storage for indexing.");
+      }
+      const res = await indexPdfForCorpus({
+        lecRepo: repos.lecturer,
+        documentId: material.id,
+        sourceFile: material.fileName ?? `${material.title}.pdf`,
+        buffer,
+      });
+      await repos.materials.update(material.id, {
+        indexingStatus: res.status === "needs_ocr" ? "NEEDS_OCR" : "INDEXED",
+        indexingError: null,
+      });
+      return { ok: true, error: null };
+    } catch (err) {
+      const message = String(err?.message || "PDF chunk indexing failed.").slice(0, 500);
+      logger.warn({ err, documentId: material.id }, "PDF chunk indexing failed");
+      await repos.materials
+        .update(material.id, {
+          indexingStatus: "FAILED",
+          indexingError: message,
+        })
+        .catch(() => undefined);
+      return { ok: false, error: message };
+    }
+  }
+
   /** @param {string} id */
   async function requireMaterial(id) {
     const material = await repos.materials.findById(id);
@@ -193,7 +240,7 @@ export function createMaterialService({
     /** @param {string} id */
     async getPublishedMaterial(id) {
       const material = await requireMaterial(id);
-      if (material.status !== "PUBLISHED") {
+      if (!isPubliclyAvailable(material)) {
         throw notFound("This material was not found.");
       }
       return toMaterialDto(material);
@@ -207,8 +254,9 @@ export function createMaterialService({
     async authorizeMaterialAccess({ id, user, action, context }) {
       const material = await requireMaterial(id);
       const isAdmin = user.role === "ADMIN";
+      const isOwner = Boolean(user?.id && material.createdBy && material.createdBy === user.id);
 
-      if (material.status !== "PUBLISHED" && !isAdmin) {
+      if (!isPubliclyAvailable(material) && !isAdmin && !isOwner) {
         await repos.materials
           .recordAccessEvent({
             materialId: material.id,
@@ -259,6 +307,7 @@ export function createMaterialService({
         key: material.storageKey,
         filename: material.fileName ?? `${material.title}.pdf`,
         disposition,
+        materialId: material.id,
       });
 
       if (action === "DOWNLOAD") {
@@ -286,9 +335,20 @@ export function createMaterialService({
       };
     },
 
-    /** @param {string} token */
-    readSignedLocalFile(token) {
-      return storage.readSignedLocalFile(token);
+    /** @param {string} token @param {any} [user] */
+    async readSignedLocalFile(token, user = null) {
+      const file = await storage.readSignedLocalFile(token);
+      if (!file) return null;
+      if (file.materialId) {
+        const material = await repos.materials.findById(file.materialId);
+        if (!material) return null;
+        const isAdmin = user?.role === "ADMIN";
+        const isOwner = Boolean(user?.id && material.createdBy && material.createdBy === user.id);
+        if (!isPubliclyAvailable(material) && !isAdmin && !isOwner) {
+          return null;
+        }
+      }
+      return file;
     },
 
     // ---- Saved materials -------------------------------------------------------------------
@@ -300,7 +360,7 @@ export function createMaterialService({
     /** @param {string} userId @param {string} materialId */
     async saveMaterial(userId, materialId) {
       const material = await requireMaterial(materialId);
-      if (material.status !== "PUBLISHED") {
+      if (!isPubliclyAvailable(material)) {
         throw notFound("This material was not found.");
       }
       await repos.materials.saveMaterial(userId, materialId);
@@ -406,7 +466,8 @@ export function createMaterialService({
     },
 
     /**
-     * Student upload: forces free access and auto-publishes immediately, indexing into Onus AI.
+     * Student upload: forces free access, saves as pending review (not public, not indexed).
+     * Malware scanning still runs inside createMaterial.
      *
      * @param {{ body: Record<string, any>, file: any }} input
      * @param {Record<string, any>} context
@@ -417,7 +478,9 @@ export function createMaterialService({
           body: {
             ...body,
             access: "free",
-            status: "published",
+            status: "draft",
+            reviewStatus: "PENDING",
+            uploaderRole: "STUDENT",
           },
           file,
         },
@@ -449,6 +512,9 @@ export function createMaterialService({
       await storage.putPdf({ key: fileObject.storageKey, buffer });
 
       const status = body.status === "published" ? "PUBLISHED" : "DRAFT";
+      const reviewStatus = body.reviewStatus ?? "APPROVED";
+      const uploaderRole =
+        body.uploaderRole ?? (context.actor?.role === "LECTURER" ? "LECTURER" : "ADMIN");
       let created;
       try {
         created = await repos.materials.createMaterialWithVersion({
@@ -463,9 +529,12 @@ export function createMaterialService({
             category: body.category,
             accessLevel: body.access === "premium" ? "PREMIUM" : "FREE",
             status,
+            reviewStatus,
+            uploaderRole,
+            indexingStatus: "NONE",
             lectureDate: body.lectureDate || null,
             createdBy: context.actor?.id ?? null,
-            publishedAt: status === "PUBLISHED" ? now() : null,
+            publishedAt: status === "PUBLISHED" && reviewStatus === "APPROVED" ? now() : null,
           },
           fileObject,
         });
@@ -474,17 +543,9 @@ export function createMaterialService({
         throw error;
       }
 
-      if (typeof repos.lecturer?.replaceDocumentChunks === "function") {
-        try {
-          await indexPdfForCorpus({
-            lecRepo: repos.lecturer,
-            documentId: created.id,
-            sourceFile: fileObject.originalFilename,
-            buffer,
-          });
-        } catch (err) {
-          logger.warn({ err, documentId: created.id }, "PDF chunk indexing failed");
-        }
+      if (status === "PUBLISHED" && reviewStatus === "APPROVED") {
+        await indexMaterialById(created, buffer);
+        created = (await repos.materials.findById(created.id)) ?? created;
       }
 
       await audit({
@@ -561,17 +622,12 @@ export function createMaterialService({
         throw error;
       }
 
-      if (typeof repos.lecturer?.replaceDocumentChunks === "function") {
-        try {
-          await indexPdfForCorpus({
-            lecRepo: repos.lecturer,
-            documentId: id,
-            sourceFile: fileObject.originalFilename,
-            buffer,
-          });
-        } catch (err) {
-          logger.warn({ err, documentId: id }, "Replacement PDF chunk indexing failed");
-        }
+      if (isPubliclyAvailable(updated)) {
+        await indexMaterialById(updated, buffer);
+        updated = (await repos.materials.findById(id)) ?? updated;
+      } else {
+        await clearMaterialChunks(id);
+        updated = await repos.materials.update(id, { indexingStatus: "NONE", indexingError: null });
       }
 
       await audit({
@@ -590,18 +646,140 @@ export function createMaterialService({
      * @param {Record<string, any>} context
      */
     async setPublicationStatus({ id, status }, context) {
-      await requireMaterial(id);
+      const existing = await requireMaterial(id);
       const patch = {
         status,
-        ...(status === "PUBLISHED" ? { publishedAt: now() } : {}),
+        ...(status === "PUBLISHED"
+          ? {
+              publishedAt: existing.publishedAt ?? now(),
+              reviewStatus: "APPROVED",
+              rejectionReason: null,
+              reviewedBy: context.actor?.id ?? null,
+              reviewedAt: now(),
+            }
+          : {
+              indexingStatus: "NONE",
+              indexingError: null,
+            }),
       };
-      const updated = await repos.materials.update(id, patch);
+      let updated = await repos.materials.update(id, patch);
+
+      if (status === "PUBLISHED") {
+        if (updated.indexingStatus !== "INDEXED") {
+          await indexMaterialById(updated);
+          updated = (await repos.materials.findById(id)) ?? updated;
+        }
+      } else {
+        await clearMaterialChunks(id);
+      }
 
       await audit({
         actor: context.actor,
         action: `library.material_${status.toLowerCase()}`,
         targetId: id,
         detail: `Set material status to ${status.toLowerCase()}`,
+        ...context,
+      });
+
+      return toMaterialDto(updated);
+    },
+
+    /**
+     * Approve a pending/rejected material: publishes it first, then indexes it.
+     * If indexing fails, preserves the published state with indexingStatus='FAILED' and returns the error.
+     *
+     * @param {string} id
+     * @param {Record<string, any>} context
+     */
+    async approveMaterial(id, context) {
+      const existing = await requireMaterial(id);
+      await repos.materials.update(id, {
+        reviewStatus: "APPROVED",
+        status: "PUBLISHED",
+        publishedAt: existing.publishedAt ?? now(),
+        rejectionReason: null,
+        reviewedBy: context.actor?.id ?? null,
+        reviewedAt: now(),
+      });
+
+      const approved = await requireMaterial(id);
+      const indexResult = await indexMaterialById(approved);
+      const reloaded = await requireMaterial(id);
+
+      await audit({
+        actor: context.actor,
+        action: "library.material_approve",
+        targetId: id,
+        detail: indexResult.ok
+          ? `Approved and indexed ${reloaded.title}`
+          : `Approved ${reloaded.title}, indexing failed: ${indexResult.error}`,
+        outcome: indexResult.ok ? "SUCCESS" : "FAILURE",
+        ...context,
+      });
+
+      return {
+        data: toMaterialDto(reloaded),
+        ...(indexResult.ok ? {} : { indexingError: indexResult.error }),
+      };
+    },
+
+    /**
+     * Retry corpus indexing for an already published & approved material without creating duplicates.
+     *
+     * @param {string} id
+     * @param {Record<string, any>} context
+     */
+    async retryIndexing(id, context) {
+      const material = await requireMaterial(id);
+      if (!isPubliclyAvailable(material)) {
+        throw badRequest("Only published and approved materials can be indexed.");
+      }
+      const indexResult = await indexMaterialById(material);
+      const reloaded = await requireMaterial(id);
+      await audit({
+        actor: context.actor,
+        action: "library.material_retry_index",
+        targetId: id,
+        detail: indexResult.ok
+          ? `Re-indexed ${reloaded.title}`
+          : `Retry indexing failed for ${reloaded.title}: ${indexResult.error}`,
+        outcome: indexResult.ok ? "SUCCESS" : "FAILURE",
+        ...context,
+      });
+      return {
+        data: toMaterialDto(reloaded),
+        ...(indexResult.ok ? {} : { indexingError: indexResult.error }),
+      };
+    },
+
+    /**
+     * Reject a material with a reason and remove any indexed chunks from the corpus.
+     *
+     * @param {{ id: string, reason: string }} input
+     * @param {Record<string, any>} context
+     */
+    async rejectMaterial({ id, reason }, context) {
+      const trimmed = String(reason ?? "").trim();
+      if (trimmed.length < 3) {
+        throw badRequest("Provide a clear rejection reason (at least 3 characters).");
+      }
+      await requireMaterial(id);
+      await clearMaterialChunks(id);
+      const updated = await repos.materials.update(id, {
+        reviewStatus: "REJECTED",
+        status: "UNPUBLISHED",
+        rejectionReason: trimmed.slice(0, 500),
+        reviewedBy: context.actor?.id ?? null,
+        reviewedAt: now(),
+        indexingStatus: "NONE",
+        indexingError: null,
+      });
+
+      await audit({
+        actor: context.actor,
+        action: "library.material_reject",
+        targetId: id,
+        detail: `Rejected ${updated.title}: ${trimmed.slice(0, 200)}`,
         ...context,
       });
 
@@ -616,7 +794,13 @@ export function createMaterialService({
      */
     async deleteMaterial(id, context) {
       const material = await requireMaterial(id);
-      await repos.materials.update(id, { status: "ARCHIVED", deletedAt: now() });
+      await clearMaterialChunks(id);
+      await repos.materials.update(id, {
+        status: "ARCHIVED",
+        deletedAt: now(),
+        indexingStatus: "NONE",
+        indexingError: null,
+      });
 
       await audit({
         actor: context.actor,

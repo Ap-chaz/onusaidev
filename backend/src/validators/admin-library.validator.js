@@ -65,6 +65,8 @@ export const adminMaterialsQuery = z
     category: materialCategoryEnum.optional(),
     access: z.enum(["free", "premium"]).optional(),
     status: z.enum(["draft", "published", "unpublished", "archived"]).optional(),
+    reviewStatus: z.enum(["pending", "approved", "rejected"]).optional(),
+    uploaderRole: z.enum(["student", "lecturer", "admin"]).optional(),
     includeDrafts: z.enum(["true", "false"]).optional(),
     sort: z.enum(["recent", "popular", "title", "oldest"]).default("recent"),
     page: z.coerce.number().int().min(1).default(1),
@@ -104,6 +106,12 @@ export const updateMaterialSchema = z
   .refine((value) => Object.keys(value).length > 0, "Provide at least one field.");
 
 export const materialIdParam = z.object({ id }).strict();
+
+export const rejectMaterialSchema = z
+  .object({
+    reason: z.string().trim().min(3, "Provide a rejection reason (at least 3 characters).").max(500),
+  })
+  .strict();
 
 export const paginationQuery = z
   .object({

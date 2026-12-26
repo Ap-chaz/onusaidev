@@ -192,8 +192,8 @@ export function StudentUploadModal({
     <Modal title="Upload Lecture Notes" onClose={onClose}>
       <form className="form-grid" onSubmit={submit}>
         <p className="muted" style={{ marginTop: 0 }}>
-          Share your daily lecture notes or study PDF with your law school. Published notes appear
-          immediately in the Academic Library and feed Onus AI Tutor Chat.
+          Share your daily lecture notes or study PDF with your law school. Submitted notes are
+          reviewed by an admin before publishing to the Academic Library and Onus AI Tutor Chat.
         </p>
 
         <div className="field-row">

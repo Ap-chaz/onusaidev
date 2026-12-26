@@ -7,6 +7,7 @@ import request from "supertest";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createApp } from "../src/app.js";
+import { retrieveCourseNotes } from "../src/services/course-notes.service.js";
 import { encryptSecret, sha256Hex } from "../src/utils/crypto.js";
 import { hashPassword } from "../src/utils/password.js";
 import { generateTotpSecret, totpCode } from "../src/utils/totp.js";
@@ -384,5 +385,140 @@ describe("Academic Library materials, uploads, security, and entitlements", () =
     const afterRevoke = await studentLogin.agent.get(`/api/library/materials/${materialId}/preview`);
     expect(afterRevoke.status).toBe(403);
     expect(afterRevoke.body.code).toBe("ENTITLEMENT_REQUIRED");
+  });
+
+  it("holds student uploads in pending review, blocks other students, indexes on approval, and removes chunks on rejection", async () => {
+    const config = await makeTempConfig();
+    const repos = createFakeRepos();
+    const { unit } = await seedHierarchy(repos);
+    const { user: uploader } = await seedUser(repos, config, "STUDENT");
+    const { user: otherStudent } = await seedUser(repos, config, "STUDENT");
+    const { user: admin, secret: adminSecret } = await seedUser(repos, config, "ADMIN");
+
+    const app = createApp({
+      config,
+      logger: silentLogger(),
+      checkDatabase: async () => undefined,
+      repos,
+    });
+
+    const stream =
+      "BT /F1 12 Tf 72 720 Td (Offer acceptance consideration promissory estoppel in Kenyan contract law) Tj ET";
+    const textPdf = Buffer.from(
+      `%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n%%EOF\n`,
+      "latin1",
+    );
+
+    const uploaderLogin = await loginAgent(app, uploader.email);
+    const otherLogin = await loginAgent(app, otherStudent.email);
+    const adminLogin = await loginAgent(app, admin.email, adminSecret);
+
+    // 1. Student uploads a PDF -> saved as pending review (not published, not indexed).
+    const uploadRes = await uploaderLogin.agent
+      .post("/api/library/materials")
+      .set("X-CSRF-Token", uploaderLogin.csrfToken)
+      .field("title", "Contract Lecture 1 Student Notes")
+      .field("description", "Offer, acceptance, and consideration.")
+      .field("unitId", unit.id)
+      .field("category", "daily_lecture_notes")
+      .attach("file", textPdf, { filename: "contract-notes.pdf", contentType: "application/pdf" });
+    expect(uploadRes.status).toBe(201);
+    const materialId = uploadRes.body.data.id;
+    expect(uploadRes.body.data.status).toBe("draft");
+    expect(uploadRes.body.data.reviewStatus).toBe("pending");
+    expect(uploadRes.body.data.uploaderRole).toBe("student");
+    expect(await repos.lecturer.listDocumentChunks(materialId)).toHaveLength(0);
+
+    // Pending upload does not appear in public library search or tutor course-notes retrieval.
+    const searchPending = await otherLogin.agent.get("/api/library/materials?q=Contract");
+    expect(searchPending.status).toBe(200);
+    expect(searchPending.body.data).toHaveLength(0);
+
+    const retrievedPending = await retrieveCourseNotes({
+      lecturerRepo: repos.lecturer,
+      studyUnit: { code: "LLB101", name: "Law of Contract" },
+      question: "Explain offer acceptance consideration promissory estoppel",
+    });
+    expect(retrievedPending).toHaveLength(0);
+
+    // 2. Uploader and admin can preview/download; another student cannot (including signed URL).
+    const uploaderDownload = await uploaderLogin.agent.get(
+      `/api/library/materials/${materialId}/download`,
+    );
+    expect(uploaderDownload.status).toBe(200);
+    const signedPath = uploaderDownload.body.url;
+
+    const otherDownload = await otherLogin.agent.get(
+      `/api/library/materials/${materialId}/download`,
+    );
+    expect(otherDownload.status).toBe(404);
+
+    const otherSigned = await otherLogin.agent.get(signedPath);
+    expect(otherSigned.status).toBe(404);
+
+    const uploaderSigned = await uploaderLogin.agent.get(signedPath);
+    expect(uploaderSigned.status).toBe(200);
+
+    // 3. Non-admin cannot approve.
+    const nonAdminApprove = await otherLogin.agent
+      .post(`/api/admin/library/materials/${materialId}/approve`)
+      .set("X-CSRF-Token", otherLogin.csrfToken);
+    expect(nonAdminApprove.status).toBe(403);
+
+    // 4. Admin approval publishes, indexes, and makes it searchable + labeled as student notes.
+    const approveRes = await adminLogin.agent
+      .post(`/api/admin/library/materials/${materialId}/approve`)
+      .set("X-CSRF-Token", adminLogin.csrfToken);
+    expect(approveRes.status).toBe(200);
+    expect(approveRes.body.data.status).toBe("published");
+    expect(approveRes.body.data.reviewStatus).toBe("approved");
+
+    const searchApproved = await otherLogin.agent.get("/api/library/materials?q=Contract");
+    expect(searchApproved.status).toBe(200);
+    expect(searchApproved.body.data).toHaveLength(1);
+
+    const chunksAfterApprove = await repos.lecturer.listDocumentChunks(materialId);
+    expect(chunksAfterApprove.length).toBeGreaterThan(0);
+    expect(chunksAfterApprove[0].status).toBe("verbatim");
+
+    // Retrying indexing does not create duplicate chunks.
+    const retryRes = await adminLogin.agent
+      .post(`/api/admin/library/materials/${materialId}/retry-index`)
+      .set("X-CSRF-Token", adminLogin.csrfToken);
+    expect(retryRes.status).toBe(200);
+    expect(await repos.lecturer.listDocumentChunks(materialId)).toHaveLength(
+      chunksAfterApprove.length,
+    );
+
+    const retrievedApproved = await retrieveCourseNotes({
+      lecturerRepo: repos.lecturer,
+      studyUnit: { code: "LLB101", name: "Law of Contract" },
+      question: "Explain offer acceptance consideration promissory estoppel",
+    });
+    expect(retrievedApproved.length).toBeGreaterThan(0);
+    expect(retrievedApproved[0].isStudentNote).toBe(true);
+    expect(retrievedApproved[0].uploaderRole).toBe("student");
+
+    // 5. Rejection removes chunks, hides from search/retrieval, and exposes reason in My uploads.
+    const rejectRes = await adminLogin.agent
+      .post(`/api/admin/library/materials/${materialId}/reject`)
+      .set("X-CSRF-Token", adminLogin.csrfToken)
+      .send({ reason: "Unverified case citations in notes" });
+    expect(rejectRes.status).toBe(200);
+    expect(rejectRes.body.data.reviewStatus).toBe("rejected");
+    expect(rejectRes.body.data.status).toBe("unpublished");
+    expect(await repos.lecturer.listDocumentChunks(materialId)).toHaveLength(0);
+
+    const myUploads = await uploaderLogin.agent.get("/api/library/my-uploads");
+    expect(myUploads.status).toBe(200);
+    expect(myUploads.body.data[0].reviewStatus).toBe("rejected");
+    expect(myUploads.body.data[0].rejectionReason).toBe("Unverified case citations in notes");
+
+    const retrievedAfterReject = await retrieveCourseNotes({
+      lecturerRepo: repos.lecturer,
+      studyUnit: { code: "LLB101", name: "Law of Contract" },
+      question: "Explain offer acceptance consideration promissory estoppel",
+    });
+    expect(retrievedAfterReject).toHaveLength(0);
   });
 });

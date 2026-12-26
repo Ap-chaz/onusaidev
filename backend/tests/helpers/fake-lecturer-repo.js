@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
  *
  * @param {{ seed?: Record<string, any> }} state
  */
-export function createFakeLecturerRepo({ briefEndorsements, seed = {} } = {}) {
+export function createFakeLecturerRepo({ briefEndorsements, seed = {}, resolveMaterial, resolveUnit } = {}) {
   const classes = new Map((seed.lecturerClasses ?? []).map((c) => [c.id, structuredClone(c)]));
   const assignments = new Map(
     (seed.lecturerAssignments ?? []).map((a) => [a.id, structuredClone(a)]),
@@ -219,10 +219,37 @@ export function createFakeLecturerRepo({ briefEndorsements, seed = {} } = {}) {
       );
       return this.listDocumentChunks(documentId);
     },
+    async deleteDocumentChunks(documentId) {
+      documentChunks.delete(documentId);
+    },
     async findCourseNoteChunks({ unitCode, unitName }) {
-      const notes = seed.courseNotes ?? [];
+      const notes = [...(seed.courseNotes ?? [])];
+      for (const [docId, chunks] of documentChunks.entries()) {
+        const mat = resolveMaterial?.(docId);
+        if (!mat || mat.deletedAt || mat.status !== "PUBLISHED" || (mat.reviewStatus ?? "APPROVED") !== "APPROVED") {
+          continue;
+        }
+        const u = resolveUnit?.(mat.unitId);
+        for (const c of chunks) {
+          if (c.status !== "verbatim" || !c.content) continue;
+          notes.push({
+            id: c.id,
+            documentId: docId,
+            sourceFile: c.sourceFile,
+            pageNumber: c.pageNumber,
+            chunkOrder: c.chunkOrder,
+            content: c.content,
+            materialTitle: mat.title,
+            uploaderRole: mat.uploaderRole ?? "ADMIN",
+            lectureDate: mat.lectureDate ?? null,
+            unitCode: u?.code ?? null,
+            unitName: u?.title ?? null,
+          });
+        }
+      }
       const code = String(unitCode ?? "").toLowerCase();
       const name = String(unitName ?? "").toLowerCase();
+      if (!code && !name) return structuredClone(notes);
       return structuredClone(
         notes.filter(
           (n) =>

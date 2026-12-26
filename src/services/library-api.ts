@@ -321,6 +321,42 @@ export const libraryApi = {
     return payload.data;
   },
 
+  approveMaterial: async (
+    id: string,
+  ): Promise<{ data: LearningMaterial; indexingError?: string }> => {
+    if (!LIBRARY_LIVE) {
+      const m = await runMock((mock) => mock.setPublicationStatus(id, "published"));
+      return { data: m };
+    }
+    return liveJson<{ data: LearningMaterial; indexingError?: string }>(
+      `/api/admin/library/materials/${encodeURIComponent(id)}/approve`,
+      "POST",
+    );
+  },
+
+  retryIndexing: async (
+    id: string,
+  ): Promise<{ data: LearningMaterial; indexingError?: string }> => {
+    if (!LIBRARY_LIVE) {
+      const m = await runMock((mock) => mock.setPublicationStatus(id, "published"));
+      return { data: m };
+    }
+    return liveJson<{ data: LearningMaterial; indexingError?: string }>(
+      `/api/admin/library/materials/${encodeURIComponent(id)}/retry-index`,
+      "POST",
+    );
+  },
+
+  rejectMaterial: async (id: string, reason: string): Promise<LearningMaterial> => {
+    if (!LIBRARY_LIVE) return runMock((mock) => mock.setPublicationStatus(id, "draft"));
+    const payload = await liveJson<{ data: LearningMaterial }>(
+      `/api/admin/library/materials/${encodeURIComponent(id)}/reject`,
+      "POST",
+      { reason },
+    );
+    return payload.data;
+  },
+
   unpublishMaterial: async (id: string): Promise<LearningMaterial> => {
     if (!LIBRARY_LIVE) return runMock((mock) => mock.setPublicationStatus(id, "draft"));
     const payload = await liveJson<{ data: LearningMaterial }>(

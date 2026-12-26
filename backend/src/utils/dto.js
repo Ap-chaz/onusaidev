@@ -100,6 +100,15 @@ export function toMaterialDto(material) {
     category: material.category,
     access: String(material.accessLevel).toLowerCase(),
     status: String(material.status).toLowerCase(),
+    reviewStatus: String(material.reviewStatus ?? "APPROVED").toLowerCase(),
+    rejectionReason: material.rejectionReason ?? null,
+    reviewedAt:
+      material.reviewedAt instanceof Date
+        ? material.reviewedAt.toISOString()
+        : (material.reviewedAt ?? null),
+    uploaderRole: String(material.uploaderRole ?? "ADMIN").toLowerCase(),
+    indexingStatus: String(material.indexingStatus ?? "NONE").toLowerCase(),
+    indexingError: material.indexingError ?? null,
     ...(material.lectureDate ? { lectureDate: formatLectureDate(material.lectureDate) } : {}),
     file: {
       name: material.fileName ?? "document.pdf",

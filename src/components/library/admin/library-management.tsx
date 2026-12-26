@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, LibraryBig } from "lucide-react";
+import { LayoutDashboard, LibraryBig, ShieldCheck } from "lucide-react";
 import { Tabs } from "@/components/layout/tabs";
 import { USE_MOCK_LIBRARY } from "@/services/library-api";
 import type { LearningMaterial } from "@/types/library";
 import { VaultDashboard } from "./vault-dashboard";
 import { ManageMaterials } from "./manage-materials";
+import { ReviewQueue } from "./review-queue";
 import { UploadMaterial } from "./upload-material";
 
-type AdminLibraryTab = "overview" | "materials";
+type AdminLibraryTab = "overview" | "review" | "materials";
 
 export function LibraryManagement() {
   const [tab, setTab] = useState<AdminLibraryTab>("overview");
@@ -34,6 +35,7 @@ export function LibraryManagement() {
         onChange={setTab}
         tabs={[
           { id: "overview", label: (<><LayoutDashboard size={14} /> Overview</>) },
+          { id: "review", label: (<><ShieldCheck size={14} /> Review queue</>) },
           { id: "materials", label: (<><LibraryBig size={14} /> Manage materials</>) },
         ]}
       />
@@ -50,6 +52,7 @@ export function LibraryManagement() {
           </p>
         )}
         {tab === "overview" && <VaultDashboard onUpload={() => setUploadOpen(true)} />}
+        {tab === "review" && <ReviewQueue />}
         {tab === "materials" && <ManageMaterials onUpload={() => setUploadOpen(true)} />}
       </div>
       {uploadOpen && (

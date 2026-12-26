@@ -13,6 +13,9 @@ export type MaterialCategory =
 
 export type MaterialAccess = "free" | "premium";
 export type PublicationStatus = "draft" | "published" | "unpublished" | "archived";
+export type ReviewStatus = "pending" | "approved" | "rejected";
+export type UploaderRole = "student" | "lecturer" | "admin";
+export type IndexingStatus = "none" | "indexed" | "needs_ocr" | "failed";
 export type ProgrammeLevel = "LLB" | "KSL";
 
 export interface Institution {
@@ -77,6 +80,12 @@ export interface LearningMaterial {
   category: MaterialCategory;
   access: MaterialAccess;
   status: PublicationStatus;
+  reviewStatus?: ReviewStatus;
+  rejectionReason?: string | null;
+  reviewedAt?: string | null;
+  uploaderRole?: UploaderRole;
+  indexingStatus?: IndexingStatus;
+  indexingError?: string | null;
   /** ISO date (yyyy-mm-dd) of the lecture, when the material came from one. */
   lectureDate?: string;
   file: MaterialFile;
@@ -105,6 +114,8 @@ export interface MaterialFilters {
   category?: MaterialCategory;
   access?: MaterialAccess;
   status?: PublicationStatus;
+  reviewStatus?: ReviewStatus;
+  uploaderRole?: UploaderRole;
   includeDrafts?: boolean;
 }
 

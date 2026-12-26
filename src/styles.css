@@ -5762,6 +5762,43 @@ html[data-low-data] {
     flex-shrink: 0;
   }
 }
+
+/* Student notes citation badge & My uploads review status */
+.course-note-student {
+  border-left: 3px dashed #b45309;
+  background: rgba(245, 158, 11, 0.06);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.student-notes-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  margin-bottom: 6px;
+}
+.upload-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.upload-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tag-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
 @media (max-width: 960px) {
   .connect-tabs {
     display: flex;
@@ -5898,4 +5935,41 @@ html[data-low-data] {
   .segmented.tabs button svg {
     flex-shrink: 0;
   }
+}
+
+/* Student notes citation badge & My uploads review status */
+.course-note-student {
+  border-left: 3px dashed #b45309;
+  background: rgba(245, 158, 11, 0.06);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.student-notes-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  margin-bottom: 6px;
+}
+.upload-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.upload-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tag-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
 }

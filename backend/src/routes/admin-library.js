@@ -11,6 +11,7 @@ import {
   materialIdParam,
   paginationQuery,
   programmeSchema,
+  rejectMaterialSchema,
   semesterSchema,
   unitSchema,
   updateMaterialSchema,
@@ -86,6 +87,21 @@ export function adminLibraryRouter({ auth, academicService, materialService, upl
     "/materials/:id/publish",
     validate({ params: materialIdParam }),
     controller.publishMaterial,
+  );
+  router.post(
+    "/materials/:id/approve",
+    validate({ params: materialIdParam }),
+    controller.approveMaterial,
+  );
+  router.post(
+    "/materials/:id/retry-index",
+    validate({ params: materialIdParam }),
+    controller.retryIndexing,
+  );
+  router.post(
+    "/materials/:id/reject",
+    validate({ params: materialIdParam, body: rejectMaterialSchema }),
+    controller.rejectMaterial,
   );
   router.post(
     "/materials/:id/unpublish",

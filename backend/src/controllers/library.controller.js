@@ -88,7 +88,7 @@ export function createLibraryController({ academicService, materialService }) {
 
     /** @type {import("express").RequestHandler} */
     async serveSignedLocalFile(req, res) {
-      const file = await materialService.readSignedLocalFile(req.params.token);
+      const file = await materialService.readSignedLocalFile(req.params.token, req.user);
       if (!file) throw notFound("This document link has expired or is not valid.");
 
       res.setHeader("Cache-Control", "private, no-store");

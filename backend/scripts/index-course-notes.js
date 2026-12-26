@@ -28,7 +28,7 @@ export async function indexMissingCourseNotes({
      FROM materials m
      JOIN material_versions mv ON mv.id = m.current_version_id
      JOIN file_objects fo ON fo.id = mv.file_object_id
-     WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL AND fo.quarantined = 0
+     WHERE m.status = 'PUBLISHED' AND m.review_status = 'APPROVED' AND m.deleted_at IS NULL AND fo.quarantined = 0
        ${force ? "" : "AND NOT EXISTS (SELECT 1 FROM lecturer_document_chunks c WHERE c.document_id = m.id)"}
      ORDER BY m.created_at ASC
      LIMIT ${Number(limit) | 0}`,

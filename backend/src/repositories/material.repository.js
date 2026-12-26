@@ -12,6 +12,13 @@ const UPDATABLE = Object.freeze({
   category: "category",
   accessLevel: "access_level",
   status: "status",
+  reviewStatus: "review_status",
+  rejectionReason: "rejection_reason",
+  reviewedBy: "reviewed_by",
+  reviewedAt: "reviewed_at",
+  uploaderRole: "uploader_role",
+  indexingStatus: "indexing_status",
+  indexingError: "indexing_error",
   lectureDate: "lecture_date",
   publishedAt: "published_at",
   deletedAt: "deleted_at",
@@ -44,6 +51,13 @@ function materialRow(row) {
     category: row.category,
     accessLevel: row.access_level,
     status: row.status,
+    reviewStatus: row.review_status ?? "APPROVED",
+    rejectionReason: row.rejection_reason ?? null,
+    reviewedBy: row.reviewed_by ?? null,
+    reviewedAt: row.reviewed_at ?? null,
+    uploaderRole: row.uploader_role ?? "ADMIN",
+    indexingStatus: row.indexing_status ?? "NONE",
+    indexingError: row.indexing_error ?? null,
     lectureDate: row.lecture_date ?? null,
     currentVersionId: row.current_version_id ?? null,
     versionNumber: Number(row.version_number ?? 1),
@@ -124,10 +138,19 @@ function buildMaterialFilters(filters = {}) {
   const values = [];
 
   if (filters.publishedOnly) {
-    clauses.push("m.status = 'PUBLISHED'");
+    clauses.push("m.status = 'PUBLISHED' AND m.review_status = 'APPROVED'");
   } else if (filters.status) {
     clauses.push("m.status = ?");
     values.push(String(filters.status).toUpperCase());
+  }
+
+  if (filters.reviewStatus) {
+    clauses.push("m.review_status = ?");
+    values.push(String(filters.reviewStatus).toUpperCase());
+  }
+  if (filters.uploaderRole) {
+    clauses.push("m.uploader_role = ?");
+    values.push(String(filters.uploaderRole).toUpperCase());
   }
 
   if (filters.createdBy) {
@@ -277,8 +300,9 @@ export function createMaterialRepository(pool) {
         await conn.execute(
           `INSERT INTO materials
            (id, title, description, institution_id, programme_id, year_id, semester_id, unit_id,
-            category, access_level, status, lecture_date, current_version_id, created_by, published_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            category, access_level, status, review_status, uploader_role, indexing_status,
+            lecture_date, current_version_id, created_by, published_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             materialId,
             material.title,
@@ -291,6 +315,9 @@ export function createMaterialRepository(pool) {
             material.category,
             material.accessLevel,
             material.status,
+            material.reviewStatus ?? "APPROVED",
+            material.uploaderRole ?? "ADMIN",
+            material.indexingStatus ?? "NONE",
             material.lectureDate ?? null,
             versionId,
             material.createdBy ?? null,

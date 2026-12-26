@@ -125,6 +125,8 @@ export interface CourseNote {
   lectureDate: string | null;
   page: number;
   text: string;
+  uploaderRole?: "student" | "lecturer" | "admin";
+  isStudentNote?: boolean;
 }
 
 export interface ChatMessage {

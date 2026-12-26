@@ -505,6 +505,13 @@ export function createLecturerRepository(pool) {
       return this.listDocumentChunks(documentId);
     },
 
+    /** @param {string} documentId */
+    async deleteDocumentChunks(documentId) {
+      await pool.execute(`DELETE FROM lecturer_document_chunks WHERE document_id = ?`, [
+        documentId,
+      ]);
+    },
+
     /**
      * Text chunks of PUBLISHED library materials for a unit, matched to the study unit by
      * code or title. Only verbatim chunks with text are returned.
@@ -516,20 +523,20 @@ export function createLecturerRepository(pool) {
       const hasUnitFilter = Boolean(code || name);
       const sql = hasUnitFilter
         ? `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
-                  m.title AS material_title, m.lecture_date
+                  m.title AS material_title, m.lecture_date, m.uploader_role
            FROM lecturer_document_chunks c
            JOIN materials m ON m.id = c.document_id
            JOIN units u ON u.id = m.unit_id
-           WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
+           WHERE m.status = 'PUBLISHED' AND m.review_status = 'APPROVED' AND m.deleted_at IS NULL
              AND c.status = 'verbatim' AND c.content <> ''
              AND (LOWER(u.code) = ? OR LOWER(u.title) = ?)
            ORDER BY COALESCE(m.lecture_date, DATE(m.created_at)) DESC, c.document_id ASC, c.chunk_order ASC
            LIMIT ${Number(limit) | 0}`
         : `SELECT c.id, c.document_id, c.source_file, c.page_number, c.chunk_order, c.content,
-                  m.title AS material_title, m.lecture_date
+                  m.title AS material_title, m.lecture_date, m.uploader_role
            FROM lecturer_document_chunks c
            JOIN materials m ON m.id = c.document_id
-           WHERE m.status = 'PUBLISHED' AND m.deleted_at IS NULL
+           WHERE m.status = 'PUBLISHED' AND m.review_status = 'APPROVED' AND m.deleted_at IS NULL
              AND c.status = 'verbatim' AND c.content <> ''
            ORDER BY COALESCE(m.lecture_date, DATE(m.created_at)) DESC, c.document_id ASC, c.chunk_order ASC
            LIMIT ${Number(limit) | 0}`;
@@ -543,6 +550,7 @@ export function createLecturerRepository(pool) {
         chunkOrder: Number(r.chunk_order),
         content: r.content,
         materialTitle: r.material_title,
+        uploaderRole: r.uploader_role ?? "ADMIN",
         lectureDate: r.lecture_date ? new Date(r.lecture_date).toISOString().slice(0, 10) : null,
       }));
     },
