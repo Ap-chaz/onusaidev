@@ -483,8 +483,18 @@ export function VaultHome({
             }
             yearLabel={yearLabel(activeUnit.yearId)}
             semesterLabel={semesterLabel(activeUnit.semesterId)}
-            materials={matching.filter((material) => material.unitId === activeUnit.id)}
-            total={published.filter((material) => material.unitId === activeUnit.id).length}
+            materials={matching.filter(
+              (material) =>
+                material.unitId === activeUnit.id ||
+                Boolean(material.sharedUnitCode && material.sharedUnitCode === activeUnit.code),
+            )}
+            total={
+              published.filter(
+                (material) =>
+                  material.unitId === activeUnit.id ||
+                  Boolean(material.sharedUnitCode && material.sharedUnitCode === activeUnit.code),
+              ).length
+            }
             filters={{ ...filters, q: search.q, unitId: activeUnit.id }}
             onFilterChange={onChange}
             {...cardProps}
