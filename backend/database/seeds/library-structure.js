@@ -105,25 +105,78 @@ async function bulkUpsert(pool, sqlPrefix, rows, colsPerRow, sqlSuffix) {
   await pool.execute(`${sqlPrefix} ${placeholders} ${sqlSuffix}`, flat);
 }
 
+const ALIAS_CANONICAL = new Map([
+  ["kabarak university", "kabarak law"],
+  ["kenya school of law", "kenya school of law (ksl)"],
+  ["university of nairobi", "uon parklands"],
+  ["jkuat karen", "jkuat karen campus"],
+  ["south eastern kenya university (seku)", "seku"],
+]);
+
+function canonicalKey(name) {
+  const lower = String(name ?? "").trim().toLowerCase();
+  return ALIAS_CANONICAL.get(lower) ?? lower;
+}
+
 async function main() {
   const config = loadEnv();
   const pool = createPool(config, { connectionLimit: 1 });
 
   try {
+    // 1. Deduplicate any pre-existing institution rows (e.g. seeded earlier with different slugs)
+    const [preInsts] = await pool.query(
+      `SELECT i.id, i.name, i.slug,
+              (SELECT COUNT(*) FROM materials m WHERE m.institution_id = i.id) AS mat_cnt
+       FROM institutions i
+       ORDER BY mat_cnt DESC, i.created_at ASC`,
+    );
+    const canonicalSlugs = new Set(KENYAN_LAW_SCHOOLS.map((s) => s.slug));
+    const keptByKey = new Map();
+    const toDelete = [];
+    for (const row of preInsts) {
+      const key = canonicalKey(row.name);
+      const existing = keptByKey.get(key);
+      if (!existing) {
+        keptByKey.set(key, row);
+      } else {
+        // Prefer the row with materials, or matching our canonical slug
+        const rowBetter =
+          Number(row.mat_cnt) > Number(existing.mat_cnt) ||
+          (Number(row.mat_cnt) === Number(existing.mat_cnt) &&
+            canonicalSlugs.has(row.slug) &&
+            !canonicalSlugs.has(existing.slug));
+        if (rowBetter) {
+          if (Number(existing.mat_cnt) === 0) toDelete.push(existing.id);
+          keptByKey.set(key, row);
+        } else if (Number(row.mat_cnt) === 0) {
+          toDelete.push(row.id);
+        }
+      }
+    }
+    if (toDelete.length > 0) {
+      const ph = toDelete.map(() => "?").join(", ");
+      await pool.execute(`DELETE FROM institutions WHERE id IN (${ph})`, toDelete);
+    }
+
+    // 2. Insert only missing Kenyan law schools (matching by canonical name OR slug)
+    const missingSchools = KENYAN_LAW_SCHOOLS.filter(
+      (s) => !keptByKey.has(canonicalKey(s.name)) && !preInsts.some((r) => r.slug === s.slug),
+    );
     await bulkUpsert(
       pool,
       "INSERT INTO institutions (id, name, slug, country) VALUES",
-      KENYAN_LAW_SCHOOLS.map((s) => [randomUUID(), s.name, s.slug, "Kenya"]),
+      missingSchools.map((s) => [randomUUID(), s.name, s.slug, "Kenya"]),
       4,
       "ON DUPLICATE KEY UPDATE name = VALUES(name)",
     );
 
-    const [instRows] = await pool.query("SELECT id, slug FROM institutions");
+    const [instRows] = await pool.query("SELECT id, name, slug FROM institutions");
     const instBySlug = new Map(instRows.map((r) => [r.slug, r.id]));
+    const instByKey = new Map(instRows.map((r) => [canonicalKey(r.name), r.id]));
 
     const progValues = [];
     for (const school of KENYAN_LAW_SCHOOLS) {
-      const instId = instBySlug.get(school.slug);
+      const instId = instBySlug.get(school.slug) ?? instByKey.get(canonicalKey(school.name));
       if (!instId) continue;
       if (school.kind === "KSL") {
         progValues.push([
