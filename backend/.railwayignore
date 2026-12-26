@@ -1,4 +1,5 @@
 database/seeds/data/criminal-law/
+database/seeds/data/criminal-law-kiage/
 database/seeds/data/constitutional-law/
 node_modules/
 .env
