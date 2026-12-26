@@ -55,10 +55,16 @@ export function VaultHome({
   const [institutionId, setInstitutionId] = useState<string>("");
   const [uploadOpen, setUploadOpen] = useState(false);
 
-  // Default to the signed-in student's law school once institutions load, while allowing switching.
+  // Default to the last selected law school in this session, or the signed-in student's school.
   useEffect(() => {
     const list = institutions.data ?? [];
     if (!list.length || institutionId) return;
+    const stored =
+      typeof window !== "undefined" ? window.sessionStorage.getItem("onus_library_institution") : null;
+    if (stored && (stored === "all" || list.some((i) => i.id === stored))) {
+      setInstitutionId(stored);
+      return;
+    }
     const userSchool = (user?.institution ?? "").trim().toLowerCase();
     const matched = userSchool
       ? list.find(
@@ -353,7 +359,11 @@ export function VaultHome({
               id="vault-institution"
               value={activeInstitutionId}
               onChange={(event) => {
-                setInstitutionId(event.target.value);
+                const nextInst = event.target.value;
+                setInstitutionId(nextInst);
+                if (typeof window !== "undefined") {
+                  window.sessionStorage.setItem("onus_library_institution", nextInst);
+                }
                 setFilters((prev) => ({
                   ...prev,
                   programmeId: "all",

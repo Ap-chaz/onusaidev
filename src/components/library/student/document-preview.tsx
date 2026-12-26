@@ -75,6 +75,15 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
   if (!doc) return null;
 
   const unit = units.data?.find((candidate) => candidate.id === doc.unitId);
+  const storedInstId =
+    typeof window !== "undefined" ? window.sessionStorage.getItem("onus_library_institution") : null;
+  const targetCode = doc.sharedUnitCode ?? unit?.code;
+  const backUnit =
+    storedInstId && storedInstId !== "all" && targetCode
+      ? (units.data?.find((u) => u.institutionId === storedInstId && u.code === targetCode) ?? null)
+      : storedInstId === "all"
+        ? null
+        : unit;
   const yearLabel = years.data?.find((year) => year.id === doc.yearId)?.label ?? doc.yearId;
   const semesterLabel =
     semesters.data?.find((semester) => semester.id === doc.semesterId)?.label ?? doc.semesterId;
@@ -105,10 +114,10 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
     <div className="page-content wide vault-page vault-preview-page">
       <Link
         to="/app/library"
-        search={{ tab: "browse", unit: doc.unitId, q: "" }}
+        search={{ tab: "browse", unit: backUnit?.id ?? "", q: "" }}
         className="ghost vault-back"
       >
-        <ArrowLeft size={15} /> Back to {unit?.name ?? "the Academic Library"}
+        <ArrowLeft size={15} /> Back to {backUnit?.name ?? unit?.name ?? "the Academic Library"}
       </Link>
 
       <div className="vault-preview-head">
