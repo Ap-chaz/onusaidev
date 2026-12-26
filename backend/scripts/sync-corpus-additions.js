@@ -45,6 +45,30 @@ async function main() {
   const pool = createPool(config, { connectionLimit: 1 });
 
   try {
+    let upsertedUnits = 0;
+    for (let i = 0; i < (raw.units ?? []).length; i += 1) {
+      const u = raw.units[i];
+      await pool.execute(
+        `INSERT INTO study_units (id, slug, name, code, level, description, topics_json, document_count, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           name = VALUES(name), code = VALUES(code), description = VALUES(description),
+           topics_json = VALUES(topics_json), document_count = VALUES(document_count), sort_order = VALUES(sort_order)`,
+        [
+          u.id,
+          u.slug,
+          u.name,
+          u.code,
+          u.level,
+          u.description,
+          JSON.stringify(u.topics ?? []),
+          Number(u.documentCount ?? 0),
+          i + 1,
+        ],
+      );
+      upsertedUnits += 1;
+    }
+
     const [existingSourceRows] = await pool.query("SELECT id FROM legal_sources");
     const existingSources = new Set(existingSourceRows.map((r) => r.id));
     let insertedSources = 0;
@@ -107,8 +131,43 @@ async function main() {
       insertedTopics += 1;
     }
 
+    const [existingBriefRows] = await pool.query("SELECT id FROM case_briefs");
+    const existingBriefs = new Set(existingBriefRows.map((r) => r.id));
+    let insertedBriefs = 0;
+
+    for (const b of raw.briefs ?? []) {
+      if (existingBriefs.has(b.id)) continue;
+      const { jurisdiction, authorityWeight } = inferJurisdictionAndWeight(b);
+      await pool.execute(
+        `INSERT IGNORE INTO case_briefs
+          (id, case_name, citation, court, jurisdiction, authority_weight, doc_year, unit_id, facts, procedural_history, issues_json, holding, ratio_decidendi, statutes_cited_json, source_url, treatment_status, treatment_note, last_checked_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          b.id,
+          b.caseName,
+          b.citation,
+          b.court,
+          jurisdiction,
+          authorityWeight,
+          Number(b.year ?? 2000),
+          b.unitId,
+          b.facts,
+          b.proceduralHistory,
+          JSON.stringify(b.issues ?? []),
+          b.holding,
+          b.ratioDecidendi,
+          JSON.stringify(b.statutesAndCasesCited ?? []),
+          b.sourceUrl,
+          b.treatmentStatus ?? "good_law",
+          b.treatmentNote ?? null,
+          b.lastCheckedAt ?? raw.checked,
+        ],
+      );
+      insertedBriefs += 1;
+    }
+
     console.log(
-      `[sync-corpus-additions] inserted ${insertedSources} new source(s), ${insertedTopics} new topic(s)`,
+      `[sync-corpus-additions] upserted ${upsertedUnits} unit(s), inserted ${insertedSources} new source(s), ${insertedTopics} new topic(s), ${insertedBriefs} new brief(s)`,
     );
   } finally {
     await pool.end();

@@ -31,6 +31,7 @@ const UNITS = [
   { id: "social-foundations", label: "Social Foundations of Law" },
   { id: "constitutional", label: "Constitutional Law" },
   { id: "legal-systems", label: "Legal Systems and Methods" },
+  { id: "criminal", label: "Criminal Law" },
 ];
 function Briefs() {
   const { data: briefs } = useSuspenseQuery(briefQuery);

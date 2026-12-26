@@ -29,7 +29,19 @@ export async function indexMissingCourseNotes({
      JOIN material_versions mv ON mv.id = m.current_version_id
      JOIN file_objects fo ON fo.id = mv.file_object_id
      WHERE m.status = 'PUBLISHED' AND m.review_status = 'APPROVED' AND m.deleted_at IS NULL AND fo.quarantined = 0
-       ${force ? "" : "AND NOT EXISTS (SELECT 1 FROM lecturer_document_chunks c WHERE c.document_id = m.id)"}
+       ${
+         force
+           ? ""
+           : `AND NOT EXISTS (
+                SELECT 1
+                FROM lecturer_document_chunks c
+                JOIN materials m2 ON m2.id = c.document_id
+                JOIN material_versions mv2 ON mv2.id = m2.current_version_id
+                JOIN file_objects fo2 ON fo2.id = mv2.file_object_id
+                WHERE m2.status = 'PUBLISHED' AND m2.review_status = 'APPROVED' AND m2.deleted_at IS NULL
+                  AND (c.document_id = m.id OR fo2.sha256 = fo.sha256)
+              )`
+       }
      ORDER BY m.created_at ASC
      LIMIT ${Number(limit) | 0}`,
   );

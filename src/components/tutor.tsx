@@ -35,6 +35,7 @@ const UNIT_OPTIONS = [
   { id: "social-foundations", name: "Social Foundations of Law" },
   { id: "constitutional", name: "Constitutional Law" },
   { id: "legal-systems", name: "Legal Systems and Methods" },
+  { id: "criminal", name: "Criminal Law" },
 ];
 const UNIT_ORDER = new Map(UNIT_OPTIONS.map((u, idx) => [u.id, idx]));
 const unitLabel = (id?: string) => UNIT_OPTIONS.find((u) => u.id === id)?.name ?? "Law";
@@ -248,6 +249,13 @@ const suggestions = [
     description: "Donoghue v Stevenson to Caparo v Dickman",
     q: "Explain the duty of care in negligence from Donoghue to Caparo",
     unit: "torts",
+  },
+  {
+    icon: Scale,
+    title: "Malice Aforethought & Causation",
+    description: "Tubere factors, Nzuki, and Penal Code s.213 causation",
+    q: "Explain malice aforethought under section 206 of the Penal Code using R v Tubere and Nzuki v R",
+    unit: "criminal",
   },
   {
     icon: ShieldQuestion,

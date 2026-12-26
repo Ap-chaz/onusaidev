@@ -19,6 +19,7 @@ const UNITS = [
   { id: "constitutional", label: "Constitutional Law" },
   { id: "legal-systems", label: "Legal Systems & Methods" },
   { id: "social-foundations", label: "Social Foundations of Law" },
+  { id: "criminal", label: "Criminal Law" },
 ];
 
 const STATUSES = [

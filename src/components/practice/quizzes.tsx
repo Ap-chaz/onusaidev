@@ -8,7 +8,7 @@ import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 const UNITS = [
   { id: "all", label: "All units" }, { id: "torts", label: "Torts" }, { id: "contract", label: "Contract" },
   { id: "social-foundations", label: "Social Foundations" }, { id: "constitutional", label: "Constitutional" },
-  { id: "legal-systems", label: "Legal Systems" },
+  { id: "legal-systems", label: "Legal Systems" }, { id: "criminal", label: "Criminal Law" },
 ];
 export function Quizzes({ unit, onUnit }: { unit: string; onUnit: (u: string) => void }) {
   const quiz = useQuery({ queryKey: ["quiz", unit], queryFn: () => api.getQuiz(unit) });

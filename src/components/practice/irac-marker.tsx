@@ -10,7 +10,7 @@ import { appendTranscript, VoiceMicButton } from "../ui/voice-input";
 
 const UNITS = [
   ["torts", "Law of Torts"], ["contract", "Law of Contract"], ["social-foundations", "Social Foundations of Law"],
-  ["constitutional", "Constitutional Law"], ["legal-systems", "Legal Systems and Methods"],
+  ["constitutional", "Constitutional Law"], ["legal-systems", "Legal Systems and Methods"], ["criminal", "Criminal Law"],
 ] as const;
 const UNIT_NAMES = new Map<string, string>(UNITS);
 

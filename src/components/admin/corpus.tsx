@@ -6,7 +6,7 @@ import type { CorpusDocument, TreatmentStatus, UpdateDocumentRequest } from "@/t
 import { TreatmentPill } from "../tutor/source-card";
 import { ErrorState, External, Loading, Modal } from "../common";
 
-const UNITS = [["torts", "Law of Torts"], ["contract", "Law of Contract"], ["social-foundations", "Social Foundations of Law"], ["constitutional", "Constitutional Law"], ["legal-systems", "Legal Systems and Methods"]] as const;
+const UNITS = [["torts", "Law of Torts"], ["contract", "Law of Contract"], ["social-foundations", "Social Foundations of Law"], ["constitutional", "Constitutional Law"], ["legal-systems", "Legal Systems and Methods"], ["criminal", "Criminal Law"]] as const;
 const STATUS_LABEL = { indexed: "Indexed", pending_review: "Pending review", retired: "Retired" } as const;
 const day = (iso: string) => iso.slice(0, 10);
 

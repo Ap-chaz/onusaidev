@@ -192,6 +192,7 @@ function Admin() {
                   <option value="social-foundations">Social Foundations of Law</option>
                   <option value="constitutional">Constitutional Law</option>
                   <option value="legal-systems">Legal Systems and Methods</option>
+                  <option value="criminal">Criminal Law</option>
                 </select>
               </label>
             </div>
