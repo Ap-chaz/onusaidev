@@ -36,7 +36,6 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
     queryKey: ["library-entitlements"],
     queryFn: libraryApi.getEntitlements,
   });
-  const [notice, setNotice] = useState("");
   const [downloadError, setDownloadError] = useState("");
   const [downloading, setDownloading] = useState(false);
 
@@ -182,23 +181,9 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
             This document is part of the premium shelf. The title and description stay visible, but
             the file requires an entitlement.
           </p>
-          <button
-            className="ink-button"
-            onClick={() =>
-              setNotice(
-                USE_MOCK_LIBRARY
-                  ? "Premium checkout is not part of this demo. The payment gateway and entitlement checks arrive with the backend phase."
-                  : "An active premium entitlement is required to view or download this material.",
-              )
-            }
-          >
+          <Link to="/app/pricing" className="ink-button">
             <Unlock size={15} /> Get access
-          </button>
-          {notice && (
-            <p role="status" className="form-notice vault-notice">
-              {notice}
-            </p>
-          )}
+          </Link>
           {USE_MOCK_LIBRARY && (
             <p className="micro">No payment is taken and no access is granted in the demo.</p>
           )}
