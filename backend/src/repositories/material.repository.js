@@ -159,6 +159,7 @@ function buildMaterialFilters(filters = {}) {
     clauses.push("m.created_by = ?");
     values.push(filters.createdBy);
   }
+  const sharedCodeMatchSql = `(su.code = m.shared_unit_code OR (m.shared_unit_code IN ('LLB106', 'LLB115') AND su.code IN ('LLB106', 'LLB115')))`;
   if (filters.institutionId) {
     clauses.push(
       `(m.institution_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
@@ -166,7 +167,7 @@ function buildMaterialFilters(filters = {}) {
          JOIN semesters ss ON ss.id = su.semester_id
          JOIN academic_years sy ON sy.id = ss.year_id
          JOIN academic_programmes sp ON sp.id = sy.programme_id
-         WHERE su.code = m.shared_unit_code AND sp.institution_id = ?
+         WHERE ${sharedCodeMatchSql} AND sp.institution_id = ?
        )))`,
     );
     values.push(filters.institutionId, filters.institutionId);
@@ -177,7 +178,7 @@ function buildMaterialFilters(filters = {}) {
          SELECT 1 FROM units su
          JOIN semesters ss ON ss.id = su.semester_id
          JOIN academic_years sy ON sy.id = ss.year_id
-         WHERE su.code = m.shared_unit_code AND sy.programme_id = ?
+         WHERE ${sharedCodeMatchSql} AND sy.programme_id = ?
        )))`,
     );
     values.push(filters.programmeId, filters.programmeId);
@@ -187,7 +188,7 @@ function buildMaterialFilters(filters = {}) {
       `(m.year_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
          SELECT 1 FROM units su
          JOIN semesters ss ON ss.id = su.semester_id
-         WHERE su.code = m.shared_unit_code AND ss.year_id = ?
+         WHERE ${sharedCodeMatchSql} AND ss.year_id = ?
        )))`,
     );
     values.push(filters.yearId, filters.yearId);
@@ -196,14 +197,17 @@ function buildMaterialFilters(filters = {}) {
     clauses.push(
       `(m.semester_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
          SELECT 1 FROM units su
-         WHERE su.code = m.shared_unit_code AND su.semester_id = ?
+         WHERE ${sharedCodeMatchSql} AND su.semester_id = ?
        )))`,
     );
     values.push(filters.semesterId, filters.semesterId);
   }
   if (filters.unitId) {
     clauses.push(
-      `(m.unit_id = ? OR (m.shared_unit_code IS NOT NULL AND m.shared_unit_code = (SELECT code FROM units WHERE id = ? LIMIT 1)))`,
+      `(m.unit_id = ? OR (m.shared_unit_code IS NOT NULL AND EXISTS (
+         SELECT 1 FROM units su
+         WHERE su.id = ? AND ${sharedCodeMatchSql}
+       )))`,
     );
     values.push(filters.unitId, filters.unitId);
   }

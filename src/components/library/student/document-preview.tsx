@@ -17,6 +17,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { libraryApi, USE_MOCK_LIBRARY } from "@/services/library-api";
 import { categoryLabel } from "@/types/library";
 import { formatBytes, formatDate } from "../shared/format";
+import { getEquivalentUnitCodes } from "../shared/unit-codes";
 
 export function DocumentPreview({ materialId }: { materialId: string }) {
   const client = useQueryClient();
@@ -77,10 +78,12 @@ export function DocumentPreview({ materialId }: { materialId: string }) {
   const unit = units.data?.find((candidate) => candidate.id === doc.unitId);
   const storedInstId =
     typeof window !== "undefined" ? window.sessionStorage.getItem("onus_library_institution") : null;
-  const targetCode = doc.sharedUnitCode ?? unit?.code;
+  const targetCodes = getEquivalentUnitCodes(doc.sharedUnitCode ?? unit?.code);
   const backUnit =
-    storedInstId && storedInstId !== "all" && targetCode
-      ? (units.data?.find((u) => u.institutionId === storedInstId && u.code === targetCode) ?? null)
+    storedInstId && storedInstId !== "all" && targetCodes.length
+      ? (units.data?.find(
+          (u) => u.institutionId === storedInstId && targetCodes.includes(u.code),
+        ) ?? null)
       : storedInstId === "all"
         ? null
         : unit;

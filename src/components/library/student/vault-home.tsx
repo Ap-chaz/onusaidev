@@ -23,8 +23,9 @@ import {
   type LibraryFilters,
 } from "@/types/library";
 import { MaterialCard } from "../shared/material-card";
-import { MaterialFiltersBar } from "../shared/material-filters";
+import { getYearDisplayLabel, MaterialFiltersBar } from "../shared/material-filters";
 import { MaterialSearch } from "../shared/material-search";
+import { expandUnitCodes, matchesSharedUnitCode } from "../shared/unit-codes";
 import { SavedMaterials } from "./saved-materials";
 import { StudentUploadModal } from "./student-upload-modal";
 import { UnitMaterials } from "./unit-materials";
@@ -178,9 +179,37 @@ export function VaultHome({
     filters.access !== "all";
 
   const scopedUnitCodes = useMemo(
-    () => new Set(scopedUnits.map((u) => u.code)),
+    () => expandUnitCodes(scopedUnits.map((u) => u.code)),
     [scopedUnits],
   );
+  const matchingYearIds = useMemo(() => {
+    if (filters.yearId === "all") return null;
+    if (filters.programmeId !== "all") return new Set([filters.yearId]);
+    const allYears = years.data ?? [];
+    const allProgs = programmes.data ?? [];
+    const selected = allYears.find((y) => y.id === filters.yearId);
+    if (!selected) return new Set([filters.yearId]);
+    const label = getYearDisplayLabel(selected, allProgs, true);
+    return new Set(
+      allYears.filter((y) => getYearDisplayLabel(y, allProgs, true) === label).map((y) => y.id),
+    );
+  }, [filters.yearId, filters.programmeId, years.data, programmes.data]);
+  const matchingSemesterIds = useMemo(() => {
+    if (filters.semesterId === "all") return null;
+    if (filters.programmeId !== "all") return new Set([filters.semesterId]);
+    const allSemesters = semesters.data ?? [];
+    const allYears = years.data ?? [];
+    const allProgs = programmes.data ?? [];
+    const selected = allSemesters.find((s) => s.id === filters.semesterId);
+    if (!selected) return new Set([filters.semesterId]);
+    const keyOf = (s: { yearId: string; label: string }) => {
+      const y = allYears.find((cand) => cand.id === s.yearId);
+      const yLabel = y ? getYearDisplayLabel(y, allProgs, true) : s.yearId;
+      return `${yLabel}::${s.label}`;
+    };
+    const targetKey = keyOf(selected);
+    return new Set(allSemesters.filter((s) => keyOf(s) === targetKey).map((s) => s.id));
+  }, [filters.semesterId, filters.programmeId, semesters.data, years.data, programmes.data]);
   const matching = useMemo(() => {
     return (materials.data ?? []).filter((material) => {
       const sharedMatch = Boolean(
@@ -201,14 +230,23 @@ export function VaultHome({
       }
       if (filters.programmeId !== "all" && material.programmeId !== filters.programmeId && !sharedMatch)
         return false;
-      if (filters.yearId !== "all" && material.yearId !== filters.yearId && !sharedMatch) return false;
-      if (filters.semesterId !== "all" && material.semesterId !== filters.semesterId && !sharedMatch)
+      if (matchingYearIds && !matchingYearIds.has(material.yearId) && !sharedMatch) return false;
+      if (matchingSemesterIds && !matchingSemesterIds.has(material.semesterId) && !sharedMatch)
         return false;
       if (filters.category !== "all" && material.category !== filters.category) return false;
       if (filters.access !== "all" && material.access !== filters.access) return false;
       return true;
     });
-  }, [materials.data, filters, query, unitName, activeInstitutionId, scopedUnitCodes]);
+  }, [
+    materials.data,
+    filters,
+    query,
+    unitName,
+    activeInstitutionId,
+    scopedUnitCodes,
+    matchingYearIds,
+    matchingSemesterIds,
+  ]);
 
   const published = materials.data ?? [];
   const scopedPublished = useMemo(() => {
@@ -496,13 +534,13 @@ export function VaultHome({
             materials={matching.filter(
               (material) =>
                 material.unitId === activeUnit.id ||
-                Boolean(material.sharedUnitCode && material.sharedUnitCode === activeUnit.code),
+                matchesSharedUnitCode(material.sharedUnitCode, activeUnit.code),
             )}
             total={
               published.filter(
                 (material) =>
                   material.unitId === activeUnit.id ||
-                  Boolean(material.sharedUnitCode && material.sharedUnitCode === activeUnit.code),
+                  matchesSharedUnitCode(material.sharedUnitCode, activeUnit.code),
               ).length
             }
             filters={{ ...filters, q: search.q, unitId: activeUnit.id }}
@@ -640,7 +678,7 @@ export function VaultHome({
                                 const count = published.filter(
                                   (m) =>
                                     m.unitId === unit.id ||
-                                    Boolean(m.sharedUnitCode && m.sharedUnitCode === unit.code),
+                                    matchesSharedUnitCode(m.sharedUnitCode, unit.code),
                                 ).length;
                                 return (
                                   <button

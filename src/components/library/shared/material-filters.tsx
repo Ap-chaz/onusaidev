@@ -7,6 +7,28 @@ import {
   type Semester,
 } from "@/types/library";
 
+function dedupeBy<T>(items: T[], keyFn: (item: T) => string): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const key = keyFn(item);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+export function getYearDisplayLabel(
+  year: AcademicYear,
+  programmes: AcademicProgramme[],
+  includeLevel: boolean,
+): string {
+  if (!includeLevel) return year.label;
+  const level = programmes.find((p) => p.id === year.programmeId)?.level ?? "";
+  return level ? `${year.label} (${level})` : year.label;
+}
+
 export function MaterialFiltersBar({
   filters,
   onChange,
@@ -26,8 +48,7 @@ export function MaterialFiltersBar({
   showStatus?: boolean;
   idPrefix?: string;
 }) {
-  const yearOptions = filters.programmeId === "all" ? years : years.filter((y) => y.programmeId === filters.programmeId);
-  const semesterOptions = filters.yearId === "all" ? semesters : semesters.filter((s) => s.yearId === filters.yearId);
+  const allProgrammes = filters.programmeId === "all";
   const levelOf = (programmeId: string) =>
     programmes.find((programme) => programme.id === programmeId)?.level ?? "";
   const yearName = (yearId: string) => {
@@ -36,12 +57,61 @@ export function MaterialFiltersBar({
     const level = levelOf(year.programmeId);
     return level ? `${year.label} (${level})` : year.label;
   };
-  const unitOptions = units.filter(
+  const yearOptionLabel = (year: AcademicYear) =>
+    getYearDisplayLabel(year, programmes, allProgrammes);
+
+  const rawYearOptions = allProgrammes
+    ? years
+    : years.filter((y) => y.programmeId === filters.programmeId);
+  const yearOptions = allProgrammes ? dedupeBy(rawYearOptions, yearOptionLabel) : rawYearOptions;
+
+  const selectedYear =
+    filters.yearId !== "all" ? years.find((y) => y.id === filters.yearId) : undefined;
+  const matchingYearIds =
+    filters.yearId === "all"
+      ? null
+      : allProgrammes && selectedYear
+        ? new Set(
+            rawYearOptions
+              .filter((y) => yearOptionLabel(y) === yearOptionLabel(selectedYear))
+              .map((y) => y.id),
+          )
+        : new Set([filters.yearId]);
+
+  const rawSemesterOptions = matchingYearIds
+    ? semesters.filter((s) => matchingYearIds.has(s.yearId))
+    : semesters;
+  const semesterOptionLabel = (semester: Semester) =>
+    filters.yearId === "all" ? `${yearName(semester.yearId)} · ${semester.label}` : semester.label;
+  const semesterOptions = allProgrammes
+    ? dedupeBy(rawSemesterOptions, semesterOptionLabel)
+    : rawSemesterOptions;
+
+  const selectedSemester =
+    filters.semesterId !== "all"
+      ? semesters.find((s) => s.id === filters.semesterId)
+      : undefined;
+  const matchingSemesterIds =
+    filters.semesterId === "all"
+      ? null
+      : allProgrammes && selectedSemester
+        ? new Set(
+            rawSemesterOptions
+              .filter((s) => semesterOptionLabel(s) === semesterOptionLabel(selectedSemester))
+              .map((s) => s.id),
+          )
+        : new Set([filters.semesterId]);
+
+  const rawUnitOptions = units.filter(
     (u) =>
-      (filters.programmeId === "all" || u.programmeId === filters.programmeId) &&
-      (filters.yearId === "all" || u.yearId === filters.yearId) &&
-      (filters.semesterId === "all" || u.semesterId === filters.semesterId),
+      (allProgrammes || u.programmeId === filters.programmeId) &&
+      (!matchingYearIds || matchingYearIds.has(u.yearId)) &&
+      (!matchingSemesterIds || matchingSemesterIds.has(u.semesterId)),
   );
+  const unitOptions = allProgrammes
+    ? dedupeBy(rawUnitOptions, (u) => u.code || u.name)
+    : rawUnitOptions;
+
   return (
     <div className="vault-filters" role="group" aria-label="Filter library materials">
       <div className="vault-field">
@@ -54,9 +124,7 @@ export function MaterialFiltersBar({
           <option value="all">All years</option>
           {yearOptions.map((year) => (
             <option key={year.id} value={year.id}>
-              {filters.programmeId === "all" && levelOf(year.programmeId)
-                ? `${year.label} (${levelOf(year.programmeId)})`
-                : year.label}
+              {yearOptionLabel(year)}
             </option>
           ))}
         </select>
@@ -71,7 +139,7 @@ export function MaterialFiltersBar({
           <option value="all">All semesters</option>
           {semesterOptions.map((semester) => (
             <option key={semester.id} value={semester.id}>
-              {filters.yearId === "all" ? `${yearName(semester.yearId)} · ${semester.label}` : semester.label}
+              {semesterOptionLabel(semester)}
             </option>
           ))}
         </select>

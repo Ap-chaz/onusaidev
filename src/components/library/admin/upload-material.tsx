@@ -17,6 +17,7 @@ import {
 import { formatBytes } from "../shared/format";
 
 const initialForm = {
+  institutionId: "",
   title: "",
   description: "",
   programmeId: "llb",
@@ -35,6 +36,10 @@ export function UploadMaterial({
   onClose: () => void;
   onUploaded: (material: LearningMaterial) => void;
 }) {
+  const institutions = useQuery({
+    queryKey: ["library-institutions"],
+    queryFn: libraryApi.getInstitutions,
+  });
   const programmes = useQuery({
     queryKey: ["library-programmes"],
     queryFn: libraryApi.getProgrammes,
@@ -55,15 +60,22 @@ export function UploadMaterial({
 
   // Align initial mock defaults with the loaded (possibly live UUID) hierarchy.
   useEffect(() => {
+    const insts = institutions.data ?? [];
     const progs = programmes.data ?? [];
     const allYears = years.data ?? [];
     const allSemesters = semesters.data ?? [];
     const allUnits = units.data ?? [];
     if (!progs.length) return;
     setForm((prev) => {
-      const programmeId = progs.some((p) => p.id === prev.programmeId)
+      const institutionId = insts.some((i) => i.id === prev.institutionId)
+        ? prev.institutionId
+        : (insts[0]?.id ?? "");
+      const instProgs = institutionId
+        ? progs.filter((p) => !p.institutionId || p.institutionId === institutionId)
+        : progs;
+      const programmeId = instProgs.some((p) => p.id === prev.programmeId)
         ? prev.programmeId
-        : (progs[0]?.id ?? prev.programmeId);
+        : (instProgs[0]?.id ?? prev.programmeId);
       const progYears = allYears.filter((y) => y.programmeId === programmeId);
       const yearId = progYears.some((y) => y.id === prev.yearId)
         ? prev.yearId
@@ -79,6 +91,7 @@ export function UploadMaterial({
         ? prev.unitId
         : (semUnits[0]?.id ?? "");
       if (
+        institutionId === prev.institutionId &&
         programmeId === prev.programmeId &&
         yearId === prev.yearId &&
         semesterId === prev.semesterId &&
@@ -86,10 +99,15 @@ export function UploadMaterial({
       ) {
         return prev;
       }
-      return { ...prev, programmeId, yearId, semesterId, unitId };
+      return { ...prev, institutionId, programmeId, yearId, semesterId, unitId };
     });
-  }, [programmes.data, years.data, semesters.data, units.data]);
+  }, [institutions.data, programmes.data, years.data, semesters.data, units.data]);
 
+  const programmeOptions = useMemo(() => {
+    const all = programmes.data ?? [];
+    if (!form.institutionId) return all;
+    return all.filter((p) => !p.institutionId || p.institutionId === form.institutionId);
+  }, [programmes.data, form.institutionId]);
   const yearOptions = (years.data ?? []).filter((year) => year.programmeId === form.programmeId);
   const semesterOptions = (semesters.data ?? []).filter((s) => s.yearId === form.yearId);
   const unitOptions = (units.data ?? []).filter(
@@ -222,6 +240,39 @@ export function UploadMaterial({
 
         <fieldset className="vault-fieldset">
           <legend>Academic placement</legend>
+          {(institutions.data ?? []).length > 0 && (
+            <label>
+              Law School
+              <select
+                value={form.institutionId}
+                onChange={(event) => {
+                  const institutionId = event.target.value;
+                  const instProgs = (programmes.data ?? []).filter(
+                    (p) => !p.institutionId || p.institutionId === institutionId,
+                  );
+                  const programmeId = instProgs[0]?.id ?? "";
+                  const yearId =
+                    (years.data ?? []).find((y) => y.programmeId === programmeId)?.id ?? "";
+                  const semesterId =
+                    (semesters.data ?? []).find((s) => s.yearId === yearId)?.id ?? "";
+                  const unitId =
+                    (units.data ?? []).find(
+                      (unit) =>
+                        unit.programmeId === programmeId &&
+                        unit.yearId === yearId &&
+                        unit.semesterId === semesterId,
+                    )?.id ?? "";
+                  set({ institutionId, programmeId, yearId, semesterId, unitId });
+                }}
+              >
+                {(institutions.data ?? []).map((inst) => (
+                  <option key={inst.id} value={inst.id}>
+                    {inst.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="form-row">
             <label>
               Academic programme
@@ -242,7 +293,7 @@ export function UploadMaterial({
                   set({ programmeId, yearId, semesterId, unitId });
                 }}
               >
-                {(programmes.data ?? []).map((programme) => (
+                {programmeOptions.map((programme) => (
                   <option key={programme.id} value={programme.id}>
                     {programme.name}
                   </option>

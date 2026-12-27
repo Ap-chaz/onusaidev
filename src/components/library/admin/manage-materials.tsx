@@ -25,8 +25,9 @@ import {
   type MaterialCategory,
 } from "@/types/library";
 import { formatBytes, formatDate } from "../shared/format";
-import { MaterialFiltersBar } from "../shared/material-filters";
+import { getYearDisplayLabel, MaterialFiltersBar } from "../shared/material-filters";
 import { MaterialSearch } from "../shared/material-search";
+import { matchesSharedUnitCode } from "../shared/unit-codes";
 
 const PAGE_SIZE = 8;
 
@@ -79,6 +80,49 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
   const filtered = useMemo(() => {
     const list = materials.data ?? [];
     const q = filters.q.trim().toLowerCase();
+    const allYears = years.data ?? [];
+    const allSemesters = semesters.data ?? [];
+    const allProgs = programmes.data ?? [];
+
+    let matchingYearIds: Set<string> | null = null;
+    if (filters.yearId !== "all") {
+      if (filters.programmeId !== "all") {
+        matchingYearIds = new Set([filters.yearId]);
+      } else {
+        const selectedYear = allYears.find((y) => y.id === filters.yearId);
+        if (selectedYear) {
+          const label = getYearDisplayLabel(selectedYear, allProgs, true);
+          matchingYearIds = new Set(
+            allYears
+              .filter((y) => getYearDisplayLabel(y, allProgs, true) === label)
+              .map((y) => y.id),
+          );
+        }
+      }
+    }
+
+    let matchingSemesterIds: Set<string> | null = null;
+    if (filters.semesterId !== "all") {
+      if (filters.programmeId !== "all") {
+        matchingSemesterIds = new Set([filters.semesterId]);
+      } else {
+        const selectedSem = allSemesters.find((s) => s.id === filters.semesterId);
+        if (selectedSem) {
+          const keyOf = (s: { yearId: string; label: string }) => {
+            const y = allYears.find((cand) => cand.id === s.yearId);
+            const yLabel = y ? getYearDisplayLabel(y, allProgs, true) : s.yearId;
+            return `${yLabel}::${s.label}`;
+          };
+          const targetKey = keyOf(selectedSem);
+          matchingSemesterIds = new Set(
+            allSemesters.filter((s) => keyOf(s) === targetKey).map((s) => s.id),
+          );
+        }
+      }
+    }
+
+    const selectedUnit = filters.unitId !== "all" ? unitOf(filters.unitId) : undefined;
+
     return list.filter((material) => {
       const unit = unitOf(material.unitId);
       if (
@@ -88,15 +132,24 @@ export function ManageMaterials({ onUpload }: { onUpload: () => void }) {
           .includes(q)
       )
         return false;
-      if (filters.unitId !== "all" && material.unitId !== filters.unitId) return false;
-      if (filters.yearId !== "all" && material.yearId !== filters.yearId) return false;
-      if (filters.semesterId !== "all" && material.semesterId !== filters.semesterId) return false;
+      if (filters.unitId !== "all") {
+        const sameUnit =
+          material.unitId === filters.unitId ||
+          (filters.programmeId === "all" &&
+            Boolean(selectedUnit?.code && unit?.code === selectedUnit.code)) ||
+          Boolean(
+            selectedUnit?.code && matchesSharedUnitCode(material.sharedUnitCode, selectedUnit.code),
+          );
+        if (!sameUnit) return false;
+      }
+      if (matchingYearIds && !matchingYearIds.has(material.yearId)) return false;
+      if (matchingSemesterIds && !matchingSemesterIds.has(material.semesterId)) return false;
       if (filters.category !== "all" && material.category !== filters.category) return false;
       if (filters.access !== "all" && material.access !== filters.access) return false;
       if (filters.status !== "all" && material.status !== filters.status) return false;
       return true;
     });
-  }, [materials.data, filters, unitOf]);
+  }, [materials.data, filters, unitOf, years.data, semesters.data, programmes.data]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount - 1);
