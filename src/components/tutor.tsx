@@ -875,6 +875,32 @@ function Answer({
   }
   const verificationStage = message.verification?.verificationStage ?? message.verification?.status;
   const refused = verificationStage === "not_found";
+
+  useEffect(() => {
+    if (canTurnIntoNotes || refused) return;
+    const isEditableTarget = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable));
+    };
+    const onDocumentCopy = (event: ClipboardEvent) => {
+      if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) return;
+      event.preventDefault();
+      event.clipboardData?.setData("text/plain", "");
+      setNoteUpgradeHint(true);
+    };
+    const onDocumentKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "c") return;
+      if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) return;
+      event.preventDefault();
+      setNoteUpgradeHint(true);
+    };
+    document.addEventListener("copy", onDocumentCopy, true);
+    document.addEventListener("keydown", onDocumentKeyDown, true);
+    return () => {
+      document.removeEventListener("copy", onDocumentCopy, true);
+      document.removeEventListener("keydown", onDocumentKeyDown, true);
+    };
+  }, [canTurnIntoNotes, refused]);
   return (
     <article className="answer">
       <div className="answer-brand">
