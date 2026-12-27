@@ -1269,25 +1269,50 @@ export function createAiService({
         /General legal reference/i.test(generated.contentMarkdown ?? "");
 
       if (sources.length > 0 && generated.contentMarkdown) {
+        const normalizeText = (text) =>
+          String(text ?? "")
+            .toLowerCase()
+            .replace(/[()[\].,;:'"`]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
         const bodyLower = generated.contentMarkdown.toLowerCase();
+        const bodyNorm = normalizeText(generated.contentMarkdown);
         const citedIds = new Set(
           (Array.isArray(generated.citations) ? generated.citations : [])
             .map((c) => (typeof c === "string" ? c : c?.sourceId ?? c?.id))
             .filter(Boolean),
         );
-        const used = sources.filter((s) => {
-          if (citedIds.has(s.id)) return true;
+        // When the model echoes virtually every retrieved source ID in metadata,
+        // treat `citations` as non-selective and filter by actual prose mentions.
+        const selectiveCitations =
+          citedIds.size > 0 &&
+          !(sources.length > 2 && citedIds.size >= sources.length - 1);
+
+        const mentionedInProse = (s) => {
           const short = String(s.shortLabel ?? "").trim().toLowerCase();
           if (short.length >= 4 && bodyLower.includes(short)) return true;
+          const shortNoYear = normalizeText(
+            String(s.shortLabel ?? "").replace(/\s*[\[(]\d{4}[\])]\s*/g, " "),
+          );
+          if (shortNoYear.length >= 4 && bodyNorm.includes(shortNoYear)) return true;
           const cit = String(s.citation ?? "").trim().toLowerCase();
           if (cit.length >= 5 && bodyLower.includes(cit)) return true;
-          const lead = String(s.title ?? "")
+          const titleStr = String(s.title ?? "");
+          const lead = titleStr
             .split(/\s+v\.?\s+|\s+vs\.?\s+|—|:/i)[0]
             .replace(/\s*&\s*\d+\s*others?/i, "")
             .trim()
             .toLowerCase();
-          return lead.length >= 5 && bodyLower.includes(lead);
-        });
+          if (lead.length >= 5 && bodyLower.includes(lead)) return true;
+          const parens = [...titleStr.matchAll(/\(([^)]{4,})\)/g)].map((m) =>
+            normalizeText(m[1]),
+          );
+          return parens.some((p) => p.length >= 5 && bodyNorm.includes(p));
+        };
+
+        const used = sources.filter(
+          (s) => (selectiveCitations && citedIds.has(s.id)) || mentionedInProse(s),
+        );
         if (isGeneralReference) {
           sources = used;
         } else if (used.length > 0 && used.length < sources.length) {
