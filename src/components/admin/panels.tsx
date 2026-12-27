@@ -786,7 +786,7 @@ export function InstitutionsPanel() {
         the tutor.
       </p>
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table institutions-table">
           <thead>
             <tr>
               <th>Institution</th>
@@ -794,7 +794,7 @@ export function InstitutionsPanel() {
               <th>Seats</th>
               <th>Queries (30 days)</th>
               <th>Status</th>
-              <th />
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -802,13 +802,17 @@ export function InstitutionsPanel() {
               const used = i.students + i.lecturers;
               return (
                 <tr key={i.id}>
-                  <td>
+                  <td data-label="Institution">
                     {i.name}
-                    <br />
-                    <span className="micro">{i.contact}</span>
+                    {i.contact && (
+                      <>
+                        <br />
+                        <span className="micro">{i.contact}</span>
+                      </>
+                    )}
                   </td>
-                  <td>{i.plan}</td>
-                  <td>
+                  <td data-label="Plan">{i.plan}</td>
+                  <td data-label="Seats">
                     <div className="gauge small" aria-hidden>
                       <span
                         className={used / i.seatLimit > 0.9 ? "over" : ""}
@@ -822,11 +826,13 @@ export function InstitutionsPanel() {
                       ({i.students} students, {i.lecturers} lecturers)
                     </span>
                   </td>
-                  <td className="mono">{i.queries30d.toLocaleString()}</td>
-                  <td>
+                  <td data-label="Queries (30d)" className="mono">
+                    {i.queries30d.toLocaleString()}
+                  </td>
+                  <td data-label="Status">
                     <span className="neutral-badge">{i.status}</span>
                   </td>
-                  <td>
+                  <td className="institutions-action">
                     <button className="ghost" onClick={() => setEdit(i)}>
                       Edit
                     </button>
