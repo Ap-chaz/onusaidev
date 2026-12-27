@@ -517,6 +517,8 @@ export function createMaterialService({
       const reviewStatus = body.reviewStatus ?? "APPROVED";
       const uploaderRole =
         body.uploaderRole ?? (context.actor?.role === "LECTURER" ? "LECTURER" : "ADMIN");
+      const shareAcrossSchools =
+        body.shareAcrossSchools === true || body.shareAcrossSchools === "true";
       let created;
       try {
         created = await repos.materials.createMaterialWithVersion({
@@ -528,6 +530,7 @@ export function createMaterialService({
             yearId: unit.yearId,
             semesterId: unit.semesterId,
             unitId: unit.id,
+            sharedUnitCode: shareAcrossSchools ? unit.code : null,
             category: body.category,
             accessLevel: body.access === "premium" ? "PREMIUM" : "FREE",
             status,
@@ -566,7 +569,7 @@ export function createMaterialService({
      * @param {Record<string, any>} context
      */
     async updateMaterial({ id, patch }, context) {
-      await requireMaterial(id);
+      const existing = await requireMaterial(id);
       const update = {};
       if (patch.title !== undefined) update.title = patch.title.trim();
       if (patch.description !== undefined) update.description = patch.description.trim();
@@ -577,13 +580,25 @@ export function createMaterialService({
       if (patch.lectureDate !== undefined) {
         update.lectureDate = patch.lectureDate ? patch.lectureDate : null;
       }
+      let resolvedUnit = null;
       if (patch.unitId !== undefined) {
-        const unit = await resolveUnitHierarchy(patch.unitId);
-        update.unitId = unit.id;
-        update.semesterId = unit.semesterId;
-        update.yearId = unit.yearId;
-        update.programmeId = unit.programmeId;
-        update.institutionId = unit.institutionId;
+        resolvedUnit = await resolveUnitHierarchy(patch.unitId);
+        update.unitId = resolvedUnit.id;
+        update.semesterId = resolvedUnit.semesterId;
+        update.yearId = resolvedUnit.yearId;
+        update.programmeId = resolvedUnit.programmeId;
+        update.institutionId = resolvedUnit.institutionId;
+      }
+      if (patch.shareAcrossSchools !== undefined) {
+        const share = patch.shareAcrossSchools === true || patch.shareAcrossSchools === "true";
+        if (share) {
+          const targetUnit = resolvedUnit ?? (await resolveUnitHierarchy(existing.unitId));
+          update.sharedUnitCode = targetUnit.code;
+        } else {
+          update.sharedUnitCode = null;
+        }
+      } else if (resolvedUnit && existing.sharedUnitCode) {
+        update.sharedUnitCode = resolvedUnit.code;
       }
 
       const updated = await repos.materials.update(id, update);

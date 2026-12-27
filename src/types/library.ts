@@ -78,6 +78,7 @@ export interface LearningMaterial {
   semesterId: string;
   unitId: string;
   sharedUnitCode?: string | null;
+  shareAcrossSchools?: boolean;
   category: MaterialCategory;
   access: MaterialAccess;
   status: PublicationStatus;
@@ -112,6 +113,7 @@ export interface MaterialFilters {
   yearId?: string;
   semesterId?: string;
   unitId?: string;
+  shareAcrossSchools?: boolean;
   category?: MaterialCategory;
   access?: MaterialAccess;
   status?: PublicationStatus;
@@ -125,6 +127,7 @@ export interface StudentUploadMaterialRequest {
   description: string;
   unitId: string;
   sharedUnitCode?: string | null;
+  shareAcrossSchools?: boolean;
   category: MaterialCategory;
   lectureDate?: string;
   rawFile: File;
@@ -138,6 +141,7 @@ export interface UploadMaterialRequest {
   semesterId: string;
   unitId: string;
   sharedUnitCode?: string | null;
+  shareAcrossSchools?: boolean;
   category: MaterialCategory;
   access: MaterialAccess;
   status: PublicationStatus;
@@ -159,6 +163,7 @@ export interface UpdateMaterialRequest {
   yearId?: string;
   semesterId?: string;
   unitId?: string;
+  shareAcrossSchools?: boolean;
   category?: MaterialCategory;
   access?: MaterialAccess;
   lectureDate?: string;

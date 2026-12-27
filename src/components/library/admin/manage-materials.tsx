@@ -421,6 +421,7 @@ function EditMaterialModal({
   const [title, setTitle] = useState(material.title);
   const [description, setDescription] = useState(material.description);
   const [unitId, setUnitId] = useState(material.unitId);
+  const [shareAcrossSchools, setShareAcrossSchools] = useState(Boolean(material.sharedUnitCode));
   const [category, setCategory] = useState<MaterialCategory>(material.category);
   const [access, setAccess] = useState<MaterialAccess>(material.access);
   const [lectureDate, setLectureDate] = useState(material.lectureDate ?? "");
@@ -438,6 +439,7 @@ function EditMaterialModal({
         programmeId: unit.programmeId,
         yearId: unit.yearId,
         semesterId: unit.semesterId,
+        shareAcrossSchools,
         category,
         access,
         lectureDate,
@@ -488,6 +490,14 @@ function EditMaterialModal({
               </option>
             ))}
           </select>
+        </label>
+        <label className="vault-checkbox">
+          <input
+            type="checkbox"
+            checked={shareAcrossSchools}
+            onChange={(event) => setShareAcrossSchools(event.target.checked)}
+          />
+          <span>Share across all law schools with this unit</span>
         </label>
         <div className="form-row">
           <label>

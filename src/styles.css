@@ -4998,6 +4998,20 @@ html[data-low-data] .flash-card { transition: none; }
   color: var(--muted-foreground);
   padding: 0 6px;
 }
+.vault-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 8px 0 10px;
+  cursor: pointer;
+}
+.vault-checkbox input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
+}
 .vault-preview-page {
   max-width: 1080px;
 }

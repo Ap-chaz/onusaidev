@@ -86,6 +86,7 @@ export const createMaterialSchema = z
     access: z.enum(["free", "premium"]).default("free"),
     status: z.enum(["draft", "published"]).default("draft"),
     lectureDate: isoDate.optional().or(z.literal("")),
+    shareAcrossSchools: z.union([z.boolean(), z.enum(["true", "false"])]).optional(),
     corpus: z.boolean().optional(),
   })
   .strict();
@@ -101,6 +102,7 @@ export const updateMaterialSchema = z
     category: materialCategoryEnum.optional(),
     access: z.enum(["free", "premium"]).optional(),
     lectureDate: isoDate.optional().or(z.literal("")),
+    shareAcrossSchools: z.union([z.boolean(), z.enum(["true", "false"])]).optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Provide at least one field.");

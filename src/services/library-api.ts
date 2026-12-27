@@ -279,6 +279,7 @@ export const libraryApi = {
     formData.set("category", data.category);
     formData.set("access", data.access);
     formData.set("status", data.status === "published" ? "published" : "draft");
+    if (data.shareAcrossSchools) formData.set("shareAcrossSchools", "true");
     if (data.lectureDate) formData.set("lectureDate", data.lectureDate);
     formData.set("file", data.rawFile);
 
@@ -302,6 +303,7 @@ export const libraryApi = {
     if (patch.unitId !== undefined) body["unitId"] = patch.unitId;
     if (patch.category !== undefined) body["category"] = patch.category;
     if (patch.access !== undefined) body["access"] = patch.access;
+    if (patch.shareAcrossSchools !== undefined) body["shareAcrossSchools"] = patch.shareAcrossSchools;
     if (patch.lectureDate !== undefined) body["lectureDate"] = patch.lectureDate;
 
     const payload = await liveJson<{ data: LearningMaterial }>(

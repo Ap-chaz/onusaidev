@@ -24,6 +24,7 @@ const initialForm = {
   yearId: "llb-y1",
   semesterId: "llb-y1-s1",
   unitId: "contract",
+  shareAcrossSchools: false,
   category: "complete_unit_notes",
   access: "free" as MaterialAccess,
   lectureDate: "",
@@ -137,6 +138,7 @@ export function UploadMaterial({
           yearId: form.yearId,
           semesterId: form.semesterId,
           unitId: form.unitId,
+          shareAcrossSchools: form.shareAcrossSchools,
           category: form.category as LearningMaterial["category"],
           access: form.access,
           status,
@@ -363,6 +365,16 @@ export function UploadMaterial({
               </select>
             </label>
           </div>
+          <label className="vault-checkbox">
+            <input
+              type="checkbox"
+              checked={form.shareAcrossSchools}
+              onChange={(event) => set({ shareAcrossSchools: event.target.checked })}
+            />
+            <span>
+              Share across all law schools with this unit ({selectedUnit?.code ?? "same unit"})
+            </span>
+          </label>
         </fieldset>
 
         <div className="form-row">
