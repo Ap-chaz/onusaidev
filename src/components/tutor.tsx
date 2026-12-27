@@ -860,6 +860,10 @@ function Answer({
     },
   });
   async function copy() {
+    if (!canTurnIntoNotes) {
+      setNoteUpgradeHint(true);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(
         `${stripTokens(message.contentMarkdown, message.sources ?? [])}\n\nSources:\n${message.sources?.map((s) => `[${s.index}] ${s.title} ${s.citation} — ${s.sourceUrl}`).join("\n") ?? ""}\n\nLegal study aid — not legal advice.`,
@@ -946,42 +950,54 @@ function Answer({
               (unverified). Check the original authority.
             </p>
           )}
-          <Markdown
-            text={message.contentMarkdown}
-            sources={message.sources ?? []}
-            onChip={openSource}
-          />
-          {message.courseNotes && message.courseNotes.length > 0 && (
-            <aside className="course-notes" aria-label="Course notes">
-              <h3 className="micro">
-                {message.courseNotes.every((n) => n.isStudentNote)
-                  ? "FROM APPROVED STUDENT NOTES"
-                  : message.courseNotes.some((n) => n.isStudentNote)
-                    ? "FROM COURSE & STUDENT NOTES"
-                    : "FROM YOUR LECTURER’S NOTES"}
-              </h3>
-              <p className="muted">
-                Study material, not verified law. Do not cite it as authority; use the statutes and
-                case law above for that.
-              </p>
-              {message.courseNotes.map((n) => (
-                <blockquote
-                  key={n.id}
-                  className={n.isStudentNote ? "course-note-student" : undefined}
-                >
-                  {n.isStudentNote && (
-                    <span className="student-notes-badge">Student notes</span>
-                  )}
-                  <p>{n.text}</p>
-                  <footer>
-                    {n.title}
-                    {n.lectureDate ? ` · ${n.lectureDate}` : ""}
-                    {n.page ? ` · p. ${n.page}` : ""}
-                  </footer>
-                </blockquote>
-              ))}
-            </aside>
-          )}
+          <div
+            className={!canTurnIntoNotes ? "answer-copy-locked" : undefined}
+            onCopy={
+              !canTurnIntoNotes
+                ? (event) => {
+                    event.preventDefault();
+                    setNoteUpgradeHint(true);
+                  }
+                : undefined
+            }
+          >
+            <Markdown
+              text={message.contentMarkdown}
+              sources={message.sources ?? []}
+              onChip={openSource}
+            />
+            {message.courseNotes && message.courseNotes.length > 0 && (
+              <aside className="course-notes" aria-label="Course notes">
+                <h3 className="micro">
+                  {message.courseNotes.every((n) => n.isStudentNote)
+                    ? "FROM APPROVED STUDENT NOTES"
+                    : message.courseNotes.some((n) => n.isStudentNote)
+                      ? "FROM COURSE & STUDENT NOTES"
+                      : "FROM YOUR LECTURER’S NOTES"}
+                </h3>
+                <p className="muted">
+                  Study material, not verified law. Do not cite it as authority; use the statutes and
+                  case law above for that.
+                </p>
+                {message.courseNotes.map((n) => (
+                  <blockquote
+                    key={n.id}
+                    className={n.isStudentNote ? "course-note-student" : undefined}
+                  >
+                    {n.isStudentNote && (
+                      <span className="student-notes-badge">Student notes</span>
+                    )}
+                    <p>{n.text}</p>
+                    <footer>
+                      {n.title}
+                      {n.lectureDate ? ` · ${n.lectureDate}` : ""}
+                      {n.page ? ` · p. ${n.page}` : ""}
+                    </footer>
+                  </blockquote>
+                ))}
+              </aside>
+            )}
+          </div>
           <div className="citation-chips">
             {message.sources?.map((x) => (
               <button key={x.id} className="citation-chip" onClick={() => openSource(x.id)}>
@@ -1032,8 +1048,16 @@ function Answer({
                 ? `Flashcards added (${cards.data.created})`
                 : "Create Flashcards from Answer"}
             </button>
-            <button className="ghost" onClick={copy}>
-              <Copy size={14} />
+            <button
+              className="ghost"
+              onClick={copy}
+              title={
+                canTurnIntoNotes
+                  ? "Copy answer with citations"
+                  : "Paid plan feature (Exam Crunch or Semester Scholar)"
+              }
+            >
+              {canTurnIntoNotes ? <Copy size={14} /> : <Lock size={14} />}
               {copied ? "Copied with citations" : "Copy with Citations"}
             </button>
             <button
@@ -1078,8 +1102,8 @@ function Answer({
       )}
       {noteUpgradeHint && !canTurnIntoNotes && (
         <p role="note" className="micro">
-          Turning answers into study notes is available on all paid plans (Exam Crunch &amp;
-          Semester Scholar). <Link to="/app/pricing">Upgrade plan →</Link>
+          Copying answers and turning them into study notes are available on all paid plans (Exam
+          Crunch &amp; Semester Scholar). <Link to="/app/pricing">Upgrade plan →</Link>
         </p>
       )}
       {cards.isError && (

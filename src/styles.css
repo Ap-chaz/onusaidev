@@ -1690,6 +1690,11 @@ select:focus-visible {
 .source-card .source-link {
   margin-top: 8px;
 }
+.answer-copy-locked {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .answer-actions {
   display: flex;
   flex-wrap: wrap;
