@@ -5438,6 +5438,9 @@ html[data-low-data] {
 .vault-admin-head .ink-button { margin-top: 4px; }
 .admin-notice { margin: 20px 0; }
 .vault-kpis { margin-top: 20px; }
+.vault-kpis .kpi-value { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vault-kpis .kpi-value strong { line-height: 1.15; }
+.vault-kpis .kpi-sub { font-size: 0.75rem; line-height: 1.35; color: var(--muted-foreground, var(--ink-muted, #6b6b66)); }
 .vault-toolbar { margin-top: 20px; }
 
 /* Mobile responsiveness fixes for the tutor home (unit tabs + starter cards). */

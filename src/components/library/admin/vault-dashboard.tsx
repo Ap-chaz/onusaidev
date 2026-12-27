@@ -46,10 +46,10 @@ export function VaultDashboard({ onUpload }: { onUpload: () => void }) {
         </div>
         <div className="kpi">
           <span className="micro">ACADEMIC UNITS</span>
-          <strong>
-            {data.unitsWithMaterials}
-            <small> of {data.totalUnits} with materials</small>
-          </strong>
+          <div className="kpi-value">
+            <strong>{data.unitsWithMaterials}</strong>
+            <span className="kpi-sub">of {data.totalUnits} with materials</span>
+          </div>
         </div>
         <div className="kpi">
           <span className="micro">PUBLISHED</span>
