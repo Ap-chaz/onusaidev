@@ -18,7 +18,7 @@ const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.jpg`;
 
 export function pageHead(
   title: string,
-  description = "Source-grounded Kenyan law study for LLB and Kenya School of Law students.",
+  description = "Source-grounded legal study, case briefs, and IRAC coaching for law students.",
   path = "",
 ) {
   const fullTitle = `${title} — Onus AI`;
@@ -33,7 +33,7 @@ export function pageHead(
       { property: "og:type", content: "website" },
       { property: "og:url", content: url },
       { property: "og:image", content: DEFAULT_OG_IMAGE },
-      { property: "og:image:alt", content: "Onus AI — Kenyan Law, Verified." },
+      { property: "og:image:alt", content: "Onus AI — Law, Verified." },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: fullTitle },
       { name: "twitter:description", content: description },
