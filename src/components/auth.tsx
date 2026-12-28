@@ -254,9 +254,14 @@ export function AuthScreen({
             </>
           )}
           {error && (
-            <p role="alert" className="form-error">
-              {error}
-            </p>
+            <div role="alert" className="form-error">
+              <p>{error}</p>
+              {kind === "login" && (
+                <p className="micro" style={{ marginTop: 4 }}>
+                  New to Onus AI? <Link to="/signup">Create a free account →</Link>
+                </p>
+              )}
+            </div>
           )}
           {notice && (
             <p role="status" className="form-notice">
@@ -302,12 +307,34 @@ export function AuthScreen({
             <p className="auth-switch">
               New to Onus AI? <Link to="/signup">Create an account</Link>
             </p>
+            <p className="auth-switch micro">
+              Having trouble signing in?{" "}
+              <a
+                href="https://wa.me/254714637437?text=Hi%20Onus%2C%20I%20need%20help%20signing%20in%20or%20creating%20my%20account."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Message us on WhatsApp
+              </a>
+            </p>
           </>
         )}
         {kind === "signup" && (
-          <p className="auth-switch">
-            Already have an account? <Link to="/login">Log in</Link>
-          </p>
+          <>
+            <p className="auth-switch">
+              Already have an account? <Link to="/login">Log in</Link>
+            </p>
+            <p className="auth-switch micro">
+              Having trouble signing up?{" "}
+              <a
+                href="https://wa.me/254714637437?text=Hi%20Onus%2C%20I%20need%20help%20creating%20my%20account."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Message us on WhatsApp
+              </a>
+            </p>
+          </>
         )}
         {kind === "forgot" && (
           <Link to="/login" className="auth-small-link">
