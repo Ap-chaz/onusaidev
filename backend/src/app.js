@@ -150,7 +150,10 @@ export function createApp({ config, logger, checkDatabase, repos, mailer, storag
     aiRepo: repos.ai,
     adminConsoleRepo: repos.adminConsole,
     config,
+    logger,
   });
+  // server.js runs this on a timer.
+  app.locals.reconcilePendingCheckouts = () => billingService.reconcilePendingCheckouts();
   const materialService = createMaterialService({
     repos,
     storage: storage ?? createStorageClient({ config, logger }),

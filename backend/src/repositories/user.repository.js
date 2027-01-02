@@ -266,15 +266,19 @@ export function createUserRepository(pool) {
     },
 
     /**
-     * Refund `cost` credits (e.g. when external AI providers fail and fallback runs).
+     * Refund a deduction to the balances it came from (e.g. when external AI providers fail
+     * and fallback runs). Pass the amounts `deductCredits` returned.
      *
      * @param {string} userId
-     * @param {number} cost
+     * @param {{ dailyUsed: number, bonusUsed: number }} used
      */
-    async refundCredits(userId, cost) {
+    async refundCredits(userId, { dailyUsed, bonusUsed }) {
       await pool.execute(
-        "UPDATE users SET daily_credits_remaining = daily_credits_remaining + ? WHERE id = ?",
-        [cost, userId],
+        `UPDATE users
+         SET daily_credits_remaining = daily_credits_remaining + ?,
+             bonus_credits = bonus_credits + ?
+         WHERE id = ?`,
+        [dailyUsed, bonusUsed, userId],
       );
       return findById(userId);
     },

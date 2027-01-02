@@ -164,6 +164,12 @@ const schema = z.object({
   INTASEND_TEST_MODE: z.enum(["true", "false"]).default("false"),
 });
 
+/** Models Google has shut down, mapped to its named replacement, so old settings keep working. */
+const RETIRED_MODELS = { "gemini-3.1-flash-lite-preview": "gemini-3.1-flash-lite" };
+
+/** @param {string} model */
+const currentModel = (model) => RETIRED_MODELS[model] ?? model;
+
 /**
  * @param {string} value
  * @returns {string[]}
@@ -322,21 +328,21 @@ export function loadEnv(source = process.env) {
     embeddingDimensions: env.EMBEDDING_DIMENSIONS,
     embeddingTimeoutMs: env.EMBEDDING_TIMEOUT_MS,
     groqApiKey: env.GROQ_API_KEY ?? null,
-    aiModel: env.AI_MODEL,
-    aiModelSimple: env.AI_MODEL_SIMPLE ?? env.AI_MODEL,
-    aiModelProblem: env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
-    aiModelIrac: env.AI_MODEL_IRAC ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiModel: currentModel(env.AI_MODEL),
+    aiModelSimple: currentModel(env.AI_MODEL_SIMPLE ?? env.AI_MODEL),
+    aiModelProblem: currentModel(env.AI_MODEL_PROBLEM ?? env.AI_MODEL),
+    aiModelIrac: currentModel(env.AI_MODEL_IRAC ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL),
     aiModelMoot:
       env.AI_MODEL_MOOT &&
       env.AI_MODEL_MOOT !== "gemini-3.5-flash" &&
       env.AI_MODEL_MOOT !== "gemini-2.5-flash"
-        ? env.AI_MODEL_MOOT
-        : "gemini-3.1-flash-lite-preview",
+        ? currentModel(env.AI_MODEL_MOOT)
+        : "gemini-3.1-flash-lite",
     aiModelRouting: env.AI_MODEL_ROUTING !== "off",
-    aiCriticModel: env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL,
+    aiCriticModel: currentModel(env.AI_CRITIC_MODEL ?? env.AI_MODEL_PROBLEM ?? env.AI_MODEL),
     aiFallbackModels: env.AI_FALLBACK_MODELS
       ? env.AI_FALLBACK_MODELS.split(/[\s,]+/)
-          .map((s) => s.trim())
+          .map((s) => currentModel(s.trim()))
           .filter(
             (s) =>
               Boolean(s) &&
@@ -347,7 +353,7 @@ export function loadEnv(source = process.env) {
         ? ["openrouter/free"]
         : aiProvider === "gemini"
           ? [
-              "gemini-3.1-flash-lite-preview",
+              "gemini-3.1-flash-lite",
               "openai/gpt-oss-20b",
               "openai/gpt-oss-120b",
             ]

@@ -20,6 +20,7 @@ import { createLogger } from "./utils/logger.js";
 import { createRepositories } from "./repositories/index.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+const PAYMENT_RECONCILE_INTERVAL_MS = 2 * 60_000;
 
 async function main() {
   const config = loadEnv();
@@ -53,6 +54,27 @@ async function main() {
     "Onus backend listening",
   );
 
+  if (config.intasendSecretKey && !config.intasendWebhookSecret) {
+    logger.warn(
+      "INTASEND_WEBHOOK_SECRET is not set: IntaSend webhooks are rejected and payments are only confirmed by status checks",
+    );
+  }
+
+  // Backstop for missed webhooks. Skips a tick while the previous one is still running.
+  let reconciling = false;
+  const reconcileTimer = setInterval(async () => {
+    if (reconciling) return;
+    reconciling = true;
+    try {
+      await app.locals.reconcilePendingCheckouts();
+    } catch (err) {
+      logger.error({ err }, "Payment reconciliation run failed");
+    } finally {
+      reconciling = false;
+    }
+  }, PAYMENT_RECONCILE_INTERVAL_MS);
+  reconcileTimer.unref();
+
   let shuttingDown = false;
 
   /**
@@ -63,6 +85,7 @@ async function main() {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info({ signal }, "Shutting down");
+    clearInterval(reconcileTimer);
 
     const timer = setTimeout(() => {
       logger.warn("Forced exit after shutdown timeout");

@@ -134,10 +134,11 @@ export function createFakeRepos(seed = {}) {
       user.bonusCredits = Number(user.bonusCredits ?? 0) + amount;
       return user;
     },
-    async refundCredits(userId, cost) {
+    async refundCredits(userId, { dailyUsed, bonusUsed }) {
       const user = users.find((u) => u.id === userId) ?? null;
       if (!user) return null;
-      user.dailyCreditsRemaining = Number(user.dailyCreditsRemaining ?? 0) + cost;
+      user.dailyCreditsRemaining = Number(user.dailyCreditsRemaining ?? 0) + dailyUsed;
+      user.bonusCredits = Number(user.bonusCredits ?? 0) + bonusUsed;
       return user;
     },
     async list({ page, pageSize, ...filters }) {

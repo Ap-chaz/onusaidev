@@ -55,6 +55,15 @@ export function createCreditsMiddleware({ repos }) {
           return;
         }
 
+        // What was actually taken. Refunds return exactly this, once, to the right balances.
+        let used = null;
+        const refundUsed = async () => {
+          if (!used || typeof repos.users?.refundCredits !== "function") return req.user;
+          const amounts = used;
+          used = null;
+          return repos.users.refundCredits(user.id, amounts);
+        };
+
         if (options.deferDeduction) {
           // Tutor routes check MySQL cache first; deduction runs only on cache miss.
           req.creditDeduction = {
@@ -62,33 +71,32 @@ export function createCreditsMiddleware({ repos }) {
             deferred: true,
             deduct: async () => {
               if (typeof repos.users?.deductCredits !== "function") return { ok: true, user };
-              return repos.users.deductCredits(user.id, cost);
+              const result = await repos.users.deductCredits(user.id, cost);
+              if (result.ok) used = { dailyUsed: result.dailyUsed, bonusUsed: result.bonusUsed };
+              return result;
             },
-            refund: async () => {
-              if (typeof repos.users?.refundCredits === "function") {
-                return repos.users.refundCredits(user.id, cost);
-              }
-              return user;
-            },
+            refund: refundUsed,
           };
           next();
           return;
         }
 
         if (typeof repos.users?.deductCredits === "function") {
-          const { ok, user: updated } = await repos.users.deductCredits(user.id, cost);
+          const { ok, user: updated, dailyUsed, bonusUsed } = await repos.users.deductCredits(
+            user.id,
+            cost,
+          );
           if (!ok) {
             res.status(402).json(buildInsufficientCreditsPayload(updated ?? user, cost));
             return;
           }
+          used = { dailyUsed, bonusUsed };
           req.user = updated ?? user;
           req.creditDeduction = {
             cost,
             deferred: false,
             refund: async () => {
-              if (typeof repos.users?.refundCredits === "function") {
-                req.user = await repos.users.refundCredits(user.id, cost);
-              }
+              req.user = await refundUsed();
               return req.user;
             },
           };

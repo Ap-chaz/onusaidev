@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Clock } from "lucide-react";
 import { api } from "@/services/api";
@@ -33,6 +33,10 @@ const PLANS: {
   },
 ];
 
+const POLL_EVERY_MS = 4_000;
+const POLL_FOR_MS = 5 * 60_000;
+const isPaid = (s: MpesaPaymentStatus) => s.state === "completed" || s.state === "confirmed";
+
 export function MpesaModal({
   initial,
   billingCycle = "monthly",
@@ -48,20 +52,38 @@ export function MpesaModal({
   const [plan, setPlan] = useState<MpesaCheckoutRequest["plan"]>(initial);
   const [phone, setPhone] = useState(user?.phoneNumber ?? "");
   const [status, setStatus] = useState<MpesaPaymentStatus | null>(null);
-  const start = useMutation({
-    mutationFn: api.initiateStk,
-    onSuccess: (res) => {
-      setStatus(res);
-      if (res.state === "confirmed") onPaid();
-    },
-  });
-  const refreshStatus = useMutation({
-    mutationFn: api.getStkStatus,
-    onSuccess: (res) => {
-      setStatus(res);
-      if (res.state === "confirmed") onPaid();
-    },
-  });
+  const paidRef = useRef<string | null>(null);
+  const onPaidRef = useRef(onPaid);
+  onPaidRef.current = onPaid;
+  function applyStatus(res: MpesaPaymentStatus) {
+    setStatus(res);
+    if (isPaid(res) && paidRef.current !== res.checkoutId) {
+      paidRef.current = res.checkoutId;
+      onPaidRef.current();
+    }
+  }
+  const start = useMutation({ mutationFn: api.initiateStk, onSuccess: applyStatus });
+  const refreshStatus = useMutation({ mutationFn: api.getStkStatus, onSuccess: applyStatus });
+
+  // While the customer enters their PIN, keep checking so the plan unlocks without a click.
+  const pendingId = status?.state === "pending" ? status.checkoutId : null;
+  useEffect(() => {
+    if (!pendingId) return;
+    const startedAt = Date.now();
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = async () => {
+      const res = await api.getStkStatus(pendingId).catch(() => null);
+      if (stopped) return;
+      if (res && res.state !== "pending") applyStatus(res);
+      else if (Date.now() - startedAt < POLL_FOR_MS) timer = setTimeout(check, POLL_EVERY_MS);
+    };
+    timer = setTimeout(check, POLL_EVERY_MS);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [pendingId]);
 
   return (
     <Modal title="M-Pesa checkout" onClose={onClose}>

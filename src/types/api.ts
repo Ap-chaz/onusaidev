@@ -509,7 +509,7 @@ export interface PaymentRecord {
   billingCycle: BillingCycle;
   phoneMasked: string;
   amountKes: number;
-  status: "pending" | "confirmed" | "failed";
+  status: "pending" | "completed" | "confirmed" | "failed";
   receipt?: string;
   message: string;
   createdAt: string;
@@ -533,7 +533,8 @@ export interface MpesaCheckoutRequest {
 }
 export interface MpesaPaymentStatus {
   checkoutId: string;
-  state: "pending" | "confirmed" | "failed";
+  /** The live API reports a paid checkout as "completed"; demo mode uses "confirmed". */
+  state: "pending" | "completed" | "confirmed" | "failed";
   plan: MpesaCheckoutRequest["plan"];
   billingCycle?: BillingCycle;
   amountKes: number;

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { nextNairobiMidnight } from "../config/plans.js";
+import { FREE_DAILY_CREDITS, nextNairobiMidnight } from "../config/plans.js";
 
 /** @param {Date | string | null | undefined} v */
 const toIso = (v) => (v ? (v instanceof Date ? v.toISOString() : new Date(v).toISOString()) : null);
@@ -111,7 +111,7 @@ export function createBillingRepository(pool) {
     /** @param {string} checkoutId */
     async findCheckoutById(checkoutId) {
       const [rows] = await pool.execute(
-        `SELECT user_id, checkout_id, plan_id, billing_cycle, amount_kes, status, mpesa_receipt, status_message
+        `SELECT user_id, checkout_id, intasend_invoice_id, plan_id, billing_cycle, amount_kes, status, mpesa_receipt, status_message
          FROM payment_transactions
          WHERE checkout_id = ?
          LIMIT 1`,
@@ -122,6 +122,7 @@ export function createBillingRepository(pool) {
       return {
         userId: r.user_id,
         checkoutId: r.checkout_id,
+        invoiceId: r.intasend_invoice_id ?? null,
         plan: r.plan_id,
         billingCycle: r.billing_cycle,
         amountKes: Number(r.amount_kes),
@@ -129,6 +130,34 @@ export function createBillingRepository(pool) {
         message: r.status_message,
         ...(r.mpesa_receipt ? { receipt: r.mpesa_receipt } : {}),
       };
+    },
+
+    /** @param {string} checkoutId @param {string} invoiceId */
+    async setCheckoutInvoice(checkoutId, invoiceId) {
+      await pool.execute(
+        `UPDATE payment_transactions SET intasend_invoice_id = ? WHERE checkout_id = ?`,
+        [invoiceId, checkoutId],
+      );
+    },
+
+    /** Pending checkouts from the last 3 days that IntaSend can be asked about, newest first. */
+    async listPendingInvoices() {
+      const [rows] = await pool.execute(
+        `SELECT checkout_id, intasend_invoice_id, plan_id, amount_kes, status
+         FROM payment_transactions
+         WHERE status = 'pending'
+           AND intasend_invoice_id IS NOT NULL
+           AND created_at > NOW(3) - INTERVAL 3 DAY
+         ORDER BY created_at DESC
+         LIMIT 50`,
+      );
+      return rows.map((r) => ({
+        checkoutId: r.checkout_id,
+        invoiceId: r.intasend_invoice_id,
+        plan: r.plan_id,
+        amountKes: Number(r.amount_kes),
+        state: r.status,
+      }));
     },
 
     /** @param {string} checkoutId @param {string} message */
@@ -249,8 +278,14 @@ export function createBillingRepository(pool) {
           [userId],
         );
         await conn.execute(
-          `UPDATE users SET subscription_tier = 'FREE' WHERE id = ?`,
-          [userId],
+          `UPDATE users
+           SET subscription_tier = 'FREE',
+               plan_tier = 'free',
+               plan_expires_at = NULL,
+               daily_credits_remaining =
+                 LEAST(daily_credits_remaining, IF(free_credits_eligible = 0, 0, ?))
+           WHERE id = ?`,
+          [FREE_DAILY_CREDITS, userId],
         );
         await conn.commit();
       } catch (err) {

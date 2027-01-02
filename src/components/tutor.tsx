@@ -822,9 +822,16 @@ function Answer({
   const client = useQueryClient();
   const canTurnIntoNotes =
     ["admin", "lecturer"].includes(String(user?.role ?? "").toLowerCase()) ||
-    ["exam_crunch", "semester_scholar", "institutional", "premium"].includes(
-      String(user?.subscriptionTier ?? "").toLowerCase(),
-    );
+    [
+      "exam_pass",
+      "semester_pass",
+      "annual_pro",
+      // Older plan names
+      "exam_crunch",
+      "semester_scholar",
+      "institutional",
+      "premium",
+    ].includes(String(user?.planTier ?? user?.subscriptionTier ?? "").toLowerCase());
   const saveNote = useMutation({
     mutationFn: () =>
       api.noteFromAnswer(
@@ -1080,7 +1087,7 @@ function Answer({
               title={
                 canTurnIntoNotes
                   ? "Copy answer with citations"
-                  : "Paid plan feature (Exam Crunch or Semester Scholar)"
+                  : "Paid plan feature (Exam Pass, Semester Pass or Annual Pro)"
               }
             >
               {canTurnIntoNotes ? <Copy size={14} /> : <Lock size={14} />}
@@ -1099,7 +1106,7 @@ function Answer({
               title={
                 canTurnIntoNotes
                   ? "Save this argument as structured study notes"
-                  : "Paid plan feature (Exam Crunch or Semester Scholar)"
+                  : "Paid plan feature (Exam Pass, Semester Pass or Annual Pro)"
               }
             >
               {canTurnIntoNotes ? <FileText size={14} /> : <Lock size={14} />}
@@ -1129,7 +1136,7 @@ function Answer({
       {noteUpgradeHint && !canTurnIntoNotes && (
         <p role="note" className="micro">
           Copying answers and turning them into study notes are available on all paid plans (Exam
-          Crunch &amp; Semester Scholar). <Link to="/app/pricing">Upgrade plan →</Link>
+          Pass, Semester Pass &amp; Annual Pro). <Link to="/app/pricing">Upgrade plan →</Link>
         </p>
       )}
       {cards.isError && (

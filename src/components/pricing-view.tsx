@@ -22,6 +22,8 @@ const COPY = {
     signInToUpgrade: "Log in to upgrade",
     freeBtn: "Included",
     cancel: "Cancel active plan",
+    cancelConfirm:
+      "Cancel your plan now? You lose paid access immediately, including any days left. Top-up credits stay.",
     quotaLabel: (rem: number | null, lim: number | null, bonus = 0) => {
       if (lim === null) return "Unlimited study credits";
       const totals = getEffectiveCreditTotals(rem ?? lim, lim, bonus);
@@ -49,6 +51,8 @@ const COPY = {
     signInToUpgrade: "Ingia ili kulipia",
     freeBtn: "Imejumuishwa",
     cancel: "Sitisha mpango wa sasa",
+    cancelConfirm:
+      "Sitisha mpango wako sasa? Utapoteza huduma za kulipia mara moja, pamoja na siku zilizobaki. Mikopo ya nyongeza itabaki.",
     quotaLabel: (rem: number | null, lim: number | null, bonus = 0) => {
       if (lim === null) return "Mikopo isiyo na kikomo";
       const totals = getEffectiveCreditTotals(rem ?? lim, lim, bonus);
@@ -85,7 +89,11 @@ export function PricingView() {
   const cancel = useMutation({
     mutationFn: api.cancelSubscription,
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ["billing-subscription"] });
+      const [updated] = await Promise.all([
+        api.me(),
+        client.invalidateQueries({ queryKey: ["billing-subscription"] }),
+      ]);
+      if (updated) setUser(updated);
     },
   });
 
@@ -185,7 +193,9 @@ export function PricingView() {
             type="button"
             className="ghost danger"
             disabled={cancel.isPending}
-            onClick={() => cancel.mutate()}
+            onClick={() => {
+              if (window.confirm(c.cancelConfirm)) cancel.mutate();
+            }}
           >
             {cancel.isPending ? "Cancelling…" : c.cancel}
           </button>
